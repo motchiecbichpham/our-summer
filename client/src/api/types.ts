@@ -90,8 +90,10 @@ export type CaseStudyDetail = Omit<CaseStudySummary, 'devices'> & {
   mission: string
   characters: CaseStudyCharacter[]
   devices: CaseStudyDetailDevice[]
-  /** Different students who started the practice. 0 until accounts and practice exist */
+  /** Different students who started the practice */
   learnerCount: number
+  /** The signed-in student's progress on this case; null when not started or signed out */
+  myStatus: ProgressStatus | null
 }
 
 /** A signed-in student. Mirrors server/src/types/user.ts. */
@@ -106,3 +108,22 @@ export type AuthErrorField = 'nickname' | 'email' | 'password'
 
 /** Body of every auth error response. */
 export type AuthErrorBody = { error: string; field?: AuthErrorField }
+
+/** Mirrors server/src/types/practice.ts. */
+export type ProgressStatus = 'in_progress' | 'finished'
+
+/** A student's progress on one case. Dates are ISO strings. */
+export type ProgressInfo = {
+  status: ProgressStatus
+  startedAt: string
+  lastOpenedAt: string
+  finishedAt: string | null
+}
+
+export type PracticeItem = ProgressInfo & { caseStudy: CaseStudySummary }
+
+/** `GET /api/practice`: the student's cases, newest `lastOpenedAt` first. */
+export type PracticeList = {
+  items: PracticeItem[]
+  counts: { all: number; inProgress: number; finished: number }
+}

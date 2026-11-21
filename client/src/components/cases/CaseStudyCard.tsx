@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { type CaseStudySummary } from '../../api/types'
 import { useI18n } from '../../i18n'
@@ -7,13 +7,17 @@ import { deviceKinds, deviceLabel, domains, splitDevices } from './caseStudyDisp
 
 type CaseStudyCardProps = {
   caseStudy: CaseStudySummary
+  /** Shown on the cover's top right instead of the domain pill, which then moves to the top left */
+  badge?: ReactNode
+  /** Shown at the bottom of the card, above the stretched link (e.g. Practice's time line and button) */
+  footer?: ReactNode
 }
 
 /**
  * One case study card. The name is the only link; it stretches over the whole card,
  * so the card is clickable but screen readers read the rest of the card as plain text.
  */
-export function CaseStudyCard({ caseStudy }: CaseStudyCardProps) {
+export function CaseStudyCard({ caseStudy, badge, footer }: CaseStudyCardProps) {
   const { t } = useI18n()
   const location = useLocation()
   const [coverFailed, setCoverFailed] = useState(false)
@@ -37,11 +41,12 @@ export function CaseStudyCard({ caseStudy }: CaseStudyCardProps) {
             onError={() => setCoverFailed(true)}
           />
         )}
-        <span className="case-card__domain">
+        <span className={`case-card__domain ${badge ? 'case-card__domain--start' : ''}`.trim()}>
           <Pill kind="label" tone={domain.tone}>
             {t(domain.labelKey)}
           </Pill>
         </span>
+        {badge && <span className="case-card__badge">{badge}</span>}
       </div>
 
       <div className="case-card__body">
@@ -52,7 +57,8 @@ export function CaseStudyCard({ caseStudy }: CaseStudyCardProps) {
           <Link
             className="case-card__link"
             to={`/case-studies/${caseStudy.slug}`}
-            state={{ listSearch: location.search }}
+            // The detail page's back link returns to the list with the same search; only the list passes it.
+            state={location.pathname === '/case-studies' ? { listSearch: location.search } : undefined}
           >
             {caseStudy.name}
           </Link>
@@ -90,6 +96,7 @@ export function CaseStudyCard({ caseStudy }: CaseStudyCardProps) {
             </ul>
           </>
         )}
+        {footer && <div className="case-card__footer">{footer}</div>}
       </div>
     </article>
   )

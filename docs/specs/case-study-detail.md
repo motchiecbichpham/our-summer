@@ -99,7 +99,7 @@ The aim is to make starting feel exciting and low-risk, using only true numbers.
 | 10–99 | "{n} students have taken on this mission." |
 | 100 or more | "{n}+ students have taken on this mission." `n` is rounded down: 100+, 200+ … 1,000+ |
 
-`learnerCount` is the number of different students who started the practice. That needs accounts, so it is **0 until auth and practice exist**, and the page shows the "be one of the first" line.
+`learnerCount` is the number of different students who started the practice. It is counted from `case_study_progress` since the [practice spec](practice.md).
 
 ## Sign-in gate
 
@@ -248,7 +248,7 @@ Returns everything the page needs, in `lang` with English as the fallback, field
 - **Not found:** an unknown slug, a draft case or a malformed slug all return `404` with `{ "error": "Case study not found" }`. Drafts never leak.
 - **Validation:** `lang` is validated with the existing `parseLang`; anything else returns `400`.
 - **Ordering:** characters by `position`, devices by `position`. `realWorldNote`, `description`, `purpose`, `avatarUrl` and `modelUrl` may be `null`.
-- **At most 3 queries:** the case (with its translation and kit), the characters (with translations), and the devices (with device and purpose translations). `learnerCount` is a constant 0 until the practice tables exist.
+- **At most 3 queries:** the case (with its translation and kit), the characters (with translations), and the devices (with device and purpose translations). `learnerCount` is counted from `case_study_progress` (see the [practice spec](practice.md)).
 - **Database failure:** `500` with `{ "error": "Could not load the case study" }`.
 - **Files:**
   - route: `server/src/routes/caseStudies.ts` (`GET /:slug`)

@@ -27,7 +27,7 @@ describe.skipIf(!testUrl)('case studies against a test database', () => {
       throw new Error(`Refusing to reset "${dbName}": the test database name must end in _test`)
     }
     await pool.query(
-      'drop table if exists user_session, app_user, case_study_device_translation, device_translation, case_study_character_translation, case_study_translation, case_study_device, case_study_character, device, case_study, kit cascade',
+      'drop table if exists case_study_progress, user_session, app_user, case_study_device_translation, device_translation, case_study_character_translation, case_study_translation, case_study_device, case_study_character, device, case_study, kit cascade',
     )
     await runSqlFiles(pool, await listSqlFiles('migrate'))
     await runSqlFiles(pool, await fixtureSeeds())
@@ -327,6 +327,7 @@ describe.skipIf(!testUrl)('case studies against a test database', () => {
         mission: expect.stringMatching(/^Make the robot glow/),
         kit: { slug: 'butter-bot' },
         learnerCount: 0,
+        myStatus: null,
       })
       expect(body.story.setting.split('\n\n')).toHaveLength(3)
       expect(body.story.realWorldNote).toMatch(/420 parts per million/)

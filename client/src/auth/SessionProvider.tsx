@@ -38,6 +38,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           setSession({ status: 'signed-out' })
         }
       },
+      refresh: async () => {
+        try {
+          const user = await fetchMe()
+          setSession(user ? { status: 'signed-in', user } : { status: 'signed-out' })
+        } catch (err) {
+          console.error(err)
+          setSession({ status: 'signed-out' })
+        }
+      },
     }),
     [],
   )

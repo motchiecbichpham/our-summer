@@ -1,4 +1,5 @@
 import { Router, type Request, type Response } from 'express'
+import { getUser } from '../auth/sessionMiddleware.js'
 import { getPublishedCaseStudy, listPublishedCaseStudies } from '../db/caseStudies.js'
 import { LANG_ERROR, parseCaseStudyFilters, parseLang } from './caseStudyFilters.js'
 import { parsePagination } from './pagination.js'
@@ -25,7 +26,7 @@ caseStudiesRouter.get('/', async (req: Request, res: Response) => {
   }
 })
 
-const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
+export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 caseStudiesRouter.get('/:slug', async (req: Request, res: Response) => {
   const lang = parseLang(req.query.lang)
@@ -41,7 +42,7 @@ caseStudiesRouter.get('/:slug', async (req: Request, res: Response) => {
   }
 
   try {
-    const caseStudy = await getPublishedCaseStudy(slug, lang)
+    const caseStudy = await getPublishedCaseStudy(slug, lang, getUser(res)?.id ?? null)
     if (!caseStudy) {
       res.status(404).json({ error: 'Case study not found' })
       return

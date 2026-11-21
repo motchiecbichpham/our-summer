@@ -5,6 +5,7 @@ import { pool } from './db.js'
 import { authRouter } from './routes/auth.js'
 import { caseStudiesRouter } from './routes/caseStudies.js'
 import { devicesRouter } from './routes/devices.js'
+import { practiceRouter } from './routes/practice.js'
 
 /** Builds the Express app without starting it, so tests can run it on a random port. */
 export function createApp() {
@@ -31,6 +32,7 @@ export function createApp() {
   app.use('/api/auth', authRouter)
   app.use('/api/case-studies', caseStudiesRouter)
   app.use('/api/devices', devicesRouter)
+  app.use('/api/practice', practiceRouter)
 
   // Malformed JSON bodies get a JSON 400 instead of Express's HTML error page.
   app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {

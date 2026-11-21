@@ -1,4 +1,5 @@
 // API response types. The client keeps a matching copy in client/src/api/types.ts.
+import { type ProgressStatus } from './practice.js'
 
 export type DeviceKind = 'sensor' | 'actuator' | 'controller' | 'connectivity'
 export type CaseDomain = 'smart_home' | 'smart_city' | 'smart_farm' | 'health' | 'environment'
@@ -90,6 +91,8 @@ export type CaseStudyDetail = Omit<CaseStudySummary, 'devices'> & {
   mission: string
   characters: CaseStudyCharacter[]
   devices: CaseStudyDetailDevice[]
-  /** Different students who started the practice. 0 until accounts and practice exist */
+  /** Different students who started the practice */
   learnerCount: number
+  /** The signed-in student's progress on this case; null when not started or signed out */
+  myStatus: ProgressStatus | null
 }

@@ -40,7 +40,7 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
       throw new Error(`Refusing to reset "${dbName}": the test database name must end in _test`)
     }
     vi.stubEnv('TRUST_PROXY', '1')
-    await pool.query('drop table if exists user_session, app_user cascade')
+    await pool.query('drop table if exists case_study_progress, user_session, app_user cascade')
     await runSqlFiles(pool, await listSqlFiles('migrate'))
     server = await startTestServer((app) => {
       app.get('/api/test/private', requireUser, (_req, res) => {

@@ -1,0 +1,117 @@
+/* Practice page: the student's started and finished cases. See docs/specs/practice.md. */
+
+.practice__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.practice__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink-2);
+  background: var(--color-control-bg);
+  border: 1px solid var(--color-control-line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.practice__tab:hover {
+  background: var(--color-control-bg-hover);
+  border-color: var(--color-control-line-hover);
+}
+
+.practice__tab:focus-visible {
+  outline: 2px solid var(--color-rust);
+  outline-offset: 2px;
+}
+
+.practice__tab.is-active {
+  color: var(--color-ink);
+  background: var(--color-card);
+  border-color: var(--color-ink);
+  box-shadow: var(--shadow-chip);
+}
+
+.practice__tab-count {
+  min-width: 20px;
+  padding: 1px 6px;
+  font-size: var(--text-xs);
+  text-align: center;
+  color: var(--color-muted);
+  background: var(--color-bg-2);
+  border-radius: var(--radius-sm);
+}
+
+.practice__tab.is-active .practice__tab-count {
+  color: var(--color-ink);
+}
+
+.practice__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 560px;
+  padding: 22px 24px;
+  color: var(--color-muted);
+}
+
+.practice__empty-title {
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--color-ink);
+}
+
+.practice__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+  color: var(--color-muted);
+}
+
+/* On a case card: the status pill, the time line and the action */
+
+.case-card__badge {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+}
+
+.case-card__domain--start {
+  inset-inline-start: 10px;
+  inset-inline-end: auto;
+}
+
+.case-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-line-soft);
+}
+
+.practice-card__time {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+/* Above the card's stretched link, so it gets its own clicks */
+.practice-card__action {
+  position: relative;
+  z-index: 2;
+  text-decoration: none;
+}

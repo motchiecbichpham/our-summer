@@ -8,6 +8,7 @@ import { ageGroupLabelKeys, difficultyLabelKeys, domains } from '../components/c
 import { CharacterCard } from '../components/cases/detail/CharacterCard'
 import { DeviceExplorer } from '../components/cases/detail/DeviceExplorer'
 import { MissionCta, StickyCtaBar } from '../components/cases/detail/MissionCta'
+import { ctaLabelKey } from '../components/practice/practiceDisplay'
 import { StorySection, StoryText } from '../components/cases/detail/StorySection'
 import { PageShell } from '../components/layout'
 import { Button, Callout, Pill } from '../components/ui'
@@ -84,6 +85,9 @@ export function CaseStudyPage() {
   }
   if (startPending && session.status === 'signed-in') return <Navigate to={practicePath(slug)} />
 
+  // Start, Continue or Practice again, depending on the signed-in student's progress.
+  const startKey = ctaLabelKey(session.status === 'signed-in' ? (caseStudy?.myStatus ?? null) : null)
+
   const start = () => {
     if (session.status === 'signed-in') navigate(practicePath(slug))
     else if (session.status === 'signed-out') setGateOpen(true)
@@ -94,7 +98,7 @@ export function CaseStudyPage() {
     <PageShell activeNavId="cases">
       <main className="home-body">
         <div className="page-container case-detail">
-          <Link className="case-detail__back" to={`/${listSearch}`}>
+          <Link className="case-detail__back" to={`/case-studies${listSearch}`}>
             {t('detail.back')}
           </Link>
 
@@ -112,7 +116,7 @@ export function CaseStudyPage() {
 
           {current && 'notFound' in current && (
             <p className="page-state page-state--message">
-              {t('detail.notFound')} <Link to="/">{t('detail.back')}</Link>
+              {t('detail.notFound')} <Link to="/case-studies">{t('detail.back')}</Link>
             </p>
           )}
 
@@ -145,7 +149,7 @@ export function CaseStudyPage() {
                 </header>
 
                 <aside className="case-detail__aside">
-                  <MissionCta ref={ctaRef} caseStudy={caseStudy} onStart={start} />
+                  <MissionCta ref={ctaRef} caseStudy={caseStudy} label={t(startKey)} onStart={start} />
                 </aside>
 
                 <div className="case-detail__main">
@@ -190,14 +194,14 @@ export function CaseStudyPage() {
                     <div className="case-mission">
                       <p className="case-mission__text">{caseStudy.mission}</p>
                       <Button variant="pop" onClick={start}>
-                        {t('cta.start')}
+                        {t(startKey)}
                       </Button>
                     </div>
                   </StorySection>
                 </div>
               </div>
 
-              <StickyCtaBar visible={!ctaInView} name={caseStudy.name} onStart={start} />
+              <StickyCtaBar visible={!ctaInView} name={caseStudy.name} label={t(startKey)} onStart={start} />
               <SignInGate open={gateOpen} onClose={() => setGateOpen(false)} next={practicePath(slug)} />
             </>
           )}

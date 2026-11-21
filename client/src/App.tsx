@@ -1,7 +1,10 @@
-import { Route, Routes, useSearchParams } from 'react-router'
+import { Navigate, Route, Routes, useSearchParams } from 'react-router'
+import { HomeRedirect } from './auth/RequireSession'
+import { PageShell } from './components/layout'
 import { CaseStudyPage } from './pages/CaseStudyPage'
 import { DesignPreview } from './pages/DesignPreview'
 import { HomePage } from './pages/HomePage'
+import { PracticeListPage } from './pages/PracticeListPage'
 import { PracticePage } from './pages/PracticePage'
 import { SignInPage } from './pages/SignInPage'
 
@@ -13,11 +16,13 @@ export default function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
+      <Route path="/" element={<HomeRedirect loading={<PageShell activeNavId="cases">{null}</PageShell>} />} />
+      <Route path="/case-studies" element={<HomePage />} />
+      <Route path="/practice" element={<PracticeListPage />} />
       <Route path="/case-studies/:slug" element={<CaseStudyPage />} />
       <Route path="/case-studies/:slug/practice" element={<PracticePage />} />
       <Route path="/sign-in" element={<SignInPage />} />
-      <Route path="*" element={<HomePage />} />
+      <Route path="*" element={<Navigate to="/case-studies" replace />} />
     </Routes>
   )
 }

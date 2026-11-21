@@ -146,7 +146,7 @@ export function HomePage() {
       : state.status === "loading"
         ? state.previous
         : null;
-  const hrefFor = (n: number) => `/${toSearch(withChanges(query, { page: n }))}`;
+  const hrefFor = (n: number) => `/case-studies${toSearch(withChanges(query, { page: n }))}`;
 
   return (
     <PageShell activeNavId="cases">

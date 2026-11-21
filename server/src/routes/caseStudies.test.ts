@@ -122,6 +122,6 @@ describe('GET /api/case-studies/:slug (no database)', () => {
     getOne.mockResolvedValueOnce(null)
     const res = await server.get('/api/case-studies/hanoi-study-room?lang=vi')
     expect(res.status).toBe(404)
-    expect(getOne).toHaveBeenLastCalledWith('hanoi-study-room', 'vi')
+    expect(getOne).toHaveBeenLastCalledWith('hanoi-study-room', 'vi', null)
   })
 })

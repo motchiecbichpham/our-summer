@@ -11,6 +11,8 @@ export type AuthActions = {
   /** Throws an AuthError when it fails. */
   signIn: (values: SignInValues) => Promise<PublicUser>
   signOut: () => Promise<void>
+  /** Asks the server again who is signed in, e.g. after an API call answered 401. */
+  refresh: () => Promise<void>
 }
 
 export type SessionContextValue = { session: Session; actions: AuthActions }

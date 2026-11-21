@@ -10,6 +10,7 @@ import {
   type DeviceKind,
   type Paginated,
 } from '../types/caseStudy.js'
+import { type ProgressStatus } from '../types/practice.js'
 
 type CaseStudyRow = {
   id: number
@@ -121,11 +122,7 @@ export async function listPublishedCaseStudies(
   const limitParam = where.param(pageSize)
   const offsetParam = where.param(offset)
   const caseResult = await pool.query<CaseStudyRow>(
-    `select cs.id, cs.slug, ${tr('name')} as name, ${tr('short_description')} as short_description,
-            cs.cover_image_url, ${tr('cover_image_alt')} as cover_image_alt,
-            ${tr('location_name')} as location_name, cs.country_code, cs.domain, cs.age_group,
-            cs.difficulty, cs.estimated_minutes,
-            k.slug as kit_slug, k.name as kit_name, k.maker as kit_maker, k.url as kit_url
+    `select ${SUMMARY_COLUMNS}
        from ${where.from}
        left join kit k on k.id = cs.kit_id
       where ${where.sql}
@@ -134,7 +131,17 @@ export async function listPublishedCaseStudies(
     where.params,
   )
 
-  const ids = caseResult.rows.map((row) => row.id)
+  const devicesByCase = await loadDevicesByCase(
+    caseResult.rows.map((row) => row.id),
+    filters.lang,
+  )
+  const items = caseResult.rows.map((row) => toSummary(row, devicesByCase.get(row.id) ?? []))
+
+  return { items, page, pageSize, total, totalPages }
+}
+
+/** The devices of several cases, in `lang`, grouped by case id and in display order. One query. */
+async function loadDevicesByCase(ids: number[], lang: ContentLang) {
   const deviceResult = await pool.query<CaseStudyDeviceRow>(
     `select csd.case_study_id, d.slug, coalesce(dt.name, d.name) as name, d.kind, csd.quantity
        from case_study_device csd
@@ -142,38 +149,71 @@ export async function listPublishedCaseStudies(
        left join device_translation dt on dt.device_id = d.id and dt.lang = $2
       where csd.case_study_id = any($1::int[])
       order by csd.case_study_id, csd.position`,
-    [ids, filters.lang],
+    [ids, lang],
   )
-
   const devicesByCase = new Map<number, CaseStudyDevice[]>()
   for (const row of deviceResult.rows) {
     const list = devicesByCase.get(row.case_study_id) ?? []
     list.push({ slug: row.slug, name: row.name, kind: row.kind, quantity: row.quantity })
     devicesByCase.set(row.case_study_id, list)
   }
+  return devicesByCase
+}
 
-  const items = caseResult.rows.map(
-    (row): CaseStudySummary => ({
-      id: row.id,
-      slug: row.slug,
-      name: row.name,
-      shortDescription: row.short_description,
-      coverImage: { url: row.cover_image_url, alt: row.cover_image_alt },
-      locationName: row.location_name,
-      countryCode: row.country_code,
-      domain: row.domain,
-      ageGroup: row.age_group,
-      difficulty: row.difficulty,
-      estimatedMinutes: row.estimated_minutes,
-      devices: devicesByCase.get(row.id) ?? [],
-      kit:
-        row.kit_slug && row.kit_name && row.kit_maker
-          ? { slug: row.kit_slug, name: row.kit_name, maker: row.kit_maker, url: row.kit_url }
-          : null,
-    }),
+const kitOf = (row: CaseStudyRow) =>
+  row.kit_slug && row.kit_name && row.kit_maker
+    ? { slug: row.kit_slug, name: row.kit_name, maker: row.kit_maker, url: row.kit_url }
+    : null
+
+function toSummary(row: CaseStudyRow, devices: CaseStudyDevice[]): CaseStudySummary {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    shortDescription: row.short_description,
+    coverImage: { url: row.cover_image_url, alt: row.cover_image_alt },
+    locationName: row.location_name,
+    countryCode: row.country_code,
+    domain: row.domain,
+    ageGroup: row.age_group,
+    difficulty: row.difficulty,
+    estimatedMinutes: row.estimated_minutes,
+    devices,
+    kit: kitOf(row),
+  }
+}
+
+/** The card columns of a case, translated; `cs` is `case_study` and `t` its translation. */
+const SUMMARY_COLUMNS = `cs.id, cs.slug, ${tr('name')} as name, ${tr('short_description')} as short_description,
+            cs.cover_image_url, ${tr('cover_image_alt')} as cover_image_alt,
+            ${tr('location_name')} as location_name, cs.country_code, cs.domain, cs.age_group,
+            cs.difficulty, cs.estimated_minutes,
+            k.slug as kit_slug, k.name as kit_name, k.maker as kit_maker, k.url as kit_url`
+
+/**
+ * Card summaries of the published cases among `ids`, in `lang`, keyed by id.
+ * Draft or unknown ids are left out. Two queries.
+ */
+export async function getPublishedSummaries(
+  ids: number[],
+  lang: ContentLang,
+): Promise<Map<number, CaseStudySummary>> {
+  if (ids.length === 0) return new Map()
+  const caseResult = await pool.query<CaseStudyRow>(
+    `select ${SUMMARY_COLUMNS}
+       from case_study cs
+       left join case_study_translation t on t.case_study_id = cs.id and t.lang = $2
+       left join kit k on k.id = cs.kit_id
+      where cs.id = any($1::int[]) and cs.status = 'published'`,
+    [ids, lang],
   )
-
-  return { items, page, pageSize, total, totalPages }
+  const devicesByCase = await loadDevicesByCase(
+    caseResult.rows.map((row) => row.id),
+    lang,
+  )
+  return new Map(
+    caseResult.rows.map((row) => [row.id, toSummary(row, devicesByCase.get(row.id) ?? [])]),
+  )
 }
 
 type CaseStudyDetailRow = CaseStudyRow & {
@@ -182,6 +222,8 @@ type CaseStudyDetailRow = CaseStudyRow & {
   story_stakes: string
   real_world_note: string | null
   mission: string
+  learner_count: number
+  my_status: ProgressStatus | null
 }
 
 type CharacterRow = {
@@ -204,12 +246,14 @@ type DetailDeviceRow = {
 
 /**
  * One published case study with its story, characters and devices, in `lang`
- * (English where a field isn't translated). Returns null for unknown or draft slugs.
+ * (English where a field isn't translated), plus `userId`'s progress status (null when signed out).
+ * Returns null for unknown or draft slugs.
  * Uses at most 3 queries: the case, its characters, its devices.
  */
 export async function getPublishedCaseStudy(
   slug: string,
   lang: ContentLang,
+  userId: number | null = null,
 ): Promise<CaseStudyDetail | null> {
   const caseResult = await pool.query<CaseStudyDetailRow>(
     `select cs.id, cs.slug, ${tr('name')} as name, ${tr('short_description')} as short_description,
@@ -219,12 +263,15 @@ export async function getPublishedCaseStudy(
             ${tr('story_setting')} as story_setting, ${tr('story_problem')} as story_problem,
             ${tr('story_stakes')} as story_stakes, ${tr('real_world_note')} as real_world_note,
             ${tr('mission')} as mission,
+            (select count(*)::int from case_study_progress p where p.case_study_id = cs.id) as learner_count,
+            (select p.status from case_study_progress p
+              where p.case_study_id = cs.id and p.user_id = $3) as my_status,
             k.slug as kit_slug, k.name as kit_name, k.maker as kit_maker, k.url as kit_url
        from case_study cs
        left join case_study_translation t on t.case_study_id = cs.id and t.lang = $2
        left join kit k on k.id = cs.kit_id
       where cs.slug = $1 and cs.status = 'published'`,
-    [slug, lang],
+    [slug, lang, userId],
   )
   const row = caseResult.rows[0]
   if (!row) return null
@@ -265,10 +312,7 @@ export async function getPublishedCaseStudy(
     ageGroup: row.age_group,
     difficulty: row.difficulty,
     estimatedMinutes: row.estimated_minutes,
-    kit:
-      row.kit_slug && row.kit_name && row.kit_maker
-        ? { slug: row.kit_slug, name: row.kit_name, maker: row.kit_maker, url: row.kit_url }
-        : null,
+    kit: kitOf(row),
     story: {
       setting: row.story_setting,
       problem: row.story_problem,
@@ -292,7 +336,7 @@ export async function getPublishedCaseStudy(
       icon: d.icon,
       modelUrl: d.model_url,
     })),
-    // Counted from practice sessions once accounts and practice exist.
-    learnerCount: 0,
+    learnerCount: row.learner_count,
+    myStatus: row.my_status,
   }
 }
