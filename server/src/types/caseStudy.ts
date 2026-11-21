@@ -11,6 +11,14 @@ export type CaseStudyDevice = {
   quantity: number
 }
 
+/** A real hardware kit, e.g. CircuitMess Butter Bot. */
+export type CaseStudyKit = {
+  slug: string
+  name: string
+  maker: string
+  url: string | null
+}
+
 export type CaseStudySummary = {
   id: number
   slug: string
@@ -24,6 +32,8 @@ export type CaseStudySummary = {
   difficulty: number
   estimatedMinutes: number
   devices: CaseStudyDevice[]
+  /** The hardware kit the case is built with, or null */
+  kit: CaseStudyKit | null
 }
 
 export type Paginated<T> = {
@@ -32,4 +42,24 @@ export type Paginated<T> = {
   pageSize: number
   total: number
   totalPages: number
+}
+
+export type ContentLang = 'en' | 'fr' | 'vi'
+
+/** Search and filters for the case study list. Empty lists mean "no filter". */
+export type CaseStudyFilters = {
+  /** Trimmed search text, or null for no search */
+  q: string | null
+  ages: AgeGroup[]
+  difficulties: number[]
+  devices: string[]
+  /** Language to search in. Only English content exists for now */
+  lang: ContentLang
+}
+
+/** One device in the catalogue, for the Device filter. */
+export type DeviceOption = {
+  slug: string
+  name: string
+  kind: DeviceKind
 }

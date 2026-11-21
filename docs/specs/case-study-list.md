@@ -13,7 +13,7 @@ The home page body shows every published case study as a grid of cards. Each car
 ## Out of scope
 
 - The case study detail page (the story, characters and mission). Clicking a card goes to `/case-studies/:slug`, which shows "Coming soon" for now.
-- Search, filters and student-chosen sorting (by domain, age group, region or device).
+- Search and filters: see [Search and filters spec](case-study-search-filters.md). Student-chosen sorting is still out of scope.
 - Admin screens. Content is added with SQL seed files.
 - Translated content (FR, VI). English only, as decided in the data model.
 - Image uploads. Covers are static files.
@@ -160,13 +160,19 @@ This feature creates the whole approved model, so later features don't need anot
   - If the image fails to load, show the stage background colour with the case's first letter.
 - **Domain pill:** the label from `domain` (Smart home, Smart city, Smart farm, Health, Environment).
 - **Meta line:** `locationName` · `estimatedMinutes` min.
+- **Kit line (added 2026-11-21):** "Kit: CircuitMess Butter Bot" below the description, when the case has a kit. The API returns `kit: { slug, name, maker, url } | null`.
 - **Short description:** clamped to 3 lines on screen. The full text stays in the HTML for screen readers.
 - **Devices:**
   - `Pill` components coloured by kind: sensor = mint, controller = violet, actuator = amber, connectivity = blue.
   - A quantity above 1 shows as "×2" after the name.
-  - The first 4 are shown, then "+N more" with the full list in its tooltip.
+  - Up to 4 devices are all shown. With more, the first 3 are shown and "+N more" takes the 4th slot, with the full list in its tooltip (changed 2026-11-21).
+  - Each pill is at most half the card wide; a longer name is cut with "…" (screen readers still get the full name).
+- **Fixed height (2026-11-21):** every card is the same height, whatever the language or content:
+  - the name always takes 2 lines, the description 3 lines and the kit line 1 line, even when shorter or missing
+  - the devices always take exactly 2 rows
+  - the meta and kit lines are cut with "…" if too long
 
-`ageGroup` and `difficulty` come back from the API but are not shown yet. They are for the filters later.
+`ageGroup` and `difficulty` come back from the API but are not shown on the card. They are used by the [filters](case-study-search-filters.md).
 
 ### Pagination (`Pagination`, reusable in `components/ui/`)
 
@@ -195,7 +201,7 @@ This feature creates the whole approved model, so later features don't need anot
 
 | State | What the student sees |
 | ----- | --------------------- |
-| Loading | 6 skeleton cards: a grey cover, two text bars and pill bars, with a soft pulse. It is announced to screen readers as "Loading case studies" |
+| Loading | First load: 6 skeleton cards (a grey cover, two text bars and pill bars, with a soft pulse). Later loads keep the current cards, faded (see the [search and filters spec](case-study-search-filters.md)). Announced to screen readers as "Loading case studies" |
 | Loaded | The cards and pagination |
 | Empty (no published cases) | A centred message: "No case studies yet. Check back soon." |
 | Page past the end | "This page doesn't exist." with a link to page 1 |

@@ -17,10 +17,11 @@ describe('splitDevices', () => {
     expect(hidden).toEqual([])
   })
 
-  it('shows 4 and hides the rest', () => {
+  it('shows 3 and puts the rest in "+N more", so there are never more than 4 slots', () => {
     const { visible, hidden } = splitDevices(devices(7))
-    expect(visible.map((d) => d.slug)).toEqual(['d1', 'd2', 'd3', 'd4'])
-    expect(hidden.map((d) => d.slug)).toEqual(['d5', 'd6', 'd7'])
+    expect(visible.map((d) => d.slug)).toEqual(['d1', 'd2', 'd3'])
+    expect(hidden.map((d) => d.slug)).toEqual(['d4', 'd5', 'd6', 'd7'])
+    expect(splitDevices(devices(5)).hidden).toHaveLength(2)
   })
 })
 

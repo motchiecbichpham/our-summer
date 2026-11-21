@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router'
 import { type CaseStudySummary } from '../../api/types'
+import { useI18n } from '../../i18n'
 import { Pill } from '../ui'
 import { deviceKinds, deviceLabel, domains, splitDevices } from './caseStudyDisplay'
 
@@ -13,6 +14,7 @@ type CaseStudyCardProps = {
  * so the card is clickable but screen readers read the rest of the card as plain text.
  */
 export function CaseStudyCard({ caseStudy }: CaseStudyCardProps) {
+  const { t } = useI18n()
   const [coverFailed, setCoverFailed] = useState(false)
   const devicesId = useId()
   const domain = domains[caseStudy.domain]
@@ -36,14 +38,14 @@ export function CaseStudyCard({ caseStudy }: CaseStudyCardProps) {
         )}
         <span className="case-card__domain">
           <Pill kind="label" tone={domain.tone}>
-            {domain.label}
+            {t(domain.labelKey)}
           </Pill>
         </span>
       </div>
 
       <div className="case-card__body">
         <p className="case-card__meta">
-          {caseStudy.locationName} · {caseStudy.estimatedMinutes} min
+          {caseStudy.locationName} · {t('cases.minutes', { n: caseStudy.estimatedMinutes })}
         </p>
         <h3 className="case-card__name">
           <Link className="case-card__link" to={`/case-studies/${caseStudy.slug}`}>
@@ -51,11 +53,15 @@ export function CaseStudyCard({ caseStudy }: CaseStudyCardProps) {
           </Link>
         </h3>
         <p className="case-card__desc">{caseStudy.shortDescription}</p>
+        {/* Always rendered, so cards with and without a kit are the same height */}
+        <p className="case-card__kit">
+          {caseStudy.kit && t('cases.kit', { name: `${caseStudy.kit.maker} ${caseStudy.kit.name}` })}
+        </p>
 
         {caseStudy.devices.length > 0 && (
           <>
             <span id={devicesId} className="visually-hidden">
-              Devices
+              {t('cases.devices')}
             </span>
             <ul className="case-card__devices" aria-labelledby={devicesId}>
               {visible.map((device) => {
@@ -63,7 +69,7 @@ export function CaseStudyCard({ caseStudy }: CaseStudyCardProps) {
                 return (
                   <li key={device.slug}>
                     <Pill tone={kind.tone} icon={<span aria-hidden="true">{kind.symbol}</span>}>
-                      {deviceLabel(device)}
+                      <span className="case-card__device-name">{deviceLabel(device)}</span>
                     </Pill>
                   </li>
                 )
@@ -71,7 +77,7 @@ export function CaseStudyCard({ caseStudy }: CaseStudyCardProps) {
               {hidden.length > 0 && (
                 <li title={hiddenNames}>
                   <Pill tone="sand">
-                    <span aria-hidden="true">+{hidden.length} more</span>
+                    <span aria-hidden="true">{t('cases.moreDevices', { n: hidden.length })}</span>
                     <span className="visually-hidden">{hiddenNames}</span>
                   </Pill>
                 </li>

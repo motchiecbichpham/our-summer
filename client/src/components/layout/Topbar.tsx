@@ -1,7 +1,6 @@
 import { Brand } from './Brand'
 import { LanguageMenu } from './LanguageMenu'
 import { NavDrawer } from './NavDrawer'
-import { SearchDialog } from './SearchDialog'
 import { SignInButton } from './SignInButton'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -14,7 +13,6 @@ export function Topbar({ activeNavId = 'cases' }: TopbarProps) {
     <header className="topbar">
       <NavDrawer activeId={activeNavId} />
       <Brand />
-      <SearchDialog />
       <LanguageMenu />
       <ThemeToggle />
       <SignInButton />

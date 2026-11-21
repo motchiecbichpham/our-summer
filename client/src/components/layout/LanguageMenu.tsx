@@ -1,29 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { languages, useI18n, type LangCode } from '../../i18n'
 import { Icon } from '../ui'
 
-export type LangCode = 'en' | 'fr' | 'vi'
-
-const languages: { code: LangCode; name: string }[] = [
-  { code: 'en', name: 'English' },
-  { code: 'fr', name: 'Français' },
-  { code: 'vi', name: 'Tiếng Việt' },
-]
-
-const STORAGE_KEY = 'our-summer:lang'
-
-function savedLang(): LangCode {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY)
-    if (languages.some((l) => l.code === value)) return value as LangCode
-  } catch {
-    // storage unavailable
-  }
-  return 'en'
-}
-
-/** Language picker. Only stores the choice; translations come later. */
+/** Language picker. Switches the interface language and remembers the choice. */
 export function LanguageMenu() {
-  const [lang, setLang] = useState<LangCode>(savedLang)
+  const { lang, setLang, t } = useI18n()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -51,11 +32,6 @@ export function LanguageMenu() {
     setLang(code)
     setOpen(false)
     buttonRef.current?.focus()
-    try {
-      localStorage.setItem(STORAGE_KEY, code)
-    } catch {
-      // ignore
-    }
   }
 
   const current = languages.find((l) => l.code === lang) ?? languages[0]
@@ -68,7 +44,7 @@ export function LanguageMenu() {
         className={`control lang__btn ${open ? 'is-open' : ''}`.trim()}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Language: ${current.name}`}
+        aria-label={t('lang.current', { name: current.name })}
         onClick={() => setOpen(!open)}
       >
         <Icon name="globe" />
@@ -78,7 +54,7 @@ export function LanguageMenu() {
         </span>
       </button>
       {open && (
-        <ul className="lang__menu" role="menu" aria-label="Language">
+        <ul className="lang__menu" role="menu" aria-label={t('lang.menu')}>
           {languages.map((l) => (
             <li key={l.code} role="none">
               <button

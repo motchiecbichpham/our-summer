@@ -10,12 +10,17 @@ A case study is one real-world story that students solve with IoT devices, for e
 
 ```text
 case_study_character * ──── 1 case_study 1 ──── * case_study_device * ──── 1 device
+                                  * 
+                                  │
+                                  1 (optional)
+                                 kit
 ```
 
 - **`case_study`:** the story itself.
 - **`device`:** the catalogue of IoT devices. It is shared, so the same "Temperature sensor" can be used in many cases.
 - **`case_study_device`:** which devices a case uses, in what order, how many and why.
 - **`case_study_character`:** the people in the story (see "Story fields").
+- **`kit`:** the real hardware kit a case is built with, e.g. CircuitMess Butter Bot (added 2026-11-21).
 
 Devices get their own table instead of a text list on the case. That way each device is described once, students can see "every case that uses a soil sensor" later, and the Device Lab can reuse the same catalogue.
 
@@ -80,6 +85,22 @@ Accepted 2026-11-21: a shared catalogue plus a link table.
 
 Primary key `(case_study_id, device_id)`.
 
+## Table `kit` (added 2026-11-21, migration `003_kits.sql`)
+
+| Column | Type | Required | Description |
+| ------ | ---- | -------- | ----------- |
+| `id` | `integer`, identity | yes | Primary key |
+| `slug` | `text`, unique | yes | e.g. `butter-bot` |
+| `name` | `text`, 1–80 chars | yes | e.g. "Butter Bot" |
+| `maker` | `text`, 1–80 chars | yes | e.g. "CircuitMess" |
+| `url` | `text` | no | Product page |
+| `image_url` | `text` | no | Kit picture, for later |
+| `created_at`, `updated_at` | `timestamptz` | yes | |
+
+`case_study.kit_id` (`integer` → `kit.id`, optional): the kit the case is built with. A kit can't be deleted while a case uses it. Kit names are brand names and aren't translated.
+
+Devices stay generic ("Gas sensor"), not the kit's own part names, so different kits can share them.
+
 ## Story fields (structured full description)
 
 You chose structured fields over one Markdown text. The full description is split into parts, so every case is told in the same order and the interface can lay out each part in its own way: the setting with the cover image, the characters as cards, the stakes as a warning callout and the real-world note as an insight callout.
@@ -123,6 +144,8 @@ Characters get their own table because a story can have several, and the lessons
 
 ## Example: the first two cases
 
+Removed 2026-11-21: these two cases were cleared. The first real case is now drafted in [docs/cases/001-hanoi-study-room.md](../cases/001-hanoi-study-room.md). The table below stays as a worked example of the fields.
+
 | Field | Siberia heating | Tet cabbage |
 | ----- | --------------- | ----------- |
 | `slug` | `siberia-heating` | `tet-cabbage` |
@@ -141,8 +164,9 @@ The Tet location and the times are first guesses and can be changed in the seed.
 
 - **Proposed `case_study` fields:** all accepted.
 - **Devices:** a shared catalogue plus a link table.
-- **Translations:** English first. A `case_study_translation` table comes later.
+- **Translations:** English first. A `case_study_translation` table comes later. Confirmed in the search spec: content will be provided in EN, FR and VI, and search runs on the student's language with English as the fallback.
 - **Full description:** structured fields: the story columns plus the `case_study_character` table, as described in "Story fields".
+- **Kits (2026-11-21):** a `kit` table and an optional `case_study.kit_id`. Cards show "Kit: CircuitMess Butter Bot".
 
 ## Still open
 

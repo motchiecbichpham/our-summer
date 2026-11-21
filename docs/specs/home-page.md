@@ -1,6 +1,6 @@
 # Feature spec: Home page (header bar, empty body)
 
-Status: built, 2026-11-21. Updated 2026-11-21: nav moved from the header to a side bar, search twice as wide.
+Status: built, 2026-11-21. Updated 2026-11-21: nav moved from the header to a side bar; header search removed (search lives on the case study list, see the [search and filters spec](case-study-search-filters.md)).
 
 ## Goal
 
@@ -17,7 +17,7 @@ From left to right, 54px tall, full width:
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
-│ [logo] Our Summer           [🔍 Search lessons & devices…                 ⌘K] [🌐 EN ▾] [☾] [Sign in] │
+│ [logo] Our Summer                                                         [🌐 EN ▾] [☾] [Sign in] │
 ├──────────────────┬───────────────────────────────────────────────────────────────────┤
 │ [📖 Case Studies] │                                                                   │
 │  ⚙ Practice       │   page body                                                       │
@@ -28,13 +28,13 @@ From left to right, 54px tall, full width:
 
 - **Brand:** an ink-coloured logo (an SVG icon with a hard offset drop-shadow) and the name in weight 800, 19px. Part of the name has a green highlighter-pen underline (we use "**Summer**").
 - **Main nav (side bar, not in the header):** 4 items stacked in a 220px left side bar under the header, each an icon (17px) and a label. The active item uses the green "pop" button style (ink border, offset shadow). The others have no border.
-- **Search button:** 660px wide (twice the reference), aligned right next to the language button, 34px tall. It shrinks when space runs short. It has a search icon, grey hint text and a keyboard hint (`⌘K` on Mac, `Ctrl K` elsewhere).
-- **Language button:** a globe icon, the language code and a down arrow. It opens a menu.
+- **No search in the header** (removed 2026-11-21). Search is on the case study list page.
+- **Language button:** pushed to the right edge with theme and sign-in. A globe icon, the language code and a down arrow. It opens a menu.
 - **Theme button:** a 34×34 square with a moon or sun icon. On hover the icon tilts a little.
 - **Sign-in button (ours, not on the reference site):** last on the right, in the secondary `ghost` style.
 - **Bottom edge:** a 1px strong line and a soft shadow, as in the existing `.topbar` style.
 
-Search, language and theme share one quiet style: a 1.3px warm-grey border, a translucent light fill, 9px corners, and a darker border on hover.
+Language and theme share one quiet style: a 1.3px warm-grey border, a translucent light fill, 9px corners, and a darker border on hover.
 
 The reference site also shows a "designed by" credit on the far right. We leave it out.
 
@@ -60,17 +60,15 @@ The reference site also shows a "designed by" credit on the far right. We leave 
 - Clicking an item that isn't active does nothing for now. Each one says "Coming soon" in its tooltip (`title`).
 - Keyboard: every item can be reached with Tab and has a visible focus ring.
 
-### R4. Search button
+### R4. Search (removed)
 
-- Shows the hint "Search lessons & devices…" and the shortcut (`⌘K` or `Ctrl K`, based on the platform).
-- Clicking it or pressing the shortcut opens an empty search dialog with a text field and a "No results yet" message. Esc or clicking outside closes it, and focus returns to the button.
-- Real search is out of scope.
+- Removed from the header on 2026-11-21, along with the ⌘K / Ctrl K shortcut and the search dialog. Students search on the case study list (see the [search and filters spec](case-study-search-filters.md)).
 
 ### R5. Language button
 
 - Shows the current language code. The default is **EN**.
 - Opens a menu with **English** (EN), **Français** (FR) and **Tiếng Việt** (VI). (Confirmed 2026-11-21.) Picking one updates the code shown and saves it in `localStorage` (`our-summer:lang`).
-- Translating the interface is out of scope. Picking a language only changes the stored choice.
+- Picking a language switches all interface text right away (added 2026-11-21) and sets `<html lang>`. Case study content (names, descriptions, locations, device names) stays English until the content-translation table is added.
 - The menu closes with Esc, a click outside, or after a choice. It uses `aria-haspopup="menu"` and `aria-expanded`.
 
 ### R6. Theme button
@@ -91,8 +89,8 @@ The reference site also shows a "designed by" credit on the far right. We leave 
 | Width | Header |
 | ----- | ------ |
 | 1200px or more | Everything shown as above |
-| 960–1199px | The side bar is hidden and a menu button (☰, 36×36) appears to the left of the brand. Search narrows to 420px |
-| Under 960px | Like tablet, but search is just an icon button (34×34) and the language button shows only the globe |
+| 960–1199px | The side bar is hidden and a menu button (☰, 36×36) appears to the left of the brand |
+| Under 960px | Like tablet, but the language button shows only the globe |
 
 - The menu button opens a drawer from the left (up to 330px wide, 88% of the screen at most), with the main nav items stacked in a 2-column grid. It has a backdrop, closes with Esc, a click on the backdrop or a close button, and keeps focus inside while open.
 
@@ -109,7 +107,6 @@ The reference site also shows a "designed by" credit on the far right. We leave 
 | `Topbar` | `components/layout/Topbar.tsx` | New. Takes the header out of `AppShell` |
 | `Brand` | `components/layout/Brand.tsx` | Logo and name |
 | `MainNav` | `components/layout/MainNav.tsx` | Takes `items` and `activeId`. Used in both the header and the drawer |
-| `SearchButton` + `SearchDialog` | `components/layout/` | Uses the native `<dialog>` |
 | `LanguageMenu` | `components/layout/LanguageMenu.tsx` | |
 | `ThemeToggle` | existing | Change it to an icon-only button styled like the quiet header controls |
 | `SignInButton` | `components/layout/SignInButton.tsx` | Placeholder now; becomes the profile menu later |
@@ -123,7 +120,7 @@ The reference site also shows a "designed by" credit on the far right. We leave 
 
 1. At 1440×900, the home page shows the header exactly as in "Reference" and an empty body, with no scrollbar.
 2. Learn is highlighted in the pop style. The other nav items show "Coming soon" on hover.
-3. `⌘K` or `Ctrl K` opens the search dialog, and Esc closes it and puts focus back on the search button.
+3. ~~`⌘K` opens the search dialog~~ Removed 2026-11-21: the header has no search.
 4. After switching the language to Tiếng Việt, the button shows **VI**, and it still shows VI after reloading the page.
 5. The theme button switches light and dark, the choice survives a reload, and the page never flashes the wrong theme.
 6. At 1024px wide, the side bar is hidden, a menu button appears, and the drawer opens and closes as described in R8.

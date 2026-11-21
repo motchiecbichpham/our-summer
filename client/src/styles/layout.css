@@ -134,7 +134,7 @@
   cursor: default;
 }
 
-/* Quiet controls: search, language, theme, menu */
+/* Quiet controls: language, theme, menu, and the case study search field */
 .control {
   height: 34px;
   background: var(--color-control-bg);
@@ -155,42 +155,11 @@
   border-color: var(--color-control-line-hover);
 }
 
-.search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 0 1 660px;
-  min-width: 0;
-  margin-inline-start: auto; /* push to the right, next to the language button */
-  padding: 0 7px 0 12px;
-  text-align: start;
-}
-
-.search__hint {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-size: var(--text-base);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--color-control-hint);
-}
-
-.kbd {
-  padding: 2px 6px;
-  background: var(--color-bg-2);
-  border: 1px solid var(--color-kbd-line);
-  border-radius: 5px;
-  font-family: var(--font);
-  font-size: 11px;
-  color: var(--color-muted);
-}
-
 /* Language */
 .lang {
   position: relative;
   flex: none;
-  margin-inline-start: 12px;
+  margin-inline-start: auto; /* push language, theme and sign-in to the right */
 }
 
 .lang__btn {
@@ -286,7 +255,7 @@
   margin-inline-end: 12px;
 }
 
-/* ---------- Dialogs (search, drawer) ---------- */
+/* ---------- Dialogs (drawer) ---------- */
 .dialog {
   padding: 0;
   background: var(--color-card);
@@ -296,35 +265,6 @@
 
 .dialog::backdrop {
   background: var(--backdrop);
-}
-
-.search-dialog {
-  width: min(560px, calc(100vw - 32px));
-  margin-top: 12vh;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-menu);
-}
-
-.search-dialog__field {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.search-dialog__field input {
-  flex: 1;
-  min-width: 0;
-  background: none;
-  border: 0;
-  outline: 0;
-  font-size: var(--text-md);
-}
-
-.search-dialog__empty {
-  padding: 22px 14px;
-  text-align: center;
 }
 
 .drawer {
@@ -499,10 +439,6 @@
   .menu-btn {
     display: grid;
   }
-  .search {
-    flex-basis: 420px;
-  }
-
   .body {
     grid-template-columns: minmax(0, 1fr) 340px;
   }
@@ -529,26 +465,14 @@
   .brand__name {
     font-size: 17px;
   }
-  .search {
-    flex: none;
-    justify-content: center;
-    width: 34px;
-    margin-inline: auto 0;
-    padding: 0;
-  }
   .theme-btn,
   .sign-in {
     margin-inline-start: 6px;
   }
-  .search__hint,
-  .search .kbd,
   .lang__code,
   .lang__chev,
   .sign-in__label {
     display: none;
-  }
-  .lang {
-    margin-inline-start: 6px;
   }
   .lang__btn {
     padding: 0 9px;

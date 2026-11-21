@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { useI18n } from '../../i18n'
 import { getPageItems, getShownRange } from '../../lib/pagination'
 
 type PaginationProps = {
@@ -12,6 +13,7 @@ type PaginationProps = {
 
 /** Previous / numbered pages / Next, as real links. Hidden when there's only one page. */
 export function Pagination({ page, totalPages, total, pageSize, hrefFor }: PaginationProps) {
+  const { t } = useI18n()
   if (totalPages <= 1) return null
 
   const { from, to } = getShownRange(page, pageSize, total)
@@ -19,15 +21,15 @@ export function Pagination({ page, totalPages, total, pageSize, hrefFor }: Pagin
   const hasNext = page < totalPages
 
   return (
-    <nav className="pagination" aria-label="Pagination">
+    <nav className="pagination" aria-label={t('pagination.label')}>
       <div className="pagination__controls">
         {hasPrev ? (
           <Link className="btn btn--ghost pagination__step" to={hrefFor(page - 1)} rel="prev">
-            ← Previous
+            {t('pagination.previous')}
           </Link>
         ) : (
           <span className="btn btn--ghost pagination__step is-disabled" aria-disabled="true">
-            ← Previous
+            {t('pagination.previous')}
           </span>
         )}
 
@@ -43,7 +45,7 @@ export function Pagination({ page, totalPages, total, pageSize, hrefFor }: Pagin
                   className={`pagination__page ${item === page ? 'btn--pop is-current' : ''}`.trim()}
                   to={hrefFor(item)}
                   aria-current={item === page ? 'page' : undefined}
-                  aria-label={`Page ${item}`}
+                  aria-label={t('pagination.page', { n: item })}
                 >
                   {item}
                 </Link>
@@ -53,22 +55,22 @@ export function Pagination({ page, totalPages, total, pageSize, hrefFor }: Pagin
         </ol>
 
         <span className="pagination__compact">
-          Page {page} of {totalPages}
+          {t('pagination.pageOf', { page, total: totalPages })}
         </span>
 
         {hasNext ? (
           <Link className="btn btn--ghost pagination__step" to={hrefFor(page + 1)} rel="next">
-            Next →
+            {t('pagination.next')}
           </Link>
         ) : (
           <span className="btn btn--ghost pagination__step is-disabled" aria-disabled="true">
-            Next →
+            {t('pagination.next')}
           </span>
         )}
       </div>
 
       <p className="pagination__summary">
-        Showing {from}–{to} of {total}
+        {t('pagination.showing', { from, to, total })}
       </p>
     </nav>
   )

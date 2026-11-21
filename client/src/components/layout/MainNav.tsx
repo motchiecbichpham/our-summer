@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { useI18n } from '../../i18n'
 import { Icon } from '../ui'
 import { mainNavItems, type NavItem } from './navItems'
 
@@ -10,15 +11,16 @@ type MainNavProps = {
 
 /** Main sections. Sections with a route are links; the rest are "Coming soon". */
 export function MainNav({ items = mainNavItems, activeId, className = '' }: MainNavProps) {
+  const { t } = useI18n()
   return (
-    <nav className={`nav ${className}`.trim()} aria-label="Main">
+    <nav className={`nav ${className}`.trim()} aria-label={t('nav.main')}>
       {items.map((item) => {
         const active = item.id === activeId
         const classes = `nav__item ${active ? 'btn--pop is-active' : ''}`.trim()
         const content = (
           <>
             <Icon name={item.icon} size={17} />
-            <span>{item.label}</span>
+            <span>{t(item.labelKey)}</span>
           </>
         )
         return item.to ? (
@@ -26,7 +28,7 @@ export function MainNav({ items = mainNavItems, activeId, className = '' }: Main
             {content}
           </Link>
         ) : (
-          <button key={item.id} type="button" className={classes} title="Coming soon">
+          <button key={item.id} type="button" className={classes} title={t('nav.comingSoon')}>
             {content}
           </button>
         )

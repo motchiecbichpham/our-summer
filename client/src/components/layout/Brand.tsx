@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
+import { useI18n } from '../../i18n'
 
 /** Placeholder logo (a house with a signal) and the product name. */
 export function Brand() {
+  const { t } = useI18n()
   return (
-    <Link className="brand" to="/" aria-label="Our Summer, home">
+    <Link className="brand" to="/" aria-label={t('brand.home')}>
       <svg
         className="brand__logo"
         width="30"

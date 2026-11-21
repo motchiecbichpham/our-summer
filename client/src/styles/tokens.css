@@ -74,13 +74,12 @@
   --logo-shadow: #1d1b18e6;
   --backdrop: #3a2c1c3d;
 
-  /* Quiet header controls (search, language, theme) */
+  /* Quiet controls (language, theme, search field) */
   --color-control-bg: #faf5eeb3;
   --color-control-bg-hover: #fffcf7f2;
   --color-control-line: #b6ac9f;
   --color-control-line-hover: #8f8478;
   --color-control-hint: #8f887e;
-  --color-kbd-line: #c5bcb0;
 
   /* Shape */
   --radius-sm: 8px;
@@ -164,7 +163,6 @@
   --color-control-line: #5f564a;
   --color-control-line-hover: #8c7c6b;
   --color-control-hint: #887b69;
-  --color-kbd-line: #4d463c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -222,6 +220,5 @@
     --color-control-line: #5f564a;
     --color-control-line-hover: #8c7c6b;
     --color-control-hint: #887b69;
-    --color-kbd-line: #4d463c;
   }
 }

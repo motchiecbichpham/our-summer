@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useI18n } from '../../i18n'
 import { Icon } from '../ui'
 
 type Theme = 'light' | 'dark'
@@ -13,6 +14,7 @@ function initialTheme(): Theme {
 
 /** Icon-only light/dark switch. Follows the OS until the student picks a theme. */
 export function ThemeToggle() {
+  const { t } = useI18n()
   const [theme, setTheme] = useState<Theme>(initialTheme)
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export function ThemeToggle() {
       type="button"
       className="control theme-btn"
       onClick={toggle}
-      aria-label={`Switch to ${next} theme`}
+      aria-label={t(next === 'dark' ? 'theme.toDark' : 'theme.toLight')}
     >
       <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={17} />
     </button>

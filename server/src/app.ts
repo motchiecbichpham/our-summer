@@ -1,6 +1,7 @@
 import express, { type Request, type Response } from 'express'
 import { pool } from './db.js'
 import { caseStudiesRouter } from './routes/caseStudies.js'
+import { devicesRouter } from './routes/devices.js'
 
 /** Builds the Express app without starting it, so tests can run it on a random port. */
 export function createApp() {
@@ -18,6 +19,7 @@ export function createApp() {
   })
 
   app.use('/api/case-studies', caseStudiesRouter)
+  app.use('/api/devices', devicesRouter)
 
   return app
 }

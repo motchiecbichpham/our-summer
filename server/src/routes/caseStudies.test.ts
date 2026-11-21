@@ -1,11 +1,14 @@
 // Route behaviour without a database: validation errors and database failures.
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { listPublishedCaseStudies } from '../db/caseStudies.js'
+import { listDevicesInPublishedCases } from '../db/devices.js'
 import { startTestServer } from '../test/http.js'
 
 vi.mock('../db/caseStudies.js', () => ({ listPublishedCaseStudies: vi.fn() }))
+vi.mock('../db/devices.js', () => ({ listDevicesInPublishedCases: vi.fn() }))
 
 const list = vi.mocked(listPublishedCaseStudies)
+const listDevices = vi.mocked(listDevicesInPublishedCases)
 let server: Awaited<ReturnType<typeof startTestServer>>
 
 beforeAll(async () => {
@@ -14,7 +17,18 @@ beforeAll(async () => {
 afterAll(() => server.close())
 
 describe('GET /api/case-studies (no database)', () => {
-  it.each(['page=0', 'page=-1', 'page=abc', 'page=1.5', 'pageSize=0', 'pageSize=49'])(
+  it.each([
+    'page=0',
+    'page=-1',
+    'page=abc',
+    'page=1.5',
+    'pageSize=0',
+    'pageSize=49',
+    `q=${'x'.repeat(101)}`,
+    'age=adult',
+    'difficulty=4',
+    'lang=de',
+  ])(
     'returns 400 for %s',
     async (qs) => {
       const res = await server.get(`/api/case-studies?${qs}`)
@@ -41,6 +55,48 @@ describe('GET /api/case-studies (no database)', () => {
     list.mockResolvedValueOnce({ items: [], page: 2, pageSize: 5, total: 0, totalPages: 0 })
     const res = await server.get('/api/case-studies?page=2&pageSize=5')
     expect(res.status).toBe(200)
-    expect(list).toHaveBeenCalledWith(2, 5)
+    expect(list).toHaveBeenCalledWith(
+      { q: null, ages: [], difficulties: [], devices: [], lang: 'en' },
+      2,
+      5,
+    )
+  })
+
+  it('passes the parsed filters to the db layer', async () => {
+    list.mockResolvedValueOnce({ items: [], page: 1, pageSize: 12, total: 0, totalPages: 0 })
+    await server.get('/api/case-studies?q=%20pump%20&age=secondary&difficulty=1,2&device=relay&lang=fr')
+    expect(list).toHaveBeenLastCalledWith(
+      { q: 'pump', ages: ['secondary'], difficulties: [1, 2], devices: ['relay'], lang: 'fr' },
+      1,
+      12,
+    )
+  })
+})
+
+describe('GET /api/devices (no database)', () => {
+  it('returns 400 for an unknown language', async () => {
+    const res = await server.get('/api/devices?lang=de')
+    expect(res.status).toBe(400)
+    expect(listDevices).not.toHaveBeenCalled()
+  })
+
+  it('passes the language to the db layer, English by default', async () => {
+    listDevices.mockResolvedValue([])
+    await server.get('/api/devices')
+    expect(listDevices).toHaveBeenLastCalledWith('en')
+    await server.get('/api/devices?lang=vi')
+    expect(listDevices).toHaveBeenLastCalledWith('vi')
+  })
+
+  it('returns 500 with a generic message when the database fails', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    listDevices.mockRejectedValueOnce(new Error('connect ECONNREFUSED'))
+
+    const res = await server.get('/api/devices')
+
+    expect(res.status).toBe(500)
+    expect(res.body).toEqual({ error: 'Could not load devices' })
+    expect(logged).toHaveBeenCalled()
+    logged.mockRestore()
   })
 })
