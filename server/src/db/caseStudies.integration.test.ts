@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { pool } from '../db.js'
 import { startTestServer } from '../test/http.js'
-import { type CaseStudySummary, type Paginated } from '../types/caseStudy.js'
+import { type CaseStudyDetail, type CaseStudySummary, type Paginated } from '../types/caseStudy.js'
 import { listSqlFiles, runSqlFiles } from './runSqlFiles.js'
 
 const testUrl = process.env.TEST_DATABASE_URL
@@ -313,6 +313,72 @@ describe.skipIf(!testUrl)('case studies against a test database', () => {
     it('still uses at most 3 queries for a translated search', async () => {
       const spy = vi.spyOn(pool, 'query')
       await getPage('?q=capteur&lang=fr&difficulty=1&device=gas-sensor')
+      expect(spy.mock.calls.length).toBeLessThanOrEqual(3)
+      spy.mockRestore()
+    })
+
+    it('detail: returns the whole case with story, characters and devices', async () => {
+      const res = await server.get('/api/case-studies/hanoi-study-room')
+      expect(res.status).toBe(200)
+      const body = res.body as CaseStudyDetail
+      expect(body).toMatchObject({
+        slug: 'hanoi-study-room',
+        name: 'Fresh air for exam summer',
+        mission: expect.stringMatching(/^Make the robot glow/),
+        kit: { slug: 'butter-bot' },
+        learnerCount: 0,
+      })
+      expect(body.story.setting.split('\n\n')).toHaveLength(3)
+      expect(body.story.realWorldNote).toMatch(/420 parts per million/)
+      expect(body.characters.map((c) => c.name)).toEqual(['Minh', 'Mrs. Lan', 'Bơ'])
+      expect(body.characters[0]).toEqual({
+        name: 'Minh',
+        role: expect.any(String),
+        description: expect.any(String),
+        avatarUrl: null,
+      })
+      expect(body.devices).toHaveLength(7)
+      expect(body.devices[0]).toEqual({
+        slug: 'gas-sensor',
+        name: 'Gas sensor',
+        kind: 'sensor',
+        quantity: 1,
+        shortDescription: 'Measures gases in the air to tell how fresh or stale it is.',
+        purpose: 'Tells Bơ how stale the air in the room is getting.',
+        icon: 'wind',
+        modelUrl: null,
+      })
+    })
+
+    it('detail: translates every part, falling back to English per field', async () => {
+      const fr = (await server.get('/api/case-studies/hanoi-study-room?lang=fr')).body as CaseStudyDetail
+      expect(fr.story.setting).toMatch(/^C'est le mois de juin/)
+      expect(fr.characters[1]?.name).toBe('Mme Lan')
+      expect(fr.devices[0]).toMatchObject({ name: 'Capteur de gaz', purpose: expect.stringMatching(/^Indique à Bơ/) })
+
+      await pool.query(
+        `update case_study_translation set mission = null
+          where lang = 'vi' and case_study_id = (select id from case_study where slug = 'hanoi-study-room')`,
+      )
+      const vi = (await server.get('/api/case-studies/hanoi-study-room?lang=vi')).body as CaseStudyDetail
+      expect(vi.name).toBe('Không khí trong lành cho mùa thi')
+      expect(vi.mission).toMatch(/^Make the robot glow/)
+      // Restore it for any later test.
+      await runSqlFiles(pool, await listSqlFiles('seed'))
+    })
+
+    it('detail: 404 for drafts and unknown slugs, 400 for a bad language', async () => {
+      for (const slug of ['filler-draft', 'no-such-case', '..%2Fetc']) {
+        const res = await server.get(`/api/case-studies/${slug}`)
+        expect(res.status, slug).toBe(404)
+        expect(res.body).toEqual({ error: 'Case study not found' })
+      }
+      expect((await server.get('/api/case-studies/hanoi-study-room?lang=de')).status).toBe(400)
+    })
+
+    it('detail: uses at most 3 queries', async () => {
+      const spy = vi.spyOn(pool, 'query')
+      await server.get('/api/case-studies/hanoi-study-room?lang=fr')
       expect(spy.mock.calls.length).toBeLessThanOrEqual(3)
       spy.mockRestore()
     })

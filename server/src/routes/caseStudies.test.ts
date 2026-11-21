@@ -1,14 +1,15 @@
 // Route behaviour without a database: validation errors and database failures.
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { listPublishedCaseStudies } from '../db/caseStudies.js'
+import { getPublishedCaseStudy, listPublishedCaseStudies } from '../db/caseStudies.js'
 import { listDevicesInPublishedCases } from '../db/devices.js'
 import { startTestServer } from '../test/http.js'
 
-vi.mock('../db/caseStudies.js', () => ({ listPublishedCaseStudies: vi.fn() }))
+vi.mock('../db/caseStudies.js', () => ({ listPublishedCaseStudies: vi.fn(), getPublishedCaseStudy: vi.fn() }))
 vi.mock('../db/devices.js', () => ({ listDevicesInPublishedCases: vi.fn() }))
 
 const list = vi.mocked(listPublishedCaseStudies)
 const listDevices = vi.mocked(listDevicesInPublishedCases)
+const getOne = vi.mocked(getPublishedCaseStudy)
 let server: Awaited<ReturnType<typeof startTestServer>>
 
 beforeAll(async () => {
@@ -98,5 +99,29 @@ describe('GET /api/devices (no database)', () => {
     expect(res.body).toEqual({ error: 'Could not load devices' })
     expect(logged).toHaveBeenCalled()
     logged.mockRestore()
+  })
+})
+
+describe('GET /api/case-studies/:slug (no database)', () => {
+  it('returns 404 without querying for a malformed slug', async () => {
+    const res = await server.get('/api/case-studies/Bad_Slug')
+    expect(res.status).toBe(404)
+    expect(getOne).not.toHaveBeenCalled()
+  })
+
+  it('returns 500 with a generic message when the database fails', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    getOne.mockRejectedValueOnce(new Error('connect ECONNREFUSED'))
+    const res = await server.get('/api/case-studies/hanoi-study-room')
+    expect(res.status).toBe(500)
+    expect(res.body).toEqual({ error: 'Could not load the case study' })
+    logged.mockRestore()
+  })
+
+  it('passes the slug and language to the db layer', async () => {
+    getOne.mockResolvedValueOnce(null)
+    const res = await server.get('/api/case-studies/hanoi-study-room?lang=vi')
+    expect(res.status).toBe(404)
+    expect(getOne).toHaveBeenLastCalledWith('hanoi-study-room', 'vi')
   })
 })

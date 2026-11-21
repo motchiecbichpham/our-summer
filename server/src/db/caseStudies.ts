@@ -3,8 +3,10 @@ import {
   type AgeGroup,
   type CaseDomain,
   type CaseStudyFilters,
+  type CaseStudyDetail,
   type CaseStudyDevice,
   type CaseStudySummary,
+  type ContentLang,
   type DeviceKind,
   type Paginated,
 } from '../types/caseStudy.js'
@@ -172,4 +174,125 @@ export async function listPublishedCaseStudies(
   )
 
   return { items, page, pageSize, total, totalPages }
+}
+
+type CaseStudyDetailRow = CaseStudyRow & {
+  story_setting: string
+  story_problem: string
+  story_stakes: string
+  real_world_note: string | null
+  mission: string
+}
+
+type CharacterRow = {
+  name: string
+  role: string
+  description: string | null
+  avatar_url: string | null
+}
+
+type DetailDeviceRow = {
+  slug: string
+  name: string
+  kind: DeviceKind
+  quantity: number
+  short_description: string
+  purpose: string | null
+  icon: string | null
+  model_url: string | null
+}
+
+/**
+ * One published case study with its story, characters and devices, in `lang`
+ * (English where a field isn't translated). Returns null for unknown or draft slugs.
+ * Uses at most 3 queries: the case, its characters, its devices.
+ */
+export async function getPublishedCaseStudy(
+  slug: string,
+  lang: ContentLang,
+): Promise<CaseStudyDetail | null> {
+  const caseResult = await pool.query<CaseStudyDetailRow>(
+    `select cs.id, cs.slug, ${tr('name')} as name, ${tr('short_description')} as short_description,
+            cs.cover_image_url, ${tr('cover_image_alt')} as cover_image_alt,
+            ${tr('location_name')} as location_name, cs.country_code, cs.domain, cs.age_group,
+            cs.difficulty, cs.estimated_minutes,
+            ${tr('story_setting')} as story_setting, ${tr('story_problem')} as story_problem,
+            ${tr('story_stakes')} as story_stakes, ${tr('real_world_note')} as real_world_note,
+            ${tr('mission')} as mission,
+            k.slug as kit_slug, k.name as kit_name, k.maker as kit_maker, k.url as kit_url
+       from case_study cs
+       left join case_study_translation t on t.case_study_id = cs.id and t.lang = $2
+       left join kit k on k.id = cs.kit_id
+      where cs.slug = $1 and cs.status = 'published'`,
+    [slug, lang],
+  )
+  const row = caseResult.rows[0]
+  if (!row) return null
+
+  const characterResult = await pool.query<CharacterRow>(
+    `select coalesce(ct.name, c.name) as name, coalesce(ct.role, c.role) as role,
+            coalesce(ct.description, c.description) as description, c.avatar_url
+       from case_study_character c
+       left join case_study_character_translation ct on ct.character_id = c.id and ct.lang = $2
+      where c.case_study_id = $1
+      order by c.position, c.id`,
+    [row.id, lang],
+  )
+
+  const deviceResult = await pool.query<DetailDeviceRow>(
+    `select d.slug, coalesce(dt.name, d.name) as name, d.kind, csd.quantity,
+            coalesce(dt.short_description, d.short_description) as short_description,
+            coalesce(pt.purpose, csd.purpose) as purpose, d.icon, d.model_url
+       from case_study_device csd
+       join device d on d.id = csd.device_id
+       left join device_translation dt on dt.device_id = d.id and dt.lang = $2
+       left join case_study_device_translation pt
+         on pt.case_study_id = csd.case_study_id and pt.device_id = csd.device_id and pt.lang = $2
+      where csd.case_study_id = $1
+      order by csd.position`,
+    [row.id, lang],
+  )
+
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    shortDescription: row.short_description,
+    coverImage: { url: row.cover_image_url, alt: row.cover_image_alt },
+    locationName: row.location_name,
+    countryCode: row.country_code,
+    domain: row.domain,
+    ageGroup: row.age_group,
+    difficulty: row.difficulty,
+    estimatedMinutes: row.estimated_minutes,
+    kit:
+      row.kit_slug && row.kit_name && row.kit_maker
+        ? { slug: row.kit_slug, name: row.kit_name, maker: row.kit_maker, url: row.kit_url }
+        : null,
+    story: {
+      setting: row.story_setting,
+      problem: row.story_problem,
+      stakes: row.story_stakes,
+      realWorldNote: row.real_world_note,
+    },
+    mission: row.mission,
+    characters: characterResult.rows.map((c) => ({
+      name: c.name,
+      role: c.role,
+      description: c.description,
+      avatarUrl: c.avatar_url,
+    })),
+    devices: deviceResult.rows.map((d) => ({
+      slug: d.slug,
+      name: d.name,
+      kind: d.kind,
+      quantity: d.quantity,
+      shortDescription: d.short_description,
+      purpose: d.purpose,
+      icon: d.icon,
+      modelUrl: d.model_url,
+    })),
+    // Counted from practice sessions once accounts and practice exist.
+    learnerCount: 0,
+  }
 }

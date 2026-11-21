@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { type CaseStudySummary } from '../../api/types'
 import { useI18n } from '../../i18n'
 import { Pill } from '../ui'
@@ -15,6 +15,7 @@ type CaseStudyCardProps = {
  */
 export function CaseStudyCard({ caseStudy }: CaseStudyCardProps) {
   const { t } = useI18n()
+  const location = useLocation()
   const [coverFailed, setCoverFailed] = useState(false)
   const devicesId = useId()
   const domain = domains[caseStudy.domain]
@@ -48,7 +49,11 @@ export function CaseStudyCard({ caseStudy }: CaseStudyCardProps) {
           {caseStudy.locationName} · {t('cases.minutes', { n: caseStudy.estimatedMinutes })}
         </p>
         <h3 className="case-card__name">
-          <Link className="case-card__link" to={`/case-studies/${caseStudy.slug}`}>
+          <Link
+            className="case-card__link"
+            to={`/case-studies/${caseStudy.slug}`}
+            state={{ listSearch: location.search }}
+          >
             {caseStudy.name}
           </Link>
         </h3>

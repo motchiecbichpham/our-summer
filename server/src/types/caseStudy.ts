@@ -63,3 +63,33 @@ export type DeviceOption = {
   name: string
   kind: DeviceKind
 }
+
+export type CaseStudyCharacter = {
+  name: string
+  role: string
+  description: string | null
+  avatarUrl: string | null
+}
+
+export type CaseStudyDetailDevice = CaseStudyDevice & {
+  shortDescription: string
+  /** Its role in this case */
+  purpose: string | null
+  icon: string | null
+  modelUrl: string | null
+}
+
+/** Everything the case study detail page shows, in one language (English where not translated). */
+export type CaseStudyDetail = Omit<CaseStudySummary, 'devices'> & {
+  story: {
+    setting: string
+    problem: string
+    stakes: string
+    realWorldNote: string | null
+  }
+  mission: string
+  characters: CaseStudyCharacter[]
+  devices: CaseStudyDetailDevice[]
+  /** Different students who started the practice. 0 until accounts and practice exist */
+  learnerCount: number
+}

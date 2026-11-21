@@ -1,4 +1,5 @@
 import {
+  type CaseStudyDetail,
   type CaseStudyFilters,
   type ContentLang,
   type CaseStudySummary,
@@ -56,4 +57,16 @@ export async function fetchDevices(lang: ContentLang, signal?: AbortSignal): Pro
   const params = new URLSearchParams({ lang })
   const body = await getJson<{ items: DeviceOption[] }>(`/api/devices?${params}`, signal)
   return body.items
+}
+
+/** Thrown when a case study doesn't exist or isn't published. */
+export class NotFoundError extends Error {}
+
+/** Loads one published case study with its story, characters and devices, in `lang`. */
+export async function fetchCaseStudy(slug: string, lang: ContentLang, signal?: AbortSignal): Promise<CaseStudyDetail> {
+  const params = new URLSearchParams({ lang })
+  const res = await fetch(`/api/case-studies/${encodeURIComponent(slug)}?${params}`, { signal })
+  if (res.status === 404) throw new NotFoundError('Case study not found')
+  if (!res.ok) throw new Error(`Request failed (${res.status})`)
+  return (await res.json()) as CaseStudyDetail
 }

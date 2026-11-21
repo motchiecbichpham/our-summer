@@ -24,6 +24,7 @@
 - Use parameterized queries via `pool.query<Row>(text, [params])`
 - React components: `PascalCase.tsx`, function components with hooks
 - Interface text: never hard-code it in components. Add the key to `en` in `client/src/i18n/messages.ts`, add the `fr` and `vi` translations (the type and `messages.test.ts` fail if one is missing), and read it with `const { t } = useI18n()`. Case content is stored in English in the main tables, with FR and VI in the `*_translation` tables (see `docs/data-model/translations.md`); queries take `lang` and fall back to English field by field
+- 3D: three.js code lives only in `client/src/three/` and loads as a lazy chunk via `await import('../three')`. Outside that folder, import its types with `import type { X }`, never `import { type X }`: under `verbatimModuleSyntax` the latter keeps the import and pulls three.js into the main bundle. 3D colours come from the `--color-3d-*` and other CSS tokens
 - Styling: plain CSS with BEM-style classes (`block__element`, `block--modifier`, `is-state`); colours and sizes only via tokens in `tokens.css`, never raw hex in components
 
 ## Rules

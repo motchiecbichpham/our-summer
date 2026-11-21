@@ -12,7 +12,7 @@ The home page body shows every published case study as a grid of cards. Each car
 
 ## Out of scope
 
-- The case study detail page (the story, characters and mission). Clicking a card goes to `/case-studies/:slug`, which shows "Coming soon" for now.
+- The case study detail page (the story, characters and mission). Clicking a card goes to `/case-studies/:slug`, built by the [detail spec](case-study-detail.md).
 - Search and filters: see [Search and filters spec](case-study-search-filters.md). Student-chosen sorting is still out of scope.
 - Admin screens. Content is added with SQL seed files.
 - Translated content (FR, VI). English only, as decided in the data model.

@@ -53,6 +53,14 @@
   --color-success-ink: #1f3b1c;
   --color-check: #a6d38b;
 
+  /* 3D kit models (KitViewer reads these) */
+  --color-3d-tread: #2b2824;
+  --color-3d-lens: #34302b;
+  --color-3d-glass: #6f8fb3;
+  --color-3d-pcb: #bcd99c;
+  --color-3d-mat: #a9d37f;
+  --color-3d-gold: #d9a441;
+
   /* Timeline */
   --color-track: #b9b0a3;
   --color-dot-line: #5f584f;
@@ -111,6 +119,12 @@
 /* Dark theme: applied by data-theme="dark", or by the OS when no theme is chosen. */
 :root[data-theme='dark'] {
   color-scheme: dark;
+  --color-3d-tread: #141210;
+  --color-3d-lens: #15130f;
+  --color-3d-glass: #6f8fb3;
+  --color-3d-pcb: #4d6236;
+  --color-3d-mat: #3d5a2a;
+  --color-3d-gold: #d9a441;
   --color-bg: #211e1a;
   --color-bg-2: #25211c;
   --color-sheet: #28241f;
@@ -168,6 +182,12 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
+    --color-3d-tread: #141210;
+    --color-3d-lens: #15130f;
+    --color-3d-glass: #6f8fb3;
+    --color-3d-pcb: #4d6236;
+    --color-3d-mat: #3d5a2a;
+    --color-3d-gold: #d9a441;
     --color-bg: #211e1a;
     --color-bg-2: #25211c;
     --color-sheet: #28241f;

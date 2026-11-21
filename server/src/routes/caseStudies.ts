@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express'
-import { listPublishedCaseStudies } from '../db/caseStudies.js'
-import { parseCaseStudyFilters } from './caseStudyFilters.js'
+import { getPublishedCaseStudy, listPublishedCaseStudies } from '../db/caseStudies.js'
+import { LANG_ERROR, parseCaseStudyFilters, parseLang } from './caseStudyFilters.js'
 import { parsePagination } from './pagination.js'
 
 export const caseStudiesRouter = Router()
@@ -22,5 +22,33 @@ caseStudiesRouter.get('/', async (req: Request, res: Response) => {
   } catch (err) {
     console.error('GET /api/case-studies failed', err)
     res.status(500).json({ error: 'Could not load case studies' })
+  }
+})
+
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
+caseStudiesRouter.get('/:slug', async (req: Request, res: Response) => {
+  const lang = parseLang(req.query.lang)
+  if (lang === null) {
+    res.status(400).json({ error: LANG_ERROR })
+    return
+  }
+  const slug = String(req.params.slug)
+  // A malformed slug can't exist, so it is "not found" like any unknown one.
+  if (!SLUG.test(slug)) {
+    res.status(404).json({ error: 'Case study not found' })
+    return
+  }
+
+  try {
+    const caseStudy = await getPublishedCaseStudy(slug, lang)
+    if (!caseStudy) {
+      res.status(404).json({ error: 'Case study not found' })
+      return
+    }
+    res.json(caseStudy)
+  } catch (err) {
+    console.error(`GET /api/case-studies/${slug} failed`, err)
+    res.status(500).json({ error: 'Could not load the case study' })
   }
 })
