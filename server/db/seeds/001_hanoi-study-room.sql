@@ -30,7 +30,7 @@ select
   'Outdoor air has about 420 parts per million (ppm) of carbon dioxide. In a closed bedroom with one person, it can climb past 1,000 ppm within a few hours. Many building guidelines aim to stay below about 1,000 ppm, and studies have linked higher levels with sleepiness and weaker concentration.',
   'Make the robot glow and speak when the air gets stale, and turn the air conditioner off by infrared when nobody has been at the desk for 10 minutes.',
   '/images/cases/hanoi-study-room.jpg',
-  'A small robot on a desk full of books, next to a closed window at night',
+  'Front view of Bơ, Minh''s desk robot, built from the Butter Bot kit',
   'Hanoi, Vietnam',
   'VN',
   'smart_home',
@@ -41,7 +41,26 @@ select
   10,
   kit.id
 from kit where kit.slug = 'butter-bot'
-on conflict (slug) do nothing;
+-- Re-running the seed updates the content, so edits here reach existing databases.
+on conflict (slug) do update set
+  name = excluded.name,
+  short_description = excluded.short_description,
+  story_setting = excluded.story_setting,
+  story_problem = excluded.story_problem,
+  story_stakes = excluded.story_stakes,
+  real_world_note = excluded.real_world_note,
+  mission = excluded.mission,
+  cover_image_url = excluded.cover_image_url,
+  cover_image_alt = excluded.cover_image_alt,
+  location_name = excluded.location_name,
+  country_code = excluded.country_code,
+  domain = excluded.domain,
+  age_group = excluded.age_group,
+  difficulty = excluded.difficulty,
+  estimated_minutes = excluded.estimated_minutes,
+  status = excluded.status,
+  sort_order = excluded.sort_order,
+  kit_id = excluded.kit_id;
 
 -- Characters: only added if the case doesn't have a character with that name yet.
 insert into case_study_character (case_study_id, name, role, description, position)
@@ -86,7 +105,7 @@ select cs.id, 'fr',
   'L''air extérieur contient environ 420 parties par million (ppm) de dioxyde de carbone. Dans une chambre fermée occupée par une personne, ce taux peut dépasser 1 000 ppm en quelques heures. De nombreuses recommandations pour les bâtiments visent à rester sous environ 1 000 ppm, et des études associent des niveaux plus élevés à la somnolence et à une moins bonne concentration.',
   'Fais briller et parler le robot quand l''air devient vicié, et éteins le climatiseur par infrarouge quand personne n''est au bureau depuis 10 minutes.',
   'Hanoï, Viêt Nam',
-  'Un petit robot sur un bureau couvert de livres, près d''une fenêtre fermée, la nuit'
+  'Vue de face de Bơ, le robot de bureau de Minh, construit avec le kit Butter Bot'
 from case_study cs where cs.slug = 'hanoi-study-room'
 on conflict (case_study_id, lang) do update set
   name = excluded.name,
@@ -156,7 +175,7 @@ select cs.id, 'vi',
   'Không khí ngoài trời chứa khoảng 420 phần triệu (ppm) khí cacbonic. Trong một phòng ngủ đóng kín có một người, mức này có thể vượt 1.000 ppm chỉ sau vài giờ. Nhiều hướng dẫn về tòa nhà đặt mục tiêu giữ dưới khoảng 1.000 ppm, và các nghiên cứu đã liên hệ mức cao hơn với tình trạng buồn ngủ và kém tập trung.',
   'Làm cho robot phát sáng và lên tiếng khi không khí trở nên ngột ngạt, và tắt điều hòa bằng hồng ngoại khi không có ai ở bàn học trong 10 phút.',
   'Hà Nội, Việt Nam',
-  'Một chú robot nhỏ trên bàn học đầy sách, cạnh cửa sổ đóng kín vào ban đêm'
+  'Mặt trước của Bơ, chú robot để bàn của Minh, lắp từ bộ kit Butter Bot'
 from case_study cs where cs.slug = 'hanoi-study-room'
 on conflict (case_study_id, lang) do update set
   name = excluded.name,

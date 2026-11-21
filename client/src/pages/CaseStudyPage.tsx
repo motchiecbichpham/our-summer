@@ -170,7 +170,11 @@ export function CaseStudyPage() {
 
                   <StorySection title={t('detail.devices')}>
                     <p className="case-section__intro">{t('detail.devicesIntro')}</p>
-                    <DeviceExplorer devices={caseStudy.devices} kitSlug={caseStudy.kit?.slug ?? null} />
+                    <DeviceExplorer
+                      devices={caseStudy.devices}
+                      kitSlug={caseStudy.kit?.slug ?? null}
+                      kitName={caseStudy.kit ? `${caseStudy.kit.maker} ${caseStudy.kit.name}` : null}
+                    />
                   </StorySection>
 
                   <StorySection title={t('detail.mission')}>

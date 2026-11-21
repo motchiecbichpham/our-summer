@@ -33,7 +33,7 @@ Kit: **CircuitMess Butter Bot** (<https://circuitmess.com/fr-en/bundles/butter-b
 | `age_group` / `difficulty` | `secondary` / 1 | |
 | `estimated_minutes` | 45 | |
 | `cover_image_url` | `/images/cases/hanoi-study-room.jpg` | |
-| `cover_image_alt` | A small robot on a desk full of books, next to a closed window at night | |
+| `cover_image_alt` | Front view of Bơ, Minh's desk robot, built from the Butter Bot kit | |
 
 ### `story_setting` (535 / 1000)
 
@@ -102,7 +102,7 @@ The rules students will build, in later lessons:
 ## Where it lives
 
 - **Seed:** `server/db/seeds/001_hanoi-study-room.sql` adds the kit, the 7 devices, the case, its 3 characters and its device links.
-- **Cover image:** the letter fallback until you provide `client/public/images/cases/hanoi-study-room.jpg`.
+- **Cover image:** `client/public/images/cases/hanoi-study-room.jpg`, a front view of the robot rendered from our own 3D model (`client/tools/kit-cover.html`, see `client/tools/README.md`). No product photos are used.
 
 ## Decisions (2026-11-21)
 
@@ -126,7 +126,7 @@ French speaks to the student as *tu*, like the interface. Vietnamese uses *bạn
 | `short_description` | Minh révise l'examen d'entrée en seconde dans une petite chambre fermée à Hanoï. Le soir, il a sommeil et mal à la tête. Construis un robot de bureau qui surveille l'air pour lui. |
 | `mission` | Fais briller et parler le robot quand l'air devient vicié, et éteins le climatiseur par infrarouge quand personne n'est au bureau depuis 10 minutes. |
 | `location_name` | Hanoï, Viêt Nam |
-| `cover_image_alt` | Un petit robot sur un bureau couvert de livres, près d'une fenêtre fermée, la nuit |
+| `cover_image_alt` | Vue de face de Bơ, le robot de bureau de Minh, construit avec le kit Butter Bot |
 
 **`story_setting`**
 
@@ -180,7 +180,7 @@ French speaks to the student as *tu*, like the interface. Vietnamese uses *bạn
 | `short_description` | Minh ôn thi vào lớp 10 trong căn phòng nhỏ đóng kín ở Hà Nội. Đến tối, cậu buồn ngủ và đau đầu. Hãy chế tạo một chú robot để bàn giúp cậu theo dõi không khí. |
 | `mission` | Làm cho robot phát sáng và lên tiếng khi không khí trở nên ngột ngạt, và tắt điều hòa bằng hồng ngoại khi không có ai ở bàn học trong 10 phút. |
 | `location_name` | Hà Nội, Việt Nam |
-| `cover_image_alt` | Một chú robot nhỏ trên bàn học đầy sách, cạnh cửa sổ đóng kín vào ban đêm |
+| `cover_image_alt` | Mặt trước của Bơ, chú robot để bàn của Minh, lắp từ bộ kit Butter Bot |
 
 **`story_setting`**
 

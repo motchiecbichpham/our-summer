@@ -167,48 +167,49 @@ The aim is to make starting feel exciting and low-risk, using only true numbers.
 
 ## 3D devices ("Meet the devices")
 
-The 3D viewer from the reference artifact is ported as a React component, **without** its module tray and plug-in animation. Those come back in the practice.
+Updated 2026-11-21 to follow the "Our Summer device library" artifact (<https://claude.ai/artifact/RkpkJHjRHeitopwuctJ4sZ>): one design sheet per device instead of one scene of the whole kit. The artifact's Smart Farm kit and its kit filter are not used here: this page only shows the case's own devices.
 
 ### What the student sees
 
-- **A 3D stage** (16:10, the `stage` background with a dot grid), as in the artifact:
-  - **"Show" buttons:** Whole kit, Robot, Controller, Module panel.
-  - **"Jump to side" buttons:** Front, Right, Back, Left, Top, Bottom.
-  - **Stage buttons:** Pause/Spin and Reset.
-  - **A HUD chip** with the current view angle ("Front-left").
-- **Movement:**
-  - The scene spins slowly on its own.
-  - Drag to rotate.
-  - Zoom by pinching or with Ctrl/⌘ + scroll. Plain scrolling still scrolls the page (a change from the artifact, where any scroll zoomed).
-- **The device list** under the stage, from the database. Each card shows:
-  - the kind swatch (same colours as the card pills)
-  - the name, with "×N" if more than one
-  - the kind label
-  - the device's short description
-  - its purpose in this case
-- **The list is information only.** Cards are not selectable yet, and the 3D view doesn't react to them.
+- **Device sheet:** the selected device in live 3D (4:3, dot grid) on the left, and its spec card on the right. They stack when the section is under 640px wide (a container query, so it adapts to the main column, not the window).
+  - **On the view:**
+    - a label with the kit name and the camera angle ("Front-left")
+    - **Pause/Spin** and **Reset**
+    - six side buttons along the bottom: Front, Right, Back, Left, Top, Bottom
+  - **On the spec card:**
+    - "Kit: CircuitMess Butter Bot", the device name and its kind tag
+    - **What it does** (`shortDescription`) and **How many** (`quantity`)
+    - a green **Its job in this case** box with the device's `purpose`
+- **All six sides:** still images of the selected device from every side. 6 across, or 3 across under 640px.
+- **Device grid:** one tile per device in the case, each with a 3D thumbnail, name and kind tag. The selected tile has a green inset border and `aria-pressed`. Choosing a tile scrolls the view back into sight, below the sticky header.
+- **Movement:** the device spins slowly. Drag rotates, Ctrl/⌘ + scroll or pinch zooms, and plain scrolling scrolls the page.
+
+### Which model each device uses
+
+Each kit maps catalogue devices to models in `client/src/three/kits/<kit>.ts` (`devices`). For Butter Bot:
+
+| Device | Model |
+| ------ | ----- |
+| `gas-sensor`, `temp-humidity-sensor`, `motion-sensor`, `led-module`, `ir-module` | The matching snap-out module board |
+| `robot-controller` | The robot, front first (the controller is inside it) |
+| `speaker` | The robot, back first (where the speaker grille is) |
+
+A device without a model shows its kind swatch on the tile and "No 3D model for this device yet" in the view. `client/src/three/kitSlugs.ts` lists the modelled devices outside the 3D chunk, and a test keeps it in step with the kit file.
+
+### Not shown yet
+
+The artifact's spec card also has **Connects with**, **Pin / port**, **Front**, **Back**, **Colours** and **Students learn**. They describe the kit's physical part rather than the generic catalogue device, and there is no database field for them yet. Adding them needs a data-model change: for example a `kit_device` table (kit, device, connection, pin, front, back, what students learn), with FR and VI translations. That will be proposed separately.
 
 ### How it is built
 
-- **Library:** `three` (approved), with `OrbitControls` from `three/examples/jsm`. It is loaded only on this page, as a separate chunk, when the stage scrolls into view. The list page stays light.
-- **Models:**
-  - The robot, controller, module panel and work mat are ported from the artifact into `client/src/three/kits/butterBot.ts`.
-  - The viewer is generic: `client/src/three/KitViewer.ts` takes a kit's models and views.
-  - The page picks the kit by the case's `kit.slug`. A case with no kit, or a kit without models yet, shows the device list only.
-- **Labels on the models:** neutral wording only. The show quotes on the controller ("SHUT UP!", "THERE YOU ARE.", "OVERRIDE") become plain labels ("MUTE", "HELLO", "MODE"). The product name may appear, as it does on the card's kit line.
-- **Colours:** read from the CSS tokens, like the artifact. Models follow light and dark themes and rebuild when the theme changes.
-  - Tokens the artifact added (`--tread`, `--lens`, `--glass`, `--pcb`, `--mat`, `--gold`) go into `tokens.css` with dark values.
-  - No raw hex values in the 3D code.
-- **Performance:**
-  - The render loop pauses when the stage is off screen or the tab is hidden.
-  - Device pixel ratio is capped at 2.
-  - Geometry, materials and textures are disposed of on unmount.
-- **Motion:** with `prefers-reduced-motion`, there is no auto-spin and camera moves are instant.
-- **Fallback:** without WebGL, or if the 3D chunk fails to load, the stage is replaced by a note: "3D view isn't available on this device". The device list is still shown.
-- **Accessibility:**
-  - The canvas is `aria-hidden`; the device list is the accessible version.
-  - The view buttons are real buttons with `aria-pressed` and focus rings.
-  - The HUD is an `aria-live="polite"` region.
+- **Viewer (`KitViewer.ts`):**
+  - shows one device at a time and frames it automatically from its size
+  - a second renderer makes the still images (thumbnails at 320×240, sides at 260×260), one per frame so the page stays responsive
+- **Loading:** the three.js chunk loads when the section comes within 200px of the screen. The main bundle doesn't change.
+- **Theme:** colours come from the CSS tokens. On a theme change, the view, thumbnails and sides are redrawn.
+- **Motion:** with reduced motion, there is no spin and the camera moves instantly.
+- **Fallback:** without WebGL, the device spec and the grid still work, and the grid shows kind swatches instead of thumbnails.
+- **No show quotes** appear on the models. The controller labels stay neutral.
 
 ## API
 
@@ -298,8 +299,8 @@ Returns everything the page needs, in `lang` with English as the fallback, field
 8. With `learnerCount: 0`, the side bar says "Be one of the first to take on this mission." Unit tests cover 0, 9, 10, 99, 100, 250 and 1,234 (shown as "1,000+" in English).
 9. Clicking "Start the mission" while signed out opens the sign-in dialog. **Sign in** goes to `/sign-in?next=%2Fcase-studies%2Fhanoi-study-room%2Fpractice`. **Not now** and Esc close the dialog and return focus to the button.
 10. Opening `/case-studies/hanoi-study-room/practice` directly while signed out redirects to `/sign-in?next=…`. A `next` like `//evil.com` or `https://…` is ignored and goes to `/`.
-11. The 3D stage loads only when scrolled into view (checked in the network panel). It shows the Butter Bot kit as in the artifact, with the Show and Jump-to-side buttons, Pause/Spin and Reset. The plug-in tray is not shown. Drag rotates, Ctrl/⌘ + scroll zooms, and plain scroll scrolls the page.
-12. No show quotes appear on the models. The device list shows all 7 devices with kind, short description and purpose.
+11. The 3D section loads only when scrolled into view (checked in the network panel). It shows the device sheet: live view, spec card, all six sides and a grid of the 7 devices with thumbnails. Drag rotates, Ctrl/⌘ + scroll zooms, and plain scroll scrolls the page.
+12. Choosing a tile updates the view, spec, six sides and the pressed tile. "Speaker" opens on the robot's back. No show quotes appear on the models.
 13. With reduced motion there is no spin and no camera glide. With WebGL disabled, the device list still shows, with the fallback note.
 14. `/sign-in` matches the design in both tabs. Invalid input shows errors under the fields and focuses the first one. A valid submit shows the "coming soon" callout, not a fake success. `?mode=sign-up` opens the Create account tab, and `next` is kept when switching tabs.
 15. Light and dark themes both look right, including the 3D colours after switching theme.

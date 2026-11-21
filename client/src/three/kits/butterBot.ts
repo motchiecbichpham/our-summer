@@ -326,8 +326,25 @@ function buildWholeKit(b: ModelBuilder) {
   return root
 }
 
+const moduleOf = (id: (typeof MODULES)[number]['id']) => (b: ModelBuilder) => {
+  const m = MODULES.find((x) => x.id === id)
+  if (!m) throw new Error(`Unknown module ${id}`)
+  return buildModule(b, m)
+}
+
 export const butterBot: KitDefinition = {
   slug: 'butter-bot',
+  // Catalogue devices (device.slug) used by cases with this kit.
+  // The robot controller and the speaker are inside the robot: the speaker opens on the back.
+  devices: {
+    'gas-sensor': { build: moduleOf('gas') },
+    'temp-humidity-sensor': { build: moduleOf('temp') },
+    'motion-sensor': { build: moduleOf('pir') },
+    'led-module': { build: moduleOf('led') },
+    'ir-module': { build: moduleOf('ir') },
+    'robot-controller': { build: (b) => buildRobot(b, false) },
+    speaker: { build: (b) => buildRobot(b, false), yaw: Math.PI + 0.6, pitch: 0.2 },
+  },
   views: [
     { id: 'kit', target: [-60, 90, 0], dist: 2350, yaw: 0.3, pitch: 0.42 },
     { id: 'robot', target: [0, -68, 0], dist: 1500, yaw: 0.55, pitch: 0.22 },
