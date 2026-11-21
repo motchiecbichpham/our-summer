@@ -16,6 +16,12 @@ export function safeNext(next: string | null | undefined, fallback = '/'): strin
 /** The practice page of a case. */
 export const practicePath = (slug: string) => `/case-studies/${slug}/practice`
 
+/** The practice page on its "Start again?" screen, for **Practice again**. */
+export const practiceAgainPath = (slug: string) => `${practicePath(slug)}?again=1`
+
+/** The guide page of a case's mission. */
+export const guidePath = (slug: string) => `/case-studies/${slug}/guide`
+
 /** `/sign-in?next=…` for a path inside the app. */
 export const signInPath = (next: string) => `/sign-in?${new URLSearchParams({ next })}`
 

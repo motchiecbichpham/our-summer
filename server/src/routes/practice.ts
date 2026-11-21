@@ -1,9 +1,11 @@
 import { Router, type NextFunction, type Request, type Response } from 'express'
 import { getUser, requireUser } from '../auth/sessionMiddleware.js'
 import { finishCase, listProgress, startCase } from '../db/progress.js'
+import { addTime, getSession, restartAttempt, saveBoard } from '../db/simulation.js'
 import { type PublicUser } from '../types/user.js'
 import { SLUG } from './caseStudies.js'
 import { LANG_ERROR, parseLang } from './caseStudyFilters.js'
+import { parseBoard, parseTick } from './simulationInput.js'
 
 export const practiceRouter = Router()
 
@@ -61,3 +63,104 @@ for (const [action, run] of [
     }
   })
 }
+
+// ---------- The simulation (docs/specs/practice-simulation.md) ----------
+
+const NOT_FOUND = { error: 'Case study not found' }
+const NOT_STARTED = { error: 'Mission not started' }
+
+/** Answers 404 or 409 for the shared failure kinds; returns true when it did. */
+function sendFailure(res: Response, result: { kind: string }): boolean {
+  if (result.kind === 'not-found') {
+    res.status(404).json(NOT_FOUND)
+    return true
+  }
+  if (result.kind === 'not-started') {
+    res.status(409).json(NOT_STARTED)
+    return true
+  }
+  return false
+}
+
+/** The slug, or null after answering 404 for a malformed one. */
+function readSlug(req: Request, res: Response): string | null {
+  const slug = String(req.params.slug)
+  if (SLUG.test(slug)) return slug
+  res.status(404).json(NOT_FOUND)
+  return null
+}
+
+practiceRouter.get('/:slug/session', async (req: Request, res: Response) => {
+  const lang = parseLang(req.query.lang)
+  if (lang === null) {
+    res.status(400).json({ error: LANG_ERROR })
+    return
+  }
+  const slug = readSlug(req, res)
+  if (!slug) return
+  try {
+    const result = await getSession(student(res).id, slug, lang)
+    if (sendFailure(res, result) || result.kind !== 'ok') return
+    res.json(result.session)
+  } catch (err) {
+    console.error(`GET /api/practice/${slug}/session failed`, err)
+    res.status(500).json({ error: 'Could not load the mission' })
+  }
+})
+
+practiceRouter.post('/:slug/session/tick', async (req: Request, res: Response) => {
+  const slug = readSlug(req, res)
+  if (!slug) return
+  const parsed = parseTick(req.body)
+  if (!parsed.ok) {
+    res.status(400).json({ error: parsed.error })
+    return
+  }
+  try {
+    const result = await addTime(student(res).id, slug, parsed.value)
+    if (sendFailure(res, result) || result.kind !== 'ok') return
+    res.json({ activeSeconds: result.progress.activeSeconds, boardVersion: result.progress.boardVersion })
+  } catch (err) {
+    console.error(`POST /api/practice/${slug}/session/tick failed`, err)
+    res.status(500).json({ error: 'Could not save the time' })
+  }
+})
+
+practiceRouter.post('/:slug/session/board', async (req: Request, res: Response) => {
+  const slug = readSlug(req, res)
+  if (!slug) return
+  const parsed = parseBoard(req.body)
+  if (!parsed.ok) {
+    res.status(400).json({ error: parsed.error })
+    return
+  }
+  try {
+    const result = await saveBoard(student(res).id, slug, parsed.value)
+    if (sendFailure(res, result)) return
+    if (result.kind === 'invalid') {
+      res.status(400).json({ error: result.error })
+      return
+    }
+    if (result.kind === 'conflict') {
+      res.status(409).json({ error: 'The board changed in another tab', progress: result.progress })
+      return
+    }
+    if (result.kind === 'ok') res.json({ progress: result.progress, done: result.done })
+  } catch (err) {
+    console.error(`POST /api/practice/${slug}/session/board failed`, err)
+    res.status(500).json({ error: 'Could not save the board' })
+  }
+})
+
+practiceRouter.post('/:slug/session/restart', async (req: Request, res: Response) => {
+  const slug = readSlug(req, res)
+  if (!slug) return
+  try {
+    const result = await restartAttempt(student(res).id, slug)
+    if (sendFailure(res, result) || result.kind !== 'ok') return
+    res.json({ progress: result.progress })
+  } catch (err) {
+    console.error(`POST /api/practice/${slug}/session/restart failed`, err)
+    res.status(500).json({ error: 'Could not start again' })
+  }
+})

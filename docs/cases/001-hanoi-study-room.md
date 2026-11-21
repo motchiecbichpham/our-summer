@@ -99,9 +99,32 @@ The rules students will build, in later lessons:
 1. **Air:** good → green. Getting stale → orange. Stale → red and Bơ speaks.
 2. **Away:** no motion for 10 minutes → IR "off" to the air conditioner.
 
+## Simulation (draft, to check against the photo)
+
+The start board and the finished build for the mission (see [the simulation spec](../specs/practice-simulation.md)).
+Seeded by `server/db/seeds/007_hanoi-study-room-simulation.sql`. Anchors live in `client/src/three/kits/butterBot.ts`.
+
+**These goal facts are provisional.** They follow our 3D model of the kit, not the real build guide. Check them against the photo of the finished Butter Bot (or the kit's build guide) and fix the seed and the anchors if they differ.
+
+**Start (out of the box):** the five modules are snapped into the module panel (`attach` → module panel · `slot-led`, `slot-temp`, `slot-gas`, `slot-pir`, `slot-ir`). The speaker is in the tray.
+
+**Goal (9 facts):**
+
+| # | `action` | Subject | Target |
+| - | -------- | ------- | ------ |
+| 1 | `insert` | gas sensor | robot controller · `slot-1` (the module port under the head) |
+| 2 | `attach` | temperature & humidity sensor | robot controller · `spot-left` |
+| 3 | `attach` | motion sensor | robot controller · `spot-right` |
+| 4 | `attach` | LED module | robot controller · `spot-top` |
+| 5 | `connect` | infrared transmitter | robot controller · `connector-front` |
+| 6 | `mount` | speaker | robot controller · `mount-back` |
+| 7 | `tighten` | speaker · `screw-1` | |
+| 8 | `plug_in` | speaker · `plug` | robot controller · `port-1` |
+| 9 | `push` | robot controller · `power` | |
+
 ## Where it lives
 
-- **Seed:** `server/db/seeds/001_hanoi-study-room.sql` adds the kit, the 7 devices, the case, its 3 characters and its device links.
+- **Seed:** `server/db/seeds/001_hanoi-study-room.sql` adds the kit, the 7 devices, the case, its 3 characters and its device links. `007_hanoi-study-room-simulation.sql` adds the simulation facts above.
 - **Cover image:** `client/public/images/cases/hanoi-study-room.jpg`, a front view of the robot rendered from our own 3D model (`client/tools/kit-cover.html`, see `client/tools/README.md`). No product photos are used.
 
 ## Decisions (2026-11-21)

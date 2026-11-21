@@ -60,6 +60,8 @@
   --color-3d-pcb: #bcd99c;
   --color-3d-mat: #a9d37f;
   --color-3d-gold: #d9a441;
+  --color-3d-error: #d23b2a; /* wrong parts on the simulation board */
+  --color-3d-glow: #f2b53c; /* possible drop spots while picking */
 
   /* Timeline */
   --color-track: #b9b0a3;
@@ -125,6 +127,8 @@
   --color-3d-pcb: #4d6236;
   --color-3d-mat: #3d5a2a;
   --color-3d-gold: #d9a441;
+  --color-3d-error: #ff6a55;
+  --color-3d-glow: #ffd166;
   --color-bg: #211e1a;
   --color-bg-2: #25211c;
   --color-sheet: #28241f;
@@ -188,6 +192,8 @@
     --color-3d-pcb: #4d6236;
     --color-3d-mat: #3d5a2a;
     --color-3d-gold: #d9a441;
+    --color-3d-error: #ff6a55;
+    --color-3d-glow: #ffd166;
     --color-bg: #211e1a;
     --color-bg-2: #25211c;
     --color-sheet: #28241f;

@@ -3,6 +3,7 @@ import { HomeRedirect } from './auth/RequireSession'
 import { PageShell } from './components/layout'
 import { CaseStudyPage } from './pages/CaseStudyPage'
 import { DesignPreview } from './pages/DesignPreview'
+import { GuidePage } from './pages/GuidePage'
 import { HomePage } from './pages/HomePage'
 import { PracticeListPage } from './pages/PracticeListPage'
 import { PracticePage } from './pages/PracticePage'
@@ -21,6 +22,7 @@ export default function App() {
       <Route path="/practice" element={<PracticeListPage />} />
       <Route path="/case-studies/:slug" element={<CaseStudyPage />} />
       <Route path="/case-studies/:slug/practice" element={<PracticePage />} />
+      <Route path="/case-studies/:slug/guide" element={<GuidePage />} />
       <Route path="/sign-in" element={<SignInPage />} />
       <Route path="*" element={<Navigate to="/case-studies" replace />} />
     </Routes>

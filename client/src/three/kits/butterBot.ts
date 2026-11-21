@@ -3,7 +3,7 @@
 // Labels are neutral: no quotes from the show the kit is themed on.
 import * as THREE from 'three'
 import { type ModelBuilder, type PaletteKey } from '../parts'
-import { type KitDefinition } from '../types'
+import { type KitAnchor, type KitDefinition } from '../types'
 
 const MODULES: { name: string; tone: PaletteKey; id: 'led' | 'temp' | 'gas' | 'pir' | 'ir' | 'perf' }[] = [
   { id: 'led', name: 'LED', tone: 'green' },
@@ -326,6 +326,71 @@ function buildWholeKit(b: ModelBuilder) {
   return root
 }
 
+// ---------- The simulation (docs/specs/practice-simulation.md) ----------
+// Anchors are provisional, like the Hanoi goal facts: check them against the photo of the finished build.
+
+const MODULE_ANCHORS: KitAnchor[] = [
+  { id: 'port', kind: 'port', position: [34, -17, 3], normal: [0, 0, 1] },
+  { id: 'pin-a', kind: 'pin', position: [-40, -17, 3], normal: [0, 0, 1] },
+  { id: 'pin-b', kind: 'pin', position: [-32, -17, 3], normal: [0, 0, 1] },
+  { id: 'screw', kind: 'screw', position: [40, 28, 3], normal: [0, 0, 1] },
+]
+
+const ROBOT_ANCHORS: KitAnchor[] = [
+  // The module port under the head opens downward.
+  { id: 'slot-1', kind: 'slot', position: [0, -63, 50], normal: [0, -1, 0] },
+  { id: 'spot-left', kind: 'spot', position: [-75, 64, 0], normal: [-1, 0, 0] },
+  { id: 'spot-right', kind: 'spot', position: [75, 64, 0], normal: [1, 0, 0] },
+  { id: 'spot-top', kind: 'spot', position: [0, 100, -45], normal: [0, 1, 0] },
+  { id: 'mount-back', kind: 'mount', position: [0, 25, -70], normal: [0, 0, -1] },
+  { id: 'connector-front', kind: 'connector', position: [0, -228, 50], normal: [0, 0, 1] },
+  { id: 'port-1', kind: 'port', position: [-20, -222, -51], normal: [0, 0, -1] },
+  { id: 'port-2', kind: 'port', position: [-45, -222, -51], normal: [0, 0, -1] },
+  { id: 'pin-1', kind: 'pin', position: [45, -204, 30], normal: [0, 1, 0] },
+  { id: 'pin-2', kind: 'pin', position: [60, -204, 30], normal: [0, 1, 0] },
+  { id: 'power', kind: 'button', position: [47, -235, -51], normal: [0, 0, -1] },
+]
+
+const SPEAKER_ANCHORS: KitAnchor[] = [
+  { id: 'screw-1', kind: 'screw', position: [45, 30, 7], normal: [0, 0, 1] },
+  { id: 'latch', kind: 'latch', position: [-45, 30, 7], normal: [0, 0, 1] },
+  { id: 'plug', kind: 'plug', position: [0, -39, 0], normal: [0, -1, 0] },
+]
+
+/** The speaker as a loose part: the grille plate that sits on the back of the head. */
+function buildSpeakerPiece(b: ModelBuilder) {
+  const g = new THREE.Group()
+  const plate = b.part(g, 0, 0, 0, 110, 78, 12, 'sand')
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) b.disc(plate, 'front', 14 + c * 13, 12 + r * 13, 5, 'ink-2', 2, false)
+  b.disc(plate, 'front', 96, 3, 7, 'line-strong', 1)
+  b.rect(plate, 'front', 6, 3, 14, 6, 'muted', 1.5)
+  b.part(g, 0, 42, 0, 10, 8, 8, 'ink-2')
+  return g
+}
+
+/** The module panel as scenery: the frame with its six slots (the modules are parts of their own). */
+function buildPanelFrame(b: ModelBuilder) {
+  const g = new THREE.Group()
+  for (const [x, y, w, h] of [
+    [0, -170, 560, 20],
+    [0, 170, 560, 20],
+    [-270, 0, 20, 360],
+    [270, 0, 20, 360],
+    [-85, 0, 10, 320],
+    [85, 0, 10, 320],
+  ] as const) {
+    const p = b.part(g, x, y, 0, w, h, 4, 'pcb')
+    if (y === -170) b.label(p, 'front', 150, 3, 260, 14, 'EXPANSION MODULES · SNAP OUT', 8, 'ink-2')
+  }
+  return g
+}
+
+const PANEL_SLOTS: KitAnchor[] = MODULES.map((m, i) => ({
+  id: `slot-${m.id}`,
+  kind: 'slot',
+  position: [-170 + (i % 3) * 170, 68 - Math.floor(i / 3) * 160, 0],
+}))
+
 const moduleOf = (id: (typeof MODULES)[number]['id']) => (b: ModelBuilder) => {
   const m = MODULES.find((x) => x.id === id)
   if (!m) throw new Error(`Unknown module ${id}`)
@@ -337,13 +402,33 @@ export const butterBot: KitDefinition = {
   // Catalogue devices (device.slug) used by cases with this kit.
   // The robot controller and the speaker are inside the robot: the speaker opens on the back.
   devices: {
-    'gas-sensor': { build: moduleOf('gas') },
-    'temp-humidity-sensor': { build: moduleOf('temp') },
-    'motion-sensor': { build: moduleOf('pir') },
-    'led-module': { build: moduleOf('led') },
-    'ir-module': { build: moduleOf('ir') },
-    'robot-controller': { build: (b) => buildRobot(b, false) },
-    speaker: { build: (b) => buildRobot(b, false), yaw: Math.PI + 0.6, pitch: 0.2 },
+    'gas-sensor': { build: moduleOf('gas'), anchors: MODULE_ANCHORS },
+    'temp-humidity-sensor': { build: moduleOf('temp'), anchors: MODULE_ANCHORS },
+    'motion-sensor': { build: moduleOf('pir'), anchors: MODULE_ANCHORS },
+    'led-module': { build: moduleOf('led'), anchors: MODULE_ANCHORS },
+    'ir-module': { build: moduleOf('ir'), anchors: MODULE_ANCHORS },
+    'robot-controller': { build: (b) => buildRobot(b, false), anchors: ROBOT_ANCHORS },
+    speaker: {
+      build: (b) => buildRobot(b, false),
+      yaw: Math.PI + 0.6,
+      pitch: 0.2,
+      anchors: SPEAKER_ANCHORS,
+      piece: buildSpeakerPiece,
+    },
+  },
+  board: {
+    mat: buildMat,
+    base: 'robot-controller',
+    basePosition: [-150, 262, -120],
+    scenery: {
+      'module-panel': {
+        build: buildPanelFrame,
+        anchors: PANEL_SLOTS,
+        position: [430, 3, 160],
+        rotation: [-Math.PI / 2, 0, -0.12],
+      },
+    },
+    view: { target: [100, 120, 0], dist: 2100, yaw: 0.55, pitch: 0.5 },
   },
   views: [
     { id: 'kit', target: [-60, 90, 0], dist: 2350, yaw: 0.3, pitch: 0.42 },

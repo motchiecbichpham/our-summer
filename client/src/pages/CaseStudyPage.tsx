@@ -13,7 +13,7 @@ import { StorySection, StoryText } from '../components/cases/detail/StorySection
 import { PageShell } from '../components/layout'
 import { Button, Callout, Pill } from '../components/ui'
 import { useI18n } from '../i18n'
-import { practicePath } from '../lib/safeNext'
+import { practiceAgainPath, practicePath } from '../lib/safeNext'
 
 /** Result of the latest finished request, tagged with the slug/language/attempt it was for. */
 type LoadResult =
@@ -89,7 +89,9 @@ export function CaseStudyPage() {
   const startKey = ctaLabelKey(session.status === 'signed-in' ? (caseStudy?.myStatus ?? null) : null)
 
   const start = () => {
-    if (session.status === 'signed-in') navigate(practicePath(slug))
+    if (session.status === 'signed-in') {
+      navigate(caseStudy?.myStatus === 'finished' ? practiceAgainPath(slug) : practicePath(slug))
+    }
     else if (session.status === 'signed-out') setGateOpen(true)
     else setStartPending(true)
   }

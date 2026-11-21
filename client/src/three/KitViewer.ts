@@ -26,10 +26,10 @@ export const SIDE_ANGLES: Record<Side, [yaw: number, pitch: number]> = {
 
 const DEFAULT_YAW = 0.6
 const DEFAULT_PITCH = 0.32
-const FOV = 28
+export const FOV = 28
 const AROUND: Angle[] = ['front', 'frontRight', 'right', 'backRight', 'back', 'backLeft', 'left', 'frontLeft']
 
-type Framing = { center: THREE.Vector3; dist: number }
+export type Framing = { center: THREE.Vector3; dist: number }
 
 type Tween = {
   from: { theta: number; phi: number; radius: number }
@@ -40,7 +40,7 @@ type Tween = {
 
 const easeInOut = (k: number) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2)
 
-function makeScene(palette: ReturnType<typeof readPalette>) {
+export function makeScene(palette: ReturnType<typeof readPalette>) {
   // Intensities are multiplied by π to match the artifact (three r128 lighting).
   const scene = new THREE.Scene()
   scene.add(new THREE.HemisphereLight('white', new THREE.Color(palette.muted), 0.8 * Math.PI))
@@ -54,7 +54,7 @@ function makeScene(palette: ReturnType<typeof readPalette>) {
 }
 
 /** Camera distance that fits the whole object, whatever its size. */
-function frameOf(object: THREE.Object3D): Framing {
+export function frameOf(object: THREE.Object3D): Framing {
   const box = new THREE.Box3().setFromObject(object)
   const radius = box.getSize(new THREE.Vector3()).length() / 2
   return {
@@ -63,7 +63,7 @@ function frameOf(object: THREE.Object3D): Framing {
   }
 }
 
-function aim(camera: THREE.PerspectiveCamera, framing: Framing, yaw: number, pitch: number) {
+export function aim(camera: THREE.PerspectiveCamera, framing: Framing, yaw: number, pitch: number) {
   const { center, dist } = framing
   camera.position.set(
     center.x + dist * Math.sin(yaw) * Math.cos(pitch),

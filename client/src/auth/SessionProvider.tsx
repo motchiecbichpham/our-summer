@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { runBeforeSignOut } from './beforeSignOut'
 import { fetchMe, postSignIn, postSignOut, postSignUp } from '../api/auth'
 import { SessionContext, type AuthActions, type Session } from './sessionContext'
 
@@ -32,6 +33,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         return user
       },
       signOut: async () => {
+        await runBeforeSignOut()
         try {
           await postSignOut()
         } finally {

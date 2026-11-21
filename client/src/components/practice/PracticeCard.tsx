@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { type PracticeItem } from '../../api/types'
 import { useI18n } from '../../i18n'
-import { practicePath } from '../../lib/safeNext'
+import { practiceAgainPath, practicePath } from '../../lib/safeNext'
 import { CaseStudyCard } from '../cases'
 import { Pill } from '../ui'
 import { relativeTime, shortDate } from './practiceDisplay'
@@ -31,7 +31,7 @@ export function PracticeCard({ item }: { item: PracticeItem }) {
           </p>
           <Link
             className={`btn ${finished ? 'btn--ghost' : 'btn--pop'} practice-card__action`}
-            to={practicePath(item.caseStudy.slug)}
+            to={finished ? practiceAgainPath(item.caseStudy.slug) : practicePath(item.caseStudy.slug)}
           >
             {t(finished ? 'practiceList.again' : 'practiceList.continue')}
           </Link>
