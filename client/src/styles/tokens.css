@@ -1,0 +1,227 @@
+/*
+ * Design tokens.
+ * Theme adapted from https://designed-to-scale.vercel.app (warm paper, ink outlines,
+ * pastel tiles, offset "pop" shadows). Names are ours; values will be customized later.
+ * See docs/design-system.md.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces, from back to front */
+  --color-bg: #f4ebe0; /* page "paper" */
+  --color-bg-2: #f7efe4; /* rail cards, subtle panels */
+  --color-sheet: #f9f2e8; /* main content sheet */
+  --color-card: #f8f0e6;
+  --color-stage: #faf3e9; /* simulation canvas */
+  --color-raised: #fbf7f1; /* buttons, icon boxes */
+  --color-raised-hover: #ffffff;
+
+  /* Lines */
+  --color-line: #ddd3c5;
+  --color-line-soft: #e6ddd0;
+  --color-line-strong: #c6bbac;
+
+  /* Text */
+  --color-ink: #1d1b18;
+  --color-ink-2: #34302b;
+  --color-muted: #6f6961;
+  --color-muted-2: #8b847a;
+
+  /* Accents */
+  --color-green: #cfe3b2; /* primary action */
+  --color-green-2: #b2d491;
+  --color-green-3: #7fc278;
+  --color-green-tile: #e8efd9;
+  --color-green-tile-line: #c9d6b3;
+  --color-violet: #e7ddf5;
+  --color-violet-tile: #ebe3f1;
+  --color-violet-tile-line: #d5c8e2;
+  --color-mint: #dff0de;
+  --color-sand: #f6e6c9;
+  --color-amber: #fbe5bd;
+  --color-blue: #d6e5f6;
+  --color-red: #f8d5cf;
+  --color-red-tile: #fbebe7;
+  --color-red-tile-line: #ebbcb3;
+  --color-red-icon: #f6cfc7;
+  --color-red-ink: #8f2a22;
+  --color-rust: #d0683a;
+
+  /* Status */
+  --color-success: #2f8a43;
+  --color-success-ink: #1f3b1c;
+  --color-check: #a6d38b;
+
+  /* Timeline */
+  --color-track: #b9b0a3;
+  --color-dot-line: #5f584f;
+
+  /* Shadows */
+  --color-drop: var(--color-ink);
+  --color-drop-2: var(--color-ink-2);
+  --shadow-pop: 1.5px 2.5px 0 var(--color-drop);
+  --shadow-press: 0 1.5px 0 var(--color-drop-2);
+  --shadow-card: inset 0 1px 0 #ffffffa6, 0 1px 0 #503c230f, 0 10px 22px -16px #503c2359;
+  --shadow-sheet: inset 0 1px 0 #fffc, 0 1px 0 #503c230d, 0 18px 40px -30px #503c2373;
+  --highlight: #ffffff8c; /* inset top highlight on buttons */
+  --glass: #fbf7f1eb; /* translucent HUD chips */
+  --glow: #ffffff59; /* soft light at the top of the page and sheet */
+  --highlighter: #b2d491cc; /* marker underline behind brand text */
+  --shadow-chip: 0 1px 0 #503c2314;
+  --shadow-topbar: 0 1px 0 #fff9, 0 8px 18px -16px #503c2373;
+  --shadow-menu: 3px 4px 0 var(--color-drop), 0 18px 40px -20px #503c2373;
+  --logo-shadow: #1d1b18e6;
+  --backdrop: #3a2c1c3d;
+
+  /* Quiet header controls (search, language, theme) */
+  --color-control-bg: #faf5eeb3;
+  --color-control-bg-hover: #fffcf7f2;
+  --color-control-line: #b6ac9f;
+  --color-control-line-hover: #8f8478;
+  --color-control-hint: #8f887e;
+  --color-kbd-line: #c5bcb0;
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 14px;
+  --border-ink: 1.3px solid var(--color-ink-2);
+  --border-ink-strong: 1.5px solid var(--color-ink);
+
+  /* Type */
+  --font: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-xs: 10px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 15px;
+  --text-lg: 19px;
+  --text-xl: 30px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Layout */
+  --topbar-h: 54px;
+  --side-nav-w: 220px;
+  --sidebar-w: 296px;
+  --rail-w: 376px;
+}
+
+/* Dark theme: applied by data-theme="dark", or by the OS when no theme is chosen. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #211e1a;
+  --color-bg-2: #25211c;
+  --color-sheet: #28241f;
+  --color-card: #26231e;
+  --color-stage: #292520;
+  --color-raised: #2e2923;
+  --color-raised-hover: #37312a;
+  --color-line: #342f28;
+  --color-line-soft: #29251f;
+  --color-line-strong: #4f473d;
+  --color-ink: #efe6d6;
+  --color-ink-2: #ddd3c2;
+  --color-muted: #a3998b;
+  --color-muted-2: #8d7f6c;
+  --color-green: #3f4c2b;
+  --color-green-2: #2e3b22;
+  --color-green-tile: #505c38;
+  --color-green-tile-line: #3b422e;
+  --color-violet: #493563;
+  --color-violet-tile: #4f3e5c;
+  --color-violet-tile-line: #41354e;
+  --color-mint: #3c5c3a;
+  --color-sand: #5d4d32;
+  --color-amber: #5a4b30;
+  --color-blue: #344961;
+  --color-red: #5f3a33;
+  --color-red-tile: #694239;
+  --color-red-tile-line: #51312b;
+  --color-red-icon: #5c3931;
+  --color-red-ink: #ebb2ad;
+  --color-success-ink: #bddeba;
+  --color-check: #293820;
+  --color-track: #5c5346;
+  --color-dot-line: #b2a99e;
+  --color-drop: #050403;
+  --color-drop-2: #0b0907;
+  --shadow-card: inset 0 1px 0 #fff0dc0a, 0 1px 0 #0000001c, 0 10px 22px -16px #000000a1;
+  --shadow-sheet: inset 0 1px 0 #fff0dc0c, 0 1px 0 #00000017, 0 18px 40px -30px #000000cf;
+  --highlight: #fff0dc08;
+  --glass: #2e2923eb;
+  --glow: #fff0dc05;
+  --highlighter: #689240a3;
+  --shadow-chip: 0 1px 0 #00000025;
+  --shadow-topbar: 0 1px 0 #fff0dc09, 0 8px 18px -16px #000000cf;
+  --shadow-menu: 3px 4px 0 var(--color-drop), 0 18px 40px -20px #000000cf;
+  --logo-shadow: #000000e6;
+  --backdrop: #0000006e;
+  --color-control-bg: #2c2722b3;
+  --color-control-bg-hover: #332e27f2;
+  --color-control-line: #5f564a;
+  --color-control-line-hover: #8c7c6b;
+  --color-control-hint: #887b69;
+  --color-kbd-line: #4d463c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-bg: #211e1a;
+    --color-bg-2: #25211c;
+    --color-sheet: #28241f;
+    --color-card: #26231e;
+    --color-stage: #292520;
+    --color-raised: #2e2923;
+    --color-raised-hover: #37312a;
+    --color-line: #342f28;
+    --color-line-soft: #29251f;
+    --color-line-strong: #4f473d;
+    --color-ink: #efe6d6;
+    --color-ink-2: #ddd3c2;
+    --color-muted: #a3998b;
+    --color-muted-2: #8d7f6c;
+    --color-green: #3f4c2b;
+    --color-green-2: #2e3b22;
+    --color-green-tile: #505c38;
+    --color-green-tile-line: #3b422e;
+    --color-violet: #493563;
+    --color-violet-tile: #4f3e5c;
+    --color-violet-tile-line: #41354e;
+    --color-mint: #3c5c3a;
+    --color-sand: #5d4d32;
+    --color-amber: #5a4b30;
+    --color-blue: #344961;
+    --color-red: #5f3a33;
+    --color-red-tile: #694239;
+    --color-red-tile-line: #51312b;
+    --color-red-icon: #5c3931;
+    --color-red-ink: #ebb2ad;
+    --color-success-ink: #bddeba;
+    --color-check: #293820;
+    --color-track: #5c5346;
+    --color-dot-line: #b2a99e;
+    --color-drop: #050403;
+    --color-drop-2: #0b0907;
+    --shadow-card: inset 0 1px 0 #fff0dc0a, 0 1px 0 #0000001c, 0 10px 22px -16px #000000a1;
+    --shadow-sheet: inset 0 1px 0 #fff0dc0c, 0 1px 0 #00000017, 0 18px 40px -30px #000000cf;
+    --highlight: #fff0dc08;
+    --glass: #2e2923eb;
+    --glow: #fff0dc05;
+    --highlighter: #689240a3;
+    --shadow-chip: 0 1px 0 #00000025;
+    --shadow-topbar: 0 1px 0 #fff0dc09, 0 8px 18px -16px #000000cf;
+    --shadow-menu: 3px 4px 0 var(--color-drop), 0 18px 40px -20px #000000cf;
+    --logo-shadow: #000000e6;
+    --backdrop: #0000006e;
+    --color-control-bg: #2c2722b3;
+    --color-control-bg-hover: #332e27f2;
+    --color-control-line: #5f564a;
+    --color-control-line-hover: #8c7c6b;
+    --color-control-hint: #887b69;
+    --color-kbd-line: #4d463c;
+  }
+}
