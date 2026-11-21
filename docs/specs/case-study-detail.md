@@ -111,10 +111,7 @@ The aim is to make starting feel exciting and low-risk, using only true numbers.
 
 - **Sign in** goes to `/sign-in?next=<practice URL>`.
 - **`next` safety:** it must be a path inside the app, starting with `/` and not `//`, so the link can't send students to another site.
-- **Until accounts exist:**
-  - Nobody is signed in, so the CTA always opens the dialog.
-  - `/case-studies/:slug/practice` is a "Coming soon" placeholder.
-  - The header's Sign in button also goes to `/sign-in`.
+- **Accounts** are built since 2026-11-21: see the [accounts and sign-in spec](accounts-sign-in.md). `/case-studies/:slug/practice` is still a "Coming soon" placeholder.
 
 ## Sign-in page (design only)
 
@@ -268,7 +265,7 @@ Returns everything the page needs, in `lang` with English as the fallback, field
 | `client/src/three/KitViewer.ts` | three.js viewer: renderer, camera, orbit controls, views, spin, theme colours, pause off screen, dispose |
 | `client/src/three/kits/butterBot.ts` | Butter Bot models ported from the artifact: robot, controller, module panel, work mat |
 | `client/src/components/auth/SignInGate.tsx` | The "Sign in to start" dialog (native `<dialog>`, like the nav drawer) |
-| `client/src/auth/useSession.ts` | Returns `{ signedIn: false }` for now; the real version comes with the auth spec |
+| `client/src/auth/useSession.ts` | The session (see the [accounts spec](accounts-sign-in.md)) |
 | `client/src/pages/SignInPage.tsx` | Sign-in and create-account design (see "Sign-in page") |
 | `client/src/lib/safeNext.ts` | Validates the `next` path |
 | `client/src/pages/PracticePage.tsx` | "Coming soon" placeholder (`/case-studies/:slug/practice`) |
@@ -319,7 +316,7 @@ Returns everything the page needs, in `lang` with English as the fallback, field
 
 ## Decisions (2026-11-21)
 
-1. **Sign-in:** the auth spec comes later. For now, the sign-in page is designed and validates its form, but doesn't sign anyone in.
+1. **Sign-in:** the auth spec comes later. For now, the sign-in page is designed and validates its form, but doesn't sign anyone in. *(Superseded by the [accounts and sign-in spec](accounts-sign-in.md).)*
 2. **Social proof:** real counts only. It shows "Be one of the first…" until there is data.
 3. **`three`:** approved as a dependency, loaded only on this page.
 4. **3D:** the artifact's viewer component only. Drag, drop and match interactions come with the practice.

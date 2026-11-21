@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { validateSignIn } from './signInForm'
 
-const valid = { name: 'Minh', email: 'minh@example.com', password: '12345678' }
+const valid = { nickname: 'Minh', email: 'minh@example.com', password: '12345678' }
 
 describe('validateSignIn', () => {
   it('accepts valid values', () => {
@@ -16,9 +16,19 @@ describe('validateSignIn', () => {
     })
   })
 
-  it('only checks the name when creating an account', () => {
-    expect(validateSignIn('sign-in', { ...valid, name: '' })).toEqual({})
-    expect(validateSignIn('sign-up', { ...valid, name: '  ' })).toEqual({ name: 'signin.errName' })
-    expect(validateSignIn('sign-up', { ...valid, name: 'x'.repeat(61) })).toEqual({ name: 'signin.errNameLong' })
+  it('allows passwords of 8 to 128 characters', () => {
+    expect(validateSignIn('sign-up', { ...valid, password: 'x'.repeat(128) })).toEqual({})
+    expect(validateSignIn('sign-up', { ...valid, password: 'x'.repeat(129) })).toEqual({
+      password: 'signin.errPasswordLong',
+    })
+  })
+
+  it('only checks the nickname when creating an account, up to 40 characters', () => {
+    expect(validateSignIn('sign-in', { ...valid, nickname: '' })).toEqual({})
+    expect(validateSignIn('sign-up', { ...valid, nickname: '  ' })).toEqual({ nickname: 'signin.errNickname' })
+    expect(validateSignIn('sign-up', { ...valid, nickname: 'x'.repeat(40) })).toEqual({})
+    expect(validateSignIn('sign-up', { ...valid, nickname: 'x'.repeat(41) })).toEqual({
+      nickname: 'signin.errNicknameLong',
+    })
   })
 })

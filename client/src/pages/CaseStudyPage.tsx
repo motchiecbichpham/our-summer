@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { NotFoundError, fetchCaseStudy } from '../api/caseStudies'
 import { type CaseStudyDetail } from '../api/types'
 import { useSession } from '../auth/useSession'
@@ -76,9 +76,18 @@ export function CaseStudyPage() {
     return () => observer.disconnect()
   }, [caseStudy])
 
+  // A click while the session is still loading waits for the answer instead of opening the gate by mistake.
+  const [startPending, setStartPending] = useState(false)
+  if (startPending && session.status === 'signed-out') {
+    setStartPending(false)
+    setGateOpen(true)
+  }
+  if (startPending && session.status === 'signed-in') return <Navigate to={practicePath(slug)} />
+
   const start = () => {
-    if (session.signedIn) navigate(practicePath(slug))
-    else setGateOpen(true)
+    if (session.status === 'signed-in') navigate(practicePath(slug))
+    else if (session.status === 'signed-out') setGateOpen(true)
+    else setStartPending(true)
   }
 
   return (

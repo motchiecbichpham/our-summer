@@ -11,7 +11,19 @@ export function PracticePage() {
   const location = useLocation()
   const session = useSession()
 
-  if (!session.signedIn) return <Navigate to={signInPath(location.pathname)} replace />
+  if (session.status === 'signed-out') return <Navigate to={signInPath(location.pathname)} replace />
+
+  if (session.status === 'loading') {
+    return (
+      <PageShell activeNavId="cases">
+        <main className="home-body">
+          <div className="page-container page-state page-state--message" aria-busy="true">
+            <p role="status">{t('session.loading')}</p>
+          </div>
+        </main>
+      </PageShell>
+    )
+  }
 
   return (
     <PageShell activeNavId="cases">

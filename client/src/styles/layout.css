@@ -245,6 +245,93 @@
   white-space: nowrap;
 }
 
+/* Profile menu (signed in) */
+.profile-menu {
+  position: relative;
+  flex: none;
+  margin-inline-start: 8px;
+}
+
+.profile-menu__btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 200px;
+  height: 34px;
+  padding: 0 10px 0 4px;
+}
+
+.profile-menu__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: var(--color-green);
+  border: var(--border-ink-strong);
+  border-radius: 50%;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.profile-menu__name {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-menu__btn.is-open .lang__chev {
+  transform: rotate(180deg);
+}
+
+.profile-menu__panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline-end: 0;
+  z-index: 30;
+  width: 240px;
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+  background: var(--color-card);
+  border: var(--border-ink-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-menu);
+}
+
+.profile-menu__who {
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.profile-menu__nickname {
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.profile-menu__email {
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.profile-menu__item {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px 10px;
+  border: 1.3px solid transparent;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  text-align: start;
+}
+
+.profile-menu__item:hover,
+.profile-menu__item:focus-visible {
+  background: var(--color-bg-2);
+}
+
 /* Menu button + drawer: hidden on desktop */
 .menu-btn {
   display: none;
@@ -471,8 +558,16 @@
   }
   .lang__code,
   .lang__chev,
-  .sign-in__label {
+  .sign-in__label,
+  .profile-menu__name,
+  .profile-menu__chev {
     display: none;
+  }
+  .profile-menu {
+    margin-inline-start: 6px;
+  }
+  .profile-menu__btn {
+    padding: 0 3px;
   }
   .lang__btn {
     padding: 0 9px;

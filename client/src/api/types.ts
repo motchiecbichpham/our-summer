@@ -93,3 +93,16 @@ export type CaseStudyDetail = Omit<CaseStudySummary, 'devices'> & {
   /** Different students who started the practice. 0 until accounts and practice exist */
   learnerCount: number
 }
+
+/** A signed-in student. Mirrors server/src/types/user.ts. */
+export type PublicUser = {
+  id: number
+  nickname: string
+  email: string
+  preferredLang: ContentLang
+}
+
+export type AuthErrorField = 'nickname' | 'email' | 'password'
+
+/** Body of every auth error response. */
+export type AuthErrorBody = { error: string; field?: AuthErrorField }

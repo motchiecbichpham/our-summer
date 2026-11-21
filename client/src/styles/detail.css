@@ -690,8 +690,10 @@
   font-size: var(--text-md);
 }
 
-.signin__notice {
-  margin-top: 14px;
+.signin__privacy {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-muted);
 }
 
 .signin__back {

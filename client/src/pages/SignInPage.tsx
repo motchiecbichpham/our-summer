@@ -1,34 +1,43 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
+import { useAuth, useSession } from '../auth/useSession'
 import { PageShell } from '../components/layout'
 import { Button, Callout, Icon } from '../components/ui'
-import { useI18n } from '../i18n'
+import { useI18n, type MessageKey } from '../i18n'
+import { authErrorView } from '../lib/authErrors'
 import { caseSlugFromPracticePath, safeNext } from '../lib/safeNext'
 import { validateSignIn, type SignInErrors, type SignInMode, type SignInValues } from '../lib/signInForm'
 
-const FIELDS: (keyof SignInValues)[] = ['name', 'email', 'password']
+const FIELDS: (keyof SignInValues)[] = ['nickname', 'email', 'password']
 
-/**
- * Sign in / create account. Design only: the form validates, but nobody is signed in
- * until accounts are built (auth spec to come).
- */
+/** Sign in / create account (docs/specs/accounts-sign-in.md). */
 export function SignInPage() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const session = useSession()
+  const auth = useAuth()
+  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const mode: SignInMode = params.get('mode') === 'sign-up' ? 'sign-up' : 'sign-in'
   const next = safeNext(params.get('next'), '')
   const caseSlug = caseSlugFromPracticePath(next)
 
-  const [values, setValues] = useState<SignInValues>({ name: '', email: '', password: '' })
+  const [values, setValues] = useState<SignInValues>({ nickname: '', email: '', password: '' })
   const [errors, setErrors] = useState<SignInErrors>({})
+  // Errors from the server stay on their field until that field is edited.
+  const [serverErrors, setServerErrors] = useState<SignInErrors>({})
+  const [notice, setNotice] = useState<MessageKey | null>(null)
   const [attempted, setAttempted] = useState(false)
-  const [comingSoon, setComingSoon] = useState(false)
+  const [pending, setPending] = useState(false)
+  const pendingRef = useRef(false)
   const [showPassword, setShowPassword] = useState(false)
   const refs = {
-    name: useRef<HTMLInputElement>(null),
+    nickname: useRef<HTMLInputElement>(null),
     email: useRef<HTMLInputElement>(null),
     password: useRef<HTMLInputElement>(null),
   }
+
+  // Already signed in (and not in the middle of this page's own submit): go where they were heading.
+  if (session.status === 'signed-in' && !pending) return <Navigate to={next || '/'} replace />
 
   const switchMode = (to: SignInMode) => {
     const nextParams = new URLSearchParams()
@@ -36,35 +45,63 @@ export function SignInPage() {
     if (next) nextParams.set('next', next)
     setParams(nextParams, { replace: true })
     setErrors({})
+    setServerErrors({})
     setAttempted(false)
-    setComingSoon(false)
+    setNotice(null)
   }
 
   const update = (field: keyof SignInValues, value: string) => {
     const nextValues = { ...values, [field]: value }
     setValues(nextValues)
     if (attempted) setErrors(validateSignIn(mode, nextValues))
+    if (serverErrors[field]) setServerErrors({ ...serverErrors, [field]: undefined })
   }
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
+    if (pendingRef.current) return
     const found = validateSignIn(mode, values)
     setAttempted(true)
     setErrors(found)
+    setServerErrors({})
+    setNotice(null)
     const first = FIELDS.find((f) => found[f])
     if (first) {
-      setComingSoon(false)
       refs[first].current?.focus()
       return
     }
-    // No accounts yet: say so honestly instead of pretending to sign in.
-    setComingSoon(true)
+
+    pendingRef.current = true
+    setPending(true)
+    try {
+      if (mode === 'sign-up') {
+        await auth.signUp({ nickname: values.nickname.trim(), email: values.email.trim(), password: values.password, lang })
+      } else {
+        await auth.signIn({ email: values.email.trim(), password: values.password })
+      }
+      navigate(next || '/', { replace: true })
+    } catch (err) {
+      const view = authErrorView(err)
+      if (view.kind === 'field') {
+        setServerErrors({ [view.field]: view.message })
+        refs[view.field].current?.focus()
+      } else {
+        setNotice(view.message)
+        if (view.clearPassword) {
+          setValues((v) => ({ ...v, password: '' }))
+          refs.password.current?.focus()
+        }
+      }
+    } finally {
+      pendingRef.current = false
+      setPending(false)
+    }
   }
 
   const field = (name: keyof SignInValues, label: string, type: string, autoComplete: string, hint?: string) => {
     const errorId = `signin-${name}-error`
     const hintId = hint ? `signin-${name}-hint` : undefined
-    const error = errors[name]
+    const error = errors[name] ?? serverErrors[name]
     const isPassword = name === 'password'
     return (
       <div className={`field ${error ? 'is-invalid' : ''}`.trim()}>
@@ -110,11 +147,24 @@ export function SignInPage() {
         {error && (
           <p id={errorId} className="field__error">
             {t(error)}
+            {error === 'signin.errEmailTaken' && (
+              <>
+                {' '}
+                <button type="button" className="field__link" onClick={() => switchMode('sign-in')}>
+                  {t('signin.signInInstead')}
+                </button>
+              </>
+            )}
           </p>
         )}
       </div>
     )
   }
+
+  const submitLabel =
+    mode === 'sign-in'
+      ? t(pending ? 'signin.pendingIn' : 'signin.submitIn')
+      : t(pending ? 'signin.pendingUp' : 'signin.submitUp')
 
   return (
     <PageShell activeNavId="" sideNav={false}>
@@ -132,6 +182,7 @@ export function SignInPage() {
                   aria-controls="signin-panel"
                   className={`signin__tab ${mode === m ? 'is-active' : ''}`.trim()}
                   onClick={() => switchMode(m)}
+                  disabled={pending}
                 >
                   {m === 'sign-in' ? t('signin.tabSignIn') : t('signin.tabSignUp')}
                 </button>
@@ -143,8 +194,9 @@ export function SignInPage() {
               <h1 className="signin__title">{mode === 'sign-in' ? t('signin.welcome') : t('signin.startTitle')}</h1>
               <p className="signin__lead">{mode === 'sign-in' ? t('signin.welcomeBody') : t('signin.startBody')}</p>
 
-              <form className="signin__form" noValidate onSubmit={submit}>
-                {mode === 'sign-up' && field('name', t('signin.name'), 'text', 'name')}
+              <form className="signin__form" noValidate onSubmit={submit} aria-busy={pending}>
+                {mode === 'sign-up' &&
+                  field('nickname', t('signin.nickname'), 'text', 'nickname', t('signin.nicknameHint'))}
                 {field('email', t('signin.email'), 'email', 'email')}
                 {field(
                   'password',
@@ -153,20 +205,18 @@ export function SignInPage() {
                   mode === 'sign-in' ? 'current-password' : 'new-password',
                   mode === 'sign-up' ? t('signin.passwordHint') : undefined,
                 )}
-                <Button type="submit" variant="pop" className="signin__submit">
-                  {mode === 'sign-in' ? t('signin.submitIn') : t('signin.submitUp')}
-                </Button>
-              </form>
-
-              <div aria-live="polite">
-                {comingSoon && (
-                  <div className="signin__notice">
-                    <Callout tone="tip" title={t('signin.comingSoonTitle')}>
-                      <p>{t('signin.comingSoon')}</p>
+                <div aria-live="polite">
+                  {notice && (
+                    <Callout tone="warn" title={t(mode === 'sign-in' ? 'signin.errTitleIn' : 'signin.errTitleUp')}>
+                      <p>{t(notice)}</p>
                     </Callout>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+                <Button type="submit" variant="pop" className="signin__submit" disabled={pending}>
+                  {submitLabel}
+                </Button>
+                {mode === 'sign-up' && <p className="signin__privacy">{t('signin.privacy')}</p>}
+              </form>
             </div>
           </div>
 
