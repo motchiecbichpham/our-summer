@@ -105,7 +105,7 @@ export class KitViewer {
     this.controls = new OrbitControls(this.camera, canvas)
     this.controls.enableDamping = true
     this.controls.dampingFactor = 0.08
-    this.controls.autoRotate = !options.reducedMotion
+    this.controls.autoRotate = false
     this.controls.autoRotateSpeed = 2
     this.controls.enableZoom = !!options.wheelZoom
 

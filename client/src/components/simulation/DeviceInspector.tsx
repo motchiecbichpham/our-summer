@@ -40,7 +40,6 @@ export function DeviceInspector({ kitSlug, device, onClose }: DeviceInspectorPro
         const { createKitViewer } = await import('../../three')
         if (cancelled) return
         const viewer = createKitViewer(view, kitSlug, { reducedMotion: prefersReducedMotion(), wheelZoom: true, onAngle: setAngle })
-        viewer.setSpin(false)
         viewerRef.current = viewer
         setSpinning(false)
         setReady(true)

@@ -1,42 +1,68 @@
-export type HubFace = 'front' | 'back' | 'right' | 'left' | 'top' | 'bottom'
+export type HubFace = "front" | "back" | "right" | "left" | "top" | "bottom";
 
 export type HubDecal = {
-  face: HubFace
-  color?: string
-  depth?: number
-  line?: boolean
+  face: HubFace;
+  color?: string;
+  depth?: number;
+  line?: boolean;
 } & (
   | { rect: [x: number, y: number, w: number, h: number] }
   | { disc: [x: number, y: number, dia: number] }
-  | { label: [x: number, y: number, w: number, h: number]; text: string; size?: number; weight?: number }
-)
+  | {
+      label: [x: number, y: number, w: number, h: number];
+      text: string;
+      size?: number;
+      weight?: number;
+    }
+);
 
 export type HubModelPart = {
-  id?: string
-  color: string
-  line?: boolean
-  rotate?: [x: number, y: number, z: number]
+  id?: string;
+  color: string;
+  line?: boolean;
+  rotate?: [x: number, y: number, z: number];
 } & (
-  | { box: [cx: number, cy: number, cz: number, w: number, h: number, d: number]; decals?: HubDecal[] }
-  | { cyl: { at: [x: number, y: number, z: number]; dia: number; len: number; axis?: 'x' | 'y' | 'z'; seg?: number } }
-)
+  | {
+      box: [
+        cx: number,
+        cy: number,
+        cz: number,
+        w: number,
+        h: number,
+        d: number,
+      ];
+      decals?: HubDecal[];
+    }
+  | {
+      cyl: {
+        at: [x: number, y: number, z: number];
+        dia: number;
+        len: number;
+        axis?: "x" | "y" | "z";
+        seg?: number;
+      };
+    }
+);
 
-export type HubModel = { parts: HubModelPart[] }
+export type HubModel = { parts: HubModelPart[] };
+
+export const HUB_SHELVES = ["iot", "lab"] as const;
+export type HubShelf = (typeof HUB_SHELVES)[number];
 
 export type HubDevice = {
-  slug: string
-  name: string
-  role: string
-  modelledOn: string
-}
+  slug: string;
+  name: string;
+  role: string;
+  modelledOn: string;
+};
 
 export type HubCategory = {
-  slug: string
-  name: string
-  devices: HubDevice[]
-}
+  slug: string;
+  name: string;
+  devices: HubDevice[];
+};
 
 export type HubDeviceDetail = HubDevice & {
-  category: { slug: string; name: string }
-  model: HubModel
-}
+  category: { slug: string; name: string; shelf: HubShelf };
+  model: HubModel;
+};

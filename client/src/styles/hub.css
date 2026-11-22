@@ -60,23 +60,29 @@
   box-shadow: var(--shadow-chip);
 }
 
-.hub-soon {
+.hub-safety {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius);
+  background: var(--color-amber);
+  color: var(--color-ink-2);
+  font-size: var(--text-base);
+}
+
+.hub-safety__icon {
   display: grid;
-  gap: 6px;
-  padding: 28px 24px;
-  text-align: center;
-  justify-items: center;
-}
-
-.hub-soon__title {
-  font-size: var(--text-lg);
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-rust);
+  color: var(--color-raised);
   font-weight: 800;
-}
-
-.hub-soon__body {
-  max-width: 46ch;
-  margin: 0;
-  color: var(--color-muted);
 }
 
 .hub {
@@ -150,8 +156,8 @@
   --hub-visible-items: 10;
   position: relative;
   max-height: calc(
-    var(--hub-visible-items) * (var(--hub-item-h) + var(--hub-list-gap)) - var(--hub-list-gap) +
-      2 * var(--hub-drawer-pad) + 2px
+    var(--hub-visible-items) * (var(--hub-item-h) + var(--hub-list-gap)) -
+      var(--hub-list-gap) + 2 * var(--hub-drawer-pad) + 2px
   );
   overflow-y: auto;
   overscroll-behavior: contain;

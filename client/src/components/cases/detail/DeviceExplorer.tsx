@@ -32,7 +32,7 @@ export function DeviceExplorer({ devices, kitSlug, kitName }: DeviceExplorerProp
   const viewerRef = useRef<KitViewer | null>(null)
   const [status, setStatus] = useState<StageStatus>('idle')
   const [selected, setSelected] = useState(devices[0]?.slug ?? '')
-  const [spinning, setSpinning] = useState(() => !prefersReducedMotion())
+  const [spinning, setSpinning] = useState(false)
   const [angle, setAngle] = useState<Angle>('frontRight')
   const [themeVersion, setThemeVersion] = useState(0)
   const [thumbs, setThumbs] = useState<Record<string, string>>({})

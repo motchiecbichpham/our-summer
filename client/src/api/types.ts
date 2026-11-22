@@ -1,321 +1,386 @@
-export type DeviceKind = 'sensor' | 'actuator' | 'controller' | 'connectivity'
-export type CaseDomain = 'smart_home' | 'smart_city' | 'smart_farm' | 'health' | 'environment'
-export type AgeGroup = 'primary' | 'secondary' | 'high_school'
+export type DeviceKind = "sensor" | "actuator" | "controller" | "connectivity";
+export type CaseDomain =
+  "smart_home" | "smart_city" | "smart_farm" | "health" | "environment";
+export type AgeGroup = "primary" | "secondary" | "high_school";
 
 export type CaseStudyDevice = {
-  slug: string
-  name: string
-  kind: DeviceKind
-  quantity: number
-}
+  slug: string;
+  name: string;
+  kind: DeviceKind;
+  quantity: number;
+};
 
 export type CaseStudyKit = {
-  slug: string
-  name: string
-  maker: string
-  url: string | null
-}
+  slug: string;
+  name: string;
+  maker: string;
+  url: string | null;
+};
 
 export type CaseStudySummary = {
-  id: number
-  slug: string
-  name: string
-  shortDescription: string
-  coverImage: { url: string; alt: string }
-  locationName: string
-  countryCode: string
-  domain: CaseDomain
-  ageGroup: AgeGroup
-  difficulty: number
-  estimatedMinutes: number
-  devices: CaseStudyDevice[]
-  kit: CaseStudyKit | null
-}
+  id: number;
+  slug: string;
+  name: string;
+  shortDescription: string;
+  coverImage: { url: string; alt: string };
+  locationName: string;
+  countryCode: string;
+  domain: CaseDomain;
+  ageGroup: AgeGroup;
+  difficulty: number;
+  estimatedMinutes: number;
+  devices: CaseStudyDevice[];
+  kit: CaseStudyKit | null;
+};
 
 export type Paginated<T> = {
-  items: T[]
-  page: number
-  pageSize: number
-  total: number
-  totalPages: number
-}
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+};
 
-export type ContentLang = 'en' | 'fr' | 'vi'
+export type ContentLang = "en" | "fr" | "vi";
 
 export type CaseStudyFilters = {
-  q: string | null
-  ages: AgeGroup[]
-  difficulties: number[]
-  devices: string[]
-  lang: ContentLang
-}
+  q: string | null;
+  ages: AgeGroup[];
+  difficulties: number[];
+  devices: string[];
+  lang: ContentLang;
+};
 
 export type DeviceOption = {
-  slug: string
-  name: string
-  kind: DeviceKind
-}
+  slug: string;
+  name: string;
+  kind: DeviceKind;
+};
 
-export type MaterialKind = 'ingredient' | 'equipment'
-export type ExperimentTopic = 'acid_base' | 'gases' | 'colour_change' | 'mixtures' | 'crystals'
+export type MaterialKind = "ingredient" | "equipment";
+export type ExperimentTopic =
+  "acid_base" | "gases" | "colour_change" | "mixtures" | "crystals";
 
 export type ExperimentMaterial = {
-  slug: string
-  name: string
-  kind: MaterialKind
-}
+  slug: string;
+  name: string;
+  kind: MaterialKind;
+};
 
 export type ExperimentSummary = {
-  id: number
-  slug: string
-  name: string
-  shortDescription: string
-  coverImage: { url: string; alt: string }
-  topic: ExperimentTopic
-  ageGroup: AgeGroup
-  difficulty: number
-  estimatedMinutes: number
-  stepCount: number
-  materials: ExperimentMaterial[]
-}
+  id: number;
+  slug: string;
+  name: string;
+  shortDescription: string;
+  coverImage: { url: string; alt: string };
+  topic: ExperimentTopic;
+  ageGroup: AgeGroup;
+  difficulty: number;
+  estimatedMinutes: number;
+  stepCount: number;
+  materials: ExperimentMaterial[];
+};
 
 export type ExperimentFilters = {
-  q: string | null
-  ages: AgeGroup[]
-  difficulties: number[]
-  materials: string[]
-  lang: ContentLang
-}
+  q: string | null;
+  ages: AgeGroup[];
+  difficulties: number[];
+  materials: string[];
+  lang: ContentLang;
+};
 
-export type MaterialOption = ExperimentMaterial
+export type MaterialOption = ExperimentMaterial;
 
-export const MATERIAL_VIEWS = ['front-right', 'back-right', 'back-left', 'front-left', 'top', 'bottom'] as const
+export const MATERIAL_VIEWS = [
+  "front-right",
+  "back-right",
+  "back-left",
+  "front-left",
+  "top",
+  "bottom",
+] as const;
 
-export type MaterialView = (typeof MATERIAL_VIEWS)[number]
+export type MaterialView = (typeof MATERIAL_VIEWS)[number];
 
-export type MaterialImage = { view: MaterialView; url: string }
+export type MaterialImage = { view: MaterialView; url: string };
 
-export type ExperimentDetailMaterial = ExperimentMaterial & { amount: string | null; images: MaterialImage[] }
+export type ExperimentDetailMaterial = ExperimentMaterial & {
+  amount: string | null;
+  images: MaterialImage[];
+};
 
-export type ExperimentStep = { position: number; text: string }
+export type ExperimentStep = { position: number; text: string };
 
-export type ExperimentSafetyNote = { position: number; text: string }
+export type ExperimentSafetyNote = { position: number; text: string };
 
-export type ExperimentProgressStatus = 'in_progress' | 'finished'
+export type ExperimentProgressStatus = "in_progress" | "finished";
 
 export type ExperimentDetail = {
-  id: number
-  slug: string
-  name: string
-  shortDescription: string
-  coverImage: { url: string; alt: string }
-  topic: ExperimentTopic
-  ageGroup: AgeGroup
-  difficulty: number
-  estimatedMinutes: number
-  phenomenon: string
-  needsAdult: boolean
-  materials: ExperimentDetailMaterial[]
-  steps: ExperimentStep[]
-  safety: ExperimentSafetyNote[]
-  learnerCount: number
-  myStatus: ExperimentProgressStatus | null
-}
+  id: number;
+  slug: string;
+  name: string;
+  shortDescription: string;
+  coverImage: { url: string; alt: string };
+  topic: ExperimentTopic;
+  ageGroup: AgeGroup;
+  difficulty: number;
+  estimatedMinutes: number;
+  phenomenon: string;
+  needsAdult: boolean;
+  materials: ExperimentDetailMaterial[];
+  steps: ExperimentStep[];
+  safety: ExperimentSafetyNote[];
+  learnerCount: number;
+  myStatus: ExperimentProgressStatus | null;
+};
 
 export type CaseStudyCharacter = {
-  name: string
-  role: string
-  description: string | null
-  avatarUrl: string | null
-}
+  name: string;
+  role: string;
+  description: string | null;
+  avatarUrl: string | null;
+};
 
 export type CaseStudyDetailDevice = CaseStudyDevice & {
-  shortDescription: string
-  purpose: string | null
-  icon: string | null
-  modelUrl: string | null
-}
+  shortDescription: string;
+  purpose: string | null;
+  icon: string | null;
+  modelUrl: string | null;
+};
 
-export type CaseStudyDetail = Omit<CaseStudySummary, 'devices'> & {
+export type CaseStudyDetail = Omit<CaseStudySummary, "devices"> & {
   story: {
-    setting: string
-    problem: string
-    stakes: string
-    realWorldNote: string | null
-  }
-  mission: string
-  characters: CaseStudyCharacter[]
-  devices: CaseStudyDetailDevice[]
-  learnerCount: number
-  myStatus: ProgressStatus | null
-}
+    setting: string;
+    problem: string;
+    stakes: string;
+    realWorldNote: string | null;
+  };
+  mission: string;
+  characters: CaseStudyCharacter[];
+  devices: CaseStudyDetailDevice[];
+  learnerCount: number;
+  myStatus: ProgressStatus | null;
+};
 
 export type PublicUser = {
-  id: number
-  nickname: string
-  email: string
-  preferredLang: ContentLang
-}
+  id: number;
+  nickname: string;
+  email: string;
+  preferredLang: ContentLang;
+};
 
-export type AuthErrorField = 'nickname' | 'email' | 'password'
+export type AuthErrorField = "nickname" | "email" | "password";
 
-export type AuthErrorBody = { error: string; field?: AuthErrorField }
+export type AuthErrorBody = { error: string; field?: AuthErrorField };
 
-export type ProgressStatus = 'in_progress' | 'finished'
+export type ProgressStatus = "in_progress" | "finished";
 
 export type ProgressInfo = {
-  status: ProgressStatus
-  startedAt: string
-  lastOpenedAt: string
-  finishedAt: string | null
-}
+  status: ProgressStatus;
+  startedAt: string;
+  lastOpenedAt: string;
+  finishedAt: string | null;
+};
 
-export type PracticeItem = ProgressInfo & { caseStudy: CaseStudySummary }
+export type PracticeItem = ProgressInfo & { caseStudy: CaseStudySummary };
 
 export type PracticeList = {
-  items: PracticeItem[]
-  counts: { all: number; inProgress: number; finished: number }
-}
+  items: PracticeItem[];
+  counts: { all: number; inProgress: number; finished: number };
+};
 
 export const PRACTICE_ACTIONS = [
-  'connect', 'connect_cable', 'connect_wire', 'plug_in', 'unplug',
-  'insert', 'remove', 'attach', 'detach', 'mount',
-  'secure', 'tighten', 'loosen', 'push', 'pull',
-] as const
-export type PracticeAction = (typeof PRACTICE_ACTIONS)[number]
+  "connect",
+  "connect_cable",
+  "connect_wire",
+  "plug_in",
+  "unplug",
+  "insert",
+  "remove",
+  "attach",
+  "detach",
+  "mount",
+  "secure",
+  "tighten",
+  "loosen",
+  "push",
+  "pull",
+] as const;
+export type PracticeAction = (typeof PRACTICE_ACTIONS)[number];
 
 export const FACT_ACTIONS = [
-  'connect', 'connect_cable', 'connect_wire', 'plug_in', 'insert', 'attach', 'mount', 'secure', 'tighten', 'push',
-] as const
-export type FactAction = (typeof FACT_ACTIONS)[number]
+  "connect",
+  "connect_cable",
+  "connect_wire",
+  "plug_in",
+  "insert",
+  "attach",
+  "mount",
+  "secure",
+  "tighten",
+  "push",
+] as const;
+export type FactAction = (typeof FACT_ACTIONS)[number];
 
-export type FactEnd = { device: string; instance: number; anchor: string | null }
+export type FactEnd = {
+  device: string;
+  instance: number;
+  anchor: string | null;
+};
 
-export type Fact = { action: FactAction; subject: FactEnd; target?: FactEnd }
+export type Fact = { action: FactAction; subject: FactEnd; target?: FactEnd };
 
 export type SessionProgress = {
-  status: ProgressStatus
-  attempt: number
-  board: Fact[] | null
-  boardVersion: number
-  activeSeconds: number
-  mistakes: number
-  bestSeconds: number | null
-  attemptFinishedAt: string | null
-}
+  status: ProgressStatus;
+  attempt: number;
+  board: Fact[] | null;
+  boardVersion: number;
+  activeSeconds: number;
+  mistakes: number;
+  bestSeconds: number | null;
+  attemptFinishedAt: string | null;
+};
 
 export type SessionDevice = {
-  slug: string
-  name: string
-  kind: DeviceKind
-  quantity: number
-  shortDescription: string
-  purpose: string | null
-}
+  slug: string;
+  name: string;
+  kind: DeviceKind;
+  quantity: number;
+  shortDescription: string;
+  purpose: string | null;
+};
 
 export type PracticeSession = {
   caseStudy: {
-    slug: string
-    name: string
-    mission: string
-    estimatedMinutes: number
-    kit: CaseStudyKit | null
-    outputImage: { url: string; alt: string } | null
-  }
-  devices: SessionDevice[]
-  start: Fact[]
-  goal: Fact[]
-  progress: SessionProgress
-  coachEnabled: boolean
-}
+    slug: string;
+    name: string;
+    mission: string;
+    estimatedMinutes: number;
+    kit: CaseStudyKit | null;
+    outputImage: { url: string; alt: string } | null;
+  };
+  devices: SessionDevice[];
+  start: Fact[];
+  goal: Fact[];
+  progress: SessionProgress;
+  coachEnabled: boolean;
+};
 
 export const COACH_RULES = [
-  'asked',
-  'hover_wrong',
-  'repeat_mistake',
-  'stuck_errors',
-  'wrong_order',
-  'going_in_circles',
-  'idle',
-  'first_mistake',
-  'milestone',
-  'fixed_streak',
-] as const
-export type CoachRule = (typeof COACH_RULES)[number]
+  "asked",
+  "hover_wrong",
+  "repeat_mistake",
+  "stuck_errors",
+  "wrong_order",
+  "going_in_circles",
+  "idle",
+  "first_mistake",
+  "milestone",
+  "fixed_streak",
+] as const;
+export type CoachRule = (typeof COACH_RULES)[number];
 
-export type CoachKind = 'guide' | 'warn' | 'cheer'
+export type CoachKind = "guide" | "warn" | "cheer";
 
 export const RULE_KIND: Record<CoachRule, CoachKind> = {
-  asked: 'guide',
-  hover_wrong: 'warn',
-  repeat_mistake: 'warn',
-  stuck_errors: 'guide',
-  wrong_order: 'warn',
-  going_in_circles: 'guide',
-  idle: 'guide',
-  first_mistake: 'guide',
-  milestone: 'cheer',
-  fixed_streak: 'cheer',
-}
+  asked: "guide",
+  hover_wrong: "warn",
+  repeat_mistake: "warn",
+  stuck_errors: "guide",
+  wrong_order: "warn",
+  going_in_circles: "guide",
+  idle: "guide",
+  first_mistake: "guide",
+  milestone: "cheer",
+  fixed_streak: "cheer",
+};
 
-export type HintLevel = 1 | 2 | 3
+export type HintLevel = 1 | 2 | 3;
 
-export const COACH_POSES = ['point', 'nod', 'shake', 'hop', 'think'] as const
-export type CoachPose = (typeof COACH_POSES)[number]
+export const COACH_POSES = ["point", "nod", "shake", "hop", "think"] as const;
+export type CoachPose = (typeof COACH_POSES)[number];
 
 export type CoachRequest = {
-  lang: ContentLang
-  attempt: number
-  rule: CoachRule
-  level: HintLevel
-  goalIndex: number | null
-  device: string | null
-  tried: Fact | null
-  progress: { done: number; total: number; errors: number }
-  recent: string[]
-}
+  lang: ContentLang;
+  attempt: number;
+  rule: CoachRule;
+  level: HintLevel;
+  goalIndex: number | null;
+  device: string | null;
+  tried: Fact | null;
+  progress: { done: number; total: number; errors: number };
+  recent: string[];
+};
 
-export type CoachReply = { id: string; source: 'llm'; text: string; pose: CoachPose } | { source: 'template' }
+export type CoachReply =
+  | { id: string; source: "llm"; text: string; pose: CoachPose }
+  | { source: "template" };
 
-export type HubFace = 'front' | 'back' | 'right' | 'left' | 'top' | 'bottom'
+export type HubFace = "front" | "back" | "right" | "left" | "top" | "bottom";
 
 export type HubDecal = {
-  face: HubFace
-  color?: string
-  depth?: number
-  line?: boolean
+  face: HubFace;
+  color?: string;
+  depth?: number;
+  line?: boolean;
 } & (
   | { rect: [x: number, y: number, w: number, h: number] }
   | { disc: [x: number, y: number, dia: number] }
-  | { label: [x: number, y: number, w: number, h: number]; text: string; size?: number; weight?: number }
-)
+  | {
+      label: [x: number, y: number, w: number, h: number];
+      text: string;
+      size?: number;
+      weight?: number;
+    }
+);
 
 export type HubModelPart = {
-  id?: string
-  color: string
-  line?: boolean
-  rotate?: [x: number, y: number, z: number]
+  id?: string;
+  color: string;
+  line?: boolean;
+  rotate?: [x: number, y: number, z: number];
 } & (
-  | { box: [cx: number, cy: number, cz: number, w: number, h: number, d: number]; decals?: HubDecal[] }
-  | { cyl: { at: [x: number, y: number, z: number]; dia: number; len: number; axis?: 'x' | 'y' | 'z'; seg?: number } }
-)
+  | {
+      box: [
+        cx: number,
+        cy: number,
+        cz: number,
+        w: number,
+        h: number,
+        d: number,
+      ];
+      decals?: HubDecal[];
+    }
+  | {
+      cyl: {
+        at: [x: number, y: number, z: number];
+        dia: number;
+        len: number;
+        axis?: "x" | "y" | "z";
+        seg?: number;
+      };
+    }
+);
 
-export type HubModel = { parts: HubModelPart[] }
+export type HubModel = { parts: HubModelPart[] };
+
+export const HUB_SHELVES = ["iot", "lab"] as const;
+export type HubShelf = (typeof HUB_SHELVES)[number];
 
 export type HubDevice = {
-  slug: string
-  name: string
-  role: string
-  modelledOn: string
-}
+  slug: string;
+  name: string;
+  role: string;
+  modelledOn: string;
+};
 
 export type HubCategory = {
-  slug: string
-  name: string
-  devices: HubDevice[]
-}
+  slug: string;
+  name: string;
+  devices: HubDevice[];
+};
 
 export type HubDeviceDetail = HubDevice & {
-  category: { slug: string; name: string }
-  model: HubModel
-}
+  category: { slug: string; name: string; shelf: HubShelf };
+  model: HubModel;
+};

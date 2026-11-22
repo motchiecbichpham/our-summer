@@ -33,6 +33,33 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the device hub against a test d
     })
   })
 
+  it('lists the 20 lab materials on the lab shelf only', async () => {
+    const res = await server.get('/api/device-hub?lang=en&shelf=lab')
+    expect(res.status).toBe(200)
+    const { categories } = res.body as { categories: HubCategory[] }
+    expect(categories.map((c) => c.slug)).toEqual(['acids-bases', 'crystals', 'liquids', 'indicators', 'living'])
+    const materials = categories.flatMap((c) => c.devices)
+    expect(materials).toHaveLength(20)
+    expect(materials.map((m) => m.slug)).toContain('red-cabbage-juice')
+    expect(categories[0]?.devices[0]).toEqual({
+      slug: 'baking-soda',
+      name: 'Baking soda',
+      role: 'A base: fizzes with acids, releasing CO₂',
+      modelledOn: 'Volcano, balloon inflation, pH tests',
+    })
+    const iot = (await server.get('/api/device-hub?lang=en&shelf=iot')).body as { categories: HubCategory[] }
+    expect(iot.categories.flatMap((c) => c.devices).some((d) => d.slug === 'baking-soda')).toBe(false)
+  })
+
+  it('returns one lab material with its shelf and 3D model, translated', async () => {
+    const res = await server.get('/api/device-hub/turmeric?lang=vi')
+    expect(res.status).toBe(200)
+    const material = res.body as HubDeviceDetail
+    expect(material.name).toBe('Bột nghệ')
+    expect(material.category).toEqual({ slug: 'indicators', name: 'Màu và chất chỉ thị', shelf: 'lab' })
+    expect(material.model.parts.some((p) => p.id === 'sifter')).toBe(true)
+  })
+
   it('translates names, roles and categories', async () => {
     const { categories } = (await server.get('/api/device-hub?lang=vi')).body as { categories: HubCategory[] }
     const comms = categories.find((c) => c.slug === 'comms')
@@ -45,13 +72,14 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the device hub against a test d
     expect(res.status).toBe(200)
     const device = res.body as HubDeviceDetail
     expect(device.name).toBe('Émetteur infrarouge')
-    expect(device.category).toEqual({ slug: 'comms', name: 'Communication' })
+    expect(device.category).toEqual({ slug: 'comms', name: 'Communication', shelf: 'iot' })
     expect(device.model.parts.length).toBeGreaterThan(10)
     expect(device.model.parts.some((p) => p.id === 'ir-dome')).toBe(true)
   })
 
   it('rejects a bad language and an unknown device', async () => {
     expect((await server.get('/api/device-hub?lang=de')).status).toBe(400)
+    expect((await server.get('/api/device-hub?shelf=kitchen')).status).toBe(400)
     expect((await server.get('/api/device-hub/nope?lang=en')).status).toBe(404)
     expect((await server.get('/api/device-hub/BAD!?lang=en')).status).toBe(404)
   })
