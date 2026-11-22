@@ -20,8 +20,8 @@ From left to right, 54px tall, full width:
 │ [logo] Our Summer                                                         [🌐 EN ▾] [☾] [Sign in] │
 ├──────────────────┬───────────────────────────────────────────────────────────────────┤
 │ [📖 Case Studies] │                                                                   │
-│  ⚙ Practice       │   page body                                                       │
-│  ▣ Device Lab     │                                                                   │
+│  ⚗ Chemistry Lab  │   page body                                                       │
+│  ⚙ Practice       │                                                                   │
 │  ▤ Guides         │                                                                   │
 └──────────────────┴───────────────────────────────────────────────────────────────────┘
 ```
@@ -55,7 +55,7 @@ The reference site also shows a "designed by" credit on the far right. We leave 
 ### R3. Main nav
 
 - Shown in a 220px side bar on the left, below the header, on screens 1200px and wider. Narrower screens use the ☰ drawer.
-- Items, in order: **Case Studies** (active on the home page; renamed from "Learn" by the case study list spec), **Practice**, **Device Lab**, **Guides**. (Confirmed 2026-11-21.)
+- Items, in order: **Case Studies** (active on the home page; renamed from "Learn" by the case study list spec), **Chemistry Lab** (renamed from "Device Lab" on 2026-11-22, see the [Chemistry Lab list spec](chemistry-lab-list.md)), **Practice** (moved after Chemistry Lab on 2026-11-22), **Guides**. (Confirmed 2026-11-21.)
 - The active item uses the `pop` style and has `aria-current="page"`.
 - Clicking an item that isn't active does nothing for now. Each one says "Coming soon" in its tooltip (`title`).
 - Keyboard: every item can be reached with Tab and has a visible focus ring.

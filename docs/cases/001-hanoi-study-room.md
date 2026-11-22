@@ -32,7 +32,7 @@ Kit: **CircuitMess Butter Bot** (<https://circuitmess.com/fr-en/bundles/butter-b
 | `domain` | `smart_home` | |
 | `age_group` / `difficulty` | `secondary` / 1 | |
 | `estimated_minutes` | 45 | |
-| `cover_image_url` | `/images/cases/hanoi-study-room.jpg` | |
+| cover image | `case_study_image`, seeded by `server/db/seeds/011_hanoi-study-room-images.sql` | |
 | `cover_image_alt` | Front view of Bơ, Minh's desk robot, built from the Butter Bot kit | |
 
 ### `story_setting` (535 / 1000)
@@ -69,7 +69,7 @@ Kit: **CircuitMess Butter Bot** (<https://circuitmess.com/fr-en/bundles/butter-b
 
 **Facts to check before publishing:** outdoor CO2 is around 420 ppm (2024 global average). The 1,000 ppm guideline is widely used, but it is a ventilation rule of thumb, not a health limit. The research link to concentration is real but debated, and the wording above stays careful for that reason. The power-grid strain is real: Northern Vietnam had power cuts in June 2023. I can add sources.
 
-### Devices (`case_study_device`)
+### Devices (`case_study.devices`)
 
 New catalogue entries, named generically so other cases can reuse them:
 
@@ -125,7 +125,7 @@ Seeded by `server/db/seeds/007_hanoi-study-room-simulation.sql`. Anchors live in
 ## Where it lives
 
 - **Seed:** `server/db/seeds/001_hanoi-study-room.sql` adds the kit, the 7 devices, the case, its 3 characters and its device links. `007_hanoi-study-room-simulation.sql` adds the simulation facts above.
-- **Cover image:** `client/public/images/cases/hanoi-study-room.jpg`, a front view of the robot rendered from our own 3D model (`client/tools/kit-cover.html`, see `client/tools/README.md`). No product photos are used.
+- **Cover image:** stored in `case_study_image` (seed `011_hanoi-study-room-images.sql`), a front view of the robot rendered from our own 3D model (`client/tools/kit-cover.html`, see `client/tools/README.md`). No product photos are used.
 
 ## Decisions (2026-11-21)
 

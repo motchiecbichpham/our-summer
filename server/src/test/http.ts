@@ -1,5 +1,5 @@
 import { type AddressInfo } from 'node:net'
-import { type Server } from 'node:http'
+import { get, type Server } from 'node:http'
 import { type Express } from 'express'
 import { createApp } from '../app.js'
 
@@ -31,8 +31,26 @@ export async function startTestServer(configure?: (app: Express) => void) {
     }
   }
 
+  function getBytes(path: string, options: RequestOptions = {}) {
+    return new Promise<{ status: number; headers: Headers; bytes: Buffer }>((resolve, reject) => {
+      get({ host: '127.0.0.1', port, path, headers: options.headers }, (res) => {
+        const chunks: Buffer[] = []
+        res.on('data', (chunk: Buffer) => chunks.push(chunk))
+        res.on('error', reject)
+        res.on('end', () => {
+          const headers = new Headers()
+          for (const [name, value] of Object.entries(res.headers)) {
+            if (typeof value === 'string') headers.set(name, value)
+          }
+          resolve({ status: res.statusCode ?? 0, headers, bytes: Buffer.concat(chunks) })
+        })
+      }).on('error', reject)
+    })
+  }
+
   return {
     get: (path: string, options?: RequestOptions) => send('GET', path, undefined, options),
+    getBytes,
     post: (path: string, body: unknown, options?: RequestOptions) => send('POST', path, body, options),
     patch: (path: string, body: unknown, options?: RequestOptions) => send('PATCH', path, body, options),
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),

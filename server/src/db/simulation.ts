@@ -1,9 +1,12 @@
 import { type PoolClient } from 'pg'
 import { pool } from '../db.js'
+import { type CaseDeviceLink, type CasePractice, DEVICE_LINK_FIELDS } from '../content/shapes.js'
 import { isDone } from '../simulation/check.js'
 import { type ContentLang, type DeviceKind } from '../types/caseStudy.js'
 import { type ProgressStatus } from '../types/practice.js'
-import { type Fact, type FactAction, type PracticeSession, type SessionProgress } from '../types/simulation.js'
+import { type Fact, type PracticeSession, type SessionProgress } from '../types/simulation.js'
+import { translated } from './caseStudies.js'
+import { localize } from './localize.js'
 
 export const clock = { now: () => new Date() }
 
@@ -41,40 +44,13 @@ export function cappedSeconds(sent: number, lastTickAt: Date | null, now: Date):
   return Math.min(sent, wall + TICK_SLACK_SECONDS)
 }
 
-type FactRow = {
-  role: 'start' | 'goal'
-  action: FactAction
-  subject_device: string
-  subject_instance: number
-  subject_anchor: string | null
-  target_device: string | null
-  target_instance: number | null
-  target_anchor: string | null
-}
-
-const toFact = (row: FactRow): Fact => ({
-  action: row.action,
-  subject: { device: row.subject_device, instance: row.subject_instance, anchor: row.subject_anchor },
-  ...(row.target_device
-    ? { target: { device: row.target_device, instance: row.target_instance ?? 1, anchor: row.target_anchor } }
-    : {}),
-})
-
-async function loadFacts(db: Pick<PoolClient, 'query'>, caseStudyId: number) {
-  const result = await db.query<FactRow>(
-    `select f.role, f.action, sd.slug as subject_device, f.subject_instance, f.subject_anchor,
-            coalesce(td.slug, f.target_scenery) as target_device, f.target_instance, f.target_anchor
-       from practice_fact f
-       join device sd on sd.id = f.subject_device_id
-       left join device td on td.id = f.target_device_id
-      where f.case_study_id = $1
-      order by f.id`,
+async function loadCaseDevicesAndFacts(db: Pick<PoolClient, 'query'>, caseStudyId: number) {
+  const result = await db.query<{ devices: CaseDeviceLink[]; practice: CasePractice }>(
+    'select devices, practice from case_study where id = $1',
     [caseStudyId],
   )
-  return {
-    start: result.rows.filter((r) => r.role === 'start').map(toFact),
-    goal: result.rows.filter((r) => r.role === 'goal').map(toFact),
-  }
+  const row = result.rows[0]
+  return { devices: row?.devices ?? [], start: row?.practice.start ?? [], goal: row?.practice.goal ?? [] }
 }
 
 export type SessionResult = { kind: 'ok'; session: PracticeSession } | { kind: 'not-found' } | { kind: 'not-started' }
@@ -87,6 +63,7 @@ type SessionCaseRow = {
   estimated_minutes: number
   output_image_url: string | null
   output_image_alt: string | null
+  practice: CasePractice
   kit_slug: string | null
   kit_name: string | null
   kit_maker: string | null
@@ -97,19 +74,17 @@ type SessionDeviceRow = {
   slug: string
   name: string
   kind: DeviceKind
-  quantity: number
   short_description: string
-  purpose: string | null
+  link: CaseDeviceLink
 }
 
 export async function getSession(userId: number, slug: string, lang: ContentLang): Promise<SessionResult> {
   const caseResult = await pool.query<SessionCaseRow>(
-    `select cs.id, cs.slug, coalesce(t.name, cs.name) as name, coalesce(t.mission, cs.mission) as mission,
+    `select cs.id, cs.slug, ${translated('cs', '$2', 'name')} as name, ${translated('cs', '$2', 'mission')} as mission,
             cs.estimated_minutes, cs.output_image_url,
-            coalesce(t.output_image_alt, cs.output_image_alt) as output_image_alt,
+            ${translated('cs', '$2', 'output_image_alt')} as output_image_alt, cs.practice,
             k.slug as kit_slug, k.name as kit_name, k.maker as kit_maker, k.url as kit_url
        from case_study cs
-       left join case_study_translation t on t.case_study_id = cs.id and t.lang = $2
        left join kit k on k.id = cs.kit_id
       where cs.slug = $1 and cs.status = 'published'`,
     [slug, lang],
@@ -127,19 +102,16 @@ export async function getSession(userId: number, slug: string, lang: ContentLang
   if (!progress) return { kind: 'not-started' }
 
   const deviceResult = await pool.query<SessionDeviceRow>(
-    `select d.slug, coalesce(dt.name, d.name) as name, d.kind, csd.quantity,
-            coalesce(dt.short_description, d.short_description) as short_description,
-            coalesce(pt.purpose, csd.purpose) as purpose
-       from case_study_device csd
-       join device d on d.id = csd.device_id
-       left join device_translation dt on dt.device_id = d.id and dt.lang = $2
-       left join case_study_device_translation pt
-         on pt.case_study_id = csd.case_study_id and pt.device_id = csd.device_id and pt.lang = $2
-      where csd.case_study_id = $1
-      order by csd.position`,
+    `select d.slug, ${translated('d', '$2', 'name')} as name, d.kind,
+            ${translated('d', '$2', 'short_description')} as short_description, l.link
+       from case_study cs
+       cross join lateral jsonb_array_elements(cs.devices) with ordinality as l(link, position)
+       join device d on d.slug = l.link->>'device'
+      where cs.id = $1
+      order by l.position`,
     [row.id, lang],
   )
-  const { start, goal } = await loadFacts(pool, row.id)
+  const { start, goal } = row.practice
 
   return {
     kind: 'ok',
@@ -156,14 +128,17 @@ export async function getSession(userId: number, slug: string, lang: ContentLang
         outputImage:
           row.output_image_url && row.output_image_alt ? { url: row.output_image_url, alt: row.output_image_alt } : null,
       },
-      devices: deviceResult.rows.map((d) => ({
-        slug: d.slug,
-        name: d.name,
-        kind: d.kind,
-        quantity: d.quantity,
-        shortDescription: d.short_description,
-        purpose: d.purpose,
-      })),
+      devices: deviceResult.rows.map((d) => {
+        const link = localize(d.link, lang, DEVICE_LINK_FIELDS)
+        return {
+          slug: d.slug,
+          name: d.name,
+          kind: d.kind,
+          quantity: link.quantity,
+          shortDescription: d.short_description,
+          purpose: link.purpose,
+        }
+      }),
       start,
       goal,
       progress: toProgress(progress),
@@ -241,13 +216,8 @@ export async function saveBoard(userId: number, slug: string, input: BoardInput)
     if (row.attempt_finished_at) return { kind: 'ok', progress: toProgress(row), done: true }
     if (row.board_version !== input.boardVersion) return { kind: 'conflict', progress: toProgress(row) }
 
-    const devices = await db.query<{ slug: string; quantity: number }>(
-      `select d.slug, csd.quantity from case_study_device csd join device d on d.id = csd.device_id
-        where csd.case_study_id = $1`,
-      [caseStudyId],
-    )
-    const quantity = new Map(devices.rows.map((d) => [d.slug, d.quantity]))
-    const { start, goal } = await loadFacts(db, caseStudyId)
+    const { devices, start, goal } = await loadCaseDevicesAndFacts(db, caseStudyId)
+    const quantity = new Map(devices.map((d) => [d.device, d.quantity]))
     const scenery = new Set(
       [...start, ...goal].flatMap((f) => (f.target && !quantity.has(f.target.device) ? [f.target.device] : [])),
     )

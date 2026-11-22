@@ -19,7 +19,7 @@ describe('parseCaseStudyFilters', () => {
     const result = parseCaseStudyFilters({
       age: 'secondary,,primary,secondary',
       difficulty: '3,1',
-      device: 'water-pump,relay',
+      device: 'speaker,gas-sensor',
       lang: 'vi',
     })
     expect(result).toEqual({
@@ -28,7 +28,7 @@ describe('parseCaseStudyFilters', () => {
         q: null,
         ages: ['secondary', 'primary'],
         difficulties: [1, 3],
-        devices: ['water-pump', 'relay'],
+        devices: ['speaker', 'gas-sensor'],
         lang: 'vi',
       },
     })

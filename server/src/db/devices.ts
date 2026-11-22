@@ -1,17 +1,16 @@
 import { pool } from '../db.js'
 import { type ContentLang, type DeviceKind, type DeviceOption } from '../types/caseStudy.js'
+import { translated } from './caseStudies.js'
 
 type DeviceRow = { slug: string; name: string; kind: DeviceKind }
 
 export async function listDevicesInPublishedCases(lang: ContentLang): Promise<DeviceOption[]> {
   const result = await pool.query<DeviceRow>(
-    `select d.slug, coalesce(dt.name, d.name) as name, d.kind
+    `select d.slug, ${translated('d', '$1', 'name')} as name, d.kind
        from device d
-       left join device_translation dt on dt.device_id = d.id and dt.lang = $1
       where exists (
-        select 1 from case_study_device csd
-        join case_study cs on cs.id = csd.case_study_id
-        where csd.device_id = d.id and cs.status = 'published'
+        select 1 from case_study cs, jsonb_array_elements(cs.devices) x
+        where cs.status = 'published' and x->>'device' = d.slug
       )
       order by 2, d.id`,
     [lang],

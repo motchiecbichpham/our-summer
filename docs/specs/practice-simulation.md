@@ -421,7 +421,6 @@ The starting board and the finished build of a case. A case with no `goal` rows 
 | `goal` | `connect_cable` | gas sensor · `port` | robot controller · `port-1` |
 | `goal` | `attach` | gas sensor | robot · `spot-left` |
 
-- `dev_` seeds add a small filler simulation to one draft filler case, using all 15 actions, for tests.
 - The integration tests' drop list adds `practice_fact`.
 
 ## Kit file changes
@@ -542,7 +541,7 @@ Route handlers validate the body and call the `db` functions, as elsewhere.
 
 7. Pressing **Start the mission →** on the Hanoi case opens the simulation with the intro card, the board in its start state and the photo placeholder. The timer starts at 0:00 only after **Let's go →**.
 8. The timer counts while the page is in front, including when nobody touches it. Switching to another tab or app for 1 minute and back adds nothing. Closing the tab at 5:00 and reopening the mission in another browser shows about 5:00 (at most 15 s less) and the same board, with the "Welcome back" toast.
-9. Every one of the 15 actions works both by gesture and through the action menu, on the dev filler simulation. `tighten` needs a 1 s hold by pointer and a single Enter by keyboard.
+9. Every one of the 15 actions works both by gesture and through the action menu. `tighten` needs a 1 s hold by pointer and a single Enter by keyboard.
 10. A wrong action is applied, turns the part red (with a dashed outline and ✕ badge), shows the error message with its fix and counts one mistake. Doing the fix removes the red and shows "Fixed!". The problem count follows.
 11. An impossible action (a taken port, removing a fastened part) changes nothing, flashes red, shows the warning and doesn't count as a mistake. Start positions are never red.
 12. After 3 errors, the Guide button pulses with "Stuck? The guide shows how."
@@ -589,7 +588,7 @@ Where the build differs from the text above:
 2. **A `connector` anchor kind** for `connect` (a device joined directly, connector to connector), so `connect` doesn't compete with cables for `port` anchors. Drops are read by anchor kind: slot → `insert`, spot → `attach`, mount → `mount`, connector → `connect`.
 3. **`tick` also returns `boardVersion`**, so a second tab notices within 15 s that the board changed and reloads it.
 4. **Practice again** links to `/case-studies/:slug/practice?again=1`, which opens the "Start again?" screen. The detail page's **Practice again** does the same.
-5. **The dev simulation** is on `filler-case-14` (published, with the Butter Bot kit and two gas sensors), not on a draft case: drafts answer `404`, so a draft case's mission could never be opened.
+5. **Tests** run on the Hanoi simulation; there is no filler simulation.
 6. **Intro text** says "Build your robot to match the photo" (not "Bơ"), since the text is shared by every case. The completion dialog says "You built it in 38:12."
 7. **Pointer gestures:** a free port, pin or plug starts a cable on click (click the second end) or on drag (drop it on the second end). Every drop snaps to the nearest possible spot within 44 px on screen. The anchors' hover tooltips and the press-and-hold ring are DOM elements placed over the board.
 8. **Signing out saves first** through `client/src/auth/beforeSignOut.ts`, which the mission registers with.

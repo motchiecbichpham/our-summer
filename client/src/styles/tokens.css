@@ -6,6 +6,7 @@
   --color-sheet: #f9f2e8;
   --color-card: #f8f0e6;
   --color-stage: #faf3e9;
+  --color-object-stage: #faf3e9;
   --color-raised: #fbf7f1;
   --color-raised-hover: #ffffff;
 
@@ -117,6 +118,7 @@
   --color-sheet: #28241f;
   --color-card: #26231e;
   --color-stage: #292520;
+  --color-object-stage: #efe6d6;
   --color-raised: #2e2923;
   --color-raised-hover: #37312a;
   --color-line: #342f28;
@@ -184,6 +186,7 @@
     --color-sheet: #28241f;
     --color-card: #26231e;
     --color-stage: #292520;
+    --color-object-stage: #efe6d6;
     --color-raised: #2e2923;
     --color-raised-hover: #37312a;
     --color-line: #342f28;

@@ -5,7 +5,7 @@ import { PageShell } from '../components/layout'
 import { Button, Callout, Icon } from '../components/ui'
 import { useI18n, type MessageKey } from '../i18n'
 import { authErrorView } from '../lib/authErrors'
-import { caseSlugFromPracticePath, safeNext } from '../lib/safeNext'
+import { caseSlugFromPracticePath, experimentPath, experimentSlugFromPracticePath, safeNext } from '../lib/safeNext'
 import { validateSignIn, type SignInErrors, type SignInMode, type SignInValues } from '../lib/signInForm'
 
 const FIELDS: (keyof SignInValues)[] = ['nickname', 'email', 'password']
@@ -19,6 +19,12 @@ export function SignInPage() {
   const mode: SignInMode = params.get('mode') === 'sign-up' ? 'sign-up' : 'sign-in'
   const next = safeNext(params.get('next'), '')
   const caseSlug = caseSlugFromPracticePath(next)
+  const experimentSlug = experimentSlugFromPracticePath(next)
+  const back = caseSlug
+    ? { to: `/case-studies/${caseSlug}`, label: t('signin.backToCase') }
+    : experimentSlug
+      ? { to: experimentPath(experimentSlug), label: t('signin.backToExperiment') }
+      : { to: '/', label: t('detail.back') }
 
   const [values, setValues] = useState<SignInValues>({ nickname: '', email: '', password: '' })
   const [errors, setErrors] = useState<SignInErrors>({})
@@ -188,6 +194,7 @@ export function SignInPage() {
 
             <div id="signin-panel" role="tabpanel" aria-labelledby={`signin-tab-${mode}`}>
               {caseSlug && <p className="signin__context">{t('signin.context')}</p>}
+              {experimentSlug && <p className="signin__context">{t('signin.contextExperiment')}</p>}
               <h1 className="signin__title">{mode === 'sign-in' ? t('signin.welcome') : t('signin.startTitle')}</h1>
               <p className="signin__lead">{mode === 'sign-in' ? t('signin.welcomeBody') : t('signin.startBody')}</p>
 
@@ -217,8 +224,8 @@ export function SignInPage() {
             </div>
           </div>
 
-          <Link className="signin__back" to={caseSlug ? `/case-studies/${caseSlug}` : '/'}>
-            {caseSlug ? t('signin.backToCase') : t('detail.back')}
+          <Link className="signin__back" to={back.to}>
+            {back.label}
           </Link>
         </div>
       </main>

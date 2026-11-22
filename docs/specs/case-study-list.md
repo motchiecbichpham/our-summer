@@ -36,11 +36,9 @@ This feature creates the whole approved model, so later features don't need anot
 
 - **Migration:** `server/db/migrations/001_case_studies.sql` creates `case_study`, `case_study_character`, `device` and `case_study_device` exactly as described in `docs/data-model/case-study.md`, with all constraints and the `(status, sort_order, id)` index. An `updated_at` trigger keeps `updated_at` current.
 - **Seed:** `server/db/seeds/001_case_studies.sql` adds the devices, the two real cases (Siberia heating, Tet cabbage) with every required story field and their characters, and links each case to its devices.
-- **Dev seed:** `server/db/seeds/dev_002_filler_cases.sql` adds 14 filler published cases and 1 draft case, for testing pagination and drafts. It is never run in production.
 - **Scripts in `server/package.json`:**
   - `db:migrate` runs the migration files in order.
   - `db:seed` runs the seed files.
-  - `db:seed:dev` also runs the dev seeds.
 
   They run each file in its own transaction with a small Node script (`server/src/scripts/db.ts`) instead of `psql`, because `psql` isn't installed on every machine. Every file can be run twice safely: `create table if not exists`, and `insert … on conflict (slug) do nothing`.
 
@@ -65,7 +63,7 @@ This feature creates the whole approved model, so later features don't need anot
       "slug": "siberia-heating",
       "name": "Keep warm in Oymyakon",
       "shortDescription": "Winter drops below −50°C. Help Grandma Anya's house heat itself before the pipes freeze.",
-      "coverImage": { "url": "/images/cases/siberia-heating.jpg", "alt": "A wooden house under deep snow at dusk" },
+      "coverImage": { "url": "/api/case-studies/siberia-heating/images/cover?v=…", "alt": "A wooden house under deep snow at dusk" },
       "locationName": "Oymyakon, Siberia",
       "countryCode": "RU",
       "domain": "smart_home",
@@ -218,7 +216,7 @@ This feature creates the whole approved model, so later features don't need anot
 | `client/src/components/cases/DeviceLegend.tsx` | Device colour legend |
 | `client/src/components/ui/Pagination.tsx` | Reusable pagination |
 | `client/src/api/caseStudies.ts`, `client/src/api/types.ts` | API client and types |
-| `client/public/images/cases/` | Cover images: 1280×720, WebP or JPEG, under 200 KB each |
+| `case_study_image` | Cover images, stored in the database ([images.md](../data-model/images.md)): 1280×720, WebP or JPEG, under 200 KB each |
 
 All styles go in the existing CSS files and use only tokens. Add new tokens for the device kind colours if the existing ones don't fit.
 
@@ -228,10 +226,10 @@ All styles go in the existing CSS files and use only tokens. Add new tokens for 
 
 1. On an empty database, `npm run db:migrate` then `npm run db:seed` create the 4 tables with every constraint from the data model and add the 2 real cases with their characters and devices. Running both commands again changes nothing and doesn't fail.
 2. Inserting a row that breaks a rule fails: a bad `status`, `difficulty` 4, a `name` over 80 characters, a duplicate `slug`, or a quantity of 0.
-3. After `npm run db:seed:dev`, `GET /api/case-studies` returns 12 items, `total: 16`, `totalPages: 2`, ordered by `sort_order` then `id`, in the response shape above.
-4. The draft case never appears in `items` or in `total`.
+3. After `npm run db:seed`, `GET /api/case-studies` returns the published cases ordered by `sort_order` then `id`, in the response shape above, with correct totals.
+4. A case set to draft never appears in `items` or in `total`.
 5. Each item's devices follow `position` and include `quantity`. A case without devices returns `devices: []`.
-6. `?page=2&pageSize=5` returns items 6–10 with correct totals. `?page=99` returns `200` with `items: []` and correct totals.
+6. `?pageSize` changes the page size. `?page=99` returns `200` with `items: []` and correct totals.
 7. `page=0`, `page=-1`, `page=abc`, `page=1.5`, `pageSize=0` and `pageSize=49` each return `400` with an `error` message.
 8. With the database stopped, the endpoint returns `500` with the generic message, and the server logs the real error.
 9. One request runs at most 3 SQL queries for any page size (checked by logging queries in development).

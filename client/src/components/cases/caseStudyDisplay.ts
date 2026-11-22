@@ -19,7 +19,7 @@ export const domains: Record<CaseDomain, { labelKey: MessageKey; tone: PillTone 
   environment: { labelKey: 'domain.environment', tone: 'mint' },
 }
 
-export function splitDevices(devices: CaseStudyDevice[], max = MAX_VISIBLE_DEVICES) {
+export function splitDevices<T>(devices: T[], max = MAX_VISIBLE_DEVICES): { visible: T[]; hidden: T[] } {
   if (devices.length <= max) return { visible: devices, hidden: [] }
   return { visible: devices.slice(0, max - 1), hidden: devices.slice(max - 1) }
 }

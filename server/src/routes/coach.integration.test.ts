@@ -5,12 +5,12 @@ import { resetRecent } from '../coach/recent.js'
 import { pool } from '../db.js'
 import { listSqlFiles, runSqlFiles } from '../db/runSqlFiles.js'
 import { startTestServer } from '../test/http.js'
+import { resetTestDatabase } from '../test/resetDb.js'
 import { type CoachReply } from '../types/coach.js'
 import { type PracticeSession } from '../types/simulation.js'
 
 const testUrl = process.env.TEST_DATABASE_URL
-const dbName = testUrl ? new URL(testUrl).pathname.slice(1) : ''
-const SLUG = 'filler-case-14'
+const SLUG = 'hanoi-study-room'
 
 describe.skipIf(!testUrl)('the coach against a test database', () => {
   let server: Awaited<ReturnType<typeof startTestServer>>
@@ -40,7 +40,7 @@ describe.skipIf(!testUrl)('the coach against a test database', () => {
     goalIndex: 0,
     device: 'gas-sensor',
     tried: null,
-    progress: { done: 0, total: 11, errors: 0 },
+    progress: { done: 0, total: 9, errors: 0 },
     recent: [],
     ...over,
   })
@@ -50,12 +50,8 @@ describe.skipIf(!testUrl)('the coach against a test database', () => {
   }
 
   beforeAll(async () => {
-    if (!dbName.endsWith('_test')) {
-      throw new Error(`Refusing to reset "${dbName}": the test database name must end in _test`)
-    }
-    await pool.query('drop table if exists practice_fact, case_study_progress, user_session, app_user cascade')
-    await runSqlFiles(pool, await listSqlFiles('migrate'))
-    await runSqlFiles(pool, await listSqlFiles('seed:dev'))
+    await resetTestDatabase(pool)
+    await runSqlFiles(pool, await listSqlFiles('seed'))
     server = await startTestServer()
   })
 
@@ -99,7 +95,7 @@ describe.skipIf(!testUrl)('the coach against a test database', () => {
 
   it('AC2: validates the body, the case and the attempt', async () => {
     const cookie = await ready()
-    expect((await ask(cookie, { device: 'motion-sensor' })).status).toBe(400)
+    expect((await ask(cookie, { device: 'no-such-device' })).status).toBe(400)
     expect((await ask(cookie, { goalIndex: 50 })).status).toBe(400)
     expect((await ask(cookie, { rule: 'idle', level: 3 })).status).toBe(400)
     expect((await ask(cookie, { attempt: 2 })).status).toBe(409)

@@ -15,7 +15,7 @@ Students can narrow the case study list to what interests them. They can type a 
 
 - Filters by type of solution (`domain`), region or country, and student-chosen sorting.
 - A search in the header. It was removed on 2026-11-21 (home page R4); this list search is the only search.
-- Search across lessons, guides or the Device Lab.
+- Search across lessons, guides or the Chemistry Lab (it has its own search, see the [Chemistry Lab list spec](chemistry-lab-list.md)).
 - Typo tolerance, relevance ranking and full-text search (`tsvector`). With a few dozen cases, a simple "contains" match is enough. We can switch later without changing the API.
 - Counts next to each filter option, e.g. "Beginner (4)".
 - Saved searches.
@@ -177,12 +177,7 @@ The device catalogue for the Device filter, and later the Device Lab.
 ### Database
 
 - **New migration `server/db/migrations/002_unaccent.sql`:** `create extension if not exists unaccent;`. The extension ships with Postgres, including our Docker image.
-- **`server/db/seeds/dev_002_filler_cases.sql`:**
-  - vary `age_group` and `difficulty` across the filler cases
-  - vary their devices
-  - give one case accented text (e.g. a location "Hà Giang, Vietnam")
-
-  That way every filter and the accent rule have something to find.
+- No filler seeds: the tests search the real Hanoi case (its Vietnamese text covers the accent rule).
 
 ### Server files
 

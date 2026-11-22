@@ -87,7 +87,7 @@ Storing only the hash means a leaked database copy can't be used to take over se
 
 ### Seeds
 
-No user seeds, not even in `dev_` seeds. Developers create an account through the form.
+No user seeds. Developers create an account through the form.
 
 ### Tests
 

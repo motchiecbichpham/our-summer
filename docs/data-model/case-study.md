@@ -9,20 +9,16 @@ A case study is one real-world story that students solve with IoT devices, for e
 ## Overview
 
 ```text
-case_study_character * ──── 1 case_study 1 ──── * case_study_device * ──── 1 device
-                                  * 
-                                  │
-                                  1 (optional)
-                                 kit
+case_study ──── kit (optional)
+   │  devices[].device ┄┄> device.slug
+   └─ case_study_image
 ```
 
-- **`case_study`:** the story itself.
+- **`case_study`:** the story itself. Since 2026-11-22 (migration `012_content_objects.sql`) its row also holds, as `jsonb`, everything that belongs to it: `translations`, `characters`, `devices` and `practice`. See "`jsonb` columns" below.
 - **`device`:** the catalogue of IoT devices. It is shared, so the same "Temperature sensor" can be used in many cases.
-- **`case_study_device`:** which devices a case uses, in what order, how many and why.
-- **`case_study_character`:** the people in the story (see "Story fields").
 - **`kit`:** the real hardware kit a case is built with, e.g. CircuitMess Butter Bot (added 2026-11-21).
 
-Devices get their own table instead of a text list on the case. That way each device is described once, students can see "every case that uses a soil sensor" later, and the Device Lab can reuse the same catalogue.
+Solid lines are foreign keys. The dotted line is a slug inside `jsonb` that the content validator (`server/src/content/validate.ts`) checks, not the database. Devices get their own table instead of a text list on the case. That way each device is described once, students can see "every case that uses a soil sensor" later, and the Device Lab can reuse the same catalogue.
 
 In the tables below, **Source** says where each field came from:
 - **You** means you listed it.
@@ -38,7 +34,7 @@ In the tables below, **Source** says where each field came from:
 | `short_description` | `text`, 1–240 chars | yes | You | One or two sentences for cards and previews |
 | `story_setting`, `story_problem`, `story_stakes`, `real_world_note` | `text` | see below | You (as structured fields) | The full description, split into parts. See "Story fields" |
 | `mission` | `text`, 1–300 chars | yes | Accepted (was `problem_statement`) | One clear sentence of what the student must achieve, e.g. "Turn the heater on when the house drops below 18°C." Used as the goal at the top of the case |
-| `cover_image_url` | `text` | yes | Accepted | Path to the cover image, e.g. `/images/cases/siberia-heating.jpg` |
+| *(cover image)* | | yes | Accepted | Stored in `case_study_image` (`role = 'cover'`), see [images.md](images.md) |
 | `cover_image_alt` | `text` | yes | Accepted | Description of the cover image for screen readers |
 | `location_name` | `text` | yes | Accepted | Where the story happens, e.g. "Oymyakon, Siberia" |
 | `country_code` | `char(2)` | yes | Accepted | ISO 3166 code, e.g. `RU`, `VN`. For a map or flag later |
@@ -71,19 +67,22 @@ In the tables below, **Source** says where each field came from:
 | `model_url` | `text` | no | Path to the 3D model (for example `.glb`) for the simulation |
 | `created_at`, `updated_at` | `timestamptz` | yes | |
 
-Accepted 2026-11-21: a shared catalogue plus a link table.
+`translations` (`jsonb`, default `{}`): `{ fr?: { name?, short_description? }, vi?: … }`, see [translations.md](translations.md).
 
-## Table `case_study_device`
+Accepted 2026-11-21: a shared catalogue plus a link from each case. Since 2026-11-22 the link is the case's `devices` list, not a table.
 
-| Column | Type | Required | Description |
-| ------ | ---- | -------- | ----------- |
-| `case_study_id` | `integer` → `case_study.id` | yes | Deleting a case deletes its links |
-| `device_id` | `integer` → `device.id` | yes | A device can't be deleted while a case uses it |
-| `position` | `smallint` | yes | Display order on the case |
-| `quantity` | `smallint`, ≥ 1, default 1 | yes | e.g. 3 temperature sensors, one per room |
-| `purpose` | `text`, 1–160 chars | no | Its role in this story, e.g. "Measures the living room so the heater knows when to start" |
+## `jsonb` columns on `case_study` (2026-11-22)
 
-Primary key `(case_study_id, device_id)`.
+All are `not null`, and the database checks only their top-level type. The content validator checks everything else, and `content.integration.test.ts` runs it on the seeds. Lists are read in their stored order.
+
+| Column | Shape |
+| ------ | ----- |
+| `translations` | `{ "fr": { name, short_description, story_setting, story_problem, story_stakes, real_world_note, mission, location_name, cover_image_alt, output_image_alt }, "vi": { … } }`, every field optional. Only `fr` and `vi` are allowed (database check) |
+| `characters` | `[{ name, role, description, avatar_url, translations: { fr: { name, role, description } } }]`, in display order. `name` 1–60, `role` 1–80, `description` 1–300 or `null` |
+| `devices` | `[{ device: "<device slug>", quantity, purpose, translations: { fr: { purpose } } }]`, in display order. The slug must exist in `device` and appear once. `quantity` ≥ 1, e.g. 3 temperature sensors, one per room. `purpose` 1–160 or `null`: its role in this story, e.g. "Measures the living room so the heater knows when to start" |
+| `practice` | `{ "start": Fact[], "goal": Fact[] }`, the `Fact` type from `server/src/types/simulation.ts`, the same shape as `case_study_progress.board`. A scenery target goes in `target.device` |
+
+A device that a case still uses can be deleted without the database stopping it. The validator test catches this for seeded content (see [tech-debt.md](../tech-debt.md)).
 
 ## Table `kit` (added 2026-11-21, migration `003_kits.sql`)
 
@@ -118,19 +117,17 @@ You chose structured fields over one Markdown text. The full description is spli
 
 All story fields are plain text. Paragraphs are separated by a blank line, with no other formatting, which keeps translations simple later.
 
-### Table `case_study_character`
+### Characters (`case_study.characters`)
 
-| Column | Type | Required | Description |
-| ------ | ---- | -------- | ----------- |
-| `id` | `integer`, identity | yes | Primary key |
-| `case_study_id` | `integer` → `case_study.id` | yes | Deleting a case deletes its characters |
+| Field | Type | Required | Description |
+| ----- | ---- | -------- | ----------- |
 | `name` | `text`, 1–60 chars | yes | e.g. "Grandma Anya" |
 | `role` | `text`, 1–80 chars | yes | e.g. "Lives alone in the house" |
 | `description` | `text`, 1–300 chars | no | A short introduction |
 | `avatar_url` | `text` | no | Character picture |
-| `position` | `smallint` | yes | Display order |
+| `translations` | map | no | `{ fr?: { name?, role?, description? }, vi?: … }` |
 
-Characters get their own table because a story can have several, and the lessons can reuse them later (for example, "Grandma Anya says the kitchen is still cold").
+The list order is the display order. Characters are a list because a story can have several, and the lessons can reuse them later (for example, "Grandma Anya says the kitchen is still cold").
 
 ### Story order on the case page
 
@@ -165,7 +162,7 @@ The Tet location and the times are first guesses and can be changed in the seed.
 - **Proposed `case_study` fields:** all accepted.
 - **Devices:** a shared catalogue plus a link table.
 - **Translations:** English first. A `case_study_translation` table comes later. Confirmed in the search spec: content will be provided in EN, FR and VI, and search runs on the student's language with English as the fallback.
-- **Full description:** structured fields: the story columns plus the `case_study_character` table, as described in "Story fields".
+- **Full description:** structured fields: the story columns plus the characters (a table at first, the `characters` list since 2026-11-22), as described in "Story fields".
 - **Kits (2026-11-21):** a `kit` table and an optional `case_study.kit_id`. Cards show "Kit: CircuitMess Butter Bot".
 
 ## Still open

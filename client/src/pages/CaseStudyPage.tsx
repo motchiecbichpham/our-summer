@@ -1,18 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
+import { forwardRef, useEffect, useState } from 'react'
+import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { NotFoundError, fetchCaseStudy } from '../api/caseStudies'
 import { type CaseStudyDetail } from '../api/types'
-import { useSession } from '../auth/useSession'
+import { useGatedStart } from '../auth/useGatedStart'
 import { SignInGate } from '../components/auth/SignInGate'
 import { ageGroupLabelKeys, difficultyLabelKeys, domains } from '../components/cases/caseStudyDisplay'
 import { CharacterCard } from '../components/cases/detail/CharacterCard'
 import { DeviceExplorer } from '../components/cases/detail/DeviceExplorer'
-import { MissionCta, StickyCtaBar } from '../components/cases/detail/MissionCta'
 import { ctaLabelKey } from '../components/practice/practiceDisplay'
 import { StorySection, StoryText } from '../components/cases/detail/StorySection'
+import { DetailCta, StickyCtaBar } from '../components/detail/DetailCta'
+import { DetailHeader } from '../components/detail/DetailHeader'
+import { useInView } from '../components/detail/useInView'
 import { PageShell } from '../components/layout'
-import { Button, Callout, Pill } from '../components/ui'
+import { Button, Callout } from '../components/ui'
 import { useI18n } from '../i18n'
+import { learnerLine } from '../lib/caseStudyDetail'
 import { practiceAgainPath, practicePath } from '../lib/safeNext'
 
 type LoadResult =
@@ -26,15 +29,10 @@ export function CaseStudyPage() {
   const { slug = '' } = useParams()
   const { t, lang } = useI18n()
   const location = useLocation()
-  const navigate = useNavigate()
-  const session = useSession()
   const listSearch = (location.state as FromListState | null)?.listSearch ?? ''
 
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<LoadResult | null>(null)
-  const [gateOpen, setGateOpen] = useState(false)
-  const [ctaInView, setCtaInView] = useState(true)
-  const ctaRef = useRef<HTMLDivElement>(null)
   const requestKey = `${slug}:${lang}:${attempt}`
   const current = result?.key === requestKey ? result : null
   const caseStudy = current && 'data' in current ? current.data : null
@@ -65,30 +63,12 @@ export function CaseStudyPage() {
     }
   }, [caseStudy])
 
-  useEffect(() => {
-    const cta = ctaRef.current
-    if (!cta) return
-    const observer = new IntersectionObserver(([entry]) => setCtaInView(entry.isIntersecting))
-    observer.observe(cta)
-    return () => observer.disconnect()
-  }, [caseStudy])
+  const { ref: ctaRef, inView: ctaInView } = useInView<HTMLDivElement>(caseStudy)
+  const gated = useGatedStart(caseStudy?.myStatus === 'finished' ? practiceAgainPath(slug) : practicePath(slug))
+  if (gated.redirect) return <Navigate to={gated.redirect} />
 
-  const [startPending, setStartPending] = useState(false)
-  if (startPending && session.status === 'signed-out') {
-    setStartPending(false)
-    setGateOpen(true)
-  }
-  if (startPending && session.status === 'signed-in') return <Navigate to={practicePath(slug)} />
-
-  const startKey = ctaLabelKey(session.status === 'signed-in' ? (caseStudy?.myStatus ?? null) : null)
-
-  const start = () => {
-    if (session.status === 'signed-in') {
-      navigate(caseStudy?.myStatus === 'finished' ? practiceAgainPath(slug) : practicePath(slug))
-    }
-    else if (session.status === 'signed-out') setGateOpen(true)
-    else setStartPending(true)
-  }
+  const startKey = ctaLabelKey(gated.signedIn ? (caseStudy?.myStatus ?? null) : null)
+  const start = gated.start
 
   return (
     <PageShell activeNavId="cases">
@@ -130,22 +110,26 @@ export function CaseStudyPage() {
           {caseStudy && (
             <>
               <div className="case-detail__layout">
-                <header className="case-detail__head">
-                  <CaseCover key={caseStudy.slug} caseStudy={caseStudy} />
-                  <p className="case-detail__meta">
-                    {caseStudy.locationName} · {t('cases.minutes', { n: caseStudy.estimatedMinutes })} ·{' '}
-                    {t(ageGroupLabelKeys[caseStudy.ageGroup])} · {t(difficultyLabelKeys[caseStudy.difficulty])}
-                  </p>
-                  <h1 className="title case-detail__title">{caseStudy.name}</h1>
+                <DetailHeader
+                  name={caseStudy.name}
+                  cover={caseStudy.coverImage}
+                  pill={{ tone: domains[caseStudy.domain].tone, label: t(domains[caseStudy.domain].labelKey) }}
+                  meta={[
+                    caseStudy.locationName,
+                    t('cases.minutes', { n: caseStudy.estimatedMinutes }),
+                    t(ageGroupLabelKeys[caseStudy.ageGroup]),
+                    t(difficultyLabelKeys[caseStudy.difficulty]),
+                  ].join(' · ')}
+                >
                   {caseStudy.kit && (
                     <p className="case-detail__kit">
                       {t('cases.kit', { name: `${caseStudy.kit.maker} ${caseStudy.kit.name}` })}
                     </p>
                   )}
-                </header>
+                </DetailHeader>
 
                 <aside className="case-detail__aside">
-                  <MissionCta ref={ctaRef} caseStudy={caseStudy} label={t(startKey)} onStart={start} />
+                  <CaseCta ref={ctaRef} caseStudy={caseStudy} label={t(startKey)} onStart={start} />
                 </aside>
 
                 <div className="case-detail__main">
@@ -198,7 +182,13 @@ export function CaseStudyPage() {
               </div>
 
               <StickyCtaBar visible={!ctaInView} name={caseStudy.name} label={t(startKey)} onStart={start} />
-              <SignInGate open={gateOpen} onClose={() => setGateOpen(false)} next={practicePath(slug)} />
+              <SignInGate
+                open={gated.gateOpen}
+                onClose={gated.closeGate}
+                next={practicePath(slug)}
+                title={t('gate.title')}
+                body={t('gate.body')}
+              />
             </>
           )}
         </div>
@@ -207,24 +197,27 @@ export function CaseStudyPage() {
   )
 }
 
-function CaseCover({ caseStudy }: { caseStudy: CaseStudyDetail }) {
-  const { t } = useI18n()
-  const [failed, setFailed] = useState(false)
-  const domain = domains[caseStudy.domain]
+type CaseCtaProps = { caseStudy: CaseStudyDetail; label: string; onStart: () => void }
+
+const CaseCta = forwardRef<HTMLDivElement, CaseCtaProps>(function CaseCta({ caseStudy, label, onStart }, ref) {
+  const { t, lang } = useI18n()
+  const count = caseStudy.devices.length
+  const devicesKey = new Intl.PluralRules(lang).select(count) === 'one' ? 'cta.devices_one' : 'cta.devices_other'
+  const proof = learnerLine(caseStudy.learnerCount)
   return (
-    <div className="case-detail__cover">
-      {failed ? (
-        <div className="case-card__fallback" aria-hidden="true">
-          {caseStudy.name.charAt(0)}
-        </div>
-      ) : (
-        <img src={caseStudy.coverImage.url} alt={caseStudy.coverImage.alt} onError={() => setFailed(true)} />
-      )}
-      <span className="case-card__domain">
-        <Pill kind="label" tone={domain.tone}>
-          {t(domain.labelKey)}
-        </Pill>
-      </span>
-    </div>
+    <DetailCta
+      ref={ref}
+      eyebrow={t('cta.eyebrow')}
+      lead={caseStudy.mission}
+      facts={[
+        { icon: '⏱', text: t('cta.minutes', { n: caseStudy.estimatedMinutes }) },
+        { icon: '◆', text: t(devicesKey, { n: count }) },
+        { icon: '✦', text: t('cta.noCode') },
+      ]}
+      proof={t(proof.key, proof.n === undefined ? undefined : { n: new Intl.NumberFormat(lang).format(proof.n) })}
+      label={label}
+      reassure={t('cta.reassure')}
+      onStart={onStart}
+    />
   )
-}
+})

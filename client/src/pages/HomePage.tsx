@@ -1,115 +1,42 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { useEffect, useState } from "react";
 import { fetchCaseStudies, fetchDevices } from "../api/caseStudies";
-import {
-  type CaseStudySummary,
-  type DeviceOption,
-  type Paginated,
-} from "../api/types";
+import { type CaseStudySummary, type DeviceOption } from "../api/types";
 import {
   CaseStudyCard,
   CaseStudyCardSkeleton,
   CaseStudyToolbar,
 } from "../components/cases";
 import { PageShell } from "../components/layout";
+import { ListResults, type ListResultsTexts } from "../components/lists/ListResults";
+import { usePagedList, type FetchListPage } from "../components/lists/usePagedList";
 import { useI18n } from "../i18n";
-import { Button, Callout, Pagination } from "../components/ui";
-import {
-  emptyQuery,
-  hasSearchOrFilters,
-  parseListQuery,
-  toSearch,
-  withChanges,
-  type ListQuery,
-} from "../lib/caseStudyQuery";
+import { caseStudyQueryCodec } from "../lib/caseStudyQuery";
 
-const PAGE_SIZE = 12;
-const SKELETON_COUNT = 6;
+const texts: ListResultsTexts = {
+  loading: "cases.loading",
+  errorBody: "cases.errorBody",
+  empty: "cases.empty",
+  noMatches: "cases.noMatches",
+};
 
-type LoadResult =
-  | { key: string; data: Paginated<CaseStudySummary> }
-  | { key: string; error: string };
-
-type LoadState =
-  | { status: "loading"; previous: Paginated<CaseStudySummary> | null }
-  | { status: "loaded"; data: Paginated<CaseStudySummary> }
-  | { status: "error"; message: string };
+const fetchPage: FetchListPage<CaseStudySummary> = (query, lang, pageSize, signal) =>
+  fetchCaseStudies({
+    page: query.page,
+    pageSize,
+    filters: {
+      q: query.q || null,
+      ages: query.ages,
+      difficulties: query.difficulties,
+      devices: query.slugs,
+      lang,
+    },
+    signal,
+  });
 
 export function HomePage() {
   const { t, lang } = useI18n();
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  const query = useMemo(
-    () => parseListQuery(new URLSearchParams(location.search)),
-    [location.search],
-  );
-  const search = toSearch(query);
-  const filtersKey = toSearch({ ...query, page: 1 });
-  const { page } = query;
-
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<LoadResult | null>(null);
+  const { scrollRef, headingRef, ...list } = usePagedList("/case-studies", caseStudyQueryCodec, fetchPage);
   const [devices, setDevices] = useState<DeviceOption[] | null>(null);
-  const requestKey = `${search}:${lang}:${attempt}`;
-
-  let state: LoadState;
-  if (result?.key !== requestKey) {
-    state = {
-      status: "loading",
-      previous: result && "data" in result ? result.data : null,
-    };
-  } else if ("data" in result) {
-    state = { status: "loaded", data: result.data };
-  } else {
-    state = { status: "error", message: result.error };
-  }
-  const scrollRef = useRef<HTMLElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const last = useRef({ page, filtersKey });
-
-  const goTo = useCallback(
-    (next: ListQuery, replace: boolean) => {
-      navigate({ search: toSearch(next) }, { replace });
-    },
-    [navigate],
-  );
-
-  useEffect(() => {
-    if (location.search !== search) {
-      navigate({ search }, { replace: true });
-    }
-  }, [location.search, search, navigate]);
-
-  useEffect(() => {
-    if (location.search !== search) return;
-    const controller = new AbortController();
-    const key = `${search}:${lang}:${attempt}`;
-
-    fetchCaseStudies({
-      page: query.page,
-      pageSize: PAGE_SIZE,
-      filters: {
-        q: query.q || null,
-        ages: query.ages,
-        difficulties: query.difficulties,
-        devices: query.devices,
-        lang,
-      },
-      signal: controller.signal,
-    })
-      .then((data) => setResult({ key, data }))
-      .catch((err: unknown) => {
-        if (controller.signal.aborted) return;
-        console.error(err);
-        setResult({
-          key,
-          error: err instanceof Error ? err.message : "Unknown error",
-        });
-      });
-
-    return () => controller.abort();
-  }, [location.search, search, query, lang, attempt]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -120,23 +47,6 @@ export function HomePage() {
       });
     return () => controller.abort();
   }, [lang]);
-
-  useEffect(() => {
-    const previous = last.current;
-    last.current = { page, filtersKey };
-    if (previous.page === page || previous.filtersKey !== filtersKey) return;
-    scrollRef.current?.scrollTo({ top: 0 });
-    window.scrollTo({ top: 0 });
-    headingRef.current?.focus({ preventScroll: true });
-  }, [page, filtersKey]);
-
-  const shownData =
-    state.status === "loaded"
-      ? state.data
-      : state.status === "loading"
-        ? state.previous
-        : null;
-  const hrefFor = (n: number) => `/case-studies${toSearch(withChanges(query, { page: n }))}`;
 
   return (
     <PageShell activeNavId="cases">
@@ -153,91 +63,23 @@ export function HomePage() {
           </header>
 
           <CaseStudyToolbar
-            query={query}
+            query={list.query}
             devices={devices}
-            count={state.status === "loaded" ? state.data.total : null}
-            onChange={goTo}
+            count={list.state.status === "loaded" ? list.state.data.total : null}
+            onChange={list.goTo}
           />
 
-          {state.status === "loading" && (
-            <p className="visually-hidden" role="status">
-              {t("cases.loading")}
-            </p>
-          )}
-
-          {state.status === "loading" && !state.previous && (
-            <div className="case-grid" aria-busy="true">
-              {Array.from({ length: SKELETON_COUNT }, (_, i) => (
-                <CaseStudyCardSkeleton key={i} />
-              ))}
-            </div>
-          )}
-
-          {state.status === "error" && (
-            <div className="page-state">
-              <Callout tone="warn" title={t("cases.errorTitle")}>
-                <p>{t("cases.errorBody")}</p>
-                <Button
-                  variant="ghost"
-                  className="page-state__retry"
-                  onClick={() => setAttempt((n) => n + 1)}
-                >
-                  {t("cases.retry")}
-                </Button>
-              </Callout>
-            </div>
-          )}
-
-          {state.status === "loaded" &&
-            state.data.total === 0 &&
-            (hasSearchOrFilters(query) ? (
-              <div className="page-state page-state--message">
-                <p>{t("cases.noMatches")}</p>
-                <Button
-                  variant="ghost"
-                  className="page-state__retry"
-                  onClick={() => goTo(emptyQuery, false)}
-                >
-                  {t("cases.clearSearchAndFilters")}
-                </Button>
-              </div>
-            ) : (
-              <p className="page-state page-state--message">
-                {t("cases.empty")}
-              </p>
-            ))}
-
-          {state.status === "loaded" &&
-            state.data.total > 0 &&
-            state.data.items.length === 0 && (
-              <p className="page-state page-state--message">
-                {t("cases.pastEnd")}{" "}
-                <Link to={hrefFor(1)}>{t("cases.goToFirst")}</Link>
-              </p>
-            )}
-
-          {shownData && shownData.items.length > 0 && (
-            <ul
-              className={`case-grid ${state.status === "loading" ? "is-stale" : ""}`.trim()}
-              aria-busy={state.status === "loading"}
-            >
-              {shownData.items.map((item) => (
-                <li key={item.id}>
-                  <CaseStudyCard caseStudy={item} />
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {shownData && shownData.items.length > 0 && (
-            <Pagination
-              page={shownData.page}
-              totalPages={shownData.totalPages}
-              total={shownData.total}
-              pageSize={PAGE_SIZE}
-              hrefFor={hrefFor}
-            />
-          )}
+          <ListResults
+            query={list.query}
+            state={list.state}
+            texts={texts}
+            skeleton={<CaseStudyCardSkeleton />}
+            renderItem={(item) => <CaseStudyCard caseStudy={item} />}
+            itemKey={(item) => item.id}
+            hrefFor={list.hrefFor}
+            goTo={list.goTo}
+            retry={list.retry}
+          />
         </div>
       </main>
     </PageShell>

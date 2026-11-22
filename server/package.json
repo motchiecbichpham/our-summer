@@ -10,8 +10,7 @@
     "build": "tsc",
     "test": "tsc -p tsconfig.test.json && vitest run",
     "db:migrate": "tsx src/scripts/db.ts migrate",
-    "db:seed": "tsx src/scripts/db.ts seed",
-    "db:seed:dev": "tsx src/scripts/db.ts seed:dev"
+    "db:seed": "tsx src/scripts/db.ts seed"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",

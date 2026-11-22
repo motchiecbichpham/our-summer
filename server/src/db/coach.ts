@@ -1,6 +1,9 @@
+import { type CaseCharacter, type CaseDeviceLink, CHARACTER_FIELDS, DEVICE_LINK_FIELDS } from '../content/shapes.js'
 import { pool } from '../db.js'
 import { type ContentLang } from '../types/caseStudy.js'
-import { type Fact, type FactAction } from '../types/simulation.js'
+import { type Fact } from '../types/simulation.js'
+import { translated } from './caseStudies.js'
+import { localize } from './localize.js'
 
 export type CoachDevice = { slug: string; name: string; shortDescription: string; purpose: string | null }
 
@@ -25,25 +28,16 @@ type CaseRow = {
   story_setting: string
   attempt: number | null
   coach_enabled: boolean
-}
-
-type GoalRow = {
-  action: FactAction
-  subject_device: string
-  subject_instance: number
-  subject_anchor: string | null
-  target_device: string | null
-  target_instance: number | null
-  target_anchor: string | null
+  characters: CaseCharacter[]
+  goal: Fact[]
 }
 
 export async function getCoachCase(userId: number, slug: string, lang: ContentLang): Promise<CoachCaseResult> {
   const caseResult = await pool.query<CaseRow>(
-    `select cs.id, coalesce(t.name, cs.name) as name, coalesce(t.mission, cs.mission) as mission,
-            coalesce(t.story_setting, cs.story_setting) as story_setting,
-            p.attempt, u.coach_enabled
+    `select cs.id, ${translated('cs', '$2', 'name')} as name, ${translated('cs', '$2', 'mission')} as mission,
+            ${translated('cs', '$2', 'story_setting')} as story_setting,
+            p.attempt, u.coach_enabled, cs.characters, cs.practice->'goal' as goal
        from case_study cs
-       left join case_study_translation t on t.case_study_id = cs.id and t.lang = $2
        join app_user u on u.id = $3
        left join case_study_progress p on p.case_study_id = cs.id and p.user_id = u.id
       where cs.slug = $1 and cs.status = 'published'`,
@@ -53,39 +47,16 @@ export async function getCoachCase(userId: number, slug: string, lang: ContentLa
   if (!row) return { kind: 'not-found' }
   if (row.attempt === null) return { kind: 'not-started' }
 
-  const [characters, devices, goal] = await Promise.all([
-    pool.query<{ name: string; role: string }>(
-      `select coalesce(t.name, c.name) as name, coalesce(t.role, c.role) as role
-         from case_study_character c
-         left join case_study_character_translation t on t.character_id = c.id and t.lang = $2
-        where c.case_study_id = $1
-        order by c.position`,
-      [row.id, lang],
-    ),
-    pool.query<{ slug: string; name: string; short_description: string; purpose: string | null }>(
-      `select d.slug, coalesce(dt.name, d.name) as name,
-              coalesce(dt.short_description, d.short_description) as short_description,
-              coalesce(pt.purpose, csd.purpose) as purpose
-         from case_study_device csd
-         join device d on d.id = csd.device_id
-         left join device_translation dt on dt.device_id = d.id and dt.lang = $2
-         left join case_study_device_translation pt
-           on pt.case_study_id = csd.case_study_id and pt.device_id = csd.device_id and pt.lang = $2
-        where csd.case_study_id = $1
-        order by csd.position`,
-      [row.id, lang],
-    ),
-    pool.query<GoalRow>(
-      `select f.action, sd.slug as subject_device, f.subject_instance, f.subject_anchor,
-              coalesce(td.slug, f.target_scenery) as target_device, f.target_instance, f.target_anchor
-         from practice_fact f
-         join device sd on sd.id = f.subject_device_id
-         left join device td on td.id = f.target_device_id
-        where f.case_study_id = $1 and f.role = 'goal'
-        order by f.id`,
-      [row.id],
-    ),
-  ])
+  const devices = await pool.query<{ slug: string; name: string; short_description: string; link: CaseDeviceLink }>(
+    `select d.slug, ${translated('d', '$2', 'name')} as name,
+            ${translated('d', '$2', 'short_description')} as short_description, l.link
+       from case_study cs
+       cross join lateral jsonb_array_elements(cs.devices) with ordinality as l(link, position)
+       join device d on d.slug = l.link->>'device'
+      where cs.id = $1
+      order by l.position`,
+    [row.id, lang],
+  )
 
   return {
     kind: 'ok',
@@ -95,20 +66,17 @@ export async function getCoachCase(userId: number, slug: string, lang: ContentLa
       name: row.name,
       mission: row.mission,
       storySetting: row.story_setting,
-      characters: characters.rows,
+      characters: row.characters.map((character) => {
+        const c = localize(character, lang, CHARACTER_FIELDS)
+        return { name: c.name, role: c.role }
+      }),
       devices: devices.rows.map((d) => ({
         slug: d.slug,
         name: d.name,
         shortDescription: d.short_description,
-        purpose: d.purpose,
+        purpose: localize(d.link, lang, DEVICE_LINK_FIELDS).purpose,
       })),
-      goal: goal.rows.map((g) => ({
-        action: g.action,
-        subject: { device: g.subject_device, instance: g.subject_instance, anchor: g.subject_anchor },
-        ...(g.target_device
-          ? { target: { device: g.target_device, instance: g.target_instance ?? 1, anchor: g.target_anchor } }
-          : {}),
-      })),
+      goal: row.goal,
     },
   }
 }

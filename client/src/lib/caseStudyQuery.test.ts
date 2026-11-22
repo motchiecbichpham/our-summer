@@ -13,21 +13,21 @@ const parse = (search: string) => parseListQuery(new URLSearchParams(search))
 
 describe('parseListQuery', () => {
   it('reads every param', () => {
-    expect(parse('?q=%20water%20&age=secondary,primary&difficulty=2,1&device=water-pump,relay&page=3')).toEqual({
+    expect(parse('?q=%20water%20&age=secondary,primary&difficulty=2,1&device=speaker,gas-sensor&page=3')).toEqual({
       q: 'water',
       ages: ['primary', 'secondary'],
       difficulties: [1, 2],
-      devices: ['water-pump', 'relay'],
+      slugs: ['speaker', 'gas-sensor'],
       page: 3,
     })
   })
 
   it('drops unknown values, duplicates and an invalid page', () => {
-    expect(parse('?age=adult,secondary,secondary&difficulty=7,1.5,3&device=Bad Slug,relay&page=abc')).toEqual({
+    expect(parse('?age=adult,secondary,secondary&difficulty=7,1.5,3&device=Bad Slug,gas-sensor&page=abc')).toEqual({
       q: '',
       ages: ['secondary'],
       difficulties: [3],
-      devices: ['relay'],
+      slugs: ['gas-sensor'],
       page: 1,
     })
   })
@@ -44,8 +44,8 @@ describe('toSearch', () => {
 
   it('writes params in a fixed order with readable commas, and leaves out page 1', () => {
     expect(
-      toSearch({ q: 'hot water', ages: ['high_school', 'primary'], difficulties: [3, 1], devices: ['relay'], page: 1 }),
-    ).toBe('?q=hot%20water&age=primary,high_school&difficulty=1,3&device=relay')
+      toSearch({ q: 'hot water', ages: ['high_school', 'primary'], difficulties: [3, 1], slugs: ['gas-sensor'], page: 1 }),
+    ).toBe('?q=hot%20water&age=primary,high_school&difficulty=1,3&device=gas-sensor')
     expect(toSearch({ ...emptyQuery, page: 2 })).toBe('?page=2')
   })
 
@@ -55,7 +55,7 @@ describe('toSearch', () => {
   })
 
   it('round-trips through parseListQuery', () => {
-    const search = '?q=n%C6%B0%E1%BB%9Bc&age=secondary&difficulty=1,2&device=water-pump,relay&page=2'
+    const search = '?q=n%C6%B0%E1%BB%9Bc&age=secondary&difficulty=1,2&device=speaker,gas-sensor&page=2'
     expect(toSearch(parse(search))).toBe(search)
   })
 
@@ -82,11 +82,11 @@ describe('changes', () => {
     const on = toggleFilter(emptyQuery, 'difficulties', '2')
     expect(on.difficulties).toEqual([2])
     expect(toggleFilter(on, 'difficulties', '2').difficulties).toEqual([])
-    expect(toggleFilter(emptyQuery, 'devices', 'relay').devices).toEqual(['relay'])
+    expect(toggleFilter(emptyQuery, 'slugs', 'gas-sensor').slugs).toEqual(['gas-sensor'])
   })
 
   it('counts filters and knows when anything is active', () => {
-    const query = { ...emptyQuery, ages: ['primary' as const], devices: ['relay', 'water-pump'] }
+    const query = { ...emptyQuery, ages: ['primary' as const], slugs: ['gas-sensor', 'speaker'] }
     expect(filterCount(query)).toBe(3)
     expect(hasSearchOrFilters(emptyQuery)).toBe(false)
     expect(hasSearchOrFilters({ ...emptyQuery, q: 'x' })).toBe(true)

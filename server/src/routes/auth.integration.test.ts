@@ -5,9 +5,9 @@ import { hashToken } from '../auth/sessionTokens.js'
 import { pool } from '../db.js'
 import { listSqlFiles, runSqlFiles } from '../db/runSqlFiles.js'
 import { startTestServer } from '../test/http.js'
+import { resetTestDatabase } from '../test/resetDb.js'
 
 const testUrl = process.env.TEST_DATABASE_URL
-const dbName = testUrl ? new URL(testUrl).pathname.slice(1) : ''
 
 const minh = { nickname: 'Minh', email: 'minh@example.com', password: 'password123', lang: 'vi' }
 
@@ -33,12 +33,8 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
   }
 
   beforeAll(async () => {
-    if (!dbName.endsWith('_test')) {
-      throw new Error(`Refusing to reset "${dbName}": the test database name must end in _test`)
-    }
     vi.stubEnv('TRUST_PROXY', '1')
-    await pool.query('drop table if exists case_study_progress, user_session, app_user cascade')
-    await runSqlFiles(pool, await listSqlFiles('migrate'))
+    await resetTestDatabase(pool)
     server = await startTestServer((app) => {
       app.get('/api/test/private', requireUser, (_req, res) => {
         res.json({ ok: true })

@@ -10,8 +10,12 @@ case page, so covers match the 3D view. With `npm run dev:client` running:
   --enable-unsafe-swiftshader --hide-scrollbars --window-size=1280,720 \
   --virtual-time-budget=8000 --screenshot=/tmp/cover.png \
   "http://localhost:5173/tools/kit-cover.html?view=robot&yaw=0&pitch=0.12&dist=1050"
-sips -s format jpeg -s formatOptions 82 /tmp/cover.png --out client/public/images/cases/<slug>.jpg
+sips -s format jpeg -s formatOptions 82 /tmp/cover.png --out /tmp/cover.jpg
+base64 -b 120 -i /tmp/cover.jpg
 ```
+
+Paste the base64 into the case's image seed (`server/db/seeds/011_<slug>-images.sql`): covers live
+in the database, see `docs/data-model/images.md`.
 
 Query parameters: `view` (`kit`, `robot`, `controller`, `panel`), `yaw` and `pitch` (radians;
 `yaw=0` is the front), `dist` (camera distance) and `tx`, `ty`, `tz` (the point the camera looks at).

@@ -1,30 +1,24 @@
-update case_study set output_image_url = null, output_image_alt = null where slug = 'hanoi-study-room';
-
-delete from practice_fact
- where case_study_id = (select id from case_study where slug = 'hanoi-study-room');
-
-insert into practice_fact (
-  case_study_id, role, action, subject_device_id, subject_instance, subject_anchor,
-  target_device_id, target_scenery, target_instance, target_anchor
-)
-select cs.id, f.role, f.action, sd.id, 1, f.subject_anchor, td.id, f.target_scenery,
-       case when f.target_device is not null or f.target_scenery is not null then 1 end, f.target_anchor
-from (values
-  ('start', 'attach', 'led-module', null, null, 'module-panel', 'slot-led'),
-  ('start', 'attach', 'temp-humidity-sensor', null, null, 'module-panel', 'slot-temp'),
-  ('start', 'attach', 'gas-sensor', null, null, 'module-panel', 'slot-gas'),
-  ('start', 'attach', 'motion-sensor', null, null, 'module-panel', 'slot-pir'),
-  ('start', 'attach', 'ir-module', null, null, 'module-panel', 'slot-ir'),
-  ('goal', 'insert', 'gas-sensor', null, 'robot-controller', null, 'slot-1'),
-  ('goal', 'attach', 'temp-humidity-sensor', null, 'robot-controller', null, 'spot-left'),
-  ('goal', 'attach', 'motion-sensor', null, 'robot-controller', null, 'spot-right'),
-  ('goal', 'attach', 'led-module', null, 'robot-controller', null, 'spot-top'),
-  ('goal', 'connect', 'ir-module', null, 'robot-controller', null, 'connector-front'),
-  ('goal', 'mount', 'speaker', null, 'robot-controller', null, 'mount-back'),
-  ('goal', 'tighten', 'speaker', 'screw-1', null, null, null),
-  ('goal', 'plug_in', 'speaker', 'plug', 'robot-controller', null, 'port-1'),
-  ('goal', 'push', 'robot-controller', 'power', null, null, null)
-) as f (role, action, subject_device, subject_anchor, target_device, target_scenery, target_anchor)
-join case_study cs on cs.slug = 'hanoi-study-room'
-join device sd on sd.slug = f.subject_device
-left join device td on td.slug = f.target_device;
+update case_study set
+  output_image_url = null,
+  output_image_alt = null,
+  practice = $json${
+    "start": [
+      {"action": "attach", "subject": {"device": "ir-module", "instance": 1, "anchor": null}, "target": {"device": "module-panel", "instance": 1, "anchor": "slot-ir"}},
+      {"action": "attach", "subject": {"device": "led-module", "instance": 1, "anchor": null}, "target": {"device": "module-panel", "instance": 1, "anchor": "slot-led"}},
+      {"action": "attach", "subject": {"device": "motion-sensor", "instance": 1, "anchor": null}, "target": {"device": "module-panel", "instance": 1, "anchor": "slot-pir"}},
+      {"action": "attach", "subject": {"device": "temp-humidity-sensor", "instance": 1, "anchor": null}, "target": {"device": "module-panel", "instance": 1, "anchor": "slot-temp"}},
+      {"action": "attach", "subject": {"device": "gas-sensor", "instance": 1, "anchor": null}, "target": {"device": "module-panel", "instance": 1, "anchor": "slot-gas"}}
+    ],
+    "goal": [
+      {"action": "connect", "subject": {"device": "ir-module", "instance": 1, "anchor": null}, "target": {"device": "robot-controller", "instance": 1, "anchor": "connector-front"}},
+      {"action": "mount", "subject": {"device": "speaker", "instance": 1, "anchor": null}, "target": {"device": "robot-controller", "instance": 1, "anchor": "mount-back"}},
+      {"action": "plug_in", "subject": {"device": "speaker", "instance": 1, "anchor": "plug"}, "target": {"device": "robot-controller", "instance": 1, "anchor": "port-1"}},
+      {"action": "attach", "subject": {"device": "led-module", "instance": 1, "anchor": null}, "target": {"device": "robot-controller", "instance": 1, "anchor": "spot-top"}},
+      {"action": "attach", "subject": {"device": "motion-sensor", "instance": 1, "anchor": null}, "target": {"device": "robot-controller", "instance": 1, "anchor": "spot-right"}},
+      {"action": "attach", "subject": {"device": "temp-humidity-sensor", "instance": 1, "anchor": null}, "target": {"device": "robot-controller", "instance": 1, "anchor": "spot-left"}},
+      {"action": "insert", "subject": {"device": "gas-sensor", "instance": 1, "anchor": null}, "target": {"device": "robot-controller", "instance": 1, "anchor": "slot-1"}},
+      {"action": "tighten", "subject": {"device": "speaker", "instance": 1, "anchor": "screw-1"}},
+      {"action": "push", "subject": {"device": "robot-controller", "instance": 1, "anchor": "power"}}
+    ]
+  }$json$::jsonb
+where slug = 'hanoi-study-room';

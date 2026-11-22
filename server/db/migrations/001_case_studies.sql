@@ -36,18 +36,6 @@ drop trigger if exists case_study_set_updated_at on case_study;
 create trigger case_study_set_updated_at before update on case_study
   for each row execute function set_updated_at();
 
-create table if not exists case_study_character (
-  id integer generated always as identity primary key,
-  case_study_id integer not null references case_study (id) on delete cascade,
-  name text not null check (char_length(name) between 1 and 60),
-  role text not null check (char_length(role) between 1 and 80),
-  description text check (description is null or char_length(description) between 1 and 300),
-  avatar_url text,
-  position smallint not null
-);
-
-create index if not exists case_study_character_case_idx on case_study_character (case_study_id, position);
-
 create table if not exists device (
   id integer generated always as identity primary key,
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
@@ -63,12 +51,3 @@ create table if not exists device (
 drop trigger if exists device_set_updated_at on device;
 create trigger device_set_updated_at before update on device
   for each row execute function set_updated_at();
-
-create table if not exists case_study_device (
-  case_study_id integer not null references case_study (id) on delete cascade,
-  device_id integer not null references device (id) on delete restrict,
-  position smallint not null,
-  quantity smallint not null default 1 check (quantity >= 1),
-  purpose text check (purpose is null or char_length(purpose) between 1 and 160),
-  primary key (case_study_id, device_id)
-);

@@ -4,12 +4,12 @@ import { pool } from '../db.js'
 import { clock } from '../db/simulation.js'
 import { listSqlFiles, runSqlFiles } from '../db/runSqlFiles.js'
 import { startTestServer } from '../test/http.js'
+import { resetTestDatabase } from '../test/resetDb.js'
 import { type PracticeList } from '../types/practice.js'
 import { type Fact, type PracticeSession, type SessionProgress } from '../types/simulation.js'
 
 const testUrl = process.env.TEST_DATABASE_URL
-const dbName = testUrl ? new URL(testUrl).pathname.slice(1) : ''
-const SLUG = 'filler-case-14'
+const SLUG = 'hanoi-study-room'
 
 describe.skipIf(!testUrl)('the simulation against a test database', () => {
   let server: Awaited<ReturnType<typeof startTestServer>>
@@ -49,12 +49,8 @@ describe.skipIf(!testUrl)('the simulation against a test database', () => {
   }
 
   beforeAll(async () => {
-    if (!dbName.endsWith('_test')) {
-      throw new Error(`Refusing to reset "${dbName}": the test database name must end in _test`)
-    }
-    await pool.query('drop table if exists practice_fact, case_study_progress, user_session, app_user cascade')
-    await runSqlFiles(pool, await listSqlFiles('migrate'))
-    await runSqlFiles(pool, await listSqlFiles('seed:dev'))
+    await resetTestDatabase(pool)
+    await runSqlFiles(pool, await listSqlFiles('seed'))
     server = await startTestServer()
   })
 
@@ -79,7 +75,6 @@ describe.skipIf(!testUrl)('the simulation against a test database', () => {
     expect((await session(undefined)).status).toBe(401)
     expect((await session(minh)).status).toBe(409)
     expect((await session(minh, '', 'no-such-case')).status).toBe(404)
-    expect((await session(minh, '', 'filler-draft')).status).toBe(404)
     expect((await session(minh, '?lang=de')).status).toBe(400)
 
     await server.post('/api/practice/hanoi-study-room/start', {}, { cookie: minh })
@@ -102,8 +97,13 @@ describe.skipIf(!testUrl)('the simulation against a test database', () => {
       expect(translated.devices[0]?.name).not.toBe(hanoi.devices[0]?.name)
     }
 
-    await server.post('/api/practice/filler-case-02/start', {}, { cookie: minh })
-    expect((await session(minh, '', 'filler-case-02')).body.goal).toEqual([])
+
+    await pool.query(`update case_study set status = 'draft' where slug = $1`, [SLUG])
+    try {
+      expect((await session(minh)).status).toBe(404)
+    } finally {
+      await pool.query(`update case_study set status = 'published' where slug = $1`, [SLUG])
+    }
   })
 
   it('AC1: uses at most 4 queries', async () => {
@@ -112,6 +112,21 @@ describe.skipIf(!testUrl)('the simulation against a test database', () => {
     await session(cookie)
     const own = spy.mock.calls.filter(([sql]) => !String(sql).includes('user_session'))
     expect(own.length).toBeLessThanOrEqual(4)
+  })
+
+  it('serves start and goal facts in stored order', async () => {
+    const { cookie, start, goal } = await ready()
+    const reverse = (key: string) =>
+      `jsonb_set(practice, '{${key}}', (select jsonb_agg(x order by o desc) from jsonb_array_elements(practice->'${key}') with ordinality t(x, o)))`
+    try {
+      await pool.query(`update case_study set practice = ${reverse('goal')} where slug = $1`, [SLUG])
+      await pool.query(`update case_study set practice = ${reverse('start')} where slug = $1`, [SLUG])
+      const { body } = await session(cookie)
+      expect(body.goal).toEqual([...goal].reverse())
+      expect(body.start).toEqual([...start].reverse())
+    } finally {
+      await runSqlFiles(pool, await listSqlFiles('seed'))
+    }
   })
 
   it('AC2: tick adds time, never more than the wall clock plus 2 s', async () => {
@@ -140,7 +155,7 @@ describe.skipIf(!testUrl)('the simulation against a test database', () => {
     expect(stale.status).toBe(409)
     expect(stale.body.progress.boardVersion).toBe(1)
 
-    const strange: Fact = { action: 'push', subject: { device: 'water-pump', instance: 1, anchor: 'power' } }
+    const strange: Fact = { action: 'push', subject: { device: 'no-such-device', instance: 1, anchor: 'power' } }
     expect((await save(cookie, { boardVersion: 1, board: [strange] })).status).toBe(400)
     const tooMany: Fact = { action: 'push', subject: { device: 'gas-sensor', instance: 3, anchor: 'power' } }
     expect((await save(cookie, { boardVersion: 1, board: [tooMany] })).status).toBe(400)
@@ -193,27 +208,15 @@ describe.skipIf(!testUrl)('the simulation against a test database', () => {
     expect(row?.finished_at).toEqual(finishedAt)
   })
 
-  it('AC6: migrations and seeds run twice; deleting a case deletes its facts', async () => {
+  it('AC6: migrations and seeds run twice without changing the facts', async () => {
+    const facts = async () =>
+      (await pool.query<{ practice: unknown }>('select practice from case_study where slug = $1', [SLUG])).rows[0]
+        ?.practice
+    const before = await facts()
     await runSqlFiles(pool, await listSqlFiles('migrate'))
-    await runSqlFiles(pool, await listSqlFiles('seed:dev'))
-    await runSqlFiles(pool, await listSqlFiles('seed:dev'))
-    const count = async () =>
-      (await pool.query<{ n: number }>(
-        `select count(*)::int as n from practice_fact f join case_study cs on cs.id = f.case_study_id where cs.slug = $1`,
-        [SLUG],
-      )).rows[0]?.n
-    expect(await count()).toBeGreaterThan(0)
-
-    const db = await pool.connect()
-    try {
-      await db.query('begin')
-      const { rows } = await db.query<{ id: number }>('select id from case_study where slug = $1', [SLUG])
-      await db.query('delete from case_study where slug = $1', [SLUG])
-      const left = await db.query<{ n: number }>('select count(*)::int as n from practice_fact where case_study_id = $1', [rows[0]?.id])
-      expect(left.rows[0]?.n).toBe(0)
-    } finally {
-      await db.query('rollback')
-      db.release()
-    }
+    await runSqlFiles(pool, await listSqlFiles('seed'))
+    await runSqlFiles(pool, await listSqlFiles('seed'))
+    expect(await facts()).toEqual(before)
+    expect((before as { goal: unknown[] }).goal.length).toBeGreaterThan(0)
   })
 })

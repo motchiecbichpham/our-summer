@@ -1,8 +1,10 @@
 import { Router, type Request, type Response } from 'express'
 import { getUser } from '../auth/sessionMiddleware.js'
 import { getPublishedCaseStudy, listPublishedCaseStudies } from '../db/caseStudies.js'
+import { getCaseStudyCover } from '../db/images.js'
 import { LANG_ERROR, parseCaseStudyFilters, parseLang } from './caseStudyFilters.js'
 import { parsePagination } from './pagination.js'
+import { sendImage } from './sendImage.js'
 
 export const caseStudiesRouter = Router()
 
@@ -50,5 +52,25 @@ caseStudiesRouter.get('/:slug', async (req: Request, res: Response) => {
   } catch (err) {
     console.error(`GET /api/case-studies/${slug} failed`, err)
     res.status(500).json({ error: 'Could not load the case study' })
+  }
+})
+
+caseStudiesRouter.get('/:slug/images/cover', async (req: Request, res: Response) => {
+  const slug = String(req.params.slug)
+  if (!SLUG.test(slug)) {
+    res.status(404).json({ error: 'Image not found' })
+    return
+  }
+
+  try {
+    const image = await getCaseStudyCover(slug)
+    if (!image) {
+      res.status(404).json({ error: 'Image not found' })
+      return
+    }
+    sendImage(req, res, image)
+  } catch (err) {
+    console.error(`GET /api/case-studies/${slug}/images/cover failed`, err)
+    res.status(500).json({ error: 'Could not load the image' })
   }
 })

@@ -2,7 +2,7 @@ import 'dotenv/config'
 import { pool } from '../db.js'
 import { listSqlFiles, runSqlFiles, type SqlSet } from '../db/runSqlFiles.js'
 
-const sets: SqlSet[] = ['migrate', 'seed', 'seed:dev']
+const sets: SqlSet[] = ['migrate', 'seed']
 const set = process.argv[2] as SqlSet
 
 if (!sets.includes(set)) {

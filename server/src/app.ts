@@ -5,6 +5,8 @@ import { pool } from './db.js'
 import { authRouter } from './routes/auth.js'
 import { caseStudiesRouter } from './routes/caseStudies.js'
 import { devicesRouter } from './routes/devices.js'
+import { experimentsRouter } from './routes/experiments.js'
+import { materialsRouter } from './routes/materials.js'
 import { practiceRouter } from './routes/practice.js'
 
 export function createApp() {
@@ -30,6 +32,8 @@ export function createApp() {
   app.use('/api/auth', authRouter)
   app.use('/api/case-studies', caseStudiesRouter)
   app.use('/api/devices', devicesRouter)
+  app.use('/api/experiments', experimentsRouter)
+  app.use('/api/materials', materialsRouter)
   app.use('/api/practice', practiceRouter)
 
   app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {

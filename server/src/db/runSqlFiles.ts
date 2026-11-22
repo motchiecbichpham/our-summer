@@ -5,14 +5,13 @@ import { type Pool } from 'pg'
 
 export const sqlRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../db')
 
-export type SqlSet = 'migrate' | 'seed' | 'seed:dev'
+export type SqlSet = 'migrate' | 'seed'
 
 export async function listSqlFiles(set: SqlSet): Promise<string[]> {
   const folder = set === 'migrate' ? 'migrations' : 'seeds'
   const dir = path.join(sqlRoot, folder)
   const names = (await readdir(dir)).filter((n) => n.endsWith('.sql')).sort()
-  const selected = set === 'seed' ? names.filter((n) => !n.startsWith('dev_')) : names
-  return selected.map((n) => path.join(dir, n))
+  return names.map((n) => path.join(dir, n))
 }
 
 export async function runSqlFiles(pool: Pool, files: string[], log: (msg: string) => void = () => {}) {

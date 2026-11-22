@@ -64,9 +64,9 @@ describe('GET /api/case-studies (no database)', () => {
 
   it('passes the parsed filters to the db layer', async () => {
     list.mockResolvedValueOnce({ items: [], page: 1, pageSize: 12, total: 0, totalPages: 0 })
-    await server.get('/api/case-studies?q=%20pump%20&age=secondary&difficulty=1,2&device=relay&lang=fr')
+    await server.get('/api/case-studies?q=%20sensor%20&age=secondary&difficulty=1,2&device=gas-sensor&lang=fr')
     expect(list).toHaveBeenLastCalledWith(
-      { q: 'pump', ages: ['secondary'], difficulties: [1, 2], devices: ['relay'], lang: 'fr' },
+      { q: 'sensor', ages: ['secondary'], difficulties: [1, 2], devices: ['gas-sensor'], lang: 'fr' },
       1,
       12,
     )

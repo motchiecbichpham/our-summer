@@ -44,6 +44,8 @@ export type Paginated<T> = {
 
 export type ContentLang = 'en' | 'fr' | 'vi'
 
+export const TRANSLATION_LANGS = ['fr', 'vi'] as const satisfies readonly Exclude<ContentLang, 'en'>[]
+
 export type CaseStudyFilters = {
   q: string | null
   ages: AgeGroup[]

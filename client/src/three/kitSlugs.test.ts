@@ -10,7 +10,7 @@ describe('kit registry', () => {
 
   it('knows which devices have a model', () => {
     expect(hasDeviceModel('butter-bot', 'gas-sensor')).toBe(true)
-    expect(hasDeviceModel('butter-bot', 'water-pump')).toBe(false)
+    expect(hasDeviceModel('butter-bot', 'no-such-device')).toBe(false)
     expect(hasDeviceModel(null, 'gas-sensor')).toBe(false)
   })
 

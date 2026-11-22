@@ -220,7 +220,7 @@ Returns everything the page needs, in `lang` with English as the fallback, field
   "slug": "hanoi-study-room",
   "name": "Fresh air for exam summer",
   "shortDescription": "…",
-  "coverImage": { "url": "/images/cases/hanoi-study-room.jpg", "alt": "…" },
+  "coverImage": { "url": "/api/case-studies/hanoi-study-room/images/cover?v=bc850607982b", "alt": "…" },
   "locationName": "Hanoi, Vietnam",
   "countryCode": "VN",
   "domain": "smart_home",
@@ -285,7 +285,7 @@ Returns everything the page needs, in `lang` with English as the fallback, field
 
 1. `GET /api/case-studies/hanoi-study-room` returns every field above, with story paragraphs intact, 3 characters and 7 devices in order, each device with its purpose and short description.
 2. `?lang=fr` and `?lang=vi` return the translated story, characters, device names and purposes. A field without a translation comes back in English.
-3. The draft filler, an unknown slug and `../etc` each return `404`. `lang=de` returns `400`.
+3. A case set to draft, an unknown slug and `../etc` each return `404`. `lang=de` returns `400`.
 4. One request runs at most 3 SQL queries.
 
 ### Page

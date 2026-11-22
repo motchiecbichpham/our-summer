@@ -14,7 +14,7 @@ type FetchCaseStudiesOptions = {
   signal?: AbortSignal
 }
 
-async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+export async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(url, { signal })
 
   if (!res.ok) {

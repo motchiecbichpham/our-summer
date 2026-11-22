@@ -8,9 +8,11 @@ type SignInGateProps = {
   open: boolean
   onClose: () => void
   next: string
+  title: string
+  body: string
 }
 
-export function SignInGate({ open, onClose, next }: SignInGateProps) {
+export function SignInGate({ open, onClose, next, title, body }: SignInGateProps) {
   const { t } = useI18n()
   const navigate = useNavigate()
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -36,10 +38,10 @@ export function SignInGate({ open, onClose, next }: SignInGateProps) {
       onClose={onClose}
     >
       <h2 id="gate-title" className="gate__title">
-        {t('gate.title')}
+        {title}
       </h2>
       <p id="gate-body" className="gate__body">
-        {t('gate.body')}
+        {body}
       </p>
       <div className="gate__actions">
         <Button variant="ghost" onClick={() => dialogRef.current?.close()}>
