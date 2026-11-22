@@ -7,6 +7,17 @@
 - Database: `npm run db:migrate`, `npm run db:seed` (real content), `npm run db:seed:dev` (adds filler cases for testing). SQL files live in `server/db/migrations/` and `server/db/seeds/` (`dev_` prefix = dev only); every file must be safe to run twice
 - Local Postgres: Docker container `our-summer-db` (`docker start our-summer-db`)
 
+## Workspaces (MCP servers in `.mcp.json`)
+
+- Notion (`notion`): product x business, marketing, growth, users. Hub page "Our Summer": https://app.notion.com/p/420a770c5ae6814da83de9112fc53621
+  - When asked to write to Notion, never create a draft or a top-level page: pick the sub-page by topic and create or update under it (parent `page_id`). If the topic fits none, ask
+  - Product & Business (vision, MVP, roadmap, shipped, pricing): `420a770c5ae681d18632e6bd09cf9dff`
+  - Marketing (positioning, channels, messaging, launch): `420a770c5ae6813d9368f6c8c77f85ff`
+  - Growth (metrics, acquisition, retention, experiments): `420a770c5ae6819bb577c6170ea5f381`
+  - Users (segments, interviews, feedback, personas): `420a770c5ae68146b4ebca1466f0617c`
+- Figma (`figma`): design. File "Our Summer — 3D IoT Devices": https://www.figma.com/design/YvarBrSulIRqafckNEV3nQ (Starter plan: tool-call cap, batch calls)
+- Code specs stay in `docs/`; Notion and Figma link to them, not copy them
+
 ## Architecture
 
 - `client/src/api/types.ts` mirrors `server/src/types/`; keep them in sync
