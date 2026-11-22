@@ -50,6 +50,11 @@ export type BoardCallbacks = {
   targetsForLink: (anchorKey: string) => { key: string; free: boolean }[]
   /** A cable is being drawn (or the drawing stopped), for the hint line */
   onLinking: (anchorKey: string | null) => void
+  /**
+   * While a part is dragged or a cable drawn: what is held (a part or anchor key) and the target
+   * it would snap to now (or null). Called with (null, null) when the gesture ends. For the coach.
+   */
+  onAim?: (held: string | null, target: string | null) => void
 }
 
 export type SimulationBoardOptions = {
@@ -178,7 +183,10 @@ export class SimulationBoard {
 
   /** Cancels a cable being drawn or a hold. */
   cancelGesture() {
-    if (this.gesture.type === 'link') this.options.callbacks.onLinking(null)
+    if (this.gesture.type === 'link') {
+      this.options.callbacks.onLinking(null)
+      this.options.callbacks.onAim?.(null, null)
+    }
     if (this.gesture.type === 'hold') this.options.callbacks.onHoldProgress(null, 0, null)
     this.gesture = { type: 'none' }
     this.setLoose(null)
@@ -211,6 +219,7 @@ export class SimulationBoard {
     if (this.candidates.size === 0) this.candidates = new Map(this.options.callbacks.targetsForPart(partKey).map((t) => [t.key, t.free]))
     const key = this.nearestCandidate(clientX, clientY)
     this.highlighted = key
+    this.options.callbacks.onAim?.(partKey, key)
     this.paint()
     return key
   }
@@ -218,6 +227,7 @@ export class SimulationBoard {
   /** Ends a drag from the tray: the target under the pointer, if any. */
   dragEnd(clientX: number, clientY: number): string | null {
     const key = this.nearestCandidate(clientX, clientY)
+    this.options.callbacks.onAim?.(null, null)
     this.candidates.clear()
     this.highlighted = null
     this.paint()
@@ -583,6 +593,7 @@ export class SimulationBoard {
         }
         if (g.dragging) {
           this.highlighted = this.nearestCandidate(e.clientX, e.clientY)
+          callbacks.onAim?.(g.key, this.highlighted)
           this.paint()
         }
         return
@@ -598,6 +609,7 @@ export class SimulationBoard {
         const from = this.anchorWorld(g.from)
         const target = this.nearestCandidate(e.clientX, e.clientY)
         this.highlighted = target
+        callbacks.onAim?.(g.from, target)
         const end = target ? this.anchorWorld(target) : this.pointerOnPlane(e, from?.y ?? 0)
         if (from && end) this.setLoose(from, end)
         this.paint()
@@ -627,6 +639,7 @@ export class SimulationBoard {
       if (g.type === 'press-part') {
         this.gesture = { type: 'none' }
         if (g.dragging) {
+          callbacks.onAim?.(null, null)
           const target = this.nearestCandidate(e.clientX, e.clientY)
           this.candidates.clear()
           this.highlighted = null

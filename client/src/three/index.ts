@@ -1,4 +1,5 @@
 // Entry of the lazily loaded 3D chunk. Import it with `await import('../three')`.
+import { CoachFigure, type CoachFigureOptions } from './CoachFigure'
 import { butterBot } from './kits/butterBot'
 import { KitViewer, type KitViewerOptions } from './KitViewer'
 import { SimulationBoard, type SimulationBoardOptions } from './SimulationBoard'
@@ -20,4 +21,9 @@ export function createSimulationBoard(container: HTMLElement, kitSlug: string, o
   return new SimulationBoard(container, { ...options, kit })
 }
 
-export type { KitViewer, SimulationBoard }
+/** Creates Pin, the mission coach, in its corner. Throws if WebGL is unavailable. */
+export function createCoachFigure(container: HTMLElement, options: CoachFigureOptions) {
+  return new CoachFigure(container, options)
+}
+
+export type { CoachFigure, KitViewer, SimulationBoard }

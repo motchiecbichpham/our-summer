@@ -9,6 +9,10 @@ export const LIMITS = {
   signInEmail: { max: 5, windowMs: 15 * MINUTE },
   signInIp: { max: 30, windowMs: 15 * MINUTE },
   signUpIp: { max: 10, windowMs: 60 * MINUTE },
+  // The mission coach (docs/specs/practice-coach.md): over these, the client's templates are used.
+  coachUser: { max: 6, windowMs: MINUTE },
+  coachAttempt: { max: 40, windowMs: 12 * 60 * MINUTE },
+  coachGlobal: { max: 300, windowMs: MINUTE },
 } satisfies Record<string, Limit>
 
 export type LimitName = keyof typeof LIMITS

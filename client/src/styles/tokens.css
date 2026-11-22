@@ -62,6 +62,8 @@
   --color-3d-gold: #d9a441;
   --color-3d-error: #d23b2a; /* wrong parts on the simulation board */
   --color-3d-glow: #f2b53c; /* possible drop spots while picking */
+  --color-3d-coach: #f5cd55; /* Pin, the mission coach: head, ears, tail */
+  --color-3d-coach-2: #8fb8e6; /* Pin: body and arms */
 
   /* Timeline */
   --color-track: #b9b0a3;
@@ -129,6 +131,8 @@
   --color-3d-gold: #d9a441;
   --color-3d-error: #ff6a55;
   --color-3d-glow: #ffd166;
+  --color-3d-coach: #e3b844;
+  --color-3d-coach-2: #6b93c2;
   --color-bg: #211e1a;
   --color-bg-2: #25211c;
   --color-sheet: #28241f;
@@ -194,6 +198,8 @@
     --color-3d-gold: #d9a441;
     --color-3d-error: #ff6a55;
     --color-3d-glow: #ffd166;
+    --color-3d-coach: #e3b844;
+    --color-3d-coach-2: #6b93c2;
     --color-bg: #211e1a;
     --color-bg-2: #25211c;
     --color-sheet: #28241f;

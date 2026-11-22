@@ -12,6 +12,9 @@ type MissionBarProps = {
   estimatedMinutes: number
   /** After 3 errors, until the guide is opened or everything is fixed */
   nudgeGuide: boolean
+  /** Pin, the coach, on or off for this student */
+  coachEnabled: boolean
+  onToggleCoach: () => void
   onExit: () => void
   onGuide: () => void
   onPhoto: () => void
@@ -54,6 +57,16 @@ export function MissionBar(props: MissionBarProps) {
       <button type="button" className="btn btn--ghost mission-bar__photo" onClick={props.onPhoto}>
         <span aria-hidden="true">📷</span> <span className="mission-bar__long">{t('sim.photo')}</span>
         <span className="visually-hidden mission-bar__short-label">{t('sim.photo')}</span>
+      </button>
+      <button
+        type="button"
+        className="btn btn--ghost mission-bar__coach"
+        aria-pressed={props.coachEnabled}
+        aria-label={props.coachEnabled ? t('coach.settingOn') : t('coach.settingOff')}
+        title={props.coachEnabled ? t('coach.settingOn') : t('coach.settingOff')}
+        onClick={props.onToggleCoach}
+      >
+        <span aria-hidden="true">🤖</span> <span className="mission-bar__long">{t('coach.setting')}</span>
       </button>
       <span className="mission-bar__guide-wrap">
         <Link

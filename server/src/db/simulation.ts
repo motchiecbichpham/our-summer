@@ -125,8 +125,10 @@ export async function getSession(userId: number, slug: string, lang: ContentLang
   const row = caseResult.rows[0]
   if (!row) return { kind: 'not-found' }
 
-  const progressResult = await pool.query<ProgressRow>(
-    `select ${PROGRESS_COLUMNS} from case_study_progress p where p.user_id = $1 and p.case_study_id = $2`,
+  const progressResult = await pool.query<ProgressRow & { coach_enabled: boolean }>(
+    `select ${PROGRESS_COLUMNS}, u.coach_enabled
+       from case_study_progress p join app_user u on u.id = p.user_id
+      where p.user_id = $1 and p.case_study_id = $2`,
     [userId, row.id],
   )
   const progress = progressResult.rows[0]
@@ -173,6 +175,7 @@ export async function getSession(userId: number, slug: string, lang: ContentLang
       start,
       goal,
       progress: toProgress(progress),
+      coachEnabled: progress.coach_enabled,
     },
   }
 }

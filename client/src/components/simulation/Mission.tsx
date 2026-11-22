@@ -14,6 +14,9 @@ import { type Fact, type PracticeSession, type SessionProgress } from '../../api
 import { onBeforeSignOut } from '../../auth/beforeSignOut'
 import { useAuth } from '../../auth/useSession'
 import { useI18n } from '../../i18n'
+import { predictError } from '../coach/coach'
+import { CoachCorner } from '../coach/CoachCorner'
+import { useCoach } from '../coach/useCoach'
 import { KIT_BASE, KIT_SCENERY, anchorsOf, hasKitModels } from '../../three/kitSlugs'
 // `import type` keeps three.js out of the main bundle.
 import type { BoardState, SimulationBoard } from '../../three/SimulationBoard'
@@ -211,6 +214,9 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   const boardElRef = useRef<HTMLDivElement>(null)
   const hoverTimer = useRef<number | undefined>(undefined)
   const draggingRef = useRef<PartRef | null>(null)
+  /** The last part the student touched, for **Help me** */
+  const lastPartRef = useRef<string | null>(null)
+  const mainRef = useRef<HTMLDivElement>(null)
 
   const setBoard = useCallback((next: Fact[]) => {
     boardRef.current = next
@@ -242,6 +248,19 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   )
   const running = phase === 'playing'
   const { timer, seconds, refresh: refreshTime } = useActiveTimer(running, sendTime)
+
+  // ---------- Pin, the coach (docs/specs/practice-coach.md) ----------
+  const getBoard = useCallback(() => boardRef.current, [])
+  const coach = useCoach({
+    slug,
+    lang,
+    attempt: progress.attempt,
+    model,
+    tx,
+    initialEnabled: session.coachEnabled,
+    playing: running,
+    getBoard,
+  })
 
   // Once, with the time the page opened with.
   const openedWith = initialProgress.activeSeconds
@@ -366,14 +385,19 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       if (!intent || phase !== 'playing') return
       const outcome = applyIntent(model, boardRef.current, intent)
       if (outcome.kind === 'ignored') return
+      lastPartRef.current =
+        'part' in intent ? intent.part.device : 'from' in intent ? intent.from.device : intent.anchor.device
       if (outcome.kind === 'warning') {
         // Warnings change nothing and send nothing but time.
-        setFeedback({ tone: 'warn', text: tx.feedback(outcome.feedback) })
+        const notice = { tone: 'warn' as const, text: tx.feedback(outcome.feedback) }
+        setFeedback(notice)
         boardApiRef.current?.flash(outcome.flash)
+        coach.outcome(boardRef.current, intent, outcome, notice)
         return
       }
       setBoard(outcome.board)
-      setFeedback(outcome.feedback ? { tone: outcome.feedback.tone, text: tx.feedback(outcome.feedback) } : null)
+      const notice = outcome.feedback ? { tone: outcome.feedback.tone, text: tx.feedback(outcome.feedback) } : null
+      setFeedback(notice)
       if (outcome.mistake) {
         pendingMistakesRef.current++
         setMistakes((m) => m + 1)
@@ -384,10 +408,12 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
         setPhase('finishing')
         setCelebrating(!reducedMotion())
         boardApiRef.current?.celebrate(boardStateOf(model, outcome.board).parts.map((p) => p.key))
+      } else {
+        coach.outcome(outcome.board, intent, outcome, notice)
       }
       void queueSave()
     },
-    [phase, model, tx, setBoard, timer, queueSave],
+    [phase, model, tx, setBoard, timer, queueSave, coach],
   )
 
   // ---------- Positions for overlays (inside the work area) ----------
@@ -413,15 +439,18 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     setMenu(null)
     boardApiRef.current?.setCandidates([])
     boardApiRef.current?.highlight(null)
-  }, [])
+    coach.aim(null, null)
+  }, [coach])
 
   const openMenu = useCallback(
     (part: PartRef, at: Point, up = false) => {
       if (phase !== 'playing') return
       setTooltip(null)
       setMenu({ part, at: clampX(at), up, pick: null })
+      lastPartRef.current = part.device
+      coach.activity()
     },
-    [phase],
+    [phase, coach],
   )
 
   const menuRef = useRef(menu)
@@ -479,6 +508,8 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     link: (_from: string, _to: string) => {},
     hold: (_key: string) => {},
     hover: (_key: string | null, _at: Point | null) => {},
+    aim: (_held: string | null, _target: string | null) => {},
+    gesture: (_on: boolean) => {},
   })
   useLayoutEffect(() => {
     handlers.current = {
@@ -521,6 +552,30 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       }
       hoverTimer.current = window.setTimeout(() => setTooltip({ key, at: fromBoard(at) }), HOVER_DELAY_MS)
     },
+    gesture: (on) => coach.setGesture(on),
+    aim: (held, target) => {
+      if (!held) {
+        coach.aim(null, null)
+        return
+      }
+      // What a drop or a cable end here would do: Pin warns before a wrong drop it has seen before.
+      let intent: Intent | null = null
+      if (target) {
+        const to = parseKey(target)
+        const from = parseKey(held)
+        if (to.anchor && !from.anchor) {
+          const kind = model.anchorsOf(to.part.device).find((a) => a.id === to.anchor)?.kind
+          const action = kind ? placeActionFor(kind) : null
+          if (action) intent = { action, part: from.part, target: { ...to.part, anchor: to.anchor } }
+        } else if (to.anchor && from.anchor) {
+          const kind = model.anchorsOf(from.part.device).find((a) => a.id === from.anchor)?.kind
+          const action = joinActionFor(kind)
+          if (action) intent = { action, from: { ...from.part, anchor: from.anchor }, to: { ...to.part, anchor: to.anchor } }
+        }
+      }
+      lastPartRef.current = parseKey(held).part.device
+      coach.aim(held, predictError(model, boardRef.current, intent))
+    },
     }
   })
 
@@ -543,7 +598,11 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
             onPartDrop: (p, a) => handlers.current.drop(p, a),
             onLink: (a, b) => handlers.current.link(a, b),
             onHold: (k) => handlers.current.hold(k),
-            onHoldProgress: (key, p, at) => setHold(key && at ? { at: fromBoard(at), progress: p } : null),
+            onHoldProgress: (key, p, at) => {
+              setHold(key && at ? { at: fromBoard(at), progress: p } : null)
+              handlers.current.gesture(!!key)
+            },
+            onAim: (held, target) => handlers.current.aim(held, target),
             onHover: (k, at) => handlers.current.hover(k, at),
             onLinking: setLinking,
             targetsForPart: (key) => {
@@ -597,6 +656,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     if (!part) return false
     draggingRef.current = part
     closeMenu()
+    coach.activity()
     return true
   }
   const trayDragMove = (x: number, y: number) => {
@@ -700,6 +760,50 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     }
   })()
 
+  // ---------- Pin's help, pointing and glow ----------
+  const askHelp = () => coach.ask(menu?.part.device ?? lastPartRef.current)
+  const askHelpRef = useRef(askHelp)
+  useLayoutEffect(() => {
+    askHelpRef.current = askHelp
+  })
+
+  /** A part or anchor's position in client coordinates, for Pin's pointing arm. */
+  const screenOfKey = useCallback(
+    (key: string): Point | null => {
+      const at = boardApi?.screenOf(key)
+      const el = boardElRef.current?.getBoundingClientRect()
+      return at && el ? { x: at.x + el.left, y: at.y + el.top } : null
+    },
+    [boardApi],
+  )
+
+  // A level 2 or 3 hint, or a warning, glows its part for 3 s.
+  const focusKey = coach.message?.focusKey ?? null
+  useEffect(() => {
+    if (!focusKey || !boardApi || menuRef.current) return
+    boardApi.highlight(focusKey)
+    const id = window.setTimeout(() => {
+      if (!menuRef.current) boardApi.highlight(null)
+    }, 3000)
+    return () => window.clearTimeout(id)
+  }, [focusKey, boardApi])
+
+  // Where the board ends, so Pin sits above the tray on smaller screens.
+  useLayoutEffect(() => {
+    const main = mainRef.current
+    const boardEl = boardElRef.current
+    if (!main || !boardEl) return
+    const place = () => {
+      const gap = main.getBoundingClientRect().bottom - boardEl.getBoundingClientRect().bottom
+      main.style.setProperty('--coach-board-bottom', `${Math.max(0, Math.round(gap))}px`)
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(main)
+    observer.observe(boardEl)
+    return () => observer.disconnect()
+  }, [])
+
   // ---------- Small effects ----------
   useEffect(() => {
     if (!toast) return
@@ -718,6 +822,10 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === '?' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+        askHelpRef.current()
+        return
+      }
       if (e.key !== 'Escape') return
       if (menuRef.current) closeMenu()
       setTooltip(null)
@@ -749,7 +857,8 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   // ---------- Render ----------
   const errors = errorFacts(board, model.start, model.goal)
   const built = progressCount(model, board)
-  const nudge = mistakes >= 3 && errors.length > 0 && !guideOpened
+  // Pin takes over the Guide nudge; with Pin hidden or off, the pulse comes back.
+  const nudge = coach.mode !== 'on' && mistakes >= 3 && errors.length > 0 && !guideOpened
   const tiles = trayTiles(model, board)
   const linkingKind = linking ? model.anchorsOf(parseKey(linking).part.device).find((a) => a.id === parseKey(linking).anchor)?.kind : null
   const hint = linkingKind ? t('sim.cableHint', { kind: t(`anchor.${linkingKind}`).toLowerCase() }) : null
@@ -773,11 +882,13 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
         seconds={phase === 'done' ? progress.activeSeconds : seconds}
         estimatedMinutes={session.caseStudy.estimatedMinutes}
         nudgeGuide={nudge}
+        coachEnabled={coach.enabled}
+        onToggleCoach={() => void coach.setEnabled(!coach.enabled)}
         onExit={() => {}}
         onGuide={markGuide}
         onPhoto={() => setPhotoOpen(true)}
       />
-      <div className="mission__main">
+      <div className="mission__main" ref={mainRef}>
         <div className="mission__work" ref={workRef}>
           <div
             className={`mission__board board ${webgl === 'none' ? 'board--flat' : ''} ${ghost ? 'is-dropping' : ''}`.trim()}
@@ -796,7 +907,11 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
             )}
             <BoardMirror parts={mirrorParts} visible={webgl === 'none'} onOpen={mirrorOpen} onFocusKey={mirrorFocus} />
           </div>
-          <FeedbackBox feedback={offline ? { tone: 'warn', text: t('sim.offline') } : feedback} hint={hint} />
+          {/* Pin says errors, warnings and "Fixed!"; the box keeps them only when Pin is off. */}
+          <FeedbackBox
+            feedback={offline ? { tone: 'warn', text: t('sim.offline') } : coach.mode === 'off' ? feedback : null}
+            hint={hint}
+          />
           <PartsTray
             tiles={tiles}
             thumbs={thumbs}
@@ -830,7 +945,15 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
               }
               onChoose={chooseOption}
               onPick={pickTarget}
-              onTargetFocus={(key) => boardApi?.highlight(key)}
+              onTargetFocus={(key) => {
+                boardApi?.highlight(key)
+                if (!key) return
+                // Keyboard "pick a target": a wrong target focused for a while counts as hovering.
+                const pick = menu.pick
+                const { part, anchor } = parseKey(key)
+                const intent = pick && anchor ? intentFor(menu.part, pick.option, { ...part, anchor }) : null
+                coach.aim(partKey(menu.part), predictError(model, boardRef.current, intent))
+              }}
               onClose={closeMenu}
             />
           )}
@@ -861,6 +984,13 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
           )}
         </div>
         <OutputPanel image={session.caseStudy.outputImage} problems={errors.length} onOpen={() => setPhotoOpen(true)} />
+        <CoachCorner
+          coach={coach}
+          screenOf={screenOfKey}
+          dimmed={!!menu || !!tooltip}
+          asleep={phase !== 'playing' || photoOpen}
+          onHelp={askHelp}
+        />
       </div>
 
       <PhotoDialog image={session.caseStudy.outputImage} open={photoOpen} onClose={() => setPhotoOpen(false)} />

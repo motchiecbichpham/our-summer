@@ -1,10 +1,13 @@
 import { Router, type NextFunction, type Request, type Response } from 'express'
 import { getUser, requireUser } from '../auth/sessionMiddleware.js'
 import { finishCase, listProgress, startCase } from '../db/progress.js'
+import { coachMessage } from '../coach/service.js'
+import { setCoachEnabled } from '../db/coach.js'
 import { addTime, getSession, restartAttempt, saveBoard } from '../db/simulation.js'
 import { type PublicUser } from '../types/user.js'
 import { SLUG } from './caseStudies.js'
 import { LANG_ERROR, parseLang } from './caseStudyFilters.js'
+import { parseCoach, parseCoachSetting } from './coachInput.js'
 import { parseBoard, parseTick } from './simulationInput.js'
 
 export const practiceRouter = Router()
@@ -16,7 +19,7 @@ practiceRouter.use((_req: Request, res: Response, next: NextFunction) => {
 practiceRouter.use(requireUser)
 // Like the auth routes: another site can't send JSON without a preflight, so it can't start cases for a student.
 practiceRouter.use((req: Request, res: Response, next: NextFunction) => {
-  if (req.method === 'POST' && !req.is('application/json')) {
+  if ((req.method === 'POST' || req.method === 'PATCH') && !req.is('application/json')) {
     res.status(415).json({ error: 'Expected application/json' })
     return
   }
@@ -162,5 +165,48 @@ practiceRouter.post('/:slug/session/restart', async (req: Request, res: Response
   } catch (err) {
     console.error(`POST /api/practice/${slug}/session/restart failed`, err)
     res.status(500).json({ error: 'Could not start again' })
+  }
+})
+
+// ---------- The coach (docs/specs/practice-coach.md) ----------
+
+practiceRouter.patch('/settings', async (req: Request, res: Response) => {
+  const parsed = parseCoachSetting(req.body)
+  if (!parsed.ok) {
+    res.status(400).json({ error: parsed.error })
+    return
+  }
+  try {
+    res.json({ coachEnabled: await setCoachEnabled(student(res).id, parsed.value) })
+  } catch (err) {
+    console.error('PATCH /api/practice/settings failed', err)
+    res.status(500).json({ error: 'Could not save the setting' })
+  }
+})
+
+practiceRouter.post('/:slug/coach', async (req: Request, res: Response) => {
+  const slug = readSlug(req, res)
+  if (!slug) return
+  const parsed = parseCoach(req.body)
+  if (!parsed.ok) {
+    res.status(400).json({ error: parsed.error })
+    return
+  }
+  try {
+    const result = await coachMessage(student(res).id, slug, parsed.value)
+    if (sendFailure(res, result)) return
+    if (result.kind === 'invalid') {
+      res.status(400).json({ error: result.error })
+      return
+    }
+    if (result.kind === 'stale') {
+      res.status(409).json({ error: 'This attempt is over' })
+      return
+    }
+    if (result.kind === 'ok') res.json(result.reply)
+  } catch (err) {
+    console.error(`POST /api/practice/${slug}/coach failed`, err)
+    // The coach is never worth an error page: the client shows its template.
+    res.json({ source: 'template' })
   }
 })

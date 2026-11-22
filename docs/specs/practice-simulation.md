@@ -179,6 +179,7 @@ Students can build it wrong. The board shows what is wrong in **red** (`--color-
 
 - **Error messages** are built from the action that caused them and name its fix: the "Undone by" action from the table.
 - The feedback box shows the latest message, in a `danger` callout for errors and a `warn` callout for warnings, announced with `role="status"`. It clears on the next action.
+- **Changed by the [coach spec](practice-coach.md):** Pin, the coach, now says these messages in its bubble instead. The feedback box shows them only when the student has turned Pin off.
 - **The red stays on the board** for every error, not just the latest one. The output column counts them: "1 problem on the board", "3 problems on the board", or "No problems" in the `ok` colour.
 - **Fixing an error** (the opposite action) removes the red at once and shows "✓ Fixed!" in an `ok` callout.
 - **Red is not the only signal:** red parts also get a dashed outline in 3D and a ✕ badge in the tray and the mirror, so the state is clear without colour (and the mirror label says "wrong place").

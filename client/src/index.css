@@ -9,6 +9,7 @@
 @import './styles/detail.css';
 @import './styles/practice.css';
 @import './styles/simulation.css';
+@import './styles/coach.css';
 
 *,
 ::before,

@@ -63,4 +63,6 @@ export type PracticeSession = {
   start: Fact[]
   goal: Fact[]
   progress: SessionProgress
+  /** The student's coach setting (docs/specs/practice-coach.md) */
+  coachEnabled: boolean
 }
