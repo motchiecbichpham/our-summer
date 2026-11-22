@@ -1,4 +1,7 @@
+import { Group } from 'three'
+import { type HubModel } from '../api/types'
 import { CoachFigure, type CoachFigureOptions } from './CoachFigure'
+import { buildHubModel } from './hubModel'
 import { butterBot } from './kits/butterBot'
 import { KitViewer, type KitViewerOptions } from './KitViewer'
 import { SimulationBoard, type SimulationBoardOptions } from './SimulationBoard'
@@ -23,3 +26,17 @@ export function createCoachFigure(container: HTMLElement, options: CoachFigureOp
 }
 
 export type { CoachFigure, KitViewer, SimulationBoard }
+
+export function createHubViewer(container: HTMLElement, options: KitViewerOptions) {
+  const devices: KitDefinition['devices'] = {}
+  const viewer = new KitViewer(container, { slug: 'device-hub', devices, views: [], build: () => new Group() }, options)
+  return {
+    viewer,
+    show(slug: string, model: HubModel) {
+      devices[slug] ??= { build: (builder) => buildHubModel(builder, model) }
+      return viewer.showDevice(slug)
+    },
+  }
+}
+
+export type HubViewer = ReturnType<typeof createHubViewer>

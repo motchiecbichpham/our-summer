@@ -113,6 +113,83 @@ function camera(yaw, pitch) {
   return { c, project: (p) => [dot(p, right), -dot(p, up)], vec: (v) => [dot(v, right), -dot(v, up)] }
 }
 
+function bounds(s) {
+  const lo = [], hi = []
+  for (let i = 0; i < 3; i++) {
+    const e = s.kind === 'box'
+      ? Math.abs(s.half[0] * s.axes[0][i]) + Math.abs(s.half[1] * s.axes[1][i]) + Math.abs(s.half[2] * s.axes[2][i])
+      : Math.abs(s.axis[i]) * s.halfLen + s.radius * Math.sqrt(Math.max(0, 1 - s.axis[i] * s.axis[i]))
+    lo.push(s.center[i] - e)
+    hi.push(s.center[i] + e)
+  }
+  return { lo, hi }
+}
+
+// Painter's order: if two solids are split by an axis-aligned plane, the one on the far side of it draws first.
+// Vertical splits are tried first (parts stacked on boards). Overlapping parts fall back to centre depth.
+function paintOrder(solids, cam) {
+  const c = cam.c
+  const n = solids.length
+  const bb = solids.map(bounds)
+  const scr = bb.map(({ lo, hi }) => {
+    const ps = [0, 1, 2, 3, 4, 5, 6, 7].map((m) => cam.project([m & 1 ? hi[0] : lo[0], m & 2 ? hi[1] : lo[1], m & 4 ? hi[2] : lo[2]]))
+    return [Math.min(...ps.map((q) => q[0])), Math.max(...ps.map((q) => q[0])), Math.min(...ps.map((q) => q[1])), Math.max(...ps.map((q) => q[1]))]
+  })
+  const depth = solids.map((s) => dot(s.center, c))
+  const next = Array.from({ length: n }, () => [])
+  const eps = 0.5
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const a = scr[i], b = scr[j]
+    if (a[1] <= b[0] || b[1] <= a[0] || a[3] <= b[2] || b[3] <= a[2]) continue
+    for (const k of [1, 0, 2]) {
+      if (Math.abs(c[k]) < 1e-6) continue
+      let first = -1
+      if (bb[i].hi[k] <= bb[j].lo[k] + eps) first = c[k] > 0 ? i : j
+      else if (bb[j].hi[k] <= bb[i].lo[k] + eps) first = c[k] > 0 ? j : i
+      if (first < 0) continue
+      const second = first === i ? j : i
+      next[first].push(second)
+      break
+    }
+  }
+  // Strongly connected components (Tarjan): a cycle of conflicting edges falls back to depth order inside it only.
+  const comp = new Array(n).fill(-1)
+  const low = new Array(n), idx = new Array(n).fill(-1)
+  const stack = [], on = new Array(n).fill(false)
+  let counter = 0, comps = 0
+  const visit = (v) => {
+    idx[v] = low[v] = counter++
+    stack.push(v)
+    on[v] = true
+    for (const w of next[v]) {
+      if (idx[w] < 0) { visit(w); low[v] = Math.min(low[v], low[w]) }
+      else if (on[w]) low[v] = Math.min(low[v], idx[w])
+    }
+    if (low[v] === idx[v]) {
+      let w
+      do { w = stack.pop(); on[w] = false; comp[w] = comps } while (w !== v)
+      comps++
+    }
+  }
+  for (let i = 0; i < n; i++) if (idx[i] < 0) visit(i)
+  const members = Array.from({ length: comps }, () => [])
+  for (let i = 0; i < n; i++) members[comp[i]].push(i)
+  const cin = new Array(comps).fill(0)
+  const cnext = Array.from({ length: comps }, () => new Set())
+  for (let i = 0; i < n; i++) for (const j of next[i]) if (comp[i] !== comp[j] && !cnext[comp[i]].has(comp[j])) { cnext[comp[i]].add(comp[j]); cin[comp[j]]++ }
+  const cdepth = members.map((m) => Math.min(...m.map((i) => depth[i])))
+  const ready = []
+  for (let c2 = 0; c2 < comps; c2++) if (cin[c2] === 0) ready.push(c2)
+  const out = []
+  while (ready.length) {
+    ready.sort((a, b) => cdepth[b] - cdepth[a])
+    const c2 = ready.pop()
+    for (const i of members[c2].sort((a, b) => depth[a] - depth[b])) out.push(solids[i])
+    for (const d of cnext[c2]) if (--cin[d] === 0) ready.push(d)
+  }
+  return out
+}
+
 export function renderView(solids, spec, palette, view) {
   const cam = camera(view.yaw, view.pitch)
   const els = []
@@ -232,8 +309,7 @@ export function renderView(solids, spec, palette, view) {
     }
   }
 
-  const sorted = [...solids].sort((a, b) => dot(a.center, cam.c) - dot(b.center, cam.c))
-  for (const s of sorted) draw(s)
+  for (const s of paintOrder(solids, cam)) draw(s)
 
   const xs = pts.map((p) => p[0])
   const ys = pts.map((p) => p[1])

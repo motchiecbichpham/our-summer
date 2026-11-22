@@ -18,6 +18,8 @@ const TABLES = [
   'device',
   'experiment',
   'experiment_image',
+  'hub_category',
+  'hub_device',
   'kit',
   'material',
   'user_session',

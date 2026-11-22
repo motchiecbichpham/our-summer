@@ -11,6 +11,7 @@ export type NavItem = {
 export const mainNavItems: NavItem[] = [
   { id: 'cases', labelKey: 'nav.cases', icon: 'book', to: '/case-studies' },
   { id: 'lab', labelKey: 'nav.lab', icon: 'flask', to: '/chemistry-lab' },
+  { id: 'hub', labelKey: 'nav.hub', icon: 'chip', to: '/device-hub' },
   { id: 'practice', labelKey: 'nav.practice', icon: 'settings', to: '/practice' },
   { id: 'guides', labelKey: 'nav.guides', icon: 'sheets' },
 ]
