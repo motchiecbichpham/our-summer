@@ -298,6 +298,12 @@ export function applyIntent(model: SimModel, board: Fact[], intent: Intent): Out
   }
 }
 
+export function pullOffIntent(board: Fact[], part: PartRef): Intent | null {
+  const placement = placementOf(board, part)
+  if (!placement?.target) return null
+  return { action: UNDONE_BY[placement.action] as 'remove' | 'detach', part }
+}
+
 export type MenuOption = {
   id: string
   action: PracticeAction

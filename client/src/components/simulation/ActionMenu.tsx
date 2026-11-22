@@ -14,6 +14,7 @@ type ActionMenuProps = {
   onPick: (key: string) => void
   onTargetFocus: (key: string | null) => void
   onClose: () => void
+  onLook?: () => void
 }
 
 export function ActionMenu(props: ActionMenuProps) {
@@ -56,6 +57,17 @@ export function ActionMenu(props: ActionMenuProps) {
       aria-label={props.pick ? t('menu.pick', { action: props.pick.label }) : props.title}
     >
       <p className="action-menu__title">{props.pick ? t('menu.pick', { action: props.pick.label }) : props.title}</p>
+      {!props.pick && props.onLook && (
+        <button
+          type="button"
+          role="menuitem"
+          data-first=""
+          className="action-menu__item action-menu__look"
+          onClick={props.onLook}
+        >
+          {t('sim.lookCloser')}
+        </button>
+      )}
       {props.pick ? (
         <ul className="action-menu__list">
           {props.pick.targets.map((target, i) => (
@@ -85,7 +97,7 @@ export function ActionMenu(props: ActionMenuProps) {
               <button
                 type="button"
                 role="menuitem"
-                data-first={i === 0 ? '' : undefined}
+                data-first={i === 0 && !props.onLook ? '' : undefined}
                 className="action-menu__item"
                 onClick={() => props.onChoose(item.id)}
               >
@@ -97,7 +109,7 @@ export function ActionMenu(props: ActionMenuProps) {
       ) : (
         <p className="action-menu__none">
           {t('menu.none')}{' '}
-          <button type="button" data-first="" className="btn btn--ghost" onClick={props.onClose}>
+          <button type="button" data-first={props.onLook ? undefined : ''} className="btn btn--ghost" onClick={props.onClose}>
             {t('menu.cancel')}
           </button>
         </p>

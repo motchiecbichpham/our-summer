@@ -1,6 +1,6 @@
 # Feature spec: Case simulation (the mission)
 
-Status: **built 2026-11-22**, decisions taken (see the end). Changes made while building are listed under "Implementation notes".
+Status: **built 2026-11-22**, decisions taken (see the end). Device close-up added 2026-11-22. Changes made while building are listed under "Implementation notes".
 
 Builds on:
 - [Practice tab spec](practice.md): `case_study_progress`, `POST /api/practice/:slug/start` and `…/finish`, and the `/case-studies/:slug/practice` placeholder that this spec replaces.
@@ -157,7 +157,8 @@ Two ways, which always give the same result.
 | `connect_cable`, `connect_wire` | Click the first port or pin: a loose cable follows the pointer. Click the second. Esc or a click on empty space cancels |
 | `plug_in` | Drag the loose end onto the port |
 | `tighten`, `loosen` | Click the screw, then press and hold for 1 s. A ring fills around it; letting go early does nothing |
-| `unplug`, `remove`, `detach`, `secure`, `push`, `pull` | Click the part: the **action menu** opens, then choose the action |
+| `remove`, `detach` | **Pull it off:** drag a placed part away from its spot and let go anywhere that isn't a spot (on the mat or over the tray). Or click it and choose the action in the menu |
+| `unplug`, `secure`, `push`, `pull` | Click the part: the **action menu** opens, then choose the action |
 
 **2. Through the action menu (keyboard, screen readers, and anyone who prefers it)**
 
@@ -192,7 +193,7 @@ Students can build it wrong. The board shows what is wrong in **red** (`--color-
 - **What it is:** a 3D work mat (the `--color-3d-mat` mat from the kit file) seen from a three-quarter angle, with the case's base device in the middle. For Butter Bot that is the robot.
 - **Start state:** what the kit looks like out of the box, from the case's `start` rows (for example, the modules snapped into their panel on the mat).
 - **What is on it:** the start state plus everything the student did, right or wrong. Cables are drawn as soft curves between their two ports.
-- **Camera:** like the detail viewer: drag rotates, Ctrl/⌘ + scroll or pinch zooms, **Front**, **Top** and **Reset** buttons. No auto-spin. Dragging a part never rotates the camera.
+- **Camera:** drag on empty space rotates, scroll or pinch zooms (plain scroll: the mission page itself never scrolls), right-drag, Shift + drag or a two-finger drag moves the view. **Front**, **Top** and **Reset** buttons. No auto-spin. Dragging a part never rotates the camera. Moving the view stays within the mat, so the board can't be lost. Each device can also be looked at on its own (see "Device close-up").
 - **Anchors:** ports, pins, slots, mount points, screws, latches, buttons and spots are named **anchors** on each device model, in the kit file (see "Kit file changes").
 - **Progress** in the mission bar: "Build 4 of 9", the number of `goal` rows already on the board, as a `progressbar`. Wrong parts don't count.
 - Actions animate in ≤ 400 ms, and apply at once with reduced motion.
@@ -204,6 +205,59 @@ Students can build it wrong. The board shows what is wrong in **red** (`--color-
 - When `quantity` is above 1, the tile shows "×2" and counts down as parts leave the tray.
 - A part on the board shows ✓ on its tile, or ✕ in red when it is in a wrong place. The tile stays, so its tooltip is still reachable.
 - Dragging from the tray starts `mount`, `insert`, `attach` or `connect`. `remove` puts a part back in the tray.
+
+### Pulling a part off the board
+
+Added 2026-11-22.
+
+- **Grabbing a placed part lifts it:** as soon as the drag starts, the part (with whatever is attached to it) rises off its spot and follows the pointer above the mat. The possible spots glow, as for any drop.
+- **Letting go:**
+
+| Where | Result |
+| ----- | ------ |
+| On a possible spot (within 44 px) | Moved there: the place action for that spot, as for a part from the tray |
+| Back on its own spot | Nothing changes. It settles back |
+| Anywhere else, at least 44 px from where it started (the mat, empty space, the tray) | **Pulled off**: the action that undoes its placement (`remove` for `mount` and `insert`, `detach` for `attach` and `connect`). It goes back to the tray, and its cables, wires and plugs come off with it, as with the menu |
+| Esc during the drag | Cancelled. It settles back |
+
+- **While it is away from every spot**, the hint under the board says "Let go to take it off the board".
+- **A fastened part can't be pulled off:** a tightened screw, a closed latch. Letting go gives the usual warning ("Loosen the screw before removing this part"), the part flashes red and settles back. It doesn't count as a mistake.
+- **This is how a module leaves its panel:** grab it and pull (`detach` of a start fact). Start parts are never red, and pulling them is not a mistake.
+- The base device and the scenery can't be grabbed. Dragging them turns the camera.
+- It works the same in close-up. With reduced motion, the part doesn't animate back; it is simply back in place.
+
+### Device close-up
+
+Added 2026-11-22. The camera isn't only for the whole board: every device can be turned, zoomed and looked at on its own, with the same controls as "Meet the devices" on the [detail page](case-study-detail.md#3d-devices-meet-the-devices). Students need this to find a port on the back of the robot, or a pin under a module.
+
+**On the board (a part already placed, the base robot or the module panel)**
+
+- **Opening it:** double-click (double-tap) the part, or choose **🔍 Look closer** at the top of its action menu (so it also works from the keyboard and the mirror).
+- **What happens:** the camera flies to that part in ≤ 500 ms (at once with reduced motion) and turns around **it**, not the board. The part keeps everything attached to it (modules, cables), and the rest of the board stays where it is.
+- **Controls while in close-up:**
+
+| Control | Does |
+| ------- | ---- |
+| Drag on empty space | Turns around the part, a full 360°, including from below (the mat hides while the camera is under it) |
+| Scroll, pinch | Zooms on the part, from 0.35× to 3× its framing distance |
+| Right-drag, Shift + drag, two-finger drag | Moves the view sideways, within reach of the part |
+| **Front, Right, Back, Left, Top, Bottom** | Turns to that side, as on the detail page |
+| **▶ Spin / ⏸ Pause** | Slow spin around the part. Off when the close-up opens; any drag stops it |
+| **⌖ Reset** | Frames the part again |
+| **← Back to the board** or Esc | Flies back to the board view |
+
+- **A label** on the view says "Close-up: Gas sensor" and the camera angle ("Back-left"), announced politely.
+- **Every action still works** in close-up: dragging a part, clicking an anchor, running a cable to a part off screen (zoom out or go back to the board for that), hold to tighten. Close-up only changes the camera.
+- If the part leaves the board (Remove, Detach, or another tab's change), the close-up ends and the camera goes back to the board.
+- The timer and the coach are not affected.
+
+**In the tray (a part not placed yet)**
+
+- **🔍 Look closer** in the tile's action menu opens a **3D inspector** dialog: the device alone, in live 3D, with the same controls (drag to turn, scroll or pinch to zoom, six sides, Spin/Pause, Reset), its name, kind tag and "Its job in this case". It reuses the detail page's `KitViewer`.
+- Esc, **Close** or a click on the backdrop closes it, and focus goes back to the tile.
+- A device without a 3D model doesn't show **Look closer**.
+
+**Without WebGL:** neither the close-up nor the inspector is offered.
 
 ## Tooltips for each device
 
@@ -464,7 +518,9 @@ Route handlers validate the body and call the `db` functions, as elsewhere.
 | `client/src/components/simulation/IntroCard.tsx`, `CompletionDialog.tsx`, `RestartScreen.tsx` | Start, end, Practice again |
 | `client/src/components/simulation/useActiveTimer.ts` | Counting while in front, pausing on hidden or blur, saving every 15 s and on pause or unmount |
 | `client/src/components/simulation/simulation.ts` | **Pure logic**: possible actions per part, the facts each action adds or removes, warnings, errors, progress, done, and the message for each case |
-| `client/src/three/SimulationBoard.ts` | three.js board: mat, parts, cables, anchors, drag and drop, glows, red highlights and flashes, picking, screen positions for tooltips |
+| `client/src/three/SimulationBoard.ts` | three.js board: mat, parts, cables, anchors, drag and drop, glows, red highlights and flashes, picking, screen positions for tooltips, camera fly-to, close-up (focus, sides, spin, pan limits) |
+| `client/src/components/simulation/BoardViews.tsx` | The view buttons over the board: Front/Top/Reset, or the close-up label, sides, Spin, Reset and Back |
+| `client/src/components/simulation/DeviceInspector.tsx` | The 3D inspector dialog for tray parts (`KitViewer`) |
 | `client/src/api/simulation.ts` | `fetchSession`, `sendTick` (with `keepalive`), `saveBoard`, `restartAttempt` |
 
 - `SimulationBoard` loads with `await import('../three')`, like the viewer. The page imports its types with `import type`.
@@ -494,6 +550,9 @@ Route handlers validate the body and call the `db` functions, as elsewhere.
 14. Each device has a tooltip in the tray and on the board with name, kind, what it does, its job in this case and its state, wrong states in red. It opens on hover and focus, closes on Esc, and works by tap on touch screens.
 15. The output photo shows from the start, or the "Photo coming soon" placeholder in both themes. It opens large on click. At 1024px and below it opens from the **Photo** button.
 16. The whole mission can be finished with the keyboard alone, and with WebGL disabled (through the mirror list).
+16a. **Close-up:** double-clicking the robot, or **Look closer** in its menu, flies the camera to it. Dragging turns it all the way round, including the bottom; scroll zooms; right-drag moves the view; the six side buttons, Spin and Reset work; **← Back to the board** and Esc return. A cable can be plugged into a back port while in close-up. Removing the focused part ends the close-up.
+16b. **Inspector:** **Look closer** on a tray tile opens the device alone in 3D with the same controls; Esc closes it and focus returns to the tile.
+16c. **Pull off:** dragging the LED module out of its panel and letting go on the mat detaches it to the tray. Dragging a placed sensor with a cable onto the tray removes it and its cable. Letting go on its own spot, or pressing Esc, puts it back unchanged. A screwed-down part flashes red with the loosen warning and settles back.
 17. When the board matches the goal with nothing red, the "it works" moment plays, the completion dialog shows the time, mistakes and photo, and Practice shows the case as **Finished**. Reloading shows the finished state and the dialog again.
 18. **Practice again** → **Start again** gives the start board, 0:00, and the case stays Finished. Finishing faster shows the new best time.
 19. **← Exit** and browser Back go to `/practice`, and the saved time is right on return. With two tabs open, the time doesn't double, and an action in one tab makes the other reload its board.
@@ -535,6 +594,8 @@ Where the build differs from the text above:
 7. **Pointer gestures:** a free port, pin or plug starts a cable on click (click the second end) or on drag (drop it on the second end). Every drop snaps to the nearest possible spot within 44 px on screen. The anchors' hover tooltips and the press-and-hold ring are DOM elements placed over the board.
 8. **Signing out saves first** through `client/src/auth/beforeSignOut.ts`, which the mission registers with.
 9. **The timer** logic is a plain class (`activeTimer.ts`, tested with a fake clock) wrapped by `useActiveTimer`.
+10. **Device close-up** (2026-11-22): per-device 3D controls added on the board and in the tray (see "Device close-up"). The board camera now zooms with plain scroll and can be moved (pan). This also settles the detail spec's touch note for the board: a one-finger drag turns, two fingers zoom and move.
+11. **Pull off** (2026-11-22): a placed part can be dragged off the board (see "Pulling a part off the board"). The rule is the pure `pullOffIntent` in `simulation.ts`.
 
 ## Still open
 

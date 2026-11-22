@@ -12,6 +12,7 @@ import {
   partOptions,
   placeTargets,
   progressCount,
+  pullOffIntent,
   stateLines,
   trayTiles,
   type Intent,
@@ -175,6 +176,20 @@ describe('the simulation rules', () => {
     board = run(board, solution[4] as Intent, solution[6] as Intent, { action: 'pull', anchor: at(speaker, 'latch') })
     board = run(board, solution[7] as Intent, { action: 'unplug', anchor: at(robot, 'port-1') })
     expect(board).toEqual([goal[2], goal[4]])
+  })
+
+  it('pulls a part off with the action that undoes its placement', () => {
+    expect(pullOffIntent(board0, led)).toEqual({ action: 'detach', part: led })
+    expect(pullOffIntent(board0, gas1)).toBeNull()
+    let board = run(board0, solution[0] as Intent, solution[8] as Intent)
+    expect(pullOffIntent(board, gas1)).toEqual({ action: 'remove', part: gas1 })
+    board = run(board, pullOffIntent(board, gas1) as Intent)
+    expect(board).toEqual(start)
+    board = run(board0, solution[3] as Intent)
+    expect(pullOffIntent(board, ir)).toEqual({ action: 'detach', part: ir })
+    board = run(board0, solution[4] as Intent, { action: 'tighten', anchor: at(speaker, 'screw-1') })
+    expect(warned(applyIntent(model, board, pullOffIntent(board, speaker) as Intent)).feedback.key).toBe('sim.warn.screwed')
+    expect(pullOffIntent(board0, robot)).toBeNull()
   })
 
   it('offers only possible actions, and every possible target right or wrong', () => {

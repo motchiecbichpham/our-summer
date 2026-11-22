@@ -15,11 +15,13 @@ import { useI18n } from '../../i18n'
 import { predictError } from '../coach/coach'
 import { CoachCorner } from '../coach/CoachCorner'
 import { useCoach } from '../coach/useCoach'
-import { KIT_BASE, KIT_SCENERY, anchorsOf, hasKitModels } from '../../three/kitSlugs'
+import { KIT_BASE, KIT_SCENERY, anchorsOf, hasDeviceModel, hasKitModels, type Angle } from '../../three/kitSlugs'
 import type { BoardState, SimulationBoard } from '../../three/SimulationBoard'
 import { ActionMenu, type TargetItem } from './ActionMenu'
 import { BoardMirror, type MirrorPart } from './BoardMirror'
+import { BoardViews } from './BoardViews'
 import { CompletionDialog } from './CompletionDialog'
+import { DeviceInspector } from './DeviceInspector'
 import { DeviceTooltip, type TooltipContent } from './DeviceTooltip'
 import { FeedbackBox, type FeedbackView } from './FeedbackBox'
 import { IntroCard } from './IntroCard'
@@ -53,6 +55,7 @@ import {
   placeActionFor,
   placeTargets,
   progressCount,
+  pullOffIntent,
   stateLines,
   trayTiles,
   type AnchorRef,
@@ -188,7 +191,19 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   const [tooltip, setTooltip] = useState<{ key: string; at: Point | null } | null>(null)
   const [hold, setHold] = useState<{ at: Point; progress: number } | null>(null)
   const [linking, setLinking] = useState<string | null>(null)
+  const [pulling, setPulling] = useState(false)
   const [ghost, setGhost] = useState<{ device: string; x: number; y: number } | null>(null)
+  const [closeUp, setCloseUp] = useState<{ key: string; angle: Angle | null; spinning: boolean } | null>(null)
+  const [inspect, setInspect] = useState<{ device: string; tile: HTMLElement | null } | null>(null)
+  const closeUpRef = useRef(closeUp)
+  const inspectRef = useRef(inspect)
+  const linkingRef = useRef(linking)
+  useEffect(() => {
+    closeUpRef.current = closeUp
+    inspectRef.current = inspect
+    linkingRef.current = linking
+  }, [closeUp, inspect, linking])
+  const lastTileRef = useRef<HTMLElement | null>(null)
 
   const [boardApi, setBoardApi] = useState<SimulationBoard | null>(null)
   const [webgl, setWebgl] = useState<'loading' | 'ready' | 'none'>(() =>
@@ -490,6 +505,8 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     hover: (_key: string | null, _at: Point | null) => {},
     aim: (_held: string | null, _target: string | null) => {},
     gesture: (_on: boolean) => {},
+    focus: (_key: string | null) => {},
+    pull: (_key: string) => {},
   })
   useLayoutEffect(() => {
     handlers.current = {
@@ -533,6 +550,11 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       hoverTimer.current = window.setTimeout(() => setTooltip({ key, at: fromBoard(at) }), HOVER_DELAY_MS)
     },
     gesture: (on) => coach.setGesture(on),
+    pull: (key) => perform(pullOffIntent(boardRef.current, parseKey(key).part)),
+    focus: (key) => {
+      setCloseUp(key ? { key, angle: null, spinning: false } : null)
+      if (key && menuRef.current) closeMenu()
+    },
     aim: (held, target) => {
       if (!held) {
         coach.aim(null, null)
@@ -584,6 +606,11 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
             onAim: (held, target) => handlers.current.aim(held, target),
             onHover: (k, at) => handlers.current.hover(k, at),
             onLinking: setLinking,
+            onFocus: (k) => handlers.current.focus(k),
+            onPartPull: (k) => handlers.current.pull(k),
+            onPulling: (k) => setPulling(!!k),
+            onAngle: (angle) => setCloseUp((c) => (c ? { ...c, angle } : c)),
+            onSpin: (spinning) => setCloseUp((c) => (c ? { ...c, spinning } : c)),
             targetsForPart: (key) => {
               const part = parseKey(key).part
               return (['insert', 'attach', 'mount', 'connect'] as PlaceAction[]).flatMap((action) =>
@@ -620,6 +647,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       disposed = true
       created?.dispose()
       setBoardApi(null)
+      setCloseUp(null)
     }
   }, [kitSlug, model, fromBoard])
 
@@ -655,8 +683,22 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   const openFromTray = (device: string, tile: HTMLElement) => {
     const part = nextInTray(model, board, device) ?? allParts(model).find((p) => p.device === device)
     if (!part) return
+    lastTileRef.current = tile
     openMenu(part, fromElement(tile), true)
     setTooltip({ key: partKey(part), at: null })
+  }
+
+  const lookCloser = (part: PartRef) => {
+    const tile = menuRef.current?.up ? lastTileRef.current : null
+    closeMenu()
+    setTooltip(null)
+    if (boardApiRef.current?.focusOn(partKey(part))) return
+    if (kitSlug && hasDeviceModel(kitSlug, part.device)) setInspect({ device: part.device, tile })
+  }
+  const closeInspector = () => {
+    const tile = inspect?.tile
+    setInspect(null)
+    tile?.focus()
   }
 
   const trayHover = (device: string | null, tile: HTMLElement | null, immediate: boolean) => {
@@ -735,6 +777,11 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     }
   })()
 
+  const closeUpName = (key: string) => {
+    const part = parseKey(key).part
+    return isScenery(model, part.device) ? tx.deviceName(part.device) : partLabel(part)
+  }
+
   const askHelp = () => coach.ask(menu?.part.device ?? lastPartRef.current)
   const askHelpRef = useRef(askHelp)
   useLayoutEffect(() => {
@@ -798,6 +845,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       }
       if (e.key !== 'Escape') return
       if (menuRef.current) closeMenu()
+      else if (closeUpRef.current && !linkingRef.current && !inspectRef.current) boardApiRef.current?.exitFocus()
       setTooltip(null)
     }
     window.addEventListener('keydown', onKey)
@@ -828,7 +876,11 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   const nudge = coach.mode !== 'on' && mistakes >= 3 && errors.length > 0 && !guideOpened
   const tiles = trayTiles(model, board)
   const linkingKind = linking ? model.anchorsOf(parseKey(linking).part.device).find((a) => a.id === parseKey(linking).anchor)?.kind : null
-  const hint = linkingKind ? t('sim.cableHint', { kind: t(`anchor.${linkingKind}`).toLowerCase() }) : null
+  const hint = pulling
+    ? t('sim.pullHint')
+    : linkingKind
+      ? t('sim.cableHint', { kind: t(`anchor.${linkingKind}`).toLowerCase() })
+      : null
 
   const markGuide = () => {
     try {
@@ -865,11 +917,18 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
             {webgl === 'loading' && <p className="board__status">{t('sim.loading3d')}</p>}
             {webgl === 'none' && <p className="board__status board__status--flat">{t('sim.noWebgl')}</p>}
             {webgl === 'ready' && (
-              <div className="board__views">
-                <button type="button" className="btn btn--tool" onClick={() => boardApi?.view('front')}>{t('sim.viewFront')}</button>
-                <button type="button" className="btn btn--tool" onClick={() => boardApi?.view('top')}>{t('sim.viewTop')}</button>
-                <button type="button" className="btn btn--tool" onClick={() => boardApi?.view('reset')}>{t('sim.viewReset')}</button>
-              </div>
+              <BoardViews
+                closeUp={
+                  closeUp
+                    ? { name: closeUpName(closeUp.key), angle: closeUp.angle, spinning: closeUp.spinning }
+                    : null
+                }
+                onView={(which) => boardApi?.view(which)}
+                onSide={(side) => boardApi?.jumpTo(side)}
+                onSpin={() => boardApi?.setSpin(!closeUp?.spinning)}
+                onReset={() => boardApi?.resetFocus()}
+                onBack={() => boardApi?.exitFocus()}
+              />
             )}
             <BoardMirror parts={mirrorParts} visible={webgl === 'none'} onOpen={mirrorOpen} onFocusKey={mirrorFocus} />
           </div>
@@ -919,6 +978,11 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
                 coach.aim(partKey(menu.part), predictError(model, boardRef.current, intent))
               }}
               onClose={closeMenu}
+              onLook={
+                webgl === 'ready' && (hasDeviceModel(kitSlug, menu.part.device) || isScenery(model, menu.part.device))
+                  ? () => lookCloser(menu.part)
+                  : undefined
+              }
             />
           )}
           {hold && (
@@ -957,6 +1021,13 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
         />
       </div>
 
+      {kitSlug && (
+        <DeviceInspector
+          kitSlug={kitSlug}
+          device={inspect ? (model.devices.find((d) => d.slug === inspect.device) ?? null) : null}
+          onClose={closeInspector}
+        />
+      )}
       <PhotoDialog image={session.caseStudy.outputImage} open={photoOpen} onClose={() => setPhotoOpen(false)} />
       {phase === 'done' && (
         <CompletionDialog

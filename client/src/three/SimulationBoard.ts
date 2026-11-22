@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { FOV, aim, frameOf, makeScene } from './KitViewer'
-import { type AnchorKind } from './kitSlugs'
+import { FOV, SIDE_ANGLES, aim, angleOf, easeInOut, frameOf, makeScene } from './KitViewer'
+import { type Angle, type AnchorKind, type Side } from './kitSlugs'
 import { ModelBuilder, disposeTree, readPalette, type Palette } from './parts'
 import { type KitAnchor, type KitDefinition } from './types'
 
@@ -31,6 +31,11 @@ export type BoardCallbacks = {
   targetsForLink: (anchorKey: string) => { key: string; free: boolean }[]
   onLinking: (anchorKey: string | null) => void
   onAim?: (held: string | null, target: string | null) => void
+  onFocus?: (partKey: string | null) => void
+  onAngle?: (angle: Angle) => void
+  onSpin?: (on: boolean) => void
+  onPartPull?: (partKey: string) => void
+  onPulling?: (partKey: string | null) => void
 }
 
 export type SimulationBoardOptions = {
@@ -45,6 +50,24 @@ const HOLD_MS = 1000
 const DRAG_THRESHOLD = 6
 const SNAP_PX = 44
 const ANIMATE_MS = 320
+const FLY_MS = 480
+const DOUBLE_CLICK_MS = 350
+const FOCUS_PITCH = 0.35
+const LIFT = 70
+
+type Lift = { from: THREE.Vector3; offset: THREE.Vector3; planeY: number; parent: THREE.Object3D | null }
+
+type Limits = { min: number; max: number; maxPolar: number }
+type Home = { center: THREE.Vector3; reach: number }
+type Fly = {
+  fromTarget: THREE.Vector3
+  toTarget: THREE.Vector3
+  from: { theta: number; phi: number; radius: number }
+  to: { theta: number; phi: number; radius: number }
+  start: number
+  duration: number
+  limits: Limits
+}
 
 const deviceOf = (key: string) => key.split('#')[0] ?? key
 const splitAnchor = (anchorKey: string) => {
@@ -62,7 +85,7 @@ type Piece = {
 
 type Gesture =
   | { type: 'none' }
-  | { type: 'press-part'; key: string; x: number; y: number; dragging: boolean }
+  | { type: 'press-part'; key: string; x: number; y: number; dragging: boolean; lift: Lift | null; pulling: boolean }
   | { type: 'press-orbit'; key: string | null; x: number; y: number }
   | { type: 'press-anchor'; key: string; x: number; y: number }
   | { type: 'hold'; key: string; start: number }
@@ -91,6 +114,13 @@ export class SimulationBoard {
   private pointer = new THREE.Vector2()
   private frame = 0
   private snapper: THREE.WebGLRenderer | null = null
+  private mat: THREE.Object3D | null = null
+  private matTop = 0
+  private focused: { key: string; dist: number } | null = null
+  private home: Home = { center: new THREE.Vector3(), reach: 0 }
+  private fly: Fly | null = null
+  private angle: Angle | null = null
+  private lastClick: { key: string; time: number } | null = null
 
   constructor(container: HTMLElement, options: SimulationBoardOptions) {
     if (!options.kit.board) throw new Error(`Kit "${options.kit.slug}" has no simulation board`)
@@ -107,23 +137,36 @@ export class SimulationBoard {
     this.controls = new OrbitControls(this.camera, canvas)
     this.controls.enableDamping = true
     this.controls.dampingFactor = 0.08
-    this.controls.enableZoom = false
-    this.controls.enablePan = false
+    this.controls.enableZoom = true
+    this.controls.enablePan = true
+    this.controls.screenSpacePanning = true
+    this.controls.autoRotateSpeed = 2
     this.controls.maxPolarAngle = Math.PI / 2 - 0.05
     this.build()
-    this.view('reset')
+    this.view('reset', true)
     this.listen()
     this.frame = requestAnimationFrame(this.loop)
   }
 
   setState(state: BoardState) {
-    const before = new Set(this.state.parts.map((p) => p.key))
+    if (this.gesture.type === 'press-part' && this.gesture.dragging) {
+      this.gesture = { type: 'none' }
+      this.controls.enabled = true
+      this.candidates.clear()
+      this.highlighted = null
+      this.options.callbacks.onAim?.(null, null)
+      this.options.callbacks.onPulling?.(null)
+    }
+    const placedAt = (p: BoardPart) => `${p.parent?.key ?? ''}@${p.parent?.anchor ?? ''}`
+    const before = new Map(this.state.parts.map((p) => [p.key, placedAt(p)]))
     this.state = state
     this.build()
+    this.animations.clear()
+    if (this.focused && !this.pieces.has(this.focused.key)) this.exitFocus()
     if (!this.options.reducedMotion) {
       for (const part of state.parts) {
         const piece = this.pieces.get(part.key)
-        if (!piece || before.has(part.key)) continue
+        if (!piece || before.get(part.key) === placedAt(part)) continue
         const to = piece.group.position.clone()
         this.animations.set(part.key, { from: to.clone().add(new THREE.Vector3(0, 160, 0)), to, start: performance.now() })
       }
@@ -155,24 +198,72 @@ export class SimulationBoard {
       this.options.callbacks.onAim?.(null, null)
     }
     if (this.gesture.type === 'hold') this.options.callbacks.onHoldProgress(null, 0, null)
+    if (this.gesture.type === 'press-part' && this.gesture.dragging) {
+      const { key, lift } = this.gesture
+      this.gesture = { type: 'none' }
+      this.options.callbacks.onAim?.(null, null)
+      this.options.callbacks.onPulling?.(null)
+      this.highlighted = null
+      this.settle(key, lift)
+    }
     this.gesture = { type: 'none' }
     this.setLoose(null)
     this.candidates.clear()
     this.paint()
   }
 
-  view(which: 'front' | 'top' | 'reset') {
+  view(which: 'front' | 'top' | 'reset', instant = false) {
     const board = this.options.kit.board
     if (!board) return
+    this.leaveFocus()
     const { target, dist, yaw, pitch } = board.view
-    const framing = { center: new THREE.Vector3(...target), dist }
-    if (which === 'front') aim(this.camera, framing, 0, 0.18)
-    else if (which === 'top') aim(this.camera, framing, 0.0001, Math.PI / 2 - 0.06)
-    else aim(this.camera, framing, yaw, pitch)
-    this.controls.target.copy(framing.center)
-    this.controls.minDistance = dist * 0.3
-    this.controls.maxDistance = dist * 1.8
-    this.controls.update()
+    const center = new THREE.Vector3(...target)
+    const [theta, elevation] = which === 'front' ? [0, 0.18] : which === 'top' ? [0.0001, Math.PI / 2 - 0.06] : [yaw, pitch]
+    this.home = { center, reach: dist * 0.5 }
+    this.flyTo(center, dist, theta, Math.PI / 2 - elevation, { min: dist * 0.3, max: dist * 1.8, maxPolar: Math.PI / 2 - 0.05 }, instant)
+  }
+
+  get focusKey() {
+    return this.focused?.key ?? null
+  }
+
+  focusOn(key: string): boolean {
+    const piece = this.pieces.get(key)
+    if (!piece) return false
+    const { center, dist } = frameOf(piece.group)
+    const was = this.focused?.key
+    this.focused = { key, dist }
+    this.setSpin(false)
+    this.home = { center, reach: dist * 0.6 }
+    const sph = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target))
+    this.flyTo(center, dist, sph.theta, Math.PI / 2 - FOCUS_PITCH, { min: dist * 0.35, max: dist * 3, maxPolar: Math.PI })
+    this.angle = null
+    if (was !== key) this.options.callbacks.onFocus?.(key)
+    return true
+  }
+
+  exitFocus() {
+    if (!this.focused) return
+    this.view('reset')
+  }
+
+  jumpTo(side: Side) {
+    if (!this.focused) return
+    this.setSpin(false)
+    const [yaw, pitch] = SIDE_ANGLES[side]
+    const { dist } = this.focused
+    this.flyTo(this.home.center, dist, yaw, Math.PI / 2 - pitch, { min: dist * 0.35, max: dist * 3, maxPolar: Math.PI })
+  }
+
+  resetFocus() {
+    if (this.focused) this.focusOn(this.focused.key)
+  }
+
+  setSpin(on: boolean) {
+    const spin = on && !!this.focused
+    if (this.controls.autoRotate === spin) return
+    this.controls.autoRotate = spin
+    this.options.callbacks.onSpin?.(spin)
   }
 
   screenOf(key: string): ScreenPoint | null {
@@ -226,6 +317,68 @@ export class SimulationBoard {
     this.snapper?.dispose()
   }
 
+  private leaveFocus() {
+    if (!this.focused) return
+    this.focused = null
+    this.setSpin(false)
+    this.options.callbacks.onFocus?.(null)
+  }
+
+  private flyTo(center: THREE.Vector3, radius: number, theta: number, phi: number, limits: Limits, instant = false) {
+    const fromTarget = this.controls.target.clone()
+    const sph = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(fromTarget))
+    if (sph.radius === 0) sph.set(radius, phi, theta)
+    let to = theta
+    while (to - sph.theta > Math.PI) to -= 2 * Math.PI
+    while (to - sph.theta < -Math.PI) to += 2 * Math.PI
+    this.controls.minDistance = 0
+    this.controls.maxDistance = Infinity
+    this.controls.maxPolarAngle = Math.PI
+    this.fly = {
+      fromTarget,
+      toTarget: center.clone(),
+      from: { theta: sph.theta, phi: sph.phi, radius: sph.radius },
+      to: { theta: to, phi, radius },
+      start: performance.now(),
+      duration: instant || this.options.reducedMotion ? 0 : FLY_MS,
+      limits,
+    }
+    if (this.fly.duration === 0) this.stepFly(performance.now())
+  }
+
+  private stepFly(now: number) {
+    const f = this.fly
+    if (!f) return
+    const k = f.duration === 0 ? 1 : Math.min(1, (now - f.start) / f.duration)
+    const e = easeInOut(k)
+    const target = f.fromTarget.clone().lerp(f.toTarget, e)
+    const phi = Math.min(Math.max(f.from.phi + (f.to.phi - f.from.phi) * e, 0.0005), Math.PI - 0.0005)
+    const sph = new THREE.Spherical(f.from.radius + (f.to.radius - f.from.radius) * e, phi, f.from.theta + (f.to.theta - f.from.theta) * e)
+    this.controls.target.copy(target)
+    this.camera.position.copy(new THREE.Vector3().setFromSpherical(sph).add(target))
+    this.camera.lookAt(target)
+    if (k >= 1) this.endFly()
+  }
+
+  private endFly() {
+    const f = this.fly
+    if (!f) return
+    this.fly = null
+    this.controls.minDistance = f.limits.min
+    this.controls.maxDistance = f.limits.max
+    this.controls.maxPolarAngle = f.limits.maxPolar
+    this.controls.update()
+  }
+
+  private keepInReach() {
+    const offset = this.controls.target.clone().sub(this.home.center)
+    const over = offset.length() - this.home.reach
+    if (over <= 0) return
+    const back = offset.setLength(-over)
+    this.controls.target.add(back)
+    this.camera.position.add(back)
+  }
+
   private clear() {
     for (const child of [...this.scene.children]) {
       if (child instanceof THREE.Light) continue
@@ -241,7 +394,9 @@ export class SimulationBoard {
     if (!board) return
     this.clear()
     const b = new ModelBuilder(this.palette)
-    this.scene.add(board.mat(b))
+    this.mat = board.mat(b)
+    this.matTop = new THREE.Box3().setFromObject(this.mat).max.y
+    this.scene.add(this.mat)
 
     const base = this.makePiece(this.options.baseKey, deviceOf(this.options.baseKey))
     if (base) {
@@ -489,8 +644,9 @@ export class SimulationBoard {
     const { callbacks } = this.options
 
     const onDown = (e: PointerEvent) => {
-      if (e.button !== 0) return
-      if (e.pointerType === 'touch') this.controls.enableZoom = true
+      if (this.fly) this.endFly()
+      if (e.button !== 0 || !e.isPrimary || e.shiftKey) return
+      this.setSpin(false)
       const { anchor, part } = this.pick(e.clientX, e.clientY)
       if (this.gesture.type === 'link') {
         this.controls.enabled = false
@@ -521,7 +677,7 @@ export class SimulationBoard {
       }
       if (part && !this.isFixed(part)) {
         this.controls.enabled = false
-        this.gesture = { type: 'press-part', key: part, x: e.clientX, y: e.clientY, dragging: false }
+        this.gesture = { type: 'press-part', key: part, x: e.clientX, y: e.clientY, dragging: false, lift: null, pulling: false }
         canvas.setPointerCapture(e.pointerId)
         return
       }
@@ -534,11 +690,18 @@ export class SimulationBoard {
         if (!g.dragging && Math.hypot(e.clientX - g.x, e.clientY - g.y) > DRAG_THRESHOLD) {
           g.dragging = true
           this.candidates = new Map(callbacks.targetsForPart(g.key).map((t) => [t.key, t.free]))
+          g.lift = this.lift(g.key, g.x, g.y)
           callbacks.onHover(null, null)
         }
         if (g.dragging) {
           this.highlighted = this.nearestCandidate(e.clientX, e.clientY)
           callbacks.onAim?.(g.key, this.highlighted)
+          this.carry(g.key, g.lift, e)
+          const pulling = !this.highlighted && Math.hypot(e.clientX - g.x, e.clientY - g.y) >= SNAP_PX
+          if (pulling !== g.pulling) {
+            g.pulling = pulling
+            callbacks.onPulling?.(pulling ? g.key : null)
+          }
           this.paint()
         }
         return
@@ -583,12 +746,15 @@ export class SimulationBoard {
         this.gesture = { type: 'none' }
         if (g.dragging) {
           callbacks.onAim?.(null, null)
+          callbacks.onPulling?.(null)
           const target = this.nearestCandidate(e.clientX, e.clientY)
+          const far = Math.hypot(e.clientX - g.x, e.clientY - g.y) >= SNAP_PX
           this.candidates.clear()
           this.highlighted = null
-          this.paint()
+          this.settle(g.key, g.lift)
           if (target) callbacks.onPartDrop(g.key, target)
-        } else {
+          else if (far) callbacks.onPartPull?.(g.key)
+        } else if (!this.doubleClicked(g.key)) {
           callbacks.onPartClick(g.key, this.local(e.clientX, e.clientY))
         }
         return
@@ -608,7 +774,7 @@ export class SimulationBoard {
       }
       if (g.type === 'press-orbit') {
         this.gesture = { type: 'none' }
-        if (g.key && Math.hypot(e.clientX - g.x, e.clientY - g.y) <= DRAG_THRESHOLD) {
+        if (g.key && Math.hypot(e.clientX - g.x, e.clientY - g.y) <= DRAG_THRESHOLD && !this.doubleClicked(g.key)) {
           callbacks.onPartClick(g.key, this.local(e.clientX, e.clientY))
         }
       }
@@ -621,10 +787,11 @@ export class SimulationBoard {
       }
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && (this.gesture.type === 'link' || this.gesture.type === 'hold')) this.cancelGesture()
-    }
-    const onWheel = (e: WheelEvent) => {
-      this.controls.enableZoom = e.ctrlKey || e.metaKey
+      const g = this.gesture
+      if (e.key === 'Escape' && (g.type === 'link' || g.type === 'hold' || (g.type === 'press-part' && g.dragging))) {
+        this.controls.enabled = true
+        this.cancelGesture()
+      }
     }
 
     this.container.addEventListener('pointerdown', onDown, { capture: true })
@@ -632,7 +799,6 @@ export class SimulationBoard {
     canvas.addEventListener('pointerup', onUp)
     canvas.addEventListener('pointercancel', onUp)
     canvas.addEventListener('pointerleave', onLeave)
-    this.container.addEventListener('wheel', onWheel, { capture: true, passive: true })
     window.addEventListener('keydown', onKey)
     this.cleanups.push(() => {
       this.container.removeEventListener('pointerdown', onDown, { capture: true })
@@ -640,7 +806,6 @@ export class SimulationBoard {
       canvas.removeEventListener('pointerup', onUp)
       canvas.removeEventListener('pointercancel', onUp)
       canvas.removeEventListener('pointerleave', onLeave)
-      this.container.removeEventListener('wheel', onWheel, { capture: true })
       window.removeEventListener('keydown', onKey)
     })
 
@@ -671,6 +836,54 @@ export class SimulationBoard {
     })
   }
 
+  private lift(key: string, clientX: number, clientY: number): Lift | null {
+    const piece = this.pieces.get(key)
+    if (!piece) return null
+    const parent = piece.group.parent
+    const from = piece.group.getWorldPosition(new THREE.Vector3())
+    this.scene.attach(piece.group)
+    for (const candidate of [...this.candidates.keys()]) {
+      let node: THREE.Object3D | null = this.pieces.get(splitAnchor(candidate).part)?.group ?? null
+      while (node && node !== piece.group) node = node.parent
+      if (node) this.candidates.delete(candidate)
+    }
+    const hit = this.pointerOnPlane({ clientX, clientY }, from.y)
+    const offset = hit ? from.clone().sub(hit) : new THREE.Vector3()
+    return { from, offset, planeY: from.y, parent }
+  }
+
+  private carry(key: string, lift: Lift | null, e: { clientX: number; clientY: number }) {
+    const piece = this.pieces.get(key)
+    if (!piece || !lift) return
+    const hit = this.pointerOnPlane(e, lift.planeY)
+    if (!hit) return
+    piece.group.position.copy(hit.add(lift.offset)).setY(lift.planeY + LIFT)
+  }
+
+  private settle(key: string, lift: Lift | null) {
+    const piece = this.pieces.get(key)
+    if (!piece || !lift) return
+    const at = piece.group.position.clone()
+    if (lift.parent) lift.parent.attach(piece.group)
+    const to = lift.parent ? lift.parent.worldToLocal(lift.from.clone()) : lift.from.clone()
+    piece.group.position.copy(to)
+    if (this.options.reducedMotion) return
+    const from = lift.parent ? lift.parent.worldToLocal(at) : at
+    this.animations.set(key, { from, to, start: performance.now() })
+  }
+
+  private doubleClicked(key: string) {
+    const now = performance.now()
+    const last = this.lastClick
+    if (last && last.key === key && now - last.time < DOUBLE_CLICK_MS) {
+      this.lastClick = null
+      this.focusOn(key)
+      return true
+    }
+    this.lastClick = { key, time: now }
+    return false
+  }
+
   private startLink(from: string, clicked: boolean) {
     this.gesture = { type: 'link', from, clicked }
     this.candidates = new Map(this.options.callbacks.targetsForLink(from).map((t) => [t.key, t.free]))
@@ -679,7 +892,7 @@ export class SimulationBoard {
     this.paint()
   }
 
-  private pointerOnPlane(e: PointerEvent, y: number): THREE.Vector3 | null {
+  private pointerOnPlane(e: { clientX: number; clientY: number }, y: number): THREE.Vector3 | null {
     const rect = this.renderer.domElement.getBoundingClientRect()
     this.pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1)
     const ray = new THREE.Raycaster()
@@ -710,7 +923,19 @@ export class SimulationBoard {
     if (this.flashing && now > this.flashing.until) this.flashing = null
     if (this.celebrating && now > this.celebrating.until) this.celebrating = null
     this.paint(now)
-    this.controls.update()
+    if (this.fly) this.stepFly(now)
+    else {
+      this.controls.update()
+      this.keepInReach()
+    }
+    if (this.mat) this.mat.visible = this.camera.position.y > this.matTop
+    if (this.focused) {
+      const angle = angleOf(this.controls.getAzimuthalAngle(), this.controls.getPolarAngle())
+      if (angle !== this.angle) {
+        this.angle = angle
+        this.options.callbacks.onAngle?.(angle)
+      }
+    }
     this.renderer.render(this.scene, this.camera)
   }
 }

@@ -6,6 +6,7 @@ import { type KitDefinition } from './types'
 
 export type KitViewerOptions = {
   reducedMotion: boolean
+  wheelZoom?: boolean
   onAngle?: (angle: Angle) => void
   onThemeChange?: () => void
 }
@@ -24,6 +25,12 @@ const DEFAULT_PITCH = 0.32
 export const FOV = 28
 const AROUND: Angle[] = ['front', 'frontRight', 'right', 'backRight', 'back', 'backLeft', 'left', 'frontLeft']
 
+export function angleOf(azimuth: number, polar: number): Angle {
+  const yaw = ((azimuth * 180) / Math.PI + 360) % 360
+  const pitch = 90 - (polar * 180) / Math.PI
+  return pitch > 60 ? 'top' : pitch < -60 ? 'bottom' : (AROUND[Math.round(yaw / 45) % 8] as Angle)
+}
+
 export type Framing = { center: THREE.Vector3; dist: number }
 
 type Tween = {
@@ -33,7 +40,7 @@ type Tween = {
   duration: number
 }
 
-const easeInOut = (k: number) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2)
+export const easeInOut = (k: number) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2)
 
 export function makeScene(palette: ReturnType<typeof readPalette>) {
   const scene = new THREE.Scene()
@@ -100,7 +107,7 @@ export class KitViewer {
     this.controls.dampingFactor = 0.08
     this.controls.autoRotate = !options.reducedMotion
     this.controls.autoRotateSpeed = 2
-    this.controls.enableZoom = false
+    this.controls.enableZoom = !!options.wheelZoom
 
     this.listen()
     this.start()
@@ -199,7 +206,7 @@ export class KitViewer {
     const canvas = this.renderer.domElement
 
     const onWheel = (e: WheelEvent) => {
-      this.controls.enableZoom = e.ctrlKey || e.metaKey
+      this.controls.enableZoom = !!this.options.wheelZoom || e.ctrlKey || e.metaKey
     }
     const onPointerDown = (e: PointerEvent) => {
       this.tween = null
@@ -284,9 +291,7 @@ export class KitViewer {
   }
 
   private reportAngle() {
-    const yaw = ((this.controls.getAzimuthalAngle() * 180) / Math.PI + 360) % 360
-    const pitch = 90 - (this.controls.getPolarAngle() * 180) / Math.PI
-    const angle: Angle = pitch > 60 ? 'top' : pitch < -60 ? 'bottom' : AROUND[Math.round(yaw / 45) % 8]
+    const angle = angleOf(this.controls.getAzimuthalAngle(), this.controls.getPolarAngle())
     if (angle !== this.angle) {
       this.angle = angle
       this.options.onAngle?.(angle)
