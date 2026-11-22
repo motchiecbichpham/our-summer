@@ -1,10 +1,5 @@
--- DEVELOPMENT ONLY: a small simulation on filler-case-14, built with the Butter Bot kit, that uses
--- all 15 actions (the 10 fact actions in the goal, their 5 opposites to fix mistakes).
--- Two gas sensors test quantity above 1. Runs after dev_002. Safe to run more than once.
-
 update case_study set kit_id = (select id from kit where slug = 'butter-bot') where slug = 'filler-case-14';
 
--- Exactly the Butter Bot devices below: drop the generic device dev_002 gave this case.
 delete from case_study_device
  where case_study_id = (select id from case_study where slug = 'filler-case-14')
    and device_id not in (

@@ -5,10 +5,8 @@ import { type ContentLang, type DeviceKind } from '../types/caseStudy.js'
 import { type ProgressStatus } from '../types/practice.js'
 import { type Fact, type FactAction, type PracticeSession, type SessionProgress } from '../types/simulation.js'
 
-/** The server clock. Tests replace `now` to check the wall-clock cap on added time. */
 export const clock = { now: () => new Date() }
 
-/** Slack on the wall-clock cap, for network delays between two saves. */
 export const TICK_SLACK_SECONDS = 2
 
 type ProgressRow = {
@@ -37,7 +35,6 @@ const toProgress = (row: ProgressRow): SessionProgress => ({
   attemptFinishedAt: row.attempt_finished_at ? row.attempt_finished_at.toISOString() : null,
 })
 
-/** The seconds a save may add: what the client counted, but never more than the wall-clock time since the last save. */
 export function cappedSeconds(sent: number, lastTickAt: Date | null, now: Date): number {
   if (!lastTickAt) return sent
   const wall = Math.max(0, Math.floor((now.getTime() - lastTickAt.getTime()) / 1000))
@@ -63,7 +60,6 @@ const toFact = (row: FactRow): Fact => ({
     : {}),
 })
 
-/** The start and goal facts of a case. One query. */
 async function loadFacts(db: Pick<PoolClient, 'query'>, caseStudyId: number) {
   const result = await db.query<FactRow>(
     `select f.role, f.action, sd.slug as subject_device, f.subject_instance, f.subject_anchor,
@@ -106,10 +102,6 @@ type SessionDeviceRow = {
   purpose: string | null
 }
 
-/**
- * Everything the simulation page needs, in `lang` with the English fallback.
- * At most 4 queries: case and kit, progress, devices, facts.
- */
 export async function getSession(userId: number, slug: string, lang: ContentLang): Promise<SessionResult> {
   const caseResult = await pool.query<SessionCaseRow>(
     `select cs.id, cs.slug, coalesce(t.name, cs.name) as name, coalesce(t.mission, cs.mission) as mission,
@@ -182,7 +174,6 @@ export async function getSession(userId: number, slug: string, lang: ContentLang
 
 export type ProgressResult = { kind: 'ok'; progress: SessionProgress } | { kind: 'not-found' } | { kind: 'not-started' }
 
-/** Runs `fn` in a transaction with the student's progress row locked. */
 async function withProgress<T>(
   userId: number,
   slug: string,
@@ -221,7 +212,6 @@ async function withProgress<T>(
   }
 }
 
-/** Adds active time, with the wall-clock cap. Nothing is added once the attempt is finished. Two to three queries. */
 export async function addTime(userId: number, slug: string, seconds: number): Promise<ProgressResult> {
   return withProgress(userId, slug, async (db, caseStudyId, row) => {
     if (row.attempt_finished_at) return { kind: 'ok' as const, progress: toProgress(row) }
@@ -246,10 +236,6 @@ export type SaveBoardResult =
   | { kind: 'not-found' }
   | { kind: 'not-started' }
 
-/**
- * Saves the board after an action, adds the time (capped) and the mistakes, and finishes the attempt
- * when the board is done. A stale `boardVersion` is a conflict.
- */
 export async function saveBoard(userId: number, slug: string, input: BoardInput): Promise<SaveBoardResult> {
   return withProgress<SaveBoardResult>(userId, slug, async (db, caseStudyId, row) => {
     if (row.attempt_finished_at) return { kind: 'ok', progress: toProgress(row), done: true }
@@ -262,7 +248,6 @@ export async function saveBoard(userId: number, slug: string, input: BoardInput)
     )
     const quantity = new Map(devices.rows.map((d) => [d.slug, d.quantity]))
     const { start, goal } = await loadFacts(db, caseStudyId)
-    // Scenery parts (like the module panel) are only targets, and only those named by the case's facts.
     const scenery = new Set(
       [...start, ...goal].flatMap((f) => (f.target && !quantity.has(f.target.device) ? [f.target.device] : [])),
     )
@@ -303,7 +288,6 @@ export async function saveBoard(userId: number, slug: string, input: BoardInput)
   })
 }
 
-/** Starts a new attempt. Keeps `status`, `finished_at` and `best_seconds`. */
 export async function restartAttempt(userId: number, slug: string): Promise<ProgressResult> {
   return withProgress(userId, slug, async (db, caseStudyId) => {
     const updated = await db.query<ProgressRow>(

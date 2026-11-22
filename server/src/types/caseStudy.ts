@@ -1,4 +1,3 @@
-// API response types. The client keeps a matching copy in client/src/api/types.ts.
 import { type ProgressStatus } from './practice.js'
 
 export type DeviceKind = 'sensor' | 'actuator' | 'controller' | 'connectivity'
@@ -12,7 +11,6 @@ export type CaseStudyDevice = {
   quantity: number
 }
 
-/** A real hardware kit, e.g. CircuitMess Butter Bot. */
 export type CaseStudyKit = {
   slug: string
   name: string
@@ -33,7 +31,6 @@ export type CaseStudySummary = {
   difficulty: number
   estimatedMinutes: number
   devices: CaseStudyDevice[]
-  /** The hardware kit the case is built with, or null */
   kit: CaseStudyKit | null
 }
 
@@ -47,18 +44,14 @@ export type Paginated<T> = {
 
 export type ContentLang = 'en' | 'fr' | 'vi'
 
-/** Search and filters for the case study list. Empty lists mean "no filter". */
 export type CaseStudyFilters = {
-  /** Trimmed search text, or null for no search */
   q: string | null
   ages: AgeGroup[]
   difficulties: number[]
   devices: string[]
-  /** Language to search in. Only English content exists for now */
   lang: ContentLang
 }
 
-/** One device in the catalogue, for the Device filter. */
 export type DeviceOption = {
   slug: string
   name: string
@@ -74,13 +67,11 @@ export type CaseStudyCharacter = {
 
 export type CaseStudyDetailDevice = CaseStudyDevice & {
   shortDescription: string
-  /** Its role in this case */
   purpose: string | null
   icon: string | null
   modelUrl: string | null
 }
 
-/** Everything the case study detail page shows, in one language (English where not translated). */
 export type CaseStudyDetail = Omit<CaseStudySummary, 'devices'> & {
   story: {
     setting: string
@@ -91,8 +82,6 @@ export type CaseStudyDetail = Omit<CaseStudySummary, 'devices'> & {
   mission: string
   characters: CaseStudyCharacter[]
   devices: CaseStudyDetailDevice[]
-  /** Different students who started the practice */
   learnerCount: number
-  /** The signed-in student's progress on this case; null when not started or signed out */
   myStatus: ProgressStatus | null
 }

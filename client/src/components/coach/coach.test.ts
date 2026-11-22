@@ -17,7 +17,6 @@ const e = (device: string, anchor: string | null = null, instance = 1) => ({ dev
 const gas1 = { device: 'gas-sensor', instance: 1 }
 const robot = { device: 'robot-controller', instance: 1 }
 
-// The dev filler simulation (server/db/seeds/dev_003_filler_simulation.sql).
 const start: Fact[] = [{ action: 'attach', subject: e('led-module'), target: e('module-panel', 'slot-led') }]
 const goal: Fact[] = [
   { action: 'insert', subject: e('gas-sensor'), target: e('robot-controller', 'slot-1') },
@@ -41,12 +40,10 @@ const model: SimModel = {
   goal,
 }
 
-/** Gas sensor 1 attached to the right spot: not in the goal, so an error. */
 const wrongAttach: Intent = { action: 'attach', part: gas1, target: { ...robot, anchor: 'spot-right' } }
 const undoWrong: Intent = { action: 'detach', part: gas1 }
 const rightInsert: Intent = { action: 'insert', part: gas1, target: { ...robot, anchor: 'slot-1' } }
 
-/** Runs intents through the rules and the brain, like the mission page does. */
 function play(brain: CoachBrain, board: Fact[], intents: Intent[], now: number) {
   let current = board
   const decisions = []
@@ -72,7 +69,6 @@ describe('CoachBrain', () => {
   it('warns at level 2 when the same mistake comes back', () => {
     const { brain, board } = fresh()
     const { decisions } = play(brain, board, [wrongAttach, undoWrong, wrongAttach], 1000)
-    // The second wrong attach is inside the 20 s gap after the first message: dropped.
     expect(decisions[2]).toBeNull()
     const later = new CoachBrain(model, 0)
     play(later, board, [wrongAttach], 0)
@@ -86,7 +82,7 @@ describe('CoachBrain', () => {
     brain.activity(0)
     expect(brain.tick(initialBoard(model, null), QUIET.idleMs)).toMatchObject({ rule: 'idle', level: 1 })
     expect(brain.tick(initialBoard(model, null), QUIET.idleMs + 5000)).toBeNull()
-    expect(brain.tick(initialBoard(model, null), QUIET.idleMs * 2)).toBeNull() // same rule < 2 min
+    expect(brain.tick(initialBoard(model, null), QUIET.idleMs * 2)).toBeNull()
     expect(brain.tick(initialBoard(model, null), QUIET.idleMs * 2 + QUIET.ruleGapMs)).toMatchObject({ rule: 'idle', level: 2 })
   })
 
@@ -105,7 +101,6 @@ describe('CoachBrain', () => {
     expect(wrong?.target?.anchor).toBe('spot-right')
     expect(predictError(model, board, rightInsert)).toBeNull()
 
-    // First try at the spot: no warning, however long the pointer rests.
     brain.aimAt('gas-sensor#1', wrong, 0)
     expect(brain.tick(board, 5000)).toBeNull()
     brain.aimAt(null, null, 5000)
@@ -167,7 +162,6 @@ describe('CoachBrain', () => {
 
   it('warns after the same refused action three times in a row', () => {
     const { brain } = fresh()
-    // Mount and tighten the speaker, then try to remove it three times.
     const mounted = play(brain, initialBoard(model, null), [
       { action: 'mount', part: { device: 'speaker', instance: 1 }, target: { ...robot, anchor: 'mount-back' } },
       { action: 'tighten', anchor: { device: 'speaker', instance: 1, anchor: 'screw-1' } },

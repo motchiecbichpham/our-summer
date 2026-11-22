@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { I18nContext } from './context'
 import { initialLang, LANG_STORAGE_KEY, translatorFor, type LangCode } from './languages'
 
-/** Holds the interface language, saves it, and keeps <html lang> in sync. */
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<LangCode>(initialLang)
 
@@ -19,7 +18,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         try {
           localStorage.setItem(LANG_STORAGE_KEY, next)
         } catch {
-          // ignore
         }
       },
     }),

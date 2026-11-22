@@ -15,7 +15,6 @@ export const toPublicUser = (row: UserRow): PublicUser => ({
 
 export type NewUser = { nickname: string; email: string; passwordHash: string; lang: ContentLang }
 
-/** Inserts a user. Throws Postgres error 23505 when the email is taken. */
 export async function insertUser(user: NewUser): Promise<PublicUser> {
   const { rows } = await pool.query<UserRow>(
     `insert into app_user (nickname, email, password_hash, preferred_lang, last_sign_in_at)
@@ -26,7 +25,6 @@ export async function insertUser(user: NewUser): Promise<PublicUser> {
   return toPublicUser(rows[0])
 }
 
-/** The only query that returns `password_hash`. `email` must already be normalised. */
 export async function findUserForSignIn(email: string): Promise<{ user: PublicUser; passwordHash: string } | null> {
   const { rows } = await pool.query<UserRow & { password_hash: string }>(
     `select ${PUBLIC_COLUMNS}, password_hash from app_user where email = $1`,
@@ -39,6 +37,5 @@ export async function touchLastSignIn(id: number): Promise<void> {
   await pool.query('update app_user set last_sign_in_at = now() where id = $1', [id])
 }
 
-/** True for a unique-violation error from Postgres (e.g. an email already registered). */
 export const isUniqueViolation = (err: unknown): boolean =>
   typeof err === 'object' && err !== null && (err as { code?: unknown }).code === '23505'

@@ -2,7 +2,6 @@ import { type AgeGroup, type CaseDomain, type CaseStudyDevice, type DeviceKind }
 import { type MessageKey } from '../../i18n'
 import { type PillTone } from '../ui'
 
-/** Device slots on a card: two rows of two. With more devices, the last slot becomes "+N more". */
 export const MAX_VISIBLE_DEVICES = 4
 
 export const deviceKinds: Record<DeviceKind, { labelKey: MessageKey; tone: PillTone; symbol: string }> = {
@@ -20,16 +19,11 @@ export const domains: Record<CaseDomain, { labelKey: MessageKey; tone: PillTone 
   environment: { labelKey: 'domain.environment', tone: 'mint' },
 }
 
-/**
- * Splits devices into the ones shown as pills and the rest, which go into "+N more".
- * Up to `max` devices are all shown; above that, `max - 1` are shown so "+N more" takes the last slot.
- */
 export function splitDevices(devices: CaseStudyDevice[], max = MAX_VISIBLE_DEVICES) {
   if (devices.length <= max) return { visible: devices, hidden: [] }
   return { visible: devices.slice(0, max - 1), hidden: devices.slice(max - 1) }
 }
 
-/** "Temperature sensor" or "Soil moisture sensor ×2". */
 export function deviceLabel(device: CaseStudyDevice) {
   return device.quantity > 1 ? `${device.name} ×${device.quantity}` : device.name
 }

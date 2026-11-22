@@ -1,5 +1,3 @@
-// The OpenAI adapter, to compare models on the prompt check set. Same prompt, schema, timeout and checks.
-// Loaded only when COACH_LLM_PROVIDER=openai.
 import OpenAI from 'openai'
 import { coachModel, lastCall, MAX_TOKENS, OUTPUT_SCHEMA, TIMEOUT_MS, type CoachWriter } from './llm.js'
 
@@ -15,7 +13,6 @@ export const writeWithOpenai: CoachWriter = async (prompt) => {
       model,
       max_completion_tokens: MAX_TOKENS,
       messages: [
-        // The stable part first, so the provider's automatic prefix caching can reuse it.
         { role: 'system', content: `${prompt.system}\n\n${prompt.caseBlock}` },
         { role: 'user', content: prompt.situation },
       ],

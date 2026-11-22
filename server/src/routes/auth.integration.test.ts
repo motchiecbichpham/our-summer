@@ -1,5 +1,3 @@
-// Runs against a real PostgreSQL test database (TEST_DATABASE_URL, name must end in _test).
-// Skipped when TEST_DATABASE_URL is not set. See docs/specs/accounts-sign-in.md, AC 1–11.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { requireUser } from '../auth/sessionMiddleware.js'
 import { resetRateLimits } from '../auth/rateLimit.js'
@@ -13,7 +11,6 @@ const dbName = testUrl ? new URL(testUrl).pathname.slice(1) : ''
 
 const minh = { nickname: 'Minh', email: 'minh@example.com', password: 'password123', lang: 'vi' }
 
-/** "os_session=<token>" from the Set-Cookie headers, or null. */
 const sessionCookie = (setCookies: string[]) => {
   const header = setCookies.find((c) => c.startsWith('os_session='))
   return header ? header.split(';')[0] : null
@@ -80,7 +77,6 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
     expect(rows[0].password_hash).toMatch(/^scrypt\$15\$8\$1\$/)
     expect(rows[0].last_sign_in_at).not.toBeNull()
 
-    // Only the hash of the token is stored.
     const cookie = sessionCookie(res.setCookies)!
     const sessions = await pool.query<{ token_hash: Buffer }>('select token_hash from user_session')
     expect(sessions.rows).toHaveLength(1)

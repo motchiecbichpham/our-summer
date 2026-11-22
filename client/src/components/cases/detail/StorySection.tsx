@@ -3,12 +3,10 @@ import { paragraphs } from '../../../lib/caseStudyDetail'
 
 type StorySectionProps = {
   title: string
-  /** Plain text with blank lines between paragraphs */
   text?: string
   children?: ReactNode
 }
 
-/** One titled part of the story. */
 export function StorySection({ title, text, children }: StorySectionProps) {
   return (
     <section className="case-section">
@@ -25,7 +23,6 @@ export function StorySection({ title, text, children }: StorySectionProps) {
   )
 }
 
-/** Paragraphs only, e.g. inside a callout. */
 export function StoryText({ text }: { text: string }) {
   return (
     <>

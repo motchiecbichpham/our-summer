@@ -1,6 +1,3 @@
-// Feeds the mission's events into Pin's brain, asks the server for words, and times the bubble.
-// The student never waits more than 1.5 s: after that the template shows and a late answer is ignored.
-// See docs/specs/practice-coach.md.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { askCoach, saveCoachSetting } from '../../api/coach'
 import { type CoachPose, type ContentLang, type Fact } from '../../api/types'
@@ -17,13 +14,10 @@ const BUBBLE_PER_CHAR_MS = 60
 const RECENT = 3
 
 export type CoachTone = 'guide' | 'warn' | 'cheer'
-/** The result of the student's action: an error, a refused action, or "Fixed!". Pin says it instead of a banner. */
 export type CoachNotice = { tone: 'error' | 'warn' | 'ok'; text: string }
 
 export type CoachMessage = {
-  /** What the last action did, shown first */
   notice: CoachNotice | null
-  /** Pin's own hint, warning or cheer; null while it is being written, or when there is only a notice */
   text: string | null
   tone: CoachTone
   pose: CoachPose
@@ -31,7 +25,6 @@ export type CoachMessage = {
   focusKey: string | null
 }
 
-/** What Pin's body shows. */
 export type CoachLook = 'idle' | 'watching' | 'thinking' | 'point' | 'nod' | 'ask' | 'warn' | 'cheer'
 
 const LOOK_OF: Record<CoachPose, CoachLook> = { point: 'point', nod: 'nod', shake: 'warn', hop: 'cheer', think: 'ask' }
@@ -43,7 +36,6 @@ type Options = {
   model: SimModel
   tx: SimText
   initialEnabled: boolean
-  /** The mission timer counts: idle time is measured only then */
   playing: boolean
   getBoard: () => Fact[]
 }
@@ -80,7 +72,6 @@ export function useCoach({ slug, lang, attempt, model, tx, initialEnabled, playi
   const brainRef = useRef<CoachBrain | null>(null)
   const brainFor = useRef<{ model: SimModel; attempt: number } | null>(null)
   const brain = useCallback(() => {
-    // A new brain per case and attempt: **Start again** forgets everything.
     if (!brainRef.current || brainFor.current?.model !== model || brainFor.current.attempt !== attempt) {
       brainRef.current = new CoachBrain(model, performance.now())
       brainFor.current = { model, attempt }
@@ -92,7 +83,6 @@ export function useCoach({ slug, lang, attempt, model, tx, initialEnabled, playi
     brain().mode = mode
   }, [brain, mode])
 
-  // **Start again** clears the bubble and the recent messages: both belong to an attempt.
   const recentRef = useRef<{ attempt: number; ids: string[] }>({ attempt, ids: [] })
   const pendingRef = useRef<AbortController | null>(null)
 
@@ -116,7 +106,6 @@ export function useCoach({ slug, lang, attempt, model, tx, initialEnabled, playi
       }
       const controller = new AbortController()
       pendingRef.current = controller
-      // The notice shows at once; Pin's own words follow (thinking dots meanwhile).
       setMessage({ ...template, text: null })
       setThinking(true)
       let settled = false
@@ -144,15 +133,12 @@ export function useCoach({ slug, lang, attempt, model, tx, initialEnabled, playi
     [model, tx, t, getBoard, lang, attempt, slug, setMessage],
   )
 
-  // Idle and hover checks, about once a second while the timer counts.
   useEffect(() => {
     if (!playing || mode === 'off') return
     const id = window.setInterval(() => deliver(brain().tick(getBoard(), performance.now())), TICK_MS)
     return () => window.clearInterval(id)
   }, [playing, mode, brain, deliver, getBoard])
 
-  // The bubble closes by itself, unless the pointer or focus is on it. Asked-for hints and errors
-  // stay until the next action (an error stays red on the board until it is fixed, too).
   useEffect(() => {
     if (!message || message.asked || message.notice?.tone === 'error' || pinned || thinking) return
     const length = (message.text?.length ?? 0) + (message.notice?.text.length ?? 0)
@@ -162,9 +148,6 @@ export function useCoach({ slug, lang, attempt, model, tx, initialEnabled, playi
 
   useEffect(() => () => pendingRef.current?.abort(), [])
 
-  // ---------- Events from the mission ----------
-
-  /** An action's result. `notice` is its error, warning or "Fixed!", which Pin says instead of a banner. */
   const outcome = useCallback(
     (board: Fact[], intent: Intent, result: Outcome, notice: CoachNotice | null) => {
       const decision = brain().outcome(board, intent, result, performance.now())
@@ -186,13 +169,11 @@ export function useCoach({ slug, lang, attempt, model, tx, initialEnabled, playi
         })
         return
       }
-      // Like the old feedback box, the last action's message clears with the next one; so does an asked-for hint.
       if (result.kind === 'applied') setMessage((m) => (m && (m.asked || m.notice) ? null : m))
     },
     [brain, deliver, setMessage, mode],
   )
 
-  /** A drag or cable: what is held and the wrong fact a drop here would make. Null held = it ended. */
   const aim = useCallback(
     (held: string | null, wrong: Fact | null) => {
       brain().aimAt(held, wrong, performance.now())
@@ -229,7 +210,6 @@ export function useCoach({ slug, lang, attempt, model, tx, initialEnabled, playi
         if (value) sessionStorage.setItem(hiddenKey(slug), '1')
         else sessionStorage.removeItem(hiddenKey(slug))
       } catch {
-        // storage unavailable: the choice lasts until reload
       }
     },
     [slug, setMessage],
@@ -242,7 +222,6 @@ export function useCoach({ slug, lang, attempt, model, tx, initialEnabled, playi
       try {
         setEnabledState(await saveCoachSetting(value))
       } catch {
-        // Kept for this page; it is saved next time it changes.
       }
     },
     [setMessage],

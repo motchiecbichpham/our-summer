@@ -7,16 +7,13 @@ const DRAG_THRESHOLD = 6
 type PartsTrayProps = {
   tiles: TrayTile[]
   thumbs: Record<string, string>
-  /** A click or Enter on a tile */
   onOpen: (device: string, tile: HTMLElement) => void
-  /** Pointer drag from a tile: start, move and end in client coordinates */
   onDragStart: (device: string) => boolean
   onDragMove: (x: number, y: number) => void
   onDragEnd: (x: number, y: number) => void
   onHover: (device: string | null, tile: HTMLElement | null, immediate: boolean) => void
 }
 
-/** One tile per device: thumbnail, name, kind tag, how many are left, and ✓ or ✕. */
 export function PartsTray(props: PartsTrayProps) {
   const { t } = useI18n()
   const press = useRef<{ device: string; x: number; y: number; dragging: boolean; id: number } | null>(null)
@@ -25,7 +22,6 @@ export function PartsTray(props: PartsTrayProps) {
   const down = (device: string) => (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return
     press.current = { device, x: e.clientX, y: e.clientY, dragging: false, id: e.pointerId }
-    // Capture at once, so every move reaches the tile even when the pointer jumps onto the board.
     e.currentTarget.setPointerCapture(e.pointerId)
   }
   const move = (e: ReactPointerEvent<HTMLButtonElement>) => {
@@ -46,7 +42,6 @@ export function PartsTray(props: PartsTrayProps) {
     press.current = null
     if (p && e.currentTarget.hasPointerCapture(p.id)) e.currentTarget.releasePointerCapture(p.id)
     if (p?.dragging) {
-      // The click that follows a drag must not open the menu.
       dragged.current = true
       props.onDragEnd(e.clientX, e.clientY)
     }

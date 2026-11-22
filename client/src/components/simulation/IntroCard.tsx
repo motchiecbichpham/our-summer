@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useI18n } from '../../i18n'
 
-/** Covers the board the first time a mission opens. The timer starts with **Let's go →**. */
 export function IntroCard({ mission, onStart }: { mission: string; onStart: () => void }) {
   const { t } = useI18n()
   const button = useRef<HTMLButtonElement>(null)

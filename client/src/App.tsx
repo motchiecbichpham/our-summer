@@ -12,7 +12,6 @@ import { SignInPage } from './pages/SignInPage'
 export default function App() {
   const [searchParams] = useSearchParams()
 
-  // ?preview shows the design-system preview
   if (searchParams.has('preview')) return <DesignPreview />
 
   return (

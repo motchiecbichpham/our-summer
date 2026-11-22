@@ -1,5 +1,3 @@
-// One coach message: checks the case and the limits, builds the prompt, calls the model and checks the words.
-// See docs/specs/practice-coach.md.
 import { hit, retryAfter } from '../auth/rateLimit.js'
 import { getCoachCase } from '../db/coach.js'
 import { RULE_KIND, type CoachReply, type CoachRequest } from '../types/coach.js'
@@ -18,7 +16,6 @@ export type CoachResult =
 
 const TEMPLATE: CoachReply = { source: 'template' }
 
-/** Logs one call without any text: rule, level, latency, tokens, and why a template was used. */
 function logCall(fields: Record<string, string | number | boolean | null>) {
   console.info('coach', JSON.stringify(fields))
 }
@@ -31,7 +28,6 @@ export async function coachMessage(userId: number, slug: string, req: CoachReque
   const built = buildSituation(req, found.caseStudy)
   if (!built.ok) return { kind: 'invalid', error: built.error }
 
-  // Off, cheers, and no model configured: the client's own templates.
   if (!found.coachEnabled || RULE_KIND[req.rule] === 'cheer' || !coachModel()) return { kind: 'ok', reply: TEMPLATE }
 
   const attemptKey = `${userId}:${slug}:${req.attempt}`

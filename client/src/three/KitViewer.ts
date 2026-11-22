@@ -1,6 +1,3 @@
-// A three.js viewer for the devices of one kit: one device at a time, auto-framed, with orbit camera,
-// slow spin, side jumps and still snapshots for thumbnails. Colours follow the theme tokens, and
-// nothing renders while off screen. Ported from the "Our Summer device library" design artifact.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { type Angle, type Side } from './kitSlugs'
@@ -9,9 +6,7 @@ import { type KitDefinition } from './types'
 
 export type KitViewerOptions = {
   reducedMotion: boolean
-  /** Called when the camera angle's name changes (for the view label) */
   onAngle?: (angle: Angle) => void
-  /** Called after the theme changed and the scene was redrawn, so snapshots can be retaken */
   onThemeChange?: () => void
 }
 
@@ -41,7 +36,6 @@ type Tween = {
 const easeInOut = (k: number) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2)
 
 export function makeScene(palette: ReturnType<typeof readPalette>) {
-  // Intensities are multiplied by π to match the artifact (three r128 lighting).
   const scene = new THREE.Scene()
   scene.add(new THREE.HemisphereLight('white', new THREE.Color(palette.muted), 0.8 * Math.PI))
   const sun = new THREE.DirectionalLight('white', 0.5 * Math.PI)
@@ -53,7 +47,6 @@ export function makeScene(palette: ReturnType<typeof readPalette>) {
   return scene
 }
 
-/** Camera distance that fits the whole object, whatever its size. */
 export function frameOf(object: THREE.Object3D): Framing {
   const box = new THREE.Box3().setFromObject(object)
   const radius = box.getSize(new THREE.Vector3()).length() / 2
@@ -94,7 +87,6 @@ export class KitViewer {
     this.kit = kit
     this.options = options
 
-    // Throws when WebGL is unavailable; the caller shows the fallback.
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     const canvas = this.renderer.domElement
@@ -126,7 +118,6 @@ export class KitViewer {
     this.controls.autoRotate = on
   }
 
-  /** Shows one device. Returns false when it has no model (the view stays empty). */
   showDevice(slug: string): boolean {
     this.clearCurrent()
     const device = this.kit.devices[slug]
@@ -150,7 +141,6 @@ export class KitViewer {
     this.controls.update()
   }
 
-  /** Turns the camera to look at one side of the device. */
   jumpTo(side: Side) {
     if (!this.current) return
     this.setSpin(false)
@@ -167,10 +157,6 @@ export class KitViewer {
     }
   }
 
-  /**
-   * A still PNG of a device from an angle, for thumbnails and the six-sides strip.
-   * Uses the device's own starting angle when yaw/pitch are omitted. Null when it has no model.
-   */
   snapshot(slug: string, width: number, height: number, yaw?: number, pitch?: number): string | null {
     const device = this.kit.devices[slug]
     if (!device) return null
@@ -212,11 +198,9 @@ export class KitViewer {
   private listen() {
     const canvas = this.renderer.domElement
 
-    // Plain scrolling scrolls the page; Ctrl/⌘ + scroll (and trackpad pinch) zooms.
     const onWheel = (e: WheelEvent) => {
       this.controls.enableZoom = e.ctrlKey || e.metaKey
     }
-    // Two-finger pinch on touch screens zooms.
     const onPointerDown = (e: PointerEvent) => {
       this.tween = null
       if (e.pointerType === 'touch') this.controls.enableZoom = true
@@ -240,7 +224,6 @@ export class KitViewer {
     resize()
     this.cleanups.push(() => resizeObserver.disconnect())
 
-    // Don't render while off screen or in a hidden tab.
     const intersection = new IntersectionObserver(([entry]) => {
       this.visible = entry.isIntersecting
       this.start()
@@ -253,7 +236,6 @@ export class KitViewer {
       document.removeEventListener('visibilitychange', onVisibility)
     })
 
-    // Redraw in the new colours when the theme changes, keeping the camera.
     const retheme = () => {
       const palette = readPalette()
       const slug = this.current?.slug

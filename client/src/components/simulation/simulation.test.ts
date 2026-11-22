@@ -36,7 +36,6 @@ const ir = { device: 'ir-module', instance: 1 }
 const speaker = { device: 'speaker', instance: 1 }
 const at = (p: { device: string; instance: number }, anchor: string) => ({ ...p, anchor })
 
-// The dev filler simulation (server/db/seeds/dev_003_filler_simulation.sql).
 const start: Fact[] = [{ action: 'attach', subject: e('led-module'), target: e('module-panel', 'slot-led') }]
 const goal: Fact[] = [
   { action: 'insert', subject: e('gas-sensor'), target: e('robot-controller', 'slot-1') },
@@ -60,7 +59,6 @@ const model: SimModel = {
   goal,
 }
 
-/** Runs intents one after the other, failing on anything but an applied action. */
 function run(board: Fact[], ...intents: Intent[]): Fact[] {
   for (const intent of intents) {
     const outcome = applyIntent(model, board, intent)
@@ -191,7 +189,6 @@ describe('the simulation rules', () => {
     const board = run(board0, solution[0] as Intent, solution[8] as Intent)
     expect(anchorOptions(model, board, at(robot, 'port-2')).map((o) => o.action)).toEqual(['unplug'])
     const ports = joinTargets(model, board, at(gas1, 'port'), 'connect_cable')
-    // The LED module in its panel is on the board too, so its port can take a cable.
     expect(ports.map((t) => [t.ref.device, t.ref.anchor, t.free])).toEqual([
       ['robot-controller', 'port-1', true],
       ['robot-controller', 'port-2', false],

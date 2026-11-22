@@ -1,7 +1,3 @@
--- French and Vietnamese content. English stays in the main tables as the source;
--- every text column here is optional and falls back to English field by field.
--- See docs/data-model/translations.md. Safe to run more than once.
-
 create table if not exists case_study_translation (
   case_study_id integer not null references case_study (id) on delete cascade,
   lang text not null check (lang in ('fr', 'vi')),

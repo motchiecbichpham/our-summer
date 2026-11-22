@@ -1,6 +1,5 @@
 import { type AuthErrorField, type ContentLang, type PublicUser } from './types'
 
-/** A failed auth request. `status` is 0 when the request never reached the server. */
 export class AuthError extends Error {
   readonly status: number
   readonly field?: AuthErrorField
@@ -34,7 +33,6 @@ async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown, 
   try {
     json = await res.json()
   } catch {
-    // body wasn't JSON
   }
   if (!res.ok) {
     const { error, field } = (json ?? {}) as { error?: unknown; field?: unknown }
@@ -50,7 +48,6 @@ async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown, 
 export type SignUpValues = { nickname: string; email: string; password: string; lang: ContentLang }
 export type SignInValues = { email: string; password: string }
 
-/** The signed-in student, or null. */
 export const fetchMe = async (signal?: AbortSignal) =>
   (await request<{ user: PublicUser | null }>('GET', 'me', undefined, signal)).user
 

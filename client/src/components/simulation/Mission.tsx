@@ -1,5 +1,3 @@
-// The mission page body: the board, tray, feedback, output photo, timer and dialogs.
-// Rules come from simulation.ts; this component applies them, saves the board and time, and shows the result.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { SignInRequiredError } from '../../api/practice'
@@ -18,7 +16,6 @@ import { predictError } from '../coach/coach'
 import { CoachCorner } from '../coach/CoachCorner'
 import { useCoach } from '../coach/useCoach'
 import { KIT_BASE, KIT_SCENERY, anchorsOf, hasKitModels } from '../../three/kitSlugs'
-// `import type` keeps three.js out of the main bundle.
 import type { BoardState, SimulationBoard } from '../../three/SimulationBoard'
 import { ActionMenu, type TargetItem } from './ActionMenu'
 import { BoardMirror, type MirrorPart } from './BoardMirror'
@@ -77,7 +74,6 @@ const THUMB = { width: 96, height: 72 }
 const HOVER_DELAY_MS = 300
 const TOAST_MS = 4000
 
-/** "gas-sensor#1" → part; "gas-sensor#1@port" → anchor. */
 function parseKey(key: string): { part: PartRef; anchor: string | null } {
   const [partText, anchor] = key.split('@') as [string, string | undefined]
   const [device, instance] = partText.split('#') as [string, string]
@@ -86,7 +82,6 @@ function parseKey(key: string): { part: PartRef; anchor: string | null } {
 
 const endAnchorKey = (end: Fact['subject']) => `${end.device}#${end.instance}@${end.anchor ?? ''}`
 
-/** What the 3D board shows for a list of facts. */
 function boardStateOf(model: SimModel, board: Fact[]): BoardState {
   const parts = board
     .filter((f) => isPlace(f) && f.target)
@@ -135,7 +130,6 @@ function readGuideOpened(slug: string, attempt: number) {
 
 type MissionProps = {
   session: PracticeSession
-  /** Opened from **Practice again**: start on the "Start again?" screen */
   again: boolean
   onAgainHandled: () => void
 }
@@ -160,7 +154,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   )
   const tx = useMemo(() => simText(t, model), [t, model])
 
-  // ---------- State ----------
   const initialProgress = session.progress
   const [progress, setProgress] = useState<SessionProgress>(initialProgress)
   const [board, setBoardState] = useState<Fact[]>(() => initialBoard(model, initialProgress.board))
@@ -214,7 +207,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   const boardElRef = useRef<HTMLDivElement>(null)
   const hoverTimer = useRef<number | undefined>(undefined)
   const draggingRef = useRef<PartRef | null>(null)
-  /** The last part the student touched, for **Help me** */
   const lastPartRef = useRef<string | null>(null)
   const mainRef = useRef<HTMLDivElement>(null)
 
@@ -224,11 +216,9 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   }, [])
 
   const onSignInLost = useCallback(() => {
-    // RequireSession sends the student to sign in once the session is known to be gone.
     void refresh()
   }, [refresh])
 
-  // ---------- Saving ----------
   const reloadRef = useRef<() => void>(() => {})
 
   const sendTime = useCallback(
@@ -236,7 +226,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       try {
         const result = await sendTick(slug, seconds)
         setOffline(false)
-        // Another tab saved the board: load it (unless this tab is saving its own).
         if (result.boardVersion !== versionRef.current && savingRef.current === 0 && !dirtyRef.current) reloadRef.current()
       } catch (err) {
         if (err instanceof SignInRequiredError) onSignInLost()
@@ -249,7 +238,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   const running = phase === 'playing'
   const { timer, seconds, refresh: refreshTime } = useActiveTimer(running, sendTime)
 
-  // ---------- Pin, the coach (docs/specs/practice-coach.md) ----------
   const getBoard = useCallback(() => boardRef.current, [])
   const coach = useCoach({
     slug,
@@ -262,7 +250,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     getBoard,
   })
 
-  // Once, with the time the page opened with.
   const openedWith = initialProgress.activeSeconds
   useLayoutEffect(() => {
     timer.reset(openedWith)
@@ -350,7 +337,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     return chainRef.current
   }, [doSave])
 
-  // Offline: retry every few seconds and when the connection is back.
   useEffect(() => {
     if (!offline) return
     const retry = () => {
@@ -364,7 +350,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     }
   }, [offline, queueSave])
 
-  // Signing out saves first.
   useEffect(
     () =>
       onBeforeSignOut(async () => {
@@ -374,7 +359,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     [timer, queueSave],
   )
 
-  // ---------- Doing actions ----------
   const boardApiRef = useRef<SimulationBoard | null>(null)
   useEffect(() => {
     boardApiRef.current = boardApi
@@ -388,7 +372,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       lastPartRef.current =
         'part' in intent ? intent.part.device : 'from' in intent ? intent.from.device : intent.anchor.device
       if (outcome.kind === 'warning') {
-        // Warnings change nothing and send nothing but time.
         const notice = { tone: 'warn' as const, text: tx.feedback(outcome.feedback) }
         setFeedback(notice)
         boardApiRef.current?.flash(outcome.flash)
@@ -416,7 +399,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     [phase, model, tx, setBoard, timer, queueSave, coach],
   )
 
-  // ---------- Positions for overlays (inside the work area) ----------
   const fromBoard = useCallback((p: Point): Point => {
     const work = workRef.current?.getBoundingClientRect()
     const el = boardElRef.current?.getBoundingClientRect()
@@ -434,7 +416,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     return { x: Math.min(Math.max(p.x, 140), Math.max(140, width - 140)), y: p.y }
   }
 
-  // ---------- The menu ----------
   const closeMenu = useCallback(() => {
     setMenu(null)
     boardApiRef.current?.setCandidates([])
@@ -500,7 +481,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     [model, tx],
   )
 
-  // ---------- The 3D board ----------
   const handlers = useRef({
     partClick: (_key: string, _at: Point) => {},
     anchorClick: (_key: string, _at: Point) => {},
@@ -558,7 +538,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
         coach.aim(null, null)
         return
       }
-      // What a drop or a cable end here would do: Pin warns before a wrong drop it has seen before.
       let intent: Intent | null = null
       if (target) {
         const to = parseKey(target)
@@ -642,14 +621,12 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       created?.dispose()
       setBoardApi(null)
     }
-    // The board is created once per case; its callbacks read the latest state through refs.
   }, [kitSlug, model, fromBoard])
 
   useEffect(() => {
     boardApi?.setState(boardStateOf(model, board))
   }, [boardApi, model, board])
 
-  // ---------- Dragging from the tray ----------
   const trayDragStart = (device: string) => {
     if (!boardApiRef.current || phase !== 'playing') return false
     const part = nextInTray(model, boardRef.current, device)
@@ -695,7 +672,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     else hoverTimer.current = window.setTimeout(show, HOVER_DELAY_MS)
   }
 
-  // ---------- The mirror ----------
   const mirrorParts: MirrorPart[] = allParts(model).map((p) => {
     const lines = stateLines(model, board, p)
     const onBoard = isOnBoard(model, board, p)
@@ -738,7 +714,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     setTooltip({ key, at: at ? fromBoard(at) : fromElement(button, false) })
   }
 
-  // ---------- Tooltip content ----------
   const tooltipContent: TooltipContent | null = (() => {
     if (!tooltip) return null
     const { part, anchor } = parseKey(tooltip.key)
@@ -760,14 +735,12 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     }
   })()
 
-  // ---------- Pin's help, pointing and glow ----------
   const askHelp = () => coach.ask(menu?.part.device ?? lastPartRef.current)
   const askHelpRef = useRef(askHelp)
   useLayoutEffect(() => {
     askHelpRef.current = askHelp
   })
 
-  /** A part or anchor's position in client coordinates, for Pin's pointing arm. */
   const screenOfKey = useCallback(
     (key: string): Point | null => {
       const at = boardApi?.screenOf(key)
@@ -777,7 +750,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     [boardApi],
   )
 
-  // A level 2 or 3 hint, or a warning, glows its part for 3 s.
   const focusKey = coach.message?.focusKey ?? null
   useEffect(() => {
     if (!focusKey || !boardApi || menuRef.current) return
@@ -788,7 +760,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     return () => window.clearTimeout(id)
   }, [focusKey, boardApi])
 
-  // Where the board ends, so Pin sits above the tray on smaller screens.
   useLayoutEffect(() => {
     const main = mainRef.current
     const boardEl = boardElRef.current
@@ -804,7 +775,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     return () => observer.disconnect()
   }, [])
 
-  // ---------- Small effects ----------
   useEffect(() => {
     if (!toast) return
     const id = window.setTimeout(() => setToast(null), TOAST_MS)
@@ -834,7 +804,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     return () => window.removeEventListener('keydown', onKey)
   }, [closeMenu])
 
-  // ---------- Restart ----------
   const restart = async () => {
     setRestartPending(true)
     try {
@@ -854,10 +823,8 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     }
   }
 
-  // ---------- Render ----------
   const errors = errorFacts(board, model.start, model.goal)
   const built = progressCount(model, board)
-  // Pin takes over the Guide nudge; with Pin hidden or off, the pulse comes back.
   const nudge = coach.mode !== 'on' && mistakes >= 3 && errors.length > 0 && !guideOpened
   const tiles = trayTiles(model, board)
   const linkingKind = linking ? model.anchorsOf(parseKey(linking).part.device).find((a) => a.id === parseKey(linking).anchor)?.kind : null
@@ -867,7 +834,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     try {
       sessionStorage.setItem(guideKey(slug, progress.attempt), '1')
     } catch {
-      // storage unavailable: the nudge just comes back
     }
     setGuideOpened(true)
   }
@@ -907,7 +873,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
             )}
             <BoardMirror parts={mirrorParts} visible={webgl === 'none'} onOpen={mirrorOpen} onFocusKey={mirrorFocus} />
           </div>
-          {/* Pin says errors, warnings and "Fixed!"; the box keeps them only when Pin is off. */}
           <FeedbackBox
             feedback={offline ? { tone: 'warn', text: t('sim.offline') } : coach.mode === 'off' ? feedback : null}
             hint={hint}
@@ -948,7 +913,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
               onTargetFocus={(key) => {
                 boardApi?.highlight(key)
                 if (!key) return
-                // Keyboard "pick a target": a wrong target focused for a while counts as hovering.
                 const pick = menu.pick
                 const { part, anchor } = parseKey(key)
                 const intent = pick && anchor ? intentFor(menu.part, pick.option, { ...part, anchor }) : null

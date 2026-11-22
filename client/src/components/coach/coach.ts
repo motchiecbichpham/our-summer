@@ -1,6 +1,3 @@
-// Pin's brain: watches the mission and decides when to speak, about what, and how much to say.
-// Pure logic (no React, no three.js), driven by events and an injected clock.
-// See docs/specs/practice-coach.md, "What the coach watches" and "When the coach speaks".
 import { RULE_KIND, type CoachKind, type CoachRule, type Fact, type FactAction, type HintLevel } from '../../api/types'
 import {
   applyIntent,
@@ -16,22 +13,16 @@ import {
 } from '../simulation/simulation'
 
 export const QUIET = {
-  /** Between two messages, except `asked` */
   gapMs: 20_000,
-  /** Before a `hover_wrong`, after another message */
   hoverGapMs: 8_000,
-  /** Same rule again */
   ruleGapMs: 120_000,
-  /** Unasked messages per attempt */
   maxUnasked: 12,
   maxCheers: 3,
-  /** Pointer resting on a wrong spot */
   hoverDwellMs: 1_200,
   idleMs: 90_000,
   circleWindowMs: 120_000,
 } as const
 
-/** On; hidden (collapsed, speaks only when asked); off (never). */
 export type CoachMode = 'on' | 'hidden' | 'off'
 
 export type ActionFamily = 'place' | 'join' | 'fasten'
@@ -50,26 +41,18 @@ const FAMILY: Record<FactAction, ActionFamily> = {
 }
 export const familyOf = (action: FactAction): ActionFamily => FAMILY[action]
 
-/** What Pin decided to say. */
 export type Decision = {
   rule: CoachRule
   kind: CoachKind
   level: HintLevel
-  /** The goal fact the hint is about */
   goalIndex: number | null
-  /** The part the message is about */
   device: string | null
-  /** For warnings: the wrong fact made, or about to be made */
   tried: Fact | null
-  /** The part or anchor to point at and glow: "gas-sensor#1" or "gas-sensor#1@port" */
   focusKey: string | null
-  /** The second `stuck_errors`: point to the Guide button instead (a template, no model call) */
   guideButton: boolean
-  /** Which cheer, for its template */
   cheer: 'half' | 'clean' | null
 }
 
-/** The wrong fact an intent would make right now, or null if it would be fine, refused or ignored. */
 export function predictError(model: SimModel, board: Fact[], intent: Intent | null): Fact | null {
   if (!intent) return null
   const outcome = applyIntent(model, board, intent)
@@ -82,7 +65,6 @@ const subjectKey = (f: Fact) => partKey(f.subject)
 export class CoachBrain {
   private readonly model: SimModel
   mode: CoachMode = 'on'
-  /** A drag, a cable or a hold is going on */
   private gesture = false
   private lastSpokeAt: number | null = null
   private lastByRule = new Map<CoachRule, number>()
@@ -108,15 +90,11 @@ export class CoachBrain {
     this.lastActivityAt = now
   }
 
-  // ---------- Events ----------
-
-  /** Anything the student does on the board, the tray, a menu or a tooltip: they are not idle. */
   activity(now: number) {
     this.lastActivityAt = now
     this.idleStage = 0
   }
 
-  /** The result of an action (applied or refused). */
   outcome(board: Fact[], _intent: Intent, outcome: Outcome, now: number): Decision | null {
     if (outcome.kind === 'ignored') return null
     this.activity(now)
@@ -135,7 +113,6 @@ export class CoachBrain {
     const errors = errorFacts(board, this.model.start, this.model.goal)
     this.peakErrors = Math.max(this.peakErrors, errors.length)
 
-    // Going in circles: the student keeps taking off something they put on.
     for (const f of outcome.removed) this.undone.push({ key: factKey(f), at: now })
     this.undone = this.undone.filter((u) => now - u.at <= QUIET.circleWindowMs)
 
@@ -203,10 +180,6 @@ export class CoachBrain {
     return null
   }
 
-  /**
-   * A drag or cable is going on (`part` is its part or anchor key), or it stopped (null).
-   * `wrong` is the wrong fact a drop on the spot under the pointer would make.
-   */
   aimAt(part: string | null, wrong: Fact | null, now: number) {
     this.gesture = part !== null
     if (!part) {
@@ -218,19 +191,16 @@ export class CoachBrain {
     if (!same) this.aim = { part, wrong, since: now }
   }
 
-  /** A hold, a menu "pick a target", or another gesture without a hover. */
   setGesture(on: boolean) {
     this.gesture = on
     if (!on) this.aim = null
   }
 
-  /** Called about once a second while the mission timer counts. */
   tick(board: Fact[], now: number): Decision | null {
     const aim = this.aim
     if (aim?.wrong && now - aim.since >= QUIET.hoverDwellMs) {
       const part = partKey(aim.wrong.subject)
       const errors = errorFacts(board, this.model.start, this.model.goal).length
-      // Never on a first try at a spot: hovering must not become a way to find the right one.
       if (!this.hoverWarned.has(part) && (this.madeWrong.has(factKey(aim.wrong)) || errors >= 2)) {
         const decision = this.speak(
           this.decide('hover_wrong', board, aim.wrong.subject.device, { level: 1, tried: aim.wrong, focusKey: part }),
@@ -246,14 +216,12 @@ export class CoachBrain {
     if (this.idleStage < 2 && idle >= QUIET.idleMs * (this.idleStage + 1)) {
       const level = (this.idleStage + 1) as HintLevel
       const decision = this.speak(this.decide('idle', board, null, { level }), now)
-      // A dropped idle hint (too soon after another message) is tried again on the next tick.
       if (decision) this.idleStage++
       return decision
     }
     return null
   }
 
-  /** **Help me**: always speaks, one level higher each time for the same step. */
   ask(board: Fact[], focusDevice: string | null, now: number): Decision {
     this.activity(now)
     const decision = this.decide('asked', board, focusDevice, { level: 0 as HintLevel })
@@ -261,9 +229,6 @@ export class CoachBrain {
     return decision
   }
 
-  // ---------- Deciding ----------
-
-  /** The goal step a hint is about: the focus part's, else the first missing step whose part is on the board, else the first. */
   pickGoal(board: Fact[], focusDevice: string | null): number | null {
     const present = new Set(board.map(factKey))
     const missing = this.model.goal.map((f, i) => ({ f, i })).filter(({ f }) => !present.has(factKey(f)))
@@ -304,7 +269,6 @@ export class CoachBrain {
     }
   }
 
-  /** The quiet rules: drops a decision when Pin spoke too recently, too often, or shouldn't speak now. */
   private speak(decision: Decision, now: number): Decision | null {
     if (this.mode !== 'on') return null
     const hover = decision.rule === 'hover_wrong'

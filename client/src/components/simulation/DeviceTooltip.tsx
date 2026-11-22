@@ -7,11 +7,9 @@ export type TooltipContent =
 
 type DeviceTooltipProps = {
   content: TooltipContent | null
-  /** Position inside the board area, in pixels; null shows it as a card above the tray (touch) */
   at: { x: number; y: number } | null
 }
 
-/** The tooltip for a device (tray and board) or an anchor. Linked to its trigger with aria-describedby. */
 export function DeviceTooltip({ content, at }: DeviceTooltipProps) {
   const { t } = useI18n()
   if (!content) return <div id="device-tooltip" role="tooltip" hidden />

@@ -1,7 +1,3 @@
-// The simulation board: the kit's work mat with the base device, scenery and every placed part,
-// cables and wires between anchors, drag and drop, cable drawing, press-and-hold screws, glows,
-// red highlights and flashes. It only shows the board and reports gestures: the rules live in
-// components/simulation/simulation.ts. See docs/specs/practice-simulation.md.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { FOV, aim, frameOf, makeScene } from './KitViewer'
@@ -9,57 +5,36 @@ import { type AnchorKind } from './kitSlugs'
 import { ModelBuilder, disposeTree, readPalette, type Palette } from './parts'
 import { type KitAnchor, type KitDefinition } from './types'
 
-/** One placed part: `parent` is the part it sits on (a part key), at `anchor`. */
 export type BoardPart = { key: string; device: string; parent: { key: string; anchor: string } | null; wrong: boolean }
-/** A cable, wire or plug between two anchors (anchor keys "device#instance@anchor"). */
 export type BoardLink = { key: string; kind: 'cable' | 'wire' | 'plug'; from: string; to: string; wrong: boolean }
 
 export type BoardState = {
-  /** Parts on the board other than the base and scenery */
   parts: BoardPart[]
   links: BoardLink[]
-  /** Anchor keys shown in red (a wrong screw, latch or button) */
   wrongAnchors: string[]
-  /** Anchor keys that are on (tightened, secured, pushed) */
   onAnchors: string[]
-  /** Free ports, pins and plugs: pressing them starts a cable */
   linkable: string[]
-  /** Screws: press and hold to tighten or loosen */
   holdable: string[]
 }
 
 export type ScreenPoint = { x: number; y: number }
 
 export type BoardCallbacks = {
-  /** A click on a part (not a drag) */
   onPartClick: (partKey: string, at: ScreenPoint) => void
-  /** A click on an anchor that is not linkable or holdable */
   onAnchorClick: (anchorKey: string, at: ScreenPoint) => void
-  /** A part dragged on the board and dropped on a target anchor */
   onPartDrop: (partKey: string, anchorKey: string) => void
-  /** A cable drawn from one anchor to another */
   onLink: (fromKey: string, toKey: string) => void
-  /** A screw held for 1 s */
   onHold: (anchorKey: string) => void
-  /** Hold progress from 0 to 1, or null when it stops */
   onHoldProgress: (anchorKey: string | null, progress: number, at: ScreenPoint | null) => void
-  /** The part or anchor under the pointer, for tooltips */
   onHover: (key: string | null, at: ScreenPoint | null) => void
-  /** Candidate drop or link targets: `free` ones glow */
   targetsForPart: (partKey: string) => { key: string; free: boolean }[]
   targetsForLink: (anchorKey: string) => { key: string; free: boolean }[]
-  /** A cable is being drawn (or the drawing stopped), for the hint line */
   onLinking: (anchorKey: string | null) => void
-  /**
-   * While a part is dragged or a cable drawn: what is held (a part or anchor key) and the target
-   * it would snap to now (or null). Called with (null, null) when the gesture ends. For the coach.
-   */
   onAim?: (held: string | null, target: string | null) => void
 }
 
 export type SimulationBoardOptions = {
   kit: KitDefinition
-  /** Base device and scenery keys, e.g. "robot-controller#1", "module-panel#1" */
   baseKey: string
   sceneryKeys: string[]
   reducedMotion: boolean
@@ -141,9 +116,6 @@ export class SimulationBoard {
     this.frame = requestAnimationFrame(this.loop)
   }
 
-  // ---------- Public API ----------
-
-  /** Shows a new board state. Newly placed parts slide in (unless reduced motion). */
   setState(state: BoardState) {
     const before = new Set(this.state.parts.map((p) => p.key))
     this.state = state
@@ -158,30 +130,25 @@ export class SimulationBoard {
     }
   }
 
-  /** Glowing target anchors for "pick a target" mode (free ones glow), or none. */
   setCandidates(targets: { key: string; free: boolean }[]) {
     this.candidates = new Map(targets.map((t) => [t.key, t.free]))
     this.paint()
   }
 
-  /** Highlights one part or anchor, e.g. the one focused in the DOM mirror. */
   highlight(key: string | null) {
     this.highlighted = key
     this.paint()
   }
 
-  /** Flashes parts or anchors in red for 1 s (steady red with reduced motion). */
   flash(keys: string[]) {
     this.flashing = { keys, until: performance.now() + 1000 }
   }
 
-  /** The "it works" moment: parts glow green for a moment. */
   celebrate(keys: string[]) {
     if (this.options.reducedMotion) return
     this.celebrating = { keys, until: performance.now() + 2200 }
   }
 
-  /** Cancels a cable being drawn or a hold. */
   cancelGesture() {
     if (this.gesture.type === 'link') {
       this.options.callbacks.onLinking(null)
@@ -208,13 +175,11 @@ export class SimulationBoard {
     this.controls.update()
   }
 
-  /** Where a part or anchor is on screen, relative to the container. */
   screenOf(key: string): ScreenPoint | null {
     const world = this.worldOf(key)
     return world ? this.project(world) : null
   }
 
-  /** While a part is dragged from the tray: glows its targets and returns the one under the pointer. */
   dragHover(partKey: string, clientX: number, clientY: number): string | null {
     if (this.candidates.size === 0) this.candidates = new Map(this.options.callbacks.targetsForPart(partKey).map((t) => [t.key, t.free]))
     const key = this.nearestCandidate(clientX, clientY)
@@ -224,7 +189,6 @@ export class SimulationBoard {
     return key
   }
 
-  /** Ends a drag from the tray: the target under the pointer, if any. */
   dragEnd(clientX: number, clientY: number): string | null {
     const key = this.nearestCandidate(clientX, clientY)
     this.options.callbacks.onAim?.(null, null)
@@ -234,7 +198,6 @@ export class SimulationBoard {
     return key
   }
 
-  /** A still image of a device, for the tray tiles. Null when it has no model. */
   snapshot(device: string, width: number, height: number): string | null {
     const def = this.options.kit.devices[device]
     if (!def) return null
@@ -263,8 +226,6 @@ export class SimulationBoard {
     this.snapper?.dispose()
   }
 
-  // ---------- Building the scene ----------
-
   private clear() {
     for (const child of [...this.scene.children]) {
       if (child instanceof THREE.Light) continue
@@ -282,13 +243,11 @@ export class SimulationBoard {
     const b = new ModelBuilder(this.palette)
     this.scene.add(board.mat(b))
 
-    // The base device on the mat.
     const base = this.makePiece(this.options.baseKey, deviceOf(this.options.baseKey))
     if (base) {
       base.group.position.set(...board.basePosition)
       this.scene.add(base.group)
     }
-    // Scenery parts.
     for (const key of this.options.sceneryKeys) {
       const scenery = board.scenery[deviceOf(key)]
       if (!scenery) continue
@@ -297,7 +256,6 @@ export class SimulationBoard {
       piece.group.rotation.set(...scenery.rotation)
       this.scene.add(piece.group)
     }
-    // Placed parts, parents first (a part may sit on a part).
     const pending = [...this.state.parts]
     for (let guard = 0; pending.length > 0 && guard < 50; guard++) {
       for (let i = pending.length - 1; i >= 0; i--) {
@@ -325,7 +283,6 @@ export class SimulationBoard {
     anchors?: KitAnchor[],
   ): Piece {
     const def = this.options.kit.devices[device]
-    // A builder per piece, so each piece has its own materials and can turn red on its own.
     const b = new ModelBuilder(this.palette)
     const group = (build ?? def?.piece ?? def?.build ?? (() => new THREE.Group()))(b)
     const meshes: THREE.Mesh[] = []
@@ -361,7 +318,6 @@ export class SimulationBoard {
     return piece
   }
 
-  /** Puts a piece on a parent's anchor: turned to face along the anchor's normal and resting against it. */
   private attach(piece: Piece, parent: Piece, anchorId: string) {
     const anchor = parent.anchors.get(anchorId)?.info
     if (!anchor) return
@@ -369,7 +325,6 @@ export class SimulationBoard {
     const position = new THREE.Vector3(...anchor.position)
     if (anchor.normal) {
       const normal = new THREE.Vector3(...anchor.normal).normalize()
-      // Slots keep the part upright (it slides in); other anchors turn the part's front to face out.
       if (anchor.kind !== 'slot') group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal)
       group.updateMatrixWorld(true)
       const box = new THREE.Box3().setFromObject(group)
@@ -417,7 +372,6 @@ export class SimulationBoard {
     tube.userData.linkKey = link.key
     this.links.add(tube)
     if (link.wrong) {
-      // Dashed outline along the wrong cable, so red is not the only signal.
       const dashes = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(this.curve(from, to).getPoints(40)),
         new THREE.LineDashedMaterial({ color: this.palette.ink, dashSize: 8, gapSize: 6, depthTest: false }),
@@ -442,7 +396,6 @@ export class SimulationBoard {
     this.scene.add(this.loose)
   }
 
-  /** Colours: red parts and anchors, glowing candidates, the highlight, flashes and the celebration. */
   private paint(now = performance.now()) {
     const wrongParts = new Set(this.state.parts.filter((p) => p.wrong).map((p) => p.key))
     const wrongAnchors = new Set(this.state.wrongAnchors)
@@ -462,7 +415,6 @@ export class SimulationBoard {
       for (const mesh of piece.meshes) {
         const material = mesh.material as THREE.MeshLambertMaterial
         if (!material.emissive) continue
-        // Only this piece's own meshes: parts sitting on it keep their own colour.
         if (mesh.userData.partKey !== piece.key) continue
         material.emissive.copy(tint ?? black).multiplyScalar(tint ? 0.45 : 0)
       }
@@ -483,13 +435,10 @@ export class SimulationBoard {
         material.opacity = candidate === false ? 0.35 : 0.85
         const grow = candidate === true ? (this.options.reducedMotion ? 1.5 : 1.5 * pulse) : this.highlighted === key ? 1.6 : 1
         marker.scale.setScalar(grow)
-        // While picking, only possible targets show; otherwise every anchor is a small dot.
         marker.visible = this.candidates.size === 0 || candidate !== undefined || !!isRed
       }
     }
   }
-
-  // ---------- Pointer and keyboard ----------
 
   private project(world: THREE.Vector3): ScreenPoint {
     const v = world.clone().project(this.camera)
@@ -502,7 +451,6 @@ export class SimulationBoard {
     return { x: clientX - rect.left, y: clientY - rect.top }
   }
 
-  /** The candidate anchor nearest the pointer on screen, within a forgiving radius. */
   private nearestCandidate(clientX: number, clientY: number): string | null {
     const at = this.local(clientX, clientY)
     let best: string | null = null
@@ -519,7 +467,6 @@ export class SimulationBoard {
     return best
   }
 
-  /** The anchor or part under the pointer. Anchors win, since they are small. */
   private pick(clientX: number, clientY: number): { anchor: string | null; part: string | null } {
     const rect = this.renderer.domElement.getBoundingClientRect()
     this.pointer.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1)
@@ -546,7 +493,6 @@ export class SimulationBoard {
       if (e.pointerType === 'touch') this.controls.enableZoom = true
       const { anchor, part } = this.pick(e.clientX, e.clientY)
       if (this.gesture.type === 'link') {
-        // Second click of a cable: finish on a target, cancel elsewhere.
         this.controls.enabled = false
         const target = this.nearestCandidate(e.clientX, e.clientY)
         const from = this.gesture.from
@@ -555,7 +501,6 @@ export class SimulationBoard {
         return
       }
       if (this.candidates.size > 0) {
-        // "Pick a target" mode from the action menu: a click near a target picks it.
         const target = this.nearestCandidate(e.clientX, e.clientY)
         if (target) {
           this.controls.enabled = false
@@ -600,7 +545,6 @@ export class SimulationBoard {
       }
       if (g.type === 'press-anchor' && this.state.linkable.includes(g.key)) {
         if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > DRAG_THRESHOLD) {
-          // Dragging a loose end (a plug or a cable) straight to its port.
           this.startLink(g.key, false)
         }
         return
@@ -631,7 +575,6 @@ export class SimulationBoard {
       this.controls.enabled = true
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId)
       if (g.type === 'hold') {
-        // Letting go early does nothing.
         callbacks.onHoldProgress(null, 0, null)
         this.gesture = { type: 'none' }
         return
@@ -657,7 +600,6 @@ export class SimulationBoard {
         return
       }
       if (g.type === 'link' && !g.clicked) {
-        // End of a drag: connect if over a target.
         const target = this.nearestCandidate(e.clientX, e.clientY)
         const from = g.from
         this.cancelGesture()
@@ -666,7 +608,6 @@ export class SimulationBoard {
       }
       if (g.type === 'press-orbit') {
         this.gesture = { type: 'none' }
-        // A click (not a rotation) on the base or scenery opens its menu.
         if (g.key && Math.hypot(e.clientX - g.x, e.clientY - g.y) <= DRAG_THRESHOLD) {
           callbacks.onPartClick(g.key, this.local(e.clientX, e.clientY))
         }
@@ -682,12 +623,10 @@ export class SimulationBoard {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && (this.gesture.type === 'link' || this.gesture.type === 'hold')) this.cancelGesture()
     }
-    // Plain scrolling scrolls the page; Ctrl/⌘ + scroll (and trackpad pinch) zooms.
     const onWheel = (e: WheelEvent) => {
       this.controls.enableZoom = e.ctrlKey || e.metaKey
     }
 
-    // Capture phase on the container, so a press on a part disables the orbit before OrbitControls sees it.
     this.container.addEventListener('pointerdown', onDown, { capture: true })
     canvas.addEventListener('pointermove', onMove)
     canvas.addEventListener('pointerup', onUp)
@@ -717,7 +656,6 @@ export class SimulationBoard {
     resize()
     this.cleanups.push(() => resizeObserver.disconnect())
 
-    // Redraw in the new colours when the theme changes.
     const retheme = () => {
       this.palette = readPalette()
       this.scene = makeScene(this.palette)

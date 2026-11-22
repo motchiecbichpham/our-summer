@@ -1,5 +1,3 @@
-// Turns Pin's decision into words: the template (always available) or the model's text, filled with
-// the client's own labels. See docs/specs/practice-coach.md, "Without the LLM".
 import { type CoachPose, type CoachRequest, type Fact } from '../../api/types'
 import { type MessageKey } from '../../i18n'
 import { format, type TranslateParams } from '../../i18n/languages'
@@ -9,7 +7,6 @@ import { familyOf, type Decision } from './coach'
 
 const goalOf = (model: SimModel, d: Decision): Fact | null => (d.goalIndex === null ? null : (model.goal[d.goalIndex] ?? null))
 
-/** The values for {device}, {target}, {tried}, {action}, {from} and {to}, in the student's language. */
 export function coachParams(model: SimModel, tx: SimText, d: Decision): TranslateParams {
   const goal = goalOf(model, d)
   const params: TranslateParams = {}
@@ -25,7 +22,6 @@ export function coachParams(model: SimModel, tx: SimText, d: Decision): Translat
   return params
 }
 
-/** The template for a decision. */
 export function templateKey(model: SimModel, d: Decision): MessageKey {
   if (d.guideButton) return 'coach.guideButton'
   switch (d.rule) {
@@ -56,13 +52,10 @@ export function templatePose(d: Decision): CoachPose {
   return d.level >= 2 ? 'point' : 'think'
 }
 
-/** The model's text with its placeholders filled. Unknown ones were rejected by the server. */
 export const fillText = (text: string, params: TranslateParams) => format(text, params)
 
-/** Whether a decision needs the model at all: cheers and the Guide pointer are templates only. */
 export const needsModel = (d: Decision) => d.kind !== 'cheer' && !d.guideButton
 
-/** The request body for a decision. */
 export function coachRequest(
   model: SimModel,
   board: Fact[],

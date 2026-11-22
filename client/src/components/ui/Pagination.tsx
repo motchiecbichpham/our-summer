@@ -7,11 +7,9 @@ type PaginationProps = {
   totalPages: number
   total: number
   pageSize: number
-  /** URL for a page number */
   hrefFor: (page: number) => string
 }
 
-/** Previous / numbered pages / Next, as real links. Hidden when there's only one page. */
 export function Pagination({ page, totalPages, total, pageSize, hrefFor }: PaginationProps) {
   const { t } = useI18n()
   if (totalPages <= 1) return null

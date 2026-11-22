@@ -1,4 +1,3 @@
-// Validates the body of the coach route. Devices and the goal index are checked against the case in coach/context.ts.
 import { type ContentLang } from '../types/caseStudy.js'
 import { COACH_RULES, type CoachRequest, type CoachRule, type HintLevel } from '../types/coach.js'
 import { parseFact } from './simulationInput.js'
@@ -54,7 +53,6 @@ export function parseCoach(body: unknown): Parsed<CoachRequest> {
   }
 }
 
-/** `{ "coachEnabled": boolean }` */
 export function parseCoachSetting(body: unknown): Parsed<boolean> {
   if (!isRecord(body) || typeof body.coachEnabled !== 'boolean') return { ok: false, error: 'coachEnabled must be true or false' }
   return { ok: true, value: body.coachEnabled }

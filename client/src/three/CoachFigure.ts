@@ -1,7 +1,3 @@
-// Pin, the mission coach: a small round robot in its own corner canvas, built from soft shapes with an ink
-// outline (design: "Pin the Coach", docs/specs/practice-coach.md). Colours come from the CSS tokens.
-// The render loop runs at most 30 fps, only while awake and visible, and not at all with reduced motion
-// (each change is then drawn once).
 import * as THREE from 'three'
 import { readPalette, type Palette, type PaletteKey } from './parts'
 
@@ -98,7 +94,6 @@ export class CoachFigure {
     this.earLight = new THREE.MeshLambertMaterial({ color: this.palette.glow })
     this.cheekMat = new THREE.MeshLambertMaterial({ color: this.palette.rust })
 
-    // Lights: intensities × π to match the design file (three r128 lighting).
     this.hemi = new THREE.HemisphereLight('white', new THREE.Color(this.palette.muted), 0.85 * Math.PI)
     this.scene.add(this.hemi)
     const sun = new THREE.DirectionalLight('white', 0.45 * Math.PI)
@@ -111,7 +106,6 @@ export class CoachFigure {
 
     this.mouth = this.build()
 
-    // Front-right, so Pin seems to turn toward the board on its left.
     const yaw = 0.4
     const pitch = 0.12
     const dist = 880
@@ -144,8 +138,6 @@ export class CoachFigure {
     this.wake()
   }
 
-  // ---------- Public ----------
-
   setState(state: CoachFigureState) {
     if (state === this.state) return
     this.state = state
@@ -153,19 +145,16 @@ export class CoachFigure {
     this.wake()
   }
 
-  /** Where to look while watching (the pointer), in client coordinates. Null looks ahead. */
   lookAt(point: ScreenPoint | null) {
     this.look = point
     if (this.state === 'watching') this.wake()
   }
 
-  /** What to point at with the left arm, in client coordinates. */
   pointAt(point: ScreenPoint | null) {
     this.target = point
     this.wake()
   }
 
-  /** Asleep: no rendering at all (coach hidden, or a dialog covers it). */
   setAwake(awake: boolean) {
     this.awake = awake
     if (awake) this.wake()
@@ -187,8 +176,6 @@ export class CoachFigure {
     this.renderer.domElement.remove()
   }
 
-  // ---------- Model (about fifteen soft shapes, no model file) ----------
-
   private mat(key: PaletteKey) {
     let m = this.shared.get(key)
     if (!m) {
@@ -198,7 +185,6 @@ export class CoachFigure {
     return m
   }
 
-  /** A soft ink outline: the same shape, a little bigger, drawn inside out. */
   private hull(mesh: THREE.Mesh, r: number) {
     const h = new THREE.Mesh(mesh.geometry, this.hullMat)
     h.scale.setScalar(1 + OUTLINE / r)
@@ -230,9 +216,7 @@ export class CoachFigure {
 
   private build() {
     const root = this.root
-    // Feet
     for (const s of [-1, 1]) this.blob(root, [s * 30, 12, 10], 22, this.mat('raised'), [1.15, 0.55, 1.35])
-    // Body: round and blue, with a cream belly and a half-moon pocket
     this.blob(root, [0, 70, 0], 62, this.mat('coach-2'), [1, 0.9, 0.9])
     this.blob(root, [0, 64, 30], 44, this.mat('raised'), [1, 0.92, 0.6])
     const pocketGeo = new THREE.CylinderGeometry(20, 20, 3, 32, 1, false, -Math.PI / 2, Math.PI)
@@ -241,7 +225,6 @@ export class CoachFigure {
     pocket.position.set(0, 60, 56.5)
     pocket.add(new THREE.LineSegments(new THREE.EdgesGeometry(pocketGeo, 40), this.ink))
     root.add(pocket)
-    // Arms: two small round nubs, pivoting at the shoulder
     this.arms = [-1, 1].map((s) => {
       const g = new THREE.Group()
       g.position.set(s * 54, 92, 0)
@@ -250,7 +233,6 @@ export class CoachFigure {
       this.blob(g, [0, -32, 0], 11, this.mat('raised'))
       return g
     })
-    // Tail: a soft lightning bolt
     this.tail.position.set(0, 56, -50)
     root.add(this.tail)
     const pts: [number, number][] = [[0, 0], [16, 0], [22, 24], [36, 21], [52, 72], [28, 38], [15, 41]]
@@ -264,13 +246,11 @@ export class CoachFigure {
     this.hull(bolt, 30)
     this.tail.add(bolt)
 
-    // Head: one big yellow ball with a cream face
     const head = this.head
     head.position.set(0, 124, 0)
     root.add(head)
     this.blob(head, [0, 56, 0], 74, this.mat('coach'), [1.12, 0.95, 1])
     this.blob(head, [0, 46, 44], 56, this.mat('raised'), [1.18, 0.86, 0.5])
-    // Eyes: big, dark, shiny
     const lens = this.mat('lens')
     this.eyes = [-1, 1].map((s) => {
       const g = new THREE.Group()
@@ -286,9 +266,7 @@ export class CoachFigure {
       happy.visible = false
       return { open, happy }
     })
-    // Cheeks: warm, they glow when Pin cheers
     for (const s of [-1, 1]) this.blob(head, [s * 46, 36, 62], 10, this.cheekMat, [1, 0.75, 0.4])
-    // Mouth: four simple shapes, one shown at a time
     const smile = this.arc(head, [0, 38, 73], 7, 2, lens, Math.PI)
     const open = new THREE.Mesh(new THREE.SphereGeometry(7, 24, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lens)
     open.scale.set(1.1, 1.2, 0.5)
@@ -302,12 +280,10 @@ export class CoachFigure {
     const o = new THREE.Mesh(new THREE.TorusGeometry(3.6, 1.6, 10, 24), lens)
     o.position.set(0, 35, 73.5)
     head.add(o)
-    // Ears: tall soft cones with dark tips, each holding an antenna light
     const profile = (a: number, b: number) => {
       const p: THREE.Vector2[] = []
       for (let i = 0; i <= 16; i++) {
         const y = a + (b - a) * (i / 16)
-        // max(0, y): the ear starts a little below its pivot, and a negative base has no 1.7 power.
         p.push(new THREE.Vector2(Math.max(0.01, 19 * (1 - Math.pow(Math.max(0, y) / 92, 1.7))), y))
       }
       return p
@@ -352,13 +328,10 @@ export class CoachFigure {
     this.draw(performance.now())
   }
 
-  // ---------- Animation ----------
-
   private wake() {
     if (!this.awake) return
     cancelAnimationFrame(this.frame)
     if (this.options.reducedMotion || document.hidden) {
-      // No motion: draw the new pose once, fully reached.
       this.draw(performance.now())
       return
     }
@@ -373,7 +346,6 @@ export class CoachFigure {
     this.draw(now)
   }
 
-  /** Head turn toward a point on screen, from the canvas centre. */
   private turnToward(point: ScreenPoint) {
     const rect = this.container.getBoundingClientRect()
     const dx = point.x - (rect.left + rect.width / 2)
@@ -421,7 +393,6 @@ export class CoachFigure {
       mouth = 'open'
       if (this.target) {
         const { dx, dy, yaw, pitch } = this.turnToward(this.target)
-        // The left arm hangs down; turning it by atan2(dx, dy) aims it at the point.
         tg.armL = Math.atan2(dx, dy)
         tg.armLy = 0.4
         tg.yaw = yaw

@@ -3,7 +3,6 @@ import { type ContentLang } from '../types/caseStudy.js'
 import { type PracticeList, type ProgressInfo, type ProgressStatus } from '../types/practice.js'
 import { getPublishedSummaries } from './caseStudies.js'
 
-/** The most cases the Practice list returns. Far more than the catalogue holds. */
 export const PRACTICE_LIMIT = 100
 
 type ProgressRow = {
@@ -23,10 +22,6 @@ const toInfo = (row: ProgressRow): ProgressInfo => ({
 
 const PROGRESS_COLUMNS = 'case_study_id, status, started_at, last_opened_at, finished_at'
 
-/**
- * The student's started cases, newest `last_opened_at` first, in `lang`.
- * Cases that are now drafts are left out of the items and the counts. Three queries.
- */
 export async function listProgress(userId: number, lang: ContentLang): Promise<PracticeList> {
   const progress = await pool.query<ProgressRow>(
     `select p.case_study_id, p.status, p.started_at, p.last_opened_at, p.finished_at
@@ -43,7 +38,6 @@ export async function listProgress(userId: number, lang: ContentLang): Promise<P
   )
 
   const items = progress.rows.flatMap((row) => {
-    // A case unpublished between the two queries is skipped.
     const caseStudy = summaries.get(row.case_study_id)
     return caseStudy ? [{ ...toInfo(row), caseStudy }] : []
   })
@@ -51,10 +45,6 @@ export async function listProgress(userId: number, lang: ContentLang): Promise<P
   return { items, counts: { all: items.length, inProgress: items.length - finished, finished } }
 }
 
-/**
- * Records that the student opened a published case's practice: creates the row as `in_progress`,
- * or only moves `last_opened_at`. Returns null for an unknown or draft slug. One query.
- */
 export async function startCase(userId: number, slug: string): Promise<ProgressInfo | null> {
   const result = await pool.query<ProgressRow>(
     `insert into case_study_progress (user_id, case_study_id, status)
@@ -66,10 +56,6 @@ export async function startCase(userId: number, slug: string): Promise<ProgressI
   return result.rows[0] ? toInfo(result.rows[0]) : null
 }
 
-/**
- * Marks a published case as finished (keeping the first `finished_at`), creating the row if needed.
- * Returns null for an unknown or draft slug. One query.
- */
 export async function finishCase(userId: number, slug: string): Promise<ProgressInfo | null> {
   const result = await pool.query<ProgressRow>(
     `insert into case_study_progress (user_id, case_study_id, status, finished_at)

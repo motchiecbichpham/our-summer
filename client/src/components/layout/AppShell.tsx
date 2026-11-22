@@ -7,7 +7,6 @@ type AppShellProps = {
   children: ReactNode
 }
 
-/** Top bar + three columns: sidebar | sheet (children) | rail. */
 export function AppShell({ sidebar, rail, children }: AppShellProps) {
   return (
     <div className="shell">

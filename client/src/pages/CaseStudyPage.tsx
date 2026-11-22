@@ -15,16 +15,13 @@ import { Button, Callout, Pill } from '../components/ui'
 import { useI18n } from '../i18n'
 import { practiceAgainPath, practicePath } from '../lib/safeNext'
 
-/** Result of the latest finished request, tagged with the slug/language/attempt it was for. */
 type LoadResult =
   | { key: string; data: CaseStudyDetail }
   | { key: string; notFound: true }
   | { key: string; error: string }
 
-/** Router state passed by the list's cards, so "back" keeps the search and filters. */
 export type FromListState = { listSearch?: string }
 
-/** The case study detail page: the whole story, the devices in 3D and the mission CTA. */
 export function CaseStudyPage() {
   const { slug = '' } = useParams()
   const { t, lang } = useI18n()
@@ -68,7 +65,6 @@ export function CaseStudyPage() {
     }
   }, [caseStudy])
 
-  // Show the sticky bottom bar (small screens) once the side bar card has scrolled away.
   useEffect(() => {
     const cta = ctaRef.current
     if (!cta) return
@@ -77,7 +73,6 @@ export function CaseStudyPage() {
     return () => observer.disconnect()
   }, [caseStudy])
 
-  // A click while the session is still loading waits for the answer instead of opening the gate by mistake.
   const [startPending, setStartPending] = useState(false)
   if (startPending && session.status === 'signed-out') {
     setStartPending(false)
@@ -85,7 +80,6 @@ export function CaseStudyPage() {
   }
   if (startPending && session.status === 'signed-in') return <Navigate to={practicePath(slug)} />
 
-  // Start, Continue or Practice again, depending on the signed-in student's progress.
   const startKey = ctaLabelKey(session.status === 'signed-in' ? (caseStudy?.myStatus ?? null) : null)
 
   const start = () => {

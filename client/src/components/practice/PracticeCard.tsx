@@ -6,7 +6,6 @@ import { CaseStudyCard } from '../cases'
 import { Pill } from '../ui'
 import { relativeTime, shortDate } from './practiceDisplay'
 
-/** A case card with the student's progress: status pill, when they last opened or finished it, and the action. */
 export function PracticeCard({ item }: { item: PracticeItem }) {
   const { t, lang } = useI18n()
   const finished = item.status === 'finished'

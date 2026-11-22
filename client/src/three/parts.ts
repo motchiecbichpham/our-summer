@@ -1,6 +1,3 @@
-// Building blocks for kit models: boxes, discs and painted labels with ink outlines.
-// Coordinates follow the design file: y grows downward and z points toward the viewer.
-// Colours always come from the CSS tokens (see PALETTE_TOKENS), so models follow the theme.
 import * as THREE from 'three'
 
 export const PALETTE_TOKENS = {
@@ -35,7 +32,6 @@ export const PALETTE_TOKENS = {
 export type PaletteKey = keyof typeof PALETTE_TOKENS
 export type Palette = Record<PaletteKey, string>
 
-/** Reads the current theme's colours from the CSS tokens. */
 export function readPalette(root: HTMLElement = document.documentElement): Palette {
   const style = getComputedStyle(root)
   const palette = {} as Palette
@@ -47,7 +43,6 @@ export function readPalette(root: HTMLElement = document.documentElement): Palet
 
 export type Face = 'front' | 'back' | 'right' | 'left' | 'top' | 'bottom'
 
-/** A box in the model, kept so details can be placed on its faces. */
 export type Part = {
   group: THREE.Group
   cx: number
@@ -63,7 +58,6 @@ type Frame = { o: THREE.Vector3; u: THREE.Vector3; v: THREE.Vector3; n: THREE.Ve
 
 const FONT = '"JetBrains Mono", ui-monospace, monospace'
 
-/** Creates meshes in the current palette. One per scene build; materials are shared and cached. */
 export class ModelBuilder {
   private materials = new Map<string, THREE.Material>()
   readonly palette: Palette
@@ -85,7 +79,6 @@ export class ModelBuilder {
     return m
   }
 
-  /** A material of its own, for parts whose colour may change. */
   ownMat(key: PaletteKey) {
     return new THREE.MeshLambertMaterial({ color: this.color(key) })
   }
@@ -111,7 +104,6 @@ export class ModelBuilder {
     return { group, cx, cy, cz, w, h, d, mesh }
   }
 
-  /** A cylinder whose axis points toward the viewer, starting at z0. */
   cylZ(group: THREE.Group, cx: number, cy: number, z0: number, dia: number, h: number, color: PaletteKey, own = false, seg = 40) {
     const geometry = new THREE.CylinderGeometry(dia / 2, dia / 2, h, seg)
     geometry.rotateX(Math.PI / 2)
@@ -137,7 +129,6 @@ export class ModelBuilder {
     return { o: toVec(o), u: toVec(u), v: toVec(v), n: toVec(n) }
   }
 
-  /** Puts an object on a face of a part, at (x, y) from the face's top-left corner. */
   private place(p: Part, face: Face, x: number, y: number, w: number, h: number, depth: number, obj: THREE.Object3D) {
     const f = this.faceFrame(p, face)
     const pos = f.o
@@ -180,7 +171,6 @@ export class ModelBuilder {
     return texture
   }
 
-  /** A flat painted decal on a face. */
   paint(p: Part, face: Face, x: number, y: number, w: number, h: number, draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void) {
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(w, h),
@@ -212,7 +202,6 @@ export class ModelBuilder {
     }
   }
 
-  /** A soft round shadow on the floor under a model. */
   floorShadow(group: THREE.Group, y: number, rx: number, rz: number) {
     const ink = this.color('ink')
     const rgba = (a: number) => `rgba(${Math.round(ink.r * 255)}, ${Math.round(ink.g * 255)}, ${Math.round(ink.b * 255)}, ${a})`
@@ -238,7 +227,6 @@ export class ModelBuilder {
   }
 }
 
-/** Frees every geometry, material and texture under an object. */
 export function disposeTree(root: THREE.Object3D) {
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh

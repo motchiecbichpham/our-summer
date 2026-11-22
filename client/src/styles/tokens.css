@@ -1,35 +1,24 @@
-/*
- * Design tokens.
- * Theme adapted from https://designed-to-scale.vercel.app (warm paper, ink outlines,
- * pastel tiles, offset "pop" shadows). Names are ours; values will be customized later.
- * See docs/design-system.md.
- */
-
 :root {
   color-scheme: light;
 
-  /* Surfaces, from back to front */
-  --color-bg: #f4ebe0; /* page "paper" */
-  --color-bg-2: #f7efe4; /* rail cards, subtle panels */
-  --color-sheet: #f9f2e8; /* main content sheet */
+  --color-bg: #f4ebe0;
+  --color-bg-2: #f7efe4;
+  --color-sheet: #f9f2e8;
   --color-card: #f8f0e6;
-  --color-stage: #faf3e9; /* simulation canvas */
-  --color-raised: #fbf7f1; /* buttons, icon boxes */
+  --color-stage: #faf3e9;
+  --color-raised: #fbf7f1;
   --color-raised-hover: #ffffff;
 
-  /* Lines */
   --color-line: #ddd3c5;
   --color-line-soft: #e6ddd0;
   --color-line-strong: #c6bbac;
 
-  /* Text */
   --color-ink: #1d1b18;
   --color-ink-2: #34302b;
   --color-muted: #6f6961;
   --color-muted-2: #8b847a;
 
-  /* Accents */
-  --color-green: #cfe3b2; /* primary action */
+  --color-green: #cfe3b2;
   --color-green-2: #b2d491;
   --color-green-3: #7fc278;
   --color-green-tile: #e8efd9;
@@ -48,59 +37,52 @@
   --color-red-ink: #8f2a22;
   --color-rust: #d0683a;
 
-  /* Status */
   --color-success: #2f8a43;
   --color-success-ink: #1f3b1c;
   --color-check: #a6d38b;
 
-  /* 3D kit models (KitViewer reads these) */
   --color-3d-tread: #2b2824;
   --color-3d-lens: #34302b;
   --color-3d-glass: #6f8fb3;
   --color-3d-pcb: #bcd99c;
   --color-3d-mat: #a9d37f;
   --color-3d-gold: #d9a441;
-  --color-3d-error: #d23b2a; /* wrong parts on the simulation board */
-  --color-3d-glow: #f2b53c; /* possible drop spots while picking */
-  --color-3d-coach: #f5cd55; /* Pin, the mission coach: head, ears, tail */
-  --color-3d-coach-2: #8fb8e6; /* Pin: body and arms */
+  --color-3d-error: #d23b2a;
+  --color-3d-glow: #f2b53c;
+  --color-3d-coach: #f5cd55;
+  --color-3d-coach-2: #8fb8e6;
 
-  /* Timeline */
   --color-track: #b9b0a3;
   --color-dot-line: #5f584f;
 
-  /* Shadows */
   --color-drop: var(--color-ink);
   --color-drop-2: var(--color-ink-2);
   --shadow-pop: 1.5px 2.5px 0 var(--color-drop);
   --shadow-press: 0 1.5px 0 var(--color-drop-2);
   --shadow-card: inset 0 1px 0 #ffffffa6, 0 1px 0 #503c230f, 0 10px 22px -16px #503c2359;
   --shadow-sheet: inset 0 1px 0 #fffc, 0 1px 0 #503c230d, 0 18px 40px -30px #503c2373;
-  --highlight: #ffffff8c; /* inset top highlight on buttons */
-  --glass: #fbf7f1eb; /* translucent HUD chips */
-  --glow: #ffffff59; /* soft light at the top of the page and sheet */
-  --highlighter: #b2d491cc; /* marker underline behind brand text */
+  --highlight: #ffffff8c;
+  --glass: #fbf7f1eb;
+  --glow: #ffffff59;
+  --highlighter: #b2d491cc;
   --shadow-chip: 0 1px 0 #503c2314;
   --shadow-topbar: 0 1px 0 #fff9, 0 8px 18px -16px #503c2373;
   --shadow-menu: 3px 4px 0 var(--color-drop), 0 18px 40px -20px #503c2373;
   --logo-shadow: #1d1b18e6;
   --backdrop: #3a2c1c3d;
 
-  /* Quiet controls (language, theme, search field) */
   --color-control-bg: #faf5eeb3;
   --color-control-bg-hover: #fffcf7f2;
   --color-control-line: #b6ac9f;
   --color-control-line-hover: #8f8478;
   --color-control-hint: #8f887e;
 
-  /* Shape */
   --radius-sm: 8px;
   --radius: 12px;
   --radius-lg: 14px;
   --border-ink: 1.3px solid var(--color-ink-2);
   --border-ink-strong: 1.5px solid var(--color-ink);
 
-  /* Type */
   --font: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --text-xs: 10px;
   --text-sm: 12px;
@@ -109,18 +91,15 @@
   --text-lg: 19px;
   --text-xl: 30px;
 
-  /* Motion */
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
-  /* Layout */
   --topbar-h: 54px;
   --side-nav-w: 220px;
   --sidebar-w: 296px;
   --rail-w: 376px;
 }
 
-/* Dark theme: applied by data-theme="dark", or by the OS when no theme is chosen. */
 :root[data-theme='dark'] {
   color-scheme: dark;
   --color-3d-tread: #141210;

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { languages, useI18n, type LangCode } from '../../i18n'
 import { Icon } from '../ui'
 
-/** Language picker. Switches the interface language and remembers the choice. */
 export function LanguageMenu() {
   const { lang, setLang, t } = useI18n()
   const [open, setOpen] = useState(false)

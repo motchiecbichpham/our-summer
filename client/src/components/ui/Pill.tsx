@@ -4,7 +4,6 @@ export type PillTone = 'sand' | 'green' | 'mint' | 'violet' | 'blue' | 'amber' |
 
 type PillProps = {
   tone?: PillTone
-  /** label = small uppercase chapter label; tag = regular tag */
   kind?: 'tag' | 'label'
   icon?: ReactNode
   children: ReactNode

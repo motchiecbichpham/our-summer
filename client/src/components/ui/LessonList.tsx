@@ -16,7 +16,6 @@ type LessonListProps = {
   onSelect: (id: string) => void
 }
 
-/** Sidebar course tree: chapters with their lessons. */
 export function LessonList({ groups, activeId, onSelect }: LessonListProps) {
   return (
     <nav aria-label="Lessons">

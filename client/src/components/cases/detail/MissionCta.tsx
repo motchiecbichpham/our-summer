@@ -6,12 +6,10 @@ import { Button } from '../../ui'
 
 type MissionCtaProps = {
   caseStudy: CaseStudyDetail
-  /** The button text: Start, Continue or Practice again */
   label: string
   onStart: () => void
 }
 
-/** The side bar card: the mission, quick facts, honest social proof and the start button. */
 export const MissionCta = forwardRef<HTMLDivElement, MissionCtaProps>(function MissionCta({ caseStudy, label, onStart }, ref) {
   const { t, lang } = useI18n()
   const count = caseStudy.devices.length
@@ -44,7 +42,6 @@ export const MissionCta = forwardRef<HTMLDivElement, MissionCtaProps>(function M
   )
 })
 
-/** Slim bar pinned to the bottom on small screens once the side bar card has scrolled away. */
 export function StickyCtaBar({
   visible,
   name,

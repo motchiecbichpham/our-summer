@@ -3,7 +3,6 @@ import { type ButtonHTMLAttributes } from 'react'
 export type ButtonVariant = 'pop' | 'ghost' | 'tool'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  /** pop = primary action, ghost = secondary, tool = small toolbar button */
   variant?: ButtonVariant
 }
 

@@ -7,11 +7,8 @@ export type TargetItem = { key: string; label: string; free: boolean }
 type ActionMenuProps = {
   title: string
   at: { x: number; y: number }
-  /** Opens above `at` (from the tray) instead of below it */
   up?: boolean
-  /** The actions, or null while picking a target */
   items: MenuItem[] | null
-  /** "Pick a target" mode: the action's label and the possible targets */
   pick: { label: string; targets: TargetItem[] } | null
   onChoose: (id: string) => void
   onPick: (key: string) => void
@@ -19,7 +16,6 @@ type ActionMenuProps = {
   onClose: () => void
 }
 
-/** The actions possible for a part right now, then "pick a target" for those that need one. */
 export function ActionMenu(props: ActionMenuProps) {
   const { t } = useI18n()
   const ref = useRef<HTMLDivElement>(null)
@@ -31,7 +27,6 @@ export function ActionMenu(props: ActionMenuProps) {
 
   useEffect(() => {
     const onDown = (e: PointerEvent) => {
-      // A click outside closes the menu, but not while picking: then the board picks the target.
       if (!props.pick && ref.current && !ref.current.contains(e.target as Node)) props.onClose()
     }
     document.addEventListener('pointerdown', onDown, true)

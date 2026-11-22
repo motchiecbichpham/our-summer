@@ -38,7 +38,6 @@ type IconProps = {
   stroke?: number
 }
 
-/** Line icon drawn in currentColor. Decorative: pair it with visible text or an aria-label. */
 export function Icon({ name, size = 16, stroke = 2 }: IconProps) {
   return (
     <svg

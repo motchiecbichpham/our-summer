@@ -1,4 +1,3 @@
-// Turns the simulation's feedback, state lines and anchors into text in the student's language.
 import { type PracticeAction, type SessionDevice } from '../../api/types'
 import { en } from '../../i18n/messages'
 import { type MessageKey } from '../../i18n'
@@ -12,7 +11,6 @@ const isKey = (key: string): key is MessageKey => key in en
 
 export type SimText = ReturnType<typeof simText>
 
-/** Text helpers for one case, in one language. */
 export function simText(t: Translate, model: SimModel) {
   const deviceName = (slug: string): string => {
     const device: SessionDevice | undefined = model.devices.find((d) => d.slug === slug)
@@ -24,7 +22,6 @@ export function simText(t: Translate, model: SimModel) {
   const kindOf = (device: string, anchor: string): AnchorKind | undefined =>
     model.anchorsOf(device).find((a) => a.id === anchor)?.kind
 
-  /** "Port 1", "Spot (left)", "Pin A", "Button (power)". */
   const anchorLabel = (device: string, anchor: string): string => {
     const kind = kindOf(device, anchor)
     const kindLabel = kind ? t(`anchor.${kind}` as MessageKey) : anchor
@@ -38,7 +35,6 @@ export function simText(t: Translate, model: SimModel) {
 
   const actionLabel = (action: PracticeAction) => t(`action.${action}` as MessageKey)
 
-  /** Fills the values of a message. Anchors are labelled on the device named in the same message. */
   const params = (values: Feedback['params']): TranslateParams => {
     const device = values.device
     const deviceSlug = typeof device === 'object' && 'device' in device ? device.device : ''
@@ -59,7 +55,6 @@ export function simText(t: Translate, model: SimModel) {
     anchorLabel,
     actionLabel,
     feedback: (f: Feedback) => message(f.key, f.params),
-    /** A state line; anchors with no device in the line are labelled on `ownDevice`. */
     line: (line: StateLine, ownDevice: string) => {
       const values = line.params.device ? line.params : { ...line.params, device: { device: ownDevice } }
       const text = isKey(line.key) ? t(line.key, params(values)) : line.key

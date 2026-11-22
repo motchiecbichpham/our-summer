@@ -10,7 +10,6 @@ import { validateSignIn, type SignInErrors, type SignInMode, type SignInValues }
 
 const FIELDS: (keyof SignInValues)[] = ['nickname', 'email', 'password']
 
-/** Sign in / create account (docs/specs/accounts-sign-in.md). */
 export function SignInPage() {
   const { t, lang } = useI18n()
   const session = useSession()
@@ -23,7 +22,6 @@ export function SignInPage() {
 
   const [values, setValues] = useState<SignInValues>({ nickname: '', email: '', password: '' })
   const [errors, setErrors] = useState<SignInErrors>({})
-  // Errors from the server stay on their field until that field is edited.
   const [serverErrors, setServerErrors] = useState<SignInErrors>({})
   const [notice, setNotice] = useState<MessageKey | null>(null)
   const [attempted, setAttempted] = useState(false)
@@ -36,7 +34,6 @@ export function SignInPage() {
     password: useRef<HTMLInputElement>(null),
   }
 
-  // Already signed in (and not in the middle of this page's own submit): go where they were heading.
   if (session.status === 'signed-in' && !pending) return <Navigate to={next || '/'} replace />
 
   const switchMode = (to: SignInMode) => {

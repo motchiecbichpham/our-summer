@@ -18,24 +18,19 @@ const SEARCH_DELAY_MS = 300
 
 type CaseStudyToolbarProps = {
   query: ListQuery
-  /** The device catalogue, or null while loading or if it failed (the Device filter is hidden) */
   devices: DeviceOption[] | null
-  /** Number of matching cases, or null while loading */
   count: number | null
-  /** `replace`: update the URL without adding a history entry (used while typing) */
   onChange: (next: ListQuery, replace: boolean) => void
 }
 
 type FilterGroup = { key: ListFilterKey; label: string; options: FilterOption[]; selected: string[] }
 
-/** Search field, filter menus, active filter chips and the result count above the case grid. */
 export function CaseStudyToolbar({ query, devices, count, onChange }: CaseStudyToolbarProps) {
   const { t, lang } = useI18n()
   const [text, setText] = useState(query.q)
   const [syncedQ, setSyncedQ] = useState(query.q)
   const [panelOpen, setPanelOpen] = useState(false)
 
-  // When the URL's search changes from outside (Back, Clear), show it in the field.
   if (query.q !== syncedQ) {
     setSyncedQ(query.q)
     if (text.trim() !== query.q) setText(query.q)
@@ -46,7 +41,6 @@ export function CaseStudyToolbar({ query, devices, count, onChange }: CaseStudyT
     if (next !== query.q) onChange(withChanges(query, { q: next }), true)
   }
 
-  // Search 300ms after the last key.
   useEffect(() => {
     const next = text.trim()
     if (next === query.q) return
@@ -84,7 +78,6 @@ export function CaseStudyToolbar({ query, devices, count, onChange }: CaseStudyT
   const toggle = (key: ListFilterKey, value: string) => onChange(toggleFilter(query, key, value), false)
   const clearFilters = () => onChange(withChanges(query, { ages: [], difficulties: [], devices: [] }), false)
 
-  // One chip per chosen value. Device names fall back to the slug until the catalogue loads.
   const chips = groups.flatMap((group) =>
     group.selected.map((value) => ({
       key: group.key,
@@ -129,7 +122,6 @@ export function CaseStudyToolbar({ query, devices, count, onChange }: CaseStudyT
         ))}
       </div>
 
-      {/* Small screens: one Filters button and a stacked panel instead of the menus */}
       <div className="case-toolbar__compact">
         <button
           type="button"

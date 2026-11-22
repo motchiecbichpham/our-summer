@@ -1,5 +1,3 @@
-// The last messages the coach said, so it doesn't repeat itself. In memory, kept 2 hours:
-// a restart only means the coach might repeat itself once.
 import { randomBytes } from 'node:crypto'
 
 const KEEP_MS = 2 * 60 * 60 * 1000
@@ -19,7 +17,6 @@ export function remember(userId: number, text: string, now = Date.now()): string
   return id
 }
 
-/** The texts for these ids, only the student's own and only recent ones. */
 export function recall(userId: number, ids: readonly string[], now = Date.now()): string[] {
   return ids.flatMap((id) => {
     const entry = log.get(id)
@@ -27,7 +24,6 @@ export function recall(userId: number, ids: readonly string[], now = Date.now())
   })
 }
 
-/** Tests only. */
 export function resetRecent(): void {
   log.clear()
 }

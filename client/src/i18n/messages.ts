@@ -1,7 +1,3 @@
-// Interface text in every supported language.
-// `en` is the source: fr and vi must have exactly the same keys (checked by the type and by messages.test.ts).
-// Placeholders look like {name} and are filled in by t(key, { name }).
-
 export const en = {
   'brand.home': 'Our Summer, home',
 

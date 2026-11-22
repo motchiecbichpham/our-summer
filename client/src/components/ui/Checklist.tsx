@@ -8,7 +8,6 @@ type ChecklistProps = {
   items: ChecklistItem[]
 }
 
-/** Lesson goals or takeaways; done items are ticked and darkened. */
 export function Checklist({ items }: ChecklistProps) {
   return (
     <ul>

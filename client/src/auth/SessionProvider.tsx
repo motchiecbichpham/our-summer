@@ -3,7 +3,6 @@ import { runBeforeSignOut } from './beforeSignOut'
 import { fetchMe, postSignIn, postSignOut, postSignUp } from '../api/auth'
 import { SessionContext, type AuthActions, type Session } from './sessionContext'
 
-/** Loads who is signed in once, and keeps it up to date after sign-up, sign-in and sign-out. */
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>({ status: 'loading' })
 
@@ -13,7 +12,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       .then((user) => setSession(user ? { status: 'signed-in', user } : { status: 'signed-out' }))
       .catch((err: unknown) => {
         if (controller.signal.aborted) return
-        // Browsing still works signed out; the next sign-in attempt shows its own error.
         console.error(err)
         setSession({ status: 'signed-out' })
       })

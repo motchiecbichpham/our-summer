@@ -5,7 +5,6 @@ import { createApp } from '../app.js'
 
 type RequestOptions = { cookie?: string; contentType?: string; headers?: Record<string, string> }
 
-/** Starts the app on a random port and returns request helpers. `configure` can add test-only routes. */
 export async function startTestServer(configure?: (app: Express) => void) {
   const app = createApp()
   configure?.(app)
@@ -27,7 +26,6 @@ export async function startTestServer(configure?: (app: Express) => void) {
     return {
       status: res.status,
       headers: res.headers,
-      /** Every Set-Cookie header. */
       setCookies: res.headers.getSetCookie(),
       body: (text ? JSON.parse(text) : null) as unknown,
     }

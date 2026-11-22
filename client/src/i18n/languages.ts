@@ -17,7 +17,6 @@ export function isLangCode(value: unknown): value is LangCode {
   return languages.some((l) => l.code === value)
 }
 
-/** Fills {placeholders} in a message. Unknown placeholders are left as they are. */
 export function format(message: string, params?: TranslateParams): string {
   if (!params) return message
   return message.replace(/\{(\w+)\}/g, (match, name: string) =>
@@ -30,13 +29,11 @@ export function translatorFor(lang: LangCode): Translate {
   return (key, params) => format(messages[key] ?? en[key], params)
 }
 
-/** Saved choice, else English (the spec's default). */
 export function initialLang(): LangCode {
   try {
     const saved = localStorage.getItem(LANG_STORAGE_KEY)
     if (isLangCode(saved)) return saved
   } catch {
-    // storage unavailable
   }
   return 'en'
 }

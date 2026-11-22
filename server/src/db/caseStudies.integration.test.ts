@@ -1,5 +1,3 @@
-// Runs against a real PostgreSQL test database (TEST_DATABASE_URL, name must end in _test).
-// Skipped when TEST_DATABASE_URL is not set.
 import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { pool } from '../db.js'
@@ -9,7 +7,6 @@ import { listSqlFiles, runSqlFiles } from './runSqlFiles.js'
 
 const testUrl = process.env.TEST_DATABASE_URL
 
-/** Only the dev_ filler seeds: tests must not depend on real content, which keeps changing. */
 const fixtureSeeds = async () =>
   (await listSqlFiles('seed:dev')).filter((file) => path.basename(file).startsWith('dev_'))
 const dbName = testUrl ? new URL(testUrl).pathname.slice(1) : ''
@@ -275,12 +272,10 @@ describe.skipIf(!testUrl)('case studies against a test database', () => {
     })
 
     it('falls back to English field by field', async () => {
-      // A filler with no translation at all stays English.
       const untranslated = (await getPage('?pageSize=48&lang=fr')).body.items.find((c) => c.slug === 'filler-case-02')
       expect(untranslated?.name).toBe('Filler case 02')
       expect(untranslated?.devices[0]?.name).toBe('Temperature sensor')
 
-      // A partial translation: only the name.
       await pool.query(
         `insert into case_study_translation (case_study_id, lang, name)
          select id, 'vi', 'Tình huống thử 02' from case_study where slug = 'filler-case-02'`,
@@ -297,7 +292,6 @@ describe.skipIf(!testUrl)('case studies against a test database', () => {
       expect(await slugs('q=capteur&lang=en')).toEqual([])
       expect(await slugs('q=khong%20khi&lang=vi')).toEqual(['hanoi-study-room'])
       expect(await slugs('q=fresh%20air&lang=fr')).toEqual([])
-      // Untranslated fields still match in English.
       expect(await slugs('q=filler%20case%2014&lang=fr')).toEqual(['filler-case-14'])
     })
 
@@ -364,7 +358,6 @@ describe.skipIf(!testUrl)('case studies against a test database', () => {
       const vi = (await server.get('/api/case-studies/hanoi-study-room?lang=vi')).body as CaseStudyDetail
       expect(vi.name).toBe('Không khí trong lành cho mùa thi')
       expect(vi.mission).toMatch(/^Make the robot glow/)
-      // Restore it for any later test.
       await runSqlFiles(pool, await listSqlFiles('seed'))
     })
 

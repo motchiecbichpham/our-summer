@@ -7,16 +7,10 @@ import { deviceKinds, deviceLabel, domains, splitDevices } from './caseStudyDisp
 
 type CaseStudyCardProps = {
   caseStudy: CaseStudySummary
-  /** Shown on the cover's top right instead of the domain pill, which then moves to the top left */
   badge?: ReactNode
-  /** Shown at the bottom of the card, above the stretched link (e.g. Practice's time line and button) */
   footer?: ReactNode
 }
 
-/**
- * One case study card. The name is the only link; it stretches over the whole card,
- * so the card is clickable but screen readers read the rest of the card as plain text.
- */
 export function CaseStudyCard({ caseStudy, badge, footer }: CaseStudyCardProps) {
   const { t } = useI18n()
   const location = useLocation()
@@ -57,14 +51,12 @@ export function CaseStudyCard({ caseStudy, badge, footer }: CaseStudyCardProps) 
           <Link
             className="case-card__link"
             to={`/case-studies/${caseStudy.slug}`}
-            // The detail page's back link returns to the list with the same search; only the list passes it.
             state={location.pathname === '/case-studies' ? { listSearch: location.search } : undefined}
           >
             {caseStudy.name}
           </Link>
         </h3>
         <p className="case-card__desc">{caseStudy.shortDescription}</p>
-        {/* Always rendered, so cards with and without a kit are the same height */}
         <p className="case-card__kit">
           {caseStudy.kit && t('cases.kit', { name: `${caseStudy.kit.maker} ${caseStudy.kit.name}` })}
         </p>

@@ -1,4 +1,3 @@
-// Route behaviour without a database: validation errors and database failures.
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { getPublishedCaseStudy, listPublishedCaseStudies } from '../db/caseStudies.js'
 import { listDevicesInPublishedCases } from '../db/devices.js'

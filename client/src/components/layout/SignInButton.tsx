@@ -3,7 +3,6 @@ import { useI18n } from '../../i18n'
 import { signInPath } from '../../lib/safeNext'
 import { Icon } from '../ui'
 
-/** Goes to the sign-in page, coming back here afterwards. Disabled while the session is still loading. */
 export function SignInButton({ disabled = false }: { disabled?: boolean }) {
   const { t } = useI18n()
   const location = useLocation()

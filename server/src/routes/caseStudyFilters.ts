@@ -10,7 +10,6 @@ const SLUG = /^[a-z0-9-]+$/
 
 export const LANG_ERROR = `lang must be one of ${LANGS.join(', ')}`
 
-/** Reads the `lang` query value. Missing means English; anything unknown is null. */
 export function parseLang(value: unknown): ContentLang | null {
   if (value === undefined) return 'en'
   return typeof value === 'string' && (LANGS as readonly string[]).includes(value)
@@ -20,7 +19,6 @@ export function parseLang(value: unknown): ContentLang | null {
 
 export type FiltersResult = { ok: true; filters: CaseStudyFilters } | { ok: false; error: string }
 
-/** Splits "a,b,,a" into ["a", "b"]. Returns null when the value is not a single string (e.g. a repeated param). */
 function readList(value: unknown): string[] | null {
   if (value === undefined) return []
   if (typeof value !== 'string') return null
@@ -28,7 +26,6 @@ function readList(value: unknown): string[] | null {
   return [...new Set(parts)]
 }
 
-/** Validates `q`, `age`, `difficulty`, `device` and `lang` from a request query. */
 export function parseCaseStudyFilters(query: Record<string, unknown>): FiltersResult {
   let q: string | null = null
   if (query.q !== undefined) {

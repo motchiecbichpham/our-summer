@@ -35,7 +35,6 @@ caseStudiesRouter.get('/:slug', async (req: Request, res: Response) => {
     return
   }
   const slug = String(req.params.slug)
-  // A malformed slug can't exist, so it is "not found" like any unknown one.
   if (!SLUG.test(slug)) {
     res.status(404).json({ error: 'Case study not found' })
     return

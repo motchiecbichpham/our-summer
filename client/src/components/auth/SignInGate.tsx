@@ -7,11 +7,9 @@ import { Button } from '../ui'
 type SignInGateProps = {
   open: boolean
   onClose: () => void
-  /** Where to go after signing in */
   next: string
 }
 
-/** "Sign in to start the mission" dialog. Closing returns focus to the button that opened it. */
 export function SignInGate({ open, onClose, next }: SignInGateProps) {
   const { t } = useI18n()
   const navigate = useNavigate()

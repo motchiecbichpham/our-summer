@@ -1,6 +1,5 @@
 import { type CaseStudyCharacter } from '../../../api/types'
 
-/** A person in the story: avatar (or initial), name, role and a short introduction. */
 export function CharacterCard({ character }: { character: CaseStudyCharacter }) {
   return (
     <li className="character">

@@ -7,7 +7,6 @@ type NavDrawerProps = {
   activeId: string
 }
 
-/** Menu button + slide-in drawer with the main nav. Shown below 1200px only. */
 export function NavDrawer({ activeId }: NavDrawerProps) {
   const { t } = useI18n()
   const dialogRef = useRef<HTMLDialogElement>(null)

@@ -4,13 +4,11 @@ export type SignInMode = 'sign-in' | 'sign-up'
 export type SignInValues = { nickname: string; email: string; password: string }
 export type SignInErrors = Partial<Record<keyof SignInValues, MessageKey>>
 
-// Same rules as server/src/routes/authInput.ts.
 export const PASSWORD_MIN = 8
 export const PASSWORD_MAX = 128
 export const NICKNAME_MAX = 40
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-/** Field errors for the sign-in or create-account form. Empty when valid. */
 export function validateSignIn(mode: SignInMode, values: SignInValues): SignInErrors {
   const errors: SignInErrors = {}
   if (mode === 'sign-up') {

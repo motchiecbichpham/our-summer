@@ -1,9 +1,3 @@
--- DEVELOPMENT ONLY: filler cases for testing pagination, drafts, search and filters.
--- 14 published cases (one without devices) and 1 draft. Safe to run more than once.
--- Age group, difficulty and devices vary across the cases, and filler-case-03 has an
--- accented location ("Hà Giang, Vietnam") for the accent-insensitive search.
-
--- Test devices for the filler cases (generic parts, not tied to any real kit).
 insert into device (slug, name, kind, short_description, icon) values
   ('temperature-sensor', 'Temperature sensor', 'sensor', 'Measures how hot or cold the air is.', 'thermometer'),
   ('soil-moisture-sensor', 'Soil moisture sensor', 'sensor', 'Measures how wet the soil is.', 'droplet'),
@@ -54,7 +48,6 @@ insert into case_study (
 )
 on conflict (slug) do nothing;
 
--- Give every filler case except 01 between 1 and 7 devices, so "+N more" can be tested.
 insert into case_study_device (case_study_id, device_id, position, quantity)
 select cs.id, d.id, d.rn, case when d.rn = 1 then 2 else 1 end
 from case_study cs

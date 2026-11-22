@@ -1,9 +1,3 @@
--- The case simulation (the mission): the output photo, the start and goal facts of each case,
--- and the student's board, time and mistakes. See docs/specs/practice-simulation.md.
--- Safe to run more than once.
-
--- ---------- The photo of the finished build ----------
-
 alter table case_study add column if not exists output_image_url text;
 alter table case_study add column if not exists output_image_alt text
   check (output_image_alt is null or char_length(output_image_alt) between 1 and 200);
@@ -19,8 +13,6 @@ end $$;
 alter table case_study_translation add column if not exists output_image_alt text
   check (output_image_alt is null or char_length(output_image_alt) between 1 and 200);
 
--- ---------- Start and goal facts ----------
-
 create table if not exists practice_fact (
   id integer generated always as identity primary key,
   case_study_id integer not null references case_study (id) on delete cascade,
@@ -31,12 +23,10 @@ create table if not exists practice_fact (
   subject_device_id integer not null,
   subject_instance smallint not null default 1 check (subject_instance >= 1),
   subject_anchor text check (subject_anchor is null or subject_anchor ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
-  -- The target is a device of the case, or a scenery part of the kit (e.g. the module panel).
   target_device_id integer,
   target_scenery text check (target_scenery is null or target_scenery ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   target_instance smallint check (target_instance is null or target_instance >= 1),
   target_anchor text check (target_anchor is null or target_anchor ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
-  -- Both devices must be devices of the case.
   foreign key (case_study_id, subject_device_id)
     references case_study_device (case_study_id, device_id) on delete cascade,
   foreign key (case_study_id, target_device_id)
@@ -57,8 +47,6 @@ create unique index if not exists practice_fact_unique_idx on practice_fact (
 );
 
 create index if not exists practice_fact_case_idx on practice_fact (case_study_id, role);
-
--- ---------- The student's board, time and mistakes ----------
 
 alter table case_study_progress
   add column if not exists board jsonb,

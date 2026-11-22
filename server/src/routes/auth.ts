@@ -9,7 +9,6 @@ export const authRouter = Router()
 
 authRouter.use((req: Request, res: Response, next: NextFunction) => {
   res.set('Cache-Control', 'no-store')
-  // A form on another site can't send JSON without a preflight, so this blocks cross-site sign-ins.
   if (req.method === 'POST' && !req.is('application/json')) {
     res.status(415).json({ error: 'Expected application/json' } satisfies AuthErrorBody)
     return
@@ -19,7 +18,6 @@ authRouter.use((req: Request, res: Response, next: NextFunction) => {
 
 const clientIp = (req: Request) => req.ip ?? 'unknown'
 
-/** Sets the cookie and sends the user, or sends the failure. */
 function respond(res: Response, result: AccountResult, successStatus: 200 | 201) {
   if (result.ok) {
     res.cookie(SESSION_COOKIE, result.token, { ...cookieOptions(), maxAge: SESSION_MS })

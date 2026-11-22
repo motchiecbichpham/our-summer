@@ -4,7 +4,6 @@ export type FeedbackView = { tone: 'error' | 'warn' | 'ok'; text: string } | nul
 
 const ICONS = { error: '✕', warn: '⚠', ok: '✓' }
 
-/** The latest warning, error or "Fixed!", or a hint when there is none. Announced politely. */
 export function FeedbackBox({ feedback, hint }: { feedback: FeedbackView; hint?: string | null }) {
   const { t } = useI18n()
   return (

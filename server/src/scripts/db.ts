@@ -1,4 +1,3 @@
-// Usage: tsx src/scripts/db.ts <migrate|seed|seed:dev>
 import 'dotenv/config'
 import { pool } from '../db.js'
 import { listSqlFiles, runSqlFiles, type SqlSet } from '../db/runSqlFiles.js'

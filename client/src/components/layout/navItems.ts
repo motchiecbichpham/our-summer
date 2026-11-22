@@ -5,7 +5,6 @@ export type NavItem = {
   id: string
   labelKey: MessageKey
   icon: IconName
-  /** route for sections that exist; items without one show "Coming soon" */
   to?: string
 }
 

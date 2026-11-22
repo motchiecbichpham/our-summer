@@ -11,7 +11,6 @@ export async function insertSession(tokenHash: Buffer, userId: number, expiresAt
   ])
 }
 
-/** The user of an unexpired session, or null. */
 export async function findUserBySessionHash(tokenHash: Buffer): Promise<PublicUser | null> {
   const { rows } = await pool.query<{ id: number; nickname: string; email: string; preferred_lang: ContentLang }>(
     `select u.id, u.nickname, u.email, u.preferred_lang

@@ -5,14 +5,12 @@ type CoachBubbleProps = {
   message: CoachMessage | null
   thinking: boolean
   onClose: () => void
-  /** The pointer or focus is on the bubble: it stays open */
   onPin: (pinned: boolean) => void
 }
 
 const MARK = { guide: '💡', warn: '⚠', cheer: '✓' } as const
 const NOTICE_MARK = { error: '✕', warn: '⚠', ok: '✓' } as const
 
-/** Pin's speech bubble. The live region is always there, so screen readers hear each new message once. */
 export function CoachBubble({ message, thinking, onClose, onPin }: CoachBubbleProps) {
   const { t } = useI18n()
   const visible = thinking || message

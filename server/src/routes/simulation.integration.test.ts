@@ -1,5 +1,3 @@
-// Runs against a real PostgreSQL test database (TEST_DATABASE_URL, name must end in _test).
-// Skipped when TEST_DATABASE_URL is not set. See docs/specs/practice-simulation.md, AC 1–6.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetRateLimits } from '../auth/rateLimit.js'
 import { pool } from '../db.js'
@@ -43,7 +41,6 @@ describe.skipIf(!testUrl)('the simulation against a test database', () => {
   const advance = (seconds: number) => {
     now = new Date(now.getTime() + seconds * 1000)
   }
-  /** A started student and the case's facts. */
   const ready = async (nickname = 'Minh') => {
     const cookie = await newStudent(nickname)
     await server.post(`/api/practice/${SLUG}/start`, {}, { cookie })
@@ -105,7 +102,6 @@ describe.skipIf(!testUrl)('the simulation against a test database', () => {
       expect(translated.devices[0]?.name).not.toBe(hanoi.devices[0]?.name)
     }
 
-    // A case without a simulation has no goal facts.
     await server.post('/api/practice/filler-case-02/start', {}, { cookie: minh })
     expect((await session(minh, '', 'filler-case-02')).body.goal).toEqual([])
   })
@@ -114,7 +110,6 @@ describe.skipIf(!testUrl)('the simulation against a test database', () => {
     const { cookie } = await ready()
     const spy = vi.spyOn(pool, 'query')
     await session(cookie)
-    // Not counting the session cookie lookup, which every signed-in request makes.
     const own = spy.mock.calls.filter(([sql]) => !String(sql).includes('user_session'))
     expect(own.length).toBeLessThanOrEqual(4)
   })
@@ -165,7 +160,6 @@ describe.skipIf(!testUrl)('the simulation against a test database', () => {
     expect(done.body.progress).toMatchObject({ status: 'finished', activeSeconds: 100, bestSeconds: 100 })
     expect(done.body.progress.attemptFinishedAt).toEqual(expect.any(String))
 
-    // Nothing more is saved or added once finished.
     advance(30)
     expect((await tick(cookie, 15)).body).toMatchObject({ activeSeconds: 100 })
     const after = await save(cookie, { boardVersion: 2, board: [], seconds: 5 })

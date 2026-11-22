@@ -39,20 +39,12 @@ type CaseStudyDeviceRow = {
   quantity: number
 }
 
-/** Escapes `%`, `_` and `\` so the search text is matched literally by `ilike`. */
 export function escapeLike(text: string): string {
   return text.replace(/[\\%_]/g, '\\$&')
 }
 
-/** A translated column with English as the fallback, e.g. `coalesce(t.name, cs.name)`. */
 const tr = (column: string) => `coalesce(t.${column}, cs.${column})`
 
-/**
- * The `from` and `where` clauses shared by the count and the page query, so they never disagree.
- * The translation join always runs: for English (or a missing translation) it matches nothing,
- * and `coalesce` falls back to the English columns field by field.
- * Values are always parameters; only placeholders like `$1` go into the SQL text.
- */
 export function buildCaseStudyWhere(filters: CaseStudyFilters) {
   const params: unknown[] = []
   const param = (value: unknown) => {
@@ -65,7 +57,6 @@ export function buildCaseStudyWhere(filters: CaseStudyFilters) {
   const conditions = [`cs.status = 'published'`]
 
   if (filters.q) {
-    // Search the text the student sees: their language, or English where it isn't translated.
     const pattern = `'%' || unaccent(${param(escapeLike(filters.q))}) || '%'`
     conditions.push(`(
       unaccent(${tr('name')}) ilike ${pattern}
@@ -96,11 +87,6 @@ export function buildCaseStudyWhere(filters: CaseStudyFilters) {
   return { from, sql: conditions.join('\n    and '), params, param }
 }
 
-/**
- * One page of published case studies matching the filters, with their devices,
- * in the requested language (English where a field isn't translated).
- * Uses at most 3 queries: count, page of cases, devices for that page.
- */
 export async function listPublishedCaseStudies(
   filters: CaseStudyFilters,
   page: number,
@@ -140,7 +126,6 @@ export async function listPublishedCaseStudies(
   return { items, page, pageSize, total, totalPages }
 }
 
-/** The devices of several cases, in `lang`, grouped by case id and in display order. One query. */
 async function loadDevicesByCase(ids: number[], lang: ContentLang) {
   const deviceResult = await pool.query<CaseStudyDeviceRow>(
     `select csd.case_study_id, d.slug, coalesce(dt.name, d.name) as name, d.kind, csd.quantity
@@ -183,17 +168,12 @@ function toSummary(row: CaseStudyRow, devices: CaseStudyDevice[]): CaseStudySumm
   }
 }
 
-/** The card columns of a case, translated; `cs` is `case_study` and `t` its translation. */
 const SUMMARY_COLUMNS = `cs.id, cs.slug, ${tr('name')} as name, ${tr('short_description')} as short_description,
             cs.cover_image_url, ${tr('cover_image_alt')} as cover_image_alt,
             ${tr('location_name')} as location_name, cs.country_code, cs.domain, cs.age_group,
             cs.difficulty, cs.estimated_minutes,
             k.slug as kit_slug, k.name as kit_name, k.maker as kit_maker, k.url as kit_url`
 
-/**
- * Card summaries of the published cases among `ids`, in `lang`, keyed by id.
- * Draft or unknown ids are left out. Two queries.
- */
 export async function getPublishedSummaries(
   ids: number[],
   lang: ContentLang,
@@ -244,12 +224,6 @@ type DetailDeviceRow = {
   model_url: string | null
 }
 
-/**
- * One published case study with its story, characters and devices, in `lang`
- * (English where a field isn't translated), plus `userId`'s progress status (null when signed out).
- * Returns null for unknown or draft slugs.
- * Uses at most 3 queries: the case, its characters, its devices.
- */
 export async function getPublishedCaseStudy(
   slug: string,
   lang: ContentLang,

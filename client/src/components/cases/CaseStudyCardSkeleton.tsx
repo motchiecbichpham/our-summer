@@ -1,4 +1,3 @@
-/** Grey placeholder shaped like a card, shown while loading. */
 export function CaseStudyCardSkeleton() {
   return (
     <div className="case-card case-card--skeleton" aria-hidden="true">

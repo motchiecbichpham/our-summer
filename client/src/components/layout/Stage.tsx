@@ -1,13 +1,9 @@
 import { type ReactNode } from 'react'
 
 type StageProps = {
-  /** live readings (StatChip) shown top-left */
   hud?: ReactNode
-  /** toolbar buttons shown top-right */
   tools?: ReactNode
-  /** small legend shown bottom-left */
   legend?: ReactNode
-  /** the simulation itself; later the 3D scene */
   children: ReactNode
 }
 

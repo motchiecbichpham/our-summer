@@ -1,6 +1,3 @@
-// Runs against a real PostgreSQL test database (TEST_DATABASE_URL, name must end in _test).
-// Skipped when TEST_DATABASE_URL is not set. See docs/specs/practice-coach.md, AC 1–8.
-// The LLM is always a fake here: no real API calls in tests.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetRateLimits } from '../auth/rateLimit.js'
 import { setCoachWriter, type CoachPrompt } from '../coach/llm.js'

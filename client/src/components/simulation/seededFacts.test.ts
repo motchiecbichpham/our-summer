@@ -1,5 +1,3 @@
-// Content check: every seeded fact uses a fact action, devices of its case, and anchors that exist
-// in kitSlugs.ts for that device. Reads the SQL seeds directly.
 import { describe, expect, it } from 'vitest'
 import hanoiCase from '../../../../server/db/seeds/001_hanoi-study-room.sql?raw'
 import hanoiFacts from '../../../../server/db/seeds/007_hanoi-study-room-simulation.sql?raw'
@@ -12,7 +10,6 @@ type SeedFact = { action: string; subject: string; subjectAnchor: string | null;
 const tokens = (row: string) =>
   row.split(',').map((t) => t.trim()).map((t) => (t === 'null' ? null : /^\d+$/.test(t) ? Number(t) : t.replace(/^'|'$/g, '')))
 
-/** The `('start' | 'goal', …)` rows of a facts seed. `withInstance` seeds have a subject instance column. */
 function factsOf(sql: string, withInstance: boolean): SeedFact[] {
   return [...sql.matchAll(/^\s*\('(?:start|goal)', ([^)]*)\)/gm)].map((m) => {
     const t = tokens(m[1] as string)

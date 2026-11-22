@@ -6,7 +6,6 @@ export const DIFFICULTIES: readonly number[] = [1, 2, 3]
 export const MAX_QUERY_LENGTH = 100
 const SLUG = /^[a-z0-9-]+$/
 
-/** Everything the case study list keeps in the URL. */
 export type ListQuery = {
   q: string
   ages: AgeGroup[]
@@ -27,7 +26,6 @@ function readList(params: URLSearchParams, name: string): string[] {
   return unique(raw.split(',').map((v) => v.trim()).filter(Boolean))
 }
 
-/** Reads the list state from the URL. Unknown values and an invalid page are dropped. */
 export function parseListQuery(params: URLSearchParams): ListQuery {
   const ages = readList(params, 'age').filter((a): a is AgeGroup =>
     (AGE_GROUPS as readonly string[]).includes(a),
@@ -46,10 +44,6 @@ export function parseListQuery(params: URLSearchParams): ListQuery {
 
 const list = (values: (string | number)[]) => values.map((v) => encodeURIComponent(v)).join(',')
 
-/**
- * The canonical URL search string for a query, e.g. "?q=water&difficulty=1,2&page=2",
- * or "" for the plain list. Params always come in the same order, and commas stay readable.
- */
 export function toSearch(query: ListQuery): string {
   const parts: string[] = []
   const q = query.q.trim()
@@ -64,12 +58,10 @@ export function toSearch(query: ListQuery): string {
   return parts.length ? `?${parts.join('&')}` : ''
 }
 
-/** Applies changes and goes back to page 1, unless the change is the page itself. */
 export function withChanges(query: ListQuery, changes: Partial<ListQuery>): ListQuery {
   return { ...query, page: 1, ...changes }
 }
 
-/** Adds the value to a filter, or removes it if it is already there. */
 export function toggleFilter(query: ListQuery, key: ListFilterKey, value: string): ListQuery {
   const current: string[] = query[key].map(String)
   const next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value]

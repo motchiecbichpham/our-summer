@@ -70,7 +70,7 @@ describe('ActiveTimer', () => {
     wait(6500)
     expect(timer.take()).toBe(6)
     wait(1500)
-    timer.sync(105) // the server capped the save
+    timer.sync(105)
     expect(timer.seconds).toBe(107)
     timer.reset(0)
     expect(timer.seconds).toBe(0)

@@ -1,4 +1,3 @@
-// Validates the bodies of the simulation routes. Devices are checked against the case in the db layer.
 import { type BoardInput } from '../db/simulation.js'
 import { FACT_ACTIONS, TARGET_ACTIONS, type Fact, type FactAction, type FactEnd } from '../types/simulation.js'
 
@@ -15,7 +14,6 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const intIn = (v: unknown, min: number, max: number): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max
 
-/** `{ "seconds": 0…3600 }` */
 export function parseTick(body: unknown): Parsed<number> {
   if (!isRecord(body) || !intIn(body.seconds, 0, MAX_SECONDS)) {
     return { ok: false, error: `seconds must be an integer from 0 to ${MAX_SECONDS}` }
@@ -49,7 +47,6 @@ export function parseFact(value: unknown): Fact | null {
   return { action: action as FactAction, subject, target }
 }
 
-/** `{ boardVersion, board: [facts], seconds, mistakes }` */
 export function parseBoard(body: unknown): Parsed<BoardInput> {
   if (!isRecord(body)) return { ok: false, error: 'Expected an object' }
   if (!intIn(body.boardVersion, 0, 2 ** 31 - 1)) return { ok: false, error: 'boardVersion must be an integer ≥ 0' }

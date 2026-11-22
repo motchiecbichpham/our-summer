@@ -1,25 +1,17 @@
-// Writes the coach's words with an LLM. The provider is a setting, so the cheapest model can be
-// picked by testing (docs/specs/practice-coach.md, "The call"). Every failure returns null,
-// and the route falls back to the client's templates.
 import Anthropic from '@anthropic-ai/sdk'
 import { COACH_POSES } from '../types/coach.js'
 
 export type CoachPrompt = {
-  /** Same for every case: cached first */
   system: string
-  /** Same for a case and language: cached next */
   caseBlock: string
-  /** The changing part */
   situation: string
 }
 
-/** The raw JSON the model returned (checked by check.ts), or null. */
 export type CoachWriter = (prompt: CoachPrompt) => Promise<unknown>
 
 export const TIMEOUT_MS = 4000
 export const MAX_TOKENS = 300
 
-/** The JSON the model must return. Shared by every provider. */
 export const OUTPUT_SCHEMA = {
   type: 'object',
   properties: {
@@ -39,7 +31,6 @@ const provider = (): Provider => {
 
 const DEFAULT_MODEL: Record<Exclude<Provider, 'none'>, string> = {
   anthropic: 'claude-haiku-5-5',
-  // No default: OpenAI prices change, so the model to compare is named in .env.
   openai: '',
 }
 
@@ -84,12 +75,10 @@ const writeWithClaude: CoachWriter = async (prompt) => {
 
 let writer: CoachWriter | null = null
 
-/** Tests replace the writer, so no real API is called. Pass null to go back to the env setting. */
 export function setCoachWriter(fake: CoachWriter | null): void {
   writer = fake
 }
 
-/** The model's JSON, or null when there is no provider, no key, or any failure. */
 export async function writeCoachText(prompt: CoachPrompt): Promise<unknown> {
   lastCall.usage = null
   try {
@@ -102,7 +91,6 @@ export async function writeCoachText(prompt: CoachPrompt): Promise<unknown> {
     }
     return await writeWithClaude(prompt)
   } catch (err) {
-    // Timeouts, API errors, invalid JSON: the template is used.
     console.warn('coach LLM call failed:', err instanceof Error ? err.name : 'error')
     return null
   }

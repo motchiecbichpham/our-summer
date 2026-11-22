@@ -1,6 +1,3 @@
--- Case 1: "Fresh air for exam summer" (Hanoi), built with the CircuitMess Butter Bot kit.
--- Content approved 2026-11-21: docs/cases/001-hanoi-study-room.md. Safe to run more than once.
-
 insert into kit (slug, name, maker, url) values
   ('butter-bot', 'Butter Bot', 'CircuitMess', 'https://circuitmess.com/fr-en/bundles/butter-bot')
 on conflict (slug) do nothing;
@@ -41,7 +38,6 @@ select
   10,
   kit.id
 from kit where kit.slug = 'butter-bot'
--- Re-running the seed updates the content, so edits here reach existing databases.
 on conflict (slug) do update set
   name = excluded.name,
   short_description = excluded.short_description,
@@ -62,7 +58,6 @@ on conflict (slug) do update set
   sort_order = excluded.sort_order,
   kit_id = excluded.kit_id;
 
--- Characters: only added if the case doesn't have a character with that name yet.
 insert into case_study_character (case_study_id, name, role, description, position)
 select cs.id, c.name, c.role, c.description, c.position
 from (values
@@ -75,7 +70,6 @@ where not exists (
   select 1 from case_study_character x where x.case_study_id = cs.id and x.name = c.name
 );
 
--- Devices used by the case, in order.
 insert into case_study_device (case_study_id, device_id, position, quantity, purpose)
 select cs.id, d.id, l.position, l.quantity, l.purpose
 from (values
@@ -91,10 +85,6 @@ join case_study cs on cs.slug = 'hanoi-study-room'
 join device d on d.slug = l.device_slug
 on conflict (case_study_id, device_id) do nothing;
 
--- ---------- Translations (FR, VI), from docs/cases/001-hanoi-study-room.md ----------
--- Re-running the seed updates them, so fixing a translation here and running db:seed is enough.
-
--- FR: case
 insert into case_study_translation (case_study_id, lang, name, short_description, story_setting, story_problem, story_stakes, real_world_note, mission, location_name, cover_image_alt)
 select cs.id, 'fr',
   'De l''air frais pour l''été des examens',
@@ -118,7 +108,6 @@ on conflict (case_study_id, lang) do update set
   location_name = excluded.location_name,
   cover_image_alt = excluded.cover_image_alt;
 
--- FR: characters, matched by position
 insert into case_study_character_translation (character_id, lang, name, role, description)
 select c.id, 'fr', v.name, v.role, v.description
 from (values
@@ -131,7 +120,6 @@ join case_study_character c on c.case_study_id = cs.id and c.position = v.positi
 on conflict (character_id, lang) do update set
   name = excluded.name, role = excluded.role, description = excluded.description;
 
--- FR: device catalogue
 insert into device_translation (device_id, lang, name, short_description)
 select d.id, 'fr', v.name, v.short_description
 from (values
@@ -147,7 +135,6 @@ join device d on d.slug = v.slug
 on conflict (device_id, lang) do update set
   name = excluded.name, short_description = excluded.short_description;
 
--- FR: what each device does in this case
 insert into case_study_device_translation (case_study_id, device_id, lang, purpose)
 select csd.case_study_id, csd.device_id, 'fr', v.purpose
 from (values
@@ -164,7 +151,6 @@ join device d on d.slug = v.slug
 join case_study_device csd on csd.case_study_id = cs.id and csd.device_id = d.id
 on conflict (case_study_id, device_id, lang) do update set purpose = excluded.purpose;
 
--- VI: case
 insert into case_study_translation (case_study_id, lang, name, short_description, story_setting, story_problem, story_stakes, real_world_note, mission, location_name, cover_image_alt)
 select cs.id, 'vi',
   'Không khí trong lành cho mùa thi',
@@ -188,7 +174,6 @@ on conflict (case_study_id, lang) do update set
   location_name = excluded.location_name,
   cover_image_alt = excluded.cover_image_alt;
 
--- VI: characters, matched by position
 insert into case_study_character_translation (character_id, lang, name, role, description)
 select c.id, 'vi', v.name, v.role, v.description
 from (values
@@ -201,7 +186,6 @@ join case_study_character c on c.case_study_id = cs.id and c.position = v.positi
 on conflict (character_id, lang) do update set
   name = excluded.name, role = excluded.role, description = excluded.description;
 
--- VI: device catalogue
 insert into device_translation (device_id, lang, name, short_description)
 select d.id, 'vi', v.name, v.short_description
 from (values
@@ -217,7 +201,6 @@ join device d on d.slug = v.slug
 on conflict (device_id, lang) do update set
   name = excluded.name, short_description = excluded.short_description;
 
--- VI: what each device does in this case
 insert into case_study_device_translation (case_study_id, device_id, lang, purpose)
 select csd.case_study_id, csd.device_id, 'vi', v.purpose
 from (values

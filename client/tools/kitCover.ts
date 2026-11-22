@@ -1,5 +1,3 @@
-// Renders one kit view as a still: ?kit=butter-bot&view=robot&yaw=0&pitch=0.12&dist=1050
-// Sets document.body.dataset.ready = "true" once the frame is drawn.
 import '../src/index.css'
 import * as THREE from 'three'
 import { butterBot } from '../src/three/kits/butterBot'

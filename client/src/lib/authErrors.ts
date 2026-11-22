@@ -2,7 +2,6 @@ import { AuthError } from '../api/auth'
 import { type AuthErrorField } from '../api/types'
 import { type MessageKey } from '../i18n'
 
-/** Where to show a failed sign-in or sign-up: under a field, or in a callout above the button. */
 export type AuthErrorView =
   | { kind: 'field'; field: AuthErrorField; message: MessageKey }
   | { kind: 'callout'; message: MessageKey; clearPassword?: boolean }
@@ -13,7 +12,6 @@ const FIELD_MESSAGES: Record<AuthErrorField, MessageKey> = {
   password: 'signin.errPassword',
 }
 
-/** Picks the translated message for an error. Server text is never shown to students. */
 export function authErrorView(err: unknown): AuthErrorView {
   if (!(err instanceof AuthError)) return { kind: 'callout', message: 'signin.errServer' }
   if (err.status === 400 && err.field) return { kind: 'field', field: err.field, message: FIELD_MESSAGES[err.field] }

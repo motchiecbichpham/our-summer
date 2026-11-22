@@ -1,5 +1,3 @@
-/* Practice page: the student's started and finished cases. See docs/specs/practice.md. */
-
 .practice__tabs {
   display: flex;
   flex-wrap: wrap;
@@ -79,8 +77,6 @@
   color: var(--color-muted);
 }
 
-/* On a case card: the status pill, the time line and the action */
-
 .case-card__badge {
   position: absolute;
   top: 10px;
@@ -109,7 +105,6 @@
   color: var(--color-muted);
 }
 
-/* Above the card's stretched link, so it gets its own clicks */
 .practice-card__action {
   position: relative;
   z-index: 2;

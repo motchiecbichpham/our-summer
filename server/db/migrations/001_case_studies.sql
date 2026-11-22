@@ -1,6 +1,3 @@
--- Case study data model. See docs/data-model/case-study.md.
--- Safe to run more than once.
-
 create or replace function set_updated_at() returns trigger
 language plpgsql as $$
 begin

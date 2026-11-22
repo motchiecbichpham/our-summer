@@ -13,14 +13,12 @@ function scryptAsync(password: string, salt: Buffer, keyLength: number, options:
   })
 }
 
-/** Hashes a password as `scrypt$15$8$1$<salt>$<hash>` (base64url), so parameters can change later. */
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(SALT_BYTES)
   const key = await scryptAsync(password, salt, KEY_LENGTH, { N: 2 ** LOG_N, r: R, p: P, maxmem: MAXMEM })
   return ['scrypt', LOG_N, R, P, salt.toString('base64url'), key.toString('base64url')].join('$')
 }
 
-/** True when `password` matches `stored`. A malformed `stored` value is never a match. */
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const parts = stored.split('$')
   if (parts.length !== 6 || parts[0] !== 'scrypt') return false
@@ -35,10 +33,6 @@ export async function verifyPassword(password: string, stored: string): Promise<
 
 let dummyHash: Promise<string> | null = null
 
-/**
- * Checks a password against a fixed hash that matches nothing, so a sign-in with an unknown
- * email takes as long as one with a known email.
- */
 export async function verifyAgainstDummy(password: string): Promise<void> {
   dummyHash ??= hashPassword(randomBytes(32).toString('base64url'))
   await verifyPassword(password, await dummyHash)

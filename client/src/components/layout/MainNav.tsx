@@ -9,7 +9,6 @@ type MainNavProps = {
   className?: string
 }
 
-/** Main sections. Sections with a route are links; the rest are "Coming soon". */
 export function MainNav({ items = mainNavItems, activeId, className = '' }: MainNavProps) {
   const { t } = useI18n()
   return (

@@ -3,7 +3,6 @@ import { type ContentLang, type DeviceKind, type DeviceOption } from '../types/c
 
 type DeviceRow = { slug: string; name: string; kind: DeviceKind }
 
-/** Devices used by at least one published case study, named and sorted A–Z in `lang`. One query. */
 export async function listDevicesInPublishedCases(lang: ContentLang): Promise<DeviceOption[]> {
   const result = await pool.query<DeviceRow>(
     `select d.slug, coalesce(dt.name, d.name) as name, d.kind

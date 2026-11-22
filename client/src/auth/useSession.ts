@@ -9,8 +9,6 @@ function useSessionContext(): SessionContextValue {
   return value
 }
 
-/** Who is signed in (see docs/specs/accounts-sign-in.md). */
 export const useSession = (): Session => useSessionContext().session
 
-/** Sign up, sign in and sign out. */
 export const useAuth = (): AuthActions => useSessionContext().actions

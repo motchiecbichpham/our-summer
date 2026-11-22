@@ -13,7 +13,6 @@ export const I18nContext = createContext<I18nValue>({
   t: translatorFor('en'),
 })
 
-/** Current language, a setter and the translate function. */
 export function useI18n() {
   return useContext(I18nContext)
 }

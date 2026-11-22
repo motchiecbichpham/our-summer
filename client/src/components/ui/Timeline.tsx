@@ -3,12 +3,10 @@ import { type CSSProperties } from 'react'
 type TimelineProps = {
   title: string
   steps: string[]
-  /** zero-based index of the current step */
   current: number
   onSelect: (index: number) => void
 }
 
-/** Numbered steps of a story; students can jump back to any step. */
 export function Timeline({ title, steps, current, onSelect }: TimelineProps) {
   const n = steps.length
   const fill = n > 1 ? (current / (n - 1)) * 100 : 0

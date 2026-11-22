@@ -4,9 +4,7 @@ import { Icon } from './Icon'
 type SearchFieldProps = {
   value: string
   onChange: (value: string) => void
-  /** Enter: search now instead of waiting */
   onSubmit: () => void
-  /** The × button */
   onClear: () => void
   label: string
   placeholder: string
@@ -14,7 +12,6 @@ type SearchFieldProps = {
   maxLength?: number
 }
 
-/** Search input with an icon and a clear button. */
 export function SearchField({
   value,
   onChange,

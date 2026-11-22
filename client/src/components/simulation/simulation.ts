@@ -1,12 +1,7 @@
-// The rules of the simulation, as pure functions: which actions are possible, the facts each action adds
-// or removes, warnings, errors, progress and done. See docs/specs/practice-simulation.md.
-// The server only repeats the last two (server/src/simulation/check.ts).
 import { type Fact, type FactAction, type FactEnd, type PracticeAction, type SessionDevice } from '../../api/types'
 import { type AnchorInfo, type AnchorKind } from '../../three/kitSlugs'
 
-/** One physical part on the board: a device and which one. */
 export type PartRef = { device: string; instance: number }
-/** A named spot on a part. */
 export type AnchorRef = PartRef & { anchor: string }
 
 export type PlaceAction = 'insert' | 'attach' | 'mount' | 'connect'
@@ -16,18 +11,15 @@ export type FastenAction = 'tighten' | 'secure' | 'push'
 export const PLACE_ACTIONS: readonly PlaceAction[] = ['insert', 'attach', 'mount', 'connect']
 export const JOIN_ACTIONS: readonly JoinAction[] = ['connect_cable', 'connect_wire', 'plug_in']
 
-/** The anchor kind each placing action drops onto. */
 export const PLACE_KIND: Record<PlaceAction, AnchorKind> = {
   insert: 'slot',
   attach: 'spot',
   mount: 'mount',
   connect: 'connector',
 }
-/** The placing action for a drop onto an anchor of this kind, if any. */
 export const placeActionFor = (kind: AnchorKind): PlaceAction | null =>
   (Object.keys(PLACE_KIND) as PlaceAction[]).find((a) => PLACE_KIND[a] === kind) ?? null
 
-/** The opposite of each fact action: how a student fixes it. */
 export const UNDONE_BY: Record<FactAction, PracticeAction> = {
   connect: 'detach',
   connect_cable: 'unplug',
@@ -43,24 +35,18 @@ export const UNDONE_BY: Record<FactAction, PracticeAction> = {
 
 const FASTEN_KIND: Record<FastenAction, AnchorKind> = { tighten: 'screw', secure: 'latch', push: 'button' }
 
-/** What the simulation knows about a case. */
 export type SimModel = {
   devices: SessionDevice[]
-  /** The device in the middle of the mat (always on the board), if the kit has one */
   base: string | null
-  /** Scenery parts on the mat, like the module panel */
   scenery: readonly string[]
   anchorsOf: (part: string) => readonly AnchorInfo[]
   start: Fact[]
   goal: Fact[]
 }
 
-// ---------- Keys and comparisons ----------
-
 export const partKey = (p: PartRef) => `${p.device}#${p.instance}`
 export const anchorKey = (a: AnchorRef) => `${partKey(a)}@${a.anchor}`
 const endKey = (e: FactEnd | undefined) => (e ? `${e.device}#${e.instance}@${e.anchor ?? ''}` : '-')
-/** Equal for two facts exactly when they mean the same thing (same as the server's). */
 export const factKey = (f: Fact) => `${f.action}|${endKey(f.subject)}|${endKey(f.target)}`
 
 const samePart = (a: PartRef, b: PartRef) => a.device === b.device && a.instance === b.instance
@@ -72,9 +58,6 @@ const toPart = (e: FactEnd): PartRef => ({ device: e.device, instance: e.instanc
 export const isPlace = (f: Fact) => (PLACE_ACTIONS as readonly string[]).includes(f.action)
 export const isJoin = (f: Fact) => (JOIN_ACTIONS as readonly string[]).includes(f.action)
 
-// ---------- Errors, progress, done ----------
-
-/** The facts on the board that are neither in the start nor in the goal. */
 export function errorFacts(board: Fact[], start: Fact[], goal: Fact[]): Fact[] {
   const allowed = new Set([...start, ...goal].map(factKey))
   return board.filter((f) => !allowed.has(factKey(f)))
@@ -82,13 +65,11 @@ export function errorFacts(board: Fact[], start: Fact[], goal: Fact[]): Fact[] {
 
 export const isError = (model: SimModel, fact: Fact) => errorFacts([fact], model.start, model.goal).length > 0
 
-/** How many goal facts are on the board. */
 export function progressCount(model: SimModel, board: Fact[]): number {
   const present = new Set(board.map(factKey))
   return model.goal.filter((f) => present.has(factKey(f))).length
 }
 
-/** Every goal fact is on the board and nothing is an error. */
 export function isDone(model: SimModel, board: Fact[]): boolean {
   return (
     model.goal.length > 0 &&
@@ -97,34 +78,27 @@ export function isDone(model: SimModel, board: Fact[]): boolean {
   )
 }
 
-// ---------- Reading the board ----------
-
 export const isBase = (model: SimModel, p: PartRef) => p.device === model.base && p.instance === 1
 export const isScenery = (model: SimModel, device: string) => model.scenery.includes(device)
 
-/** The fact that places a part, if it is placed. */
 export const placementOf = (board: Fact[], p: PartRef) =>
   board.find((f) => isPlace(f) && samePart(f.subject, p) && f.subject.anchor === null)
 
 export const isOnBoard = (model: SimModel, board: Fact[], p: PartRef) =>
   isBase(model, p) || isScenery(model, p.device) || !!placementOf(board, p)
 
-/** Every part instance of the case, in tray order. */
 export const allParts = (model: SimModel): PartRef[] =>
   model.devices.flatMap((d) => Array.from({ length: d.quantity }, (_, i) => ({ device: d.slug, instance: i + 1 })))
 
-/** The parts that are on the board: the base, scenery and placed parts. */
 export const boardParts = (model: SimModel, board: Fact[]): PartRef[] => [
   ...model.scenery.map((device) => ({ device, instance: 1 })),
   ...allParts(model).filter((p) => isOnBoard(model, board, p)),
 ]
 
-/** The first instance of a device still in the tray. */
 export function nextInTray(model: SimModel, board: Fact[], device: string): PartRef | null {
   return allParts(model).find((p) => p.device === device && !isOnBoard(model, board, p)) ?? null
 }
 
-/** What occupies an anchor: a part placed on it, or a cable, wire or plug at it. */
 export function occupantOf(board: Fact[], a: AnchorRef): Fact | undefined {
   return board.find(
     (f) =>
@@ -133,15 +107,12 @@ export function occupantOf(board: Fact[], a: AnchorRef): Fact | undefined {
   )
 }
 
-/** The fastening fact (tighten, secure, push) on an anchor. */
 export const fastenedAt = (board: Fact[], a: AnchorRef) =>
   board.find((f) => (f.action === 'tighten' || f.action === 'secure' || f.action === 'push') && sameAnchor(f.subject, a))
 
-/** Screws and latches that hold a part in place. */
 export const fastenersOf = (board: Fact[], p: PartRef) =>
   board.filter((f) => (f.action === 'tighten' || f.action === 'secure') && samePart(f.subject, p))
 
-/** The part and everything placed on it, recursively. */
 function subtree(board: Fact[], root: PartRef): PartRef[] {
   const found: PartRef[] = [root]
   for (let i = 0; i < found.length; i++) {
@@ -155,16 +126,12 @@ function subtree(board: Fact[], root: PartRef): PartRef[] {
   return found
 }
 
-/** Removing a part takes everything attached, placed or connected to it with it, as in real life. */
 function withoutPart(board: Fact[], p: PartRef): { board: Fact[]; removed: Fact[] } {
   const gone = subtree(board, p)
   const touches = (f: Fact) => gone.some((g) => samePart(f.subject, g) || (f.target && samePart(f.target, g)))
   return { board: board.filter((f) => !touches(f)), removed: board.filter(touches) }
 }
 
-// ---------- Actions ----------
-
-/** What the student asked for, by gesture or through the menu. */
 export type Intent =
   | { action: PlaceAction; part: PartRef; target: AnchorRef }
   | { action: JoinAction; from: AnchorRef; to: AnchorRef }
@@ -172,13 +139,11 @@ export type Intent =
   | { action: 'loosen' | 'pull' | 'unplug'; anchor: AnchorRef }
   | { action: 'remove' | 'detach'; part: PartRef }
 
-/** A message key with its values. The names in `params` are filled in by the page. */
 export type Feedback = {
   tone: 'error' | 'warn' | 'ok'
   key: string
   params: Record<string, FeedbackValue>
 }
-/** A value to show in a message: plain text, a device's name, an anchor's label or an action's label. */
 export type FeedbackValue = string | { device: string } | { anchor: string; on?: string } | { action: PracticeAction }
 
 export type Outcome =
@@ -207,7 +172,6 @@ function fastenedWarning(board: Fact[], p: PartRef): Outcome | null {
 
 const kindOf = (model: SimModel, a: AnchorRef) => model.anchorsOf(a.device).find((x) => x.id === a.anchor)?.kind
 
-/** The error message for a wrong fact, naming its fix. */
 export function errorFeedback(fact: Fact): Feedback {
   const device = { device: fact.subject.device }
   switch (fact.action) {
@@ -245,7 +209,6 @@ function applied(model: SimModel, board: Fact[], added: Fact[], removed: Fact[])
   }
 }
 
-/** Does an action: the new board and its feedback, a warning that changes nothing, or nothing at all. */
 export function applyIntent(model: SimModel, board: Fact[], intent: Intent): Outcome {
   switch (intent.action) {
     case 'insert':
@@ -263,7 +226,6 @@ export function applyIntent(model: SimModel, board: Fact[], intent: Intent): Out
       let next = board
       let removed: Fact[] = []
       if (current) {
-        // Moving a part on the board: it must be loose, and what was connected to it comes off.
         const fastened = fastenedWarning(board, part)
         if (fastened) return fastened
         ;({ board: next, removed } = withoutPart(board, part))
@@ -336,18 +298,13 @@ export function applyIntent(model: SimModel, board: Fact[], intent: Intent): Out
   }
 }
 
-// ---------- What can be done now (the action menu) ----------
-
-/** One line of the action menu. Options with `pick` need a target next. */
 export type MenuOption = {
   id: string
   action: PracticeAction
-  /** The part's anchor the action starts from, for anchor actions */
   anchor: string | null
   pick: 'place' | 'join' | null
 }
 
-/** The actions possible for a part right now (impossible ones are not offered). */
 export function partOptions(model: SimModel, board: Fact[], part: PartRef): MenuOption[] {
   const options: MenuOption[] = []
   const onBoard = isOnBoard(model, board, part)
@@ -369,7 +326,6 @@ export function partOptions(model: SimModel, board: Fact[], part: PartRef): Menu
   return options
 }
 
-/** The actions possible at one anchor of a part on the board. */
 export function anchorOptions(model: SimModel, board: Fact[], a: AnchorRef, kind = kindOf(model, a)): MenuOption[] {
   if (!kind || !isOnBoard(model, board, a) || isScenery(model, a.device)) return []
   const option = (action: PracticeAction, pick: MenuOption['pick'] = null): MenuOption => ({
@@ -398,10 +354,8 @@ export function anchorOptions(model: SimModel, board: Fact[], a: AnchorRef, kind
   }
 }
 
-/** A spot the student may pick. `free` ones glow; taken ones can still be picked and give a warning. */
 export type TargetOption = { ref: AnchorRef; free: boolean }
 
-/** Every physically possible place for a part, right or wrong. Never the part itself or what sits on it. */
 export function placeTargets(model: SimModel, board: Fact[], part: PartRef, action: PlaceAction): TargetOption[] {
   const own = subtree(board, part)
   return boardParts(model, board)
@@ -416,7 +370,6 @@ export function placeTargets(model: SimModel, board: Fact[], part: PartRef, acti
     )
 }
 
-/** Every anchor at the other end of a cable, wire or plug starting at `from`. */
 export function joinTargets(model: SimModel, board: Fact[], from: AnchorRef, action: JoinAction): TargetOption[] {
   const toKind: AnchorKind = action === 'connect_wire' ? 'pin' : 'port'
   return boardParts(model, board)
@@ -431,11 +384,9 @@ export function joinTargets(model: SimModel, board: Fact[], from: AnchorRef, act
     )
 }
 
-/** The join action that starts from an anchor of this kind. */
 export const joinActionFor = (kind: AnchorKind | undefined): JoinAction | null =>
   kind === 'port' ? 'connect_cable' : kind === 'pin' ? 'connect_wire' : kind === 'plug' ? 'plug_in' : null
 
-/** Builds the intent for a menu option and its picked target (if it needs one). */
 export function intentFor(part: PartRef, option: MenuOption, target?: AnchorRef): Intent | null {
   const a = option.anchor ? { ...part, anchor: option.anchor } : null
   switch (option.action) {
@@ -461,17 +412,13 @@ export function intentFor(part: PartRef, option: MenuOption, target?: AnchorRef)
   }
 }
 
-// ---------- The tray and the state lines ----------
-
 export type TrayTile = {
   device: SessionDevice
-  /** Instances still in the tray */
   left: number
   onBoard: boolean
   wrong: boolean
 }
 
-/** One tile per device of the case, in position order. */
 export function trayTiles(model: SimModel, board: Fact[]): TrayTile[] {
   const errors = errorFacts(board, model.start, model.goal)
   return model.devices.map((device) => {
@@ -486,10 +433,8 @@ export function trayTiles(model: SimModel, board: Fact[]): TrayTile[] {
   })
 }
 
-/** A line of a part's state, e.g. "Connected to Bơ · Port 1", red when it is a wrong fact. */
 export type StateLine = { key: string; params: Feedback['params']; wrong: boolean }
 
-/** What is true about a part right now, one line per fact. */
 export function stateLines(model: SimModel, board: Fact[], part: PartRef): StateLine[] {
   if (isBase(model, part)) return [{ key: 'sim.state.base', params: {}, wrong: false }]
   const placement = placementOf(board, part)
@@ -521,7 +466,6 @@ export function stateLines(model: SimModel, board: Fact[], part: PartRef): State
   return lines
 }
 
-/** Facts on an anchor that a student can see in its tooltip. */
 export function anchorStateLine(model: SimModel, board: Fact[], a: AnchorRef): StateLine | null {
   const occupant = occupantOf(board, a)
   if (occupant) {
@@ -533,5 +477,4 @@ export function anchorStateLine(model: SimModel, board: Fact[], a: AnchorRef): S
   return null
 }
 
-/** The facts to start from: the saved board, or the start facts. */
 export const initialBoard = (model: SimModel, saved: Fact[] | null) => saved ?? model.start.map((f) => ({ ...f }))

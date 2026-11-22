@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useI18n } from '../../i18n'
 
-/** **Practice again**: confirms before the board and the timer go back to the start. */
 export function RestartScreen({ pending, onRestart, onCancel }: { pending: boolean; onRestart: () => void; onCancel: () => void }) {
   const { t } = useI18n()
   const button = useRef<HTMLButtonElement>(null)

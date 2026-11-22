@@ -9,13 +9,11 @@ export type MirrorPart = {
 
 type BoardMirrorProps = {
   parts: MirrorPart[]
-  /** Visible as a list when there is no 3D board; otherwise only for keyboards and screen readers */
   visible: boolean
   onOpen: (key: string, button: HTMLElement) => void
   onFocusKey: (key: string | null, button: HTMLElement | null) => void
 }
 
-/** One focusable button per part and per anchor, with its name and state: the board without a mouse. */
 export function BoardMirror({ parts, visible, onOpen, onFocusKey }: BoardMirrorProps) {
   const { t } = useI18n()
   return (

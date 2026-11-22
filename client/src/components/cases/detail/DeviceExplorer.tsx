@@ -2,14 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { type CaseStudyDetailDevice } from '../../../api/types'
 import { useI18n, type MessageKey } from '../../../i18n'
 import { SIDES, hasDeviceModel, hasKitModels, type Angle, type Side } from '../../../three/kitSlugs'
-// `import type` (not `import { type … }`) so the three.js chunk isn't pulled in before it's needed.
 import type { KitViewer } from '../../../three/KitViewer'
 import { deviceKinds, deviceLabel } from '../caseStudyDisplay'
 
 type DeviceExplorerProps = {
   devices: CaseStudyDetailDevice[]
   kitSlug: string | null
-  /** e.g. "CircuitMess Butter Bot" */
   kitName: string | null
 }
 
@@ -28,11 +26,6 @@ const SIDE_YAW: Record<Side, [number, number]> = {
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/**
- * "Meet the devices": a design sheet per device. The selected device spins in 3D next to its spec,
- * with all six sides below and a grid of every device in the case. The 3D chunk loads when the
- * section comes near the screen.
- */
 export function DeviceExplorer({ devices, kitSlug, kitName }: DeviceExplorerProps) {
   const { t } = useI18n()
   const viewRef = useRef<HTMLDivElement>(null)
@@ -51,7 +44,6 @@ export function DeviceExplorer({ devices, kitSlug, kitName }: DeviceExplorerProp
   const selectedHasModel = !!device && hasDeviceModel(kitSlug, device.slug)
   const sidesKey = `${device?.slug}:${themeVersion}`
 
-  // Load the 3D chunk only when the section gets close to the screen.
   useEffect(() => {
     const view = viewRef.current
     if (!withModels || !kitSlug || !view) return
@@ -86,12 +78,10 @@ export function DeviceExplorer({ devices, kitSlug, kitName }: DeviceExplorerProp
     }
   }, [withModels, kitSlug])
 
-  // Show the selected device in the live view.
   useEffect(() => {
     if (ready && device) viewerRef.current?.showDevice(device.slug)
   }, [ready, device])
 
-  // Draw the grid thumbnails, one per frame so the page stays responsive. Redrawn after a theme change.
   useEffect(() => {
     if (!ready) return
     let cancelled = false
@@ -111,7 +101,6 @@ export function DeviceExplorer({ devices, kitSlug, kitName }: DeviceExplorerProp
     }
   }, [ready, devices, kitSlug, themeVersion])
 
-  // The six sides of the selected device.
   useEffect(() => {
     if (!ready || !device || !hasDeviceModel(kitSlug, device.slug)) return
     let cancelled = false
@@ -133,7 +122,6 @@ export function DeviceExplorer({ devices, kitSlug, kitName }: DeviceExplorerProp
 
   const select = (slug: string) => {
     setSelected(slug)
-    // On small screens the view is above the grid: bring it back into sight.
     viewRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' })
   }
   const toggleSpin = () => {

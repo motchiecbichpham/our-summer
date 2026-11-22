@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Our Summer</title>
     <script>
-      // Apply the saved theme before the first paint so the page never flashes the wrong one.
       try {
         var t = localStorage.getItem('our-summer:theme')
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t

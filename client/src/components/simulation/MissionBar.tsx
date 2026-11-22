@@ -10,9 +10,7 @@ type MissionBarProps = {
   total: number
   seconds: number
   estimatedMinutes: number
-  /** After 3 errors, until the guide is opened or everything is fixed */
   nudgeGuide: boolean
-  /** Pin, the coach, on or off for this student */
   coachEnabled: boolean
   onToggleCoach: () => void
   onExit: () => void
@@ -20,7 +18,6 @@ type MissionBarProps = {
   onPhoto: () => void
 }
 
-/** Exit, the case name, build progress, the timer, Photo (small screens) and Guide. */
 export function MissionBar(props: MissionBarProps) {
   const { t } = useI18n()
   const { slug, progress, total, seconds } = props

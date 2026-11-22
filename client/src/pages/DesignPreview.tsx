@@ -12,7 +12,6 @@ import {
   type LessonGroup,
 } from '../components/ui'
 
-// Placeholder content to preview the design system. Real lesson data comes later.
 const groups: LessonGroup[] = [
   {
     id: 'cold',
@@ -35,7 +34,6 @@ const groups: LessonGroup[] = [
 
 const steps = ['The story', 'Add sensor', 'Connect', 'Set rule', 'Test']
 
-/** All design-system components in one page. Open with ?preview. */
 export function DesignPreview() {
   const [activeLesson, setActiveLesson] = useState('sensor')
   const [step, setStep] = useState(1)

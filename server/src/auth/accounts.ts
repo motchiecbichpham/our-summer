@@ -6,7 +6,6 @@ import { hashPassword, verifyAgainstDummy, verifyPassword } from './passwords.js
 import { clear, hit, retryAfter } from './rateLimit.js'
 import { hashToken, newToken, SESSION_MS } from './sessionTokens.js'
 
-/** Validated input (see routes/authInput.ts): email trimmed and lower-cased, nickname trimmed. */
 export type SignUpInput = { nickname: string; email: string; password: string; lang: ContentLang }
 export type SignInInput = { email: string; password: string }
 
@@ -31,7 +30,6 @@ async function startSession(user: PublicUser): Promise<AccountResult> {
   return { ok: true, user, token }
 }
 
-/** Creates the account and signs the student in. */
 export async function signUp(input: SignUpInput, ip: string): Promise<AccountResult> {
   const wait = retryAfter('signUpIp', ip)
   if (wait) return tooMany(wait)
@@ -50,11 +48,6 @@ export async function signUp(input: SignUpInput, ip: string): Promise<AccountRes
   return startSession(user)
 }
 
-/**
- * Checks the email and password and starts a new session. `input` is null when the body was
- * malformed, which gets the same answer as a wrong password. `currentToken` (an existing cookie)
- * is ended first.
- */
 export async function signIn(input: SignInInput | null, ip: string, currentToken?: string): Promise<AccountResult> {
   const wait = Math.max(retryAfter('signInIp', ip), input ? retryAfter('signInEmail', input.email) : 0)
   if (wait) return tooMany(wait)
@@ -79,12 +72,10 @@ export async function signIn(input: SignInInput | null, ip: string, currentToken
   return startSession(found.user)
 }
 
-/** Ends the session of this token, if there is one. */
 export async function signOut(token: string | undefined): Promise<void> {
   if (token) await deleteSession(hashToken(token))
 }
 
-/** The student signed in with this token, or null. */
 export async function userForToken(token: string | undefined): Promise<PublicUser | null> {
   return token ? findUserBySessionHash(hashToken(token)) : null
 }

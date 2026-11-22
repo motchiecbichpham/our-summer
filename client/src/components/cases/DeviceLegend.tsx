@@ -1,7 +1,6 @@
 import { useI18n } from '../../i18n'
 import { deviceKinds } from './caseStudyDisplay'
 
-/** Explains the device pill colours. */
 export function DeviceLegend() {
   const { t } = useI18n()
   return (

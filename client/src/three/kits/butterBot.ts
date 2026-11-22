@@ -1,6 +1,3 @@
-// CircuitMess Butter Bot, built from simple shapes. Ported from the "Butter Bot 3D" design artifact,
-// without its module tray and plug-in animation (those belong to the practice).
-// Labels are neutral: no quotes from the show the kit is themed on.
 import * as THREE from 'three'
 import { type ModelBuilder, type PaletteKey } from '../parts'
 import { type KitAnchor, type KitDefinition } from '../types'
@@ -53,7 +50,6 @@ function buildRobot(b: ModelBuilder, withShadow = true) {
   b.disc(head, 'front', 62, 60, 10, 'raised', 15, false)
   b.disc(head, 'front', 10, 98, 6, 'ink', 1, false)
   b.disc(head, 'front', 134, 98, 6, 'ink', 1, false)
-  // Speaker grille on the back of the head
   b.rect(head, 'back', 20, 18, 110, 78, 'sand', 1.5)
   for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) b.disc(head, 'back', 34 + c * 13, 30 + r * 13, 5, 'ink-2', 2, false)
   b.label(head, 'back', 0, 100, 150, 16, 'BB-01', 10)
@@ -67,7 +63,6 @@ function buildRobot(b: ModelBuilder, withShadow = true) {
   b.rect(head, 'bottom', 50, 46, 50, 48, 'sand', 1.5)
   b.screws(head, 'bottom', 150, 140)
 
-  // Module port: edge-connector slot under the head, opening downward
   const port = b.part(g, 0, 57, 50, 56, 12, 20, 'ink-2')
   b.rect(port, 'bottom', 6, 7, 44, 6, 'lens', 1, false)
   for (let i = 0; i < 6; i++) b.rect(port, 'bottom', 9 + i * 7, 8, 3, 4, 'gold', 1.2, false)
@@ -93,7 +88,6 @@ function buildController(b: ModelBuilder, withShadow = true) {
   b.rect(p, 'front', 40, 16, 74, 46, 'line-strong', 4)
   b.disc(p, 'front', 150, 22, 26, 'green-3', 4)
   b.rect(p, 'front', 46, 80, 138, 118, 'ink', 2)
-  // Screen: live camera view
   b.paint(p, 'front', 55, 89, 120, 100, (ctx, w, h) => {
     ctx.fillStyle = b.palette.lens
     ctx.fillRect(0, 0, w, h)
@@ -161,7 +155,7 @@ function buildModule(b: ModelBuilder, m: (typeof MODULES)[number]) {
   b.label(board, 'back', 0, 8, 96, 14, m.name.toUpperCase(), 7, 'ink-2')
   b.rect(board, 'back', 34, 26, 28, 18, 'ink-2', 2)
   for (let i = 0; i < 4; i++) b.rect(board, 'back', 14 + i * 22, 48, 2.5, 14, 'green-2', 0.5, false)
-  const Z = 2 // board front surface
+  const Z = 2
   if (m.id === 'led') {
     for (let i = 0; i < 6; i++) b.part(g, -32 + (i % 3) * 32, -14 + Math.floor(i / 3) * 22, Z + 3, 16, 9, 6, 'raised')
     b.part(g, 38, 18, Z + 1, 8, 5, 2, 'ink-2')
@@ -249,7 +243,6 @@ function buildPanel(b: ModelBuilder, withShadow = true) {
     const mg = buildModule(b, m)
     mg.position.set(-170 + col * 170, -(-68 + row * 160), 0)
     g.add(mg)
-    // snap-off bridges
     b.part(g, -170 + col * 170 - 64, -68 + row * 160, 0, 32, 4, 4, 'pcb')
     b.part(g, -170 + col * 170 + 64, -68 + row * 160, 0, 32, 4, 4, 'pcb')
   })
@@ -288,7 +281,6 @@ function buildWholeKit(b: ModelBuilder) {
   panel.position.set(470, 3, 40)
   root.add(panel)
 
-  // Bluetooth link between controller and robot
   const curve = new THREE.QuadraticBezierCurve3(
     new THREE.Vector3(-20, 30, 120),
     new THREE.Vector3(-260, 520, 0),
@@ -326,9 +318,6 @@ function buildWholeKit(b: ModelBuilder) {
   return root
 }
 
-// ---------- The simulation (docs/specs/practice-simulation.md) ----------
-// Anchors are provisional, like the Hanoi goal facts: check them against the photo of the finished build.
-
 const MODULE_ANCHORS: KitAnchor[] = [
   { id: 'port', kind: 'port', position: [34, -17, 3], normal: [0, 0, 1] },
   { id: 'pin-a', kind: 'pin', position: [-40, -17, 3], normal: [0, 0, 1] },
@@ -337,7 +326,6 @@ const MODULE_ANCHORS: KitAnchor[] = [
 ]
 
 const ROBOT_ANCHORS: KitAnchor[] = [
-  // The module port under the head opens downward.
   { id: 'slot-1', kind: 'slot', position: [0, -63, 50], normal: [0, -1, 0] },
   { id: 'spot-left', kind: 'spot', position: [-75, 64, 0], normal: [-1, 0, 0] },
   { id: 'spot-right', kind: 'spot', position: [75, 64, 0], normal: [1, 0, 0] },
@@ -357,7 +345,6 @@ const SPEAKER_ANCHORS: KitAnchor[] = [
   { id: 'plug', kind: 'plug', position: [0, -39, 0], normal: [0, -1, 0] },
 ]
 
-/** The speaker as a loose part: the grille plate that sits on the back of the head. */
 function buildSpeakerPiece(b: ModelBuilder) {
   const g = new THREE.Group()
   const plate = b.part(g, 0, 0, 0, 110, 78, 12, 'sand')
@@ -368,7 +355,6 @@ function buildSpeakerPiece(b: ModelBuilder) {
   return g
 }
 
-/** The module panel as scenery: the frame with its six slots (the modules are parts of their own). */
 function buildPanelFrame(b: ModelBuilder) {
   const g = new THREE.Group()
   for (const [x, y, w, h] of [
@@ -399,8 +385,6 @@ const moduleOf = (id: (typeof MODULES)[number]['id']) => (b: ModelBuilder) => {
 
 export const butterBot: KitDefinition = {
   slug: 'butter-bot',
-  // Catalogue devices (device.slug) used by cases with this kit.
-  // The robot controller and the speaker are inside the robot: the speaker opens on the back.
   devices: {
     'gas-sensor': { build: moduleOf('gas'), anchors: MODULE_ANCHORS },
     'temp-humidity-sensor': { build: moduleOf('temp'), anchors: MODULE_ANCHORS },

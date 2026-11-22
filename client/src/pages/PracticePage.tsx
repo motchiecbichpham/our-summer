@@ -10,7 +10,6 @@ import { PageShell } from '../components/layout'
 import { Mission } from '../components/simulation/Mission'
 import { useI18n } from '../i18n'
 
-/** `/case-studies/:slug/practice`: the mission (docs/specs/practice-simulation.md). Needs an account. */
 export function PracticePage() {
   const { t } = useI18n()
   const { slug = '' } = useParams()
@@ -45,10 +44,8 @@ function MissionLoader({ slug }: { slug: string }) {
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
 
-  // Opening the page starts the case (or moves it to the top of Practice), then loads the mission.
   useEffect(() => {
     const controller = new AbortController()
-    // A language change reloads the text in place, keeping the mission on screen.
     ;(async () => {
       try {
         await startPractice(slug, controller.signal)
@@ -111,7 +108,6 @@ function MissionLoader({ slug }: { slug: string }) {
             </>
           )}
           {load.status === 'ready' && (
-            // A case without a simulation yet keeps the "Coming soon" placeholder.
             <>
               <h1 className="title">{t('practice.title')}</h1>
               <p className="subtitle">{t('practice.body')}</p>

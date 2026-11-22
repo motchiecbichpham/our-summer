@@ -32,7 +32,6 @@ const emptyTabMessages: Record<Exclude<PracticeTab, 'all'>, MessageKey> = {
 
 type LoadResult = { key: string; data: PracticeList } | { key: string; error: string }
 
-/** The empty page frame, shown while the session loads. */
 function PracticeFrame({ children }: { children?: ReactNode }) {
   return (
     <PageShell activeNavId="practice">
@@ -43,7 +42,6 @@ function PracticeFrame({ children }: { children?: ReactNode }) {
   )
 }
 
-/** `/practice`: the student's started and finished cases. Needs an account. */
 export function PracticeListPage() {
   return (
     <RequireSession loading={<PracticeFrame />}>
@@ -74,7 +72,6 @@ function PracticeContent() {
       .then((list) => setResult({ key, data: list }))
       .catch((err: unknown) => {
         if (controller.signal.aborted) return
-        // The session ended elsewhere: refreshing turns it signed out, and RequireSession redirects.
         if (err instanceof SignInRequiredError) {
           void refresh()
           return
@@ -97,7 +94,6 @@ function PracticeContent() {
     navigate({ search: practiceTabSearch(next) }, { replace: true })
   }
 
-  // Arrow keys move between tabs (WAI-ARIA tabs pattern, automatic activation).
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const index = practiceTabs.indexOf(tab)
     let next: number | null = null

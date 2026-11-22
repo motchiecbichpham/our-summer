@@ -1,8 +1,5 @@
-// Pin's corner: the 3D figure (or a flat avatar without WebGL), the bubble, Help me and Hide.
-// See docs/specs/practice-coach.md, "What the student sees".
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n'
-// `import type` keeps three.js out of the main bundle.
 import type { CoachFigure } from '../../three/CoachFigure'
 import { CoachBubble } from './CoachBubble'
 import { type Coach } from './useCoach'
@@ -11,11 +8,8 @@ type Point = { x: number; y: number }
 
 type CoachCornerProps = {
   coach: Coach
-  /** A part or anchor key's position on screen (client coordinates), for pointing */
   screenOf: (key: string) => Point | null
-  /** A tooltip or menu is open nearby: fade and let clicks through */
   dimmed: boolean
-  /** A cover or dialog is open: hidden and not rendering */
   asleep: boolean
   onHelp: () => void
 }
@@ -31,7 +25,6 @@ export function CoachCorner({ coach, screenOf, dimmed, asleep, onHelp }: CoachCo
   const shown = !off && !asleep
   const open = shown && !coach.hidden
 
-  // Pin loads with the 3D chunk, once, and stays until the mission page closes.
   useEffect(() => {
     const el = figureEl.current
     if (!el || off) return
@@ -63,7 +56,6 @@ export function CoachCorner({ coach, screenOf, dimmed, asleep, onHelp }: CoachCo
     figure.pointAt(coach.message?.focusKey ? screenOf(coach.message.focusKey) : null)
   }, [coach.look, coach.message, screenOf])
 
-  // While the student drags, Pin's head follows the pointer.
   useEffect(() => {
     if (coach.look !== 'watching') {
       figureRef.current?.lookAt(null)

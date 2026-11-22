@@ -17,7 +17,6 @@ practiceRouter.use((_req: Request, res: Response, next: NextFunction) => {
   next()
 })
 practiceRouter.use(requireUser)
-// Like the auth routes: another site can't send JSON without a preflight, so it can't start cases for a student.
 practiceRouter.use((req: Request, res: Response, next: NextFunction) => {
   if ((req.method === 'POST' || req.method === 'PATCH') && !req.is('application/json')) {
     res.status(415).json({ error: 'Expected application/json' })
@@ -26,7 +25,6 @@ practiceRouter.use((req: Request, res: Response, next: NextFunction) => {
   next()
 })
 
-/** `requireUser` ran first, so the student is always there. */
 const student = (res: Response) => getUser(res) as PublicUser
 
 practiceRouter.get('/', async (req: Request, res: Response) => {
@@ -67,12 +65,9 @@ for (const [action, run] of [
   })
 }
 
-// ---------- The simulation (docs/specs/practice-simulation.md) ----------
-
 const NOT_FOUND = { error: 'Case study not found' }
 const NOT_STARTED = { error: 'Mission not started' }
 
-/** Answers 404 or 409 for the shared failure kinds; returns true when it did. */
 function sendFailure(res: Response, result: { kind: string }): boolean {
   if (result.kind === 'not-found') {
     res.status(404).json(NOT_FOUND)
@@ -85,7 +80,6 @@ function sendFailure(res: Response, result: { kind: string }): boolean {
   return false
 }
 
-/** The slug, or null after answering 404 for a malformed one. */
 function readSlug(req: Request, res: Response): string | null {
   const slug = String(req.params.slug)
   if (SLUG.test(slug)) return slug
@@ -168,8 +162,6 @@ practiceRouter.post('/:slug/session/restart', async (req: Request, res: Response
   }
 })
 
-// ---------- The coach (docs/specs/practice-coach.md) ----------
-
 practiceRouter.patch('/settings', async (req: Request, res: Response) => {
   const parsed = parseCoachSetting(req.body)
   if (!parsed.ok) {
@@ -206,7 +198,6 @@ practiceRouter.post('/:slug/coach', async (req: Request, res: Response) => {
     if (result.kind === 'ok') res.json(result.reply)
   } catch (err) {
     console.error(`POST /api/practice/${slug}/coach failed`, err)
-    // The coach is never worth an error page: the client shows its template.
     res.json({ source: 'template' })
   }
 })

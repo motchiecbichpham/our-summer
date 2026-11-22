@@ -10,13 +10,11 @@ type CompletionDialogProps = {
   image: PracticeSession['caseStudy']['outputImage']
   seconds: number
   mistakes: number
-  /** The best time before this attempt, shown when it isn't the first attempt */
   bestSeconds: number | null
   attempt: number
   onAgain: () => void
 }
 
-/** "Mission complete!", with the time, the mistakes, the best time and the photo. */
 export function CompletionDialog(props: CompletionDialogProps) {
   const { t } = useI18n()
   const ref = useRef<HTMLDialogElement>(null)
@@ -29,7 +27,6 @@ export function CompletionDialog(props: CompletionDialogProps) {
       ref={ref}
       className="sim-dialog completion"
       aria-labelledby="completion-title"
-      // The mission is over: Esc doesn't hide the dialog over the finished board.
       onCancel={(e) => e.preventDefault()}
     >
       <h2 id="completion-title" className="title">{t('done.title')}</h2>

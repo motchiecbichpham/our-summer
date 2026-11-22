@@ -5,7 +5,6 @@ import { PageShell } from '../components/layout'
 import { useI18n } from '../i18n'
 import { practicePath } from '../lib/safeNext'
 
-/** `/case-studies/:slug/guide`: a placeholder until the guide spec is built. Needs an account. */
 export function GuidePage() {
   const { t } = useI18n()
   const { slug = '' } = useParams()

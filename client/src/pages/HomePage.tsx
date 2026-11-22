@@ -26,7 +26,6 @@ import {
 const PAGE_SIZE = 12;
 const SKELETON_COUNT = 6;
 
-/** Result of the most recent finished request, tagged with the query/attempt it was for. */
 type LoadResult =
   | { key: string; data: Paginated<CaseStudySummary> }
   | { key: string; error: string };
@@ -36,13 +35,11 @@ type LoadState =
   | { status: "loaded"; data: Paginated<CaseStudySummary> }
   | { status: "error"; message: string };
 
-/** Home page: the case study list with search and filters. */
 export function HomePage() {
   const { t, lang } = useI18n();
   const location = useLocation();
   const navigate = useNavigate();
 
-  // The URL is the source of truth for search, filters and page.
   const query = useMemo(
     () => parseListQuery(new URLSearchParams(location.search)),
     [location.search],
@@ -56,7 +53,6 @@ export function HomePage() {
   const [devices, setDevices] = useState<DeviceOption[] | null>(null);
   const requestKey = `${search}:${lang}:${attempt}`;
 
-  // Loading whenever the last finished request was for a different query or attempt.
   let state: LoadState;
   if (result?.key !== requestKey) {
     state = {
@@ -79,16 +75,14 @@ export function HomePage() {
     [navigate],
   );
 
-  // Bad values (page=abc, difficulty=7) or a non-canonical URL: fix it without a new history entry.
   useEffect(() => {
     if (location.search !== search) {
       navigate({ search }, { replace: true });
     }
   }, [location.search, search, navigate]);
 
-  // Load the page. A newer request cancels the older one.
   useEffect(() => {
-    if (location.search !== search) return; // wait for the URL fix above
+    if (location.search !== search) return;
     const controller = new AbortController();
     const key = `${search}:${lang}:${attempt}`;
 
@@ -117,8 +111,6 @@ export function HomePage() {
     return () => controller.abort();
   }, [location.search, search, query, lang, attempt]);
 
-  // The device catalogue for the Device filter, in the current language.
-  // If it fails, that filter is just hidden.
   useEffect(() => {
     const controller = new AbortController();
     fetchDevices(lang, controller.signal)
@@ -129,8 +121,6 @@ export function HomePage() {
     return () => controller.abort();
   }, [lang]);
 
-  // After a page change (not the first load, and not a search or filter change),
-  // go back to the top and focus the heading.
   useEffect(() => {
     const previous = last.current;
     last.current = { page, filtersKey };
@@ -175,7 +165,6 @@ export function HomePage() {
             </p>
           )}
 
-          {/* First load: skeletons. Later loads keep the old cards, faded, so nothing jumps. */}
           {state.status === "loading" && !state.previous && (
             <div className="case-grid" aria-busy="true">
               {Array.from({ length: SKELETON_COUNT }, (_, i) => (

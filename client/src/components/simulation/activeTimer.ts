@@ -1,17 +1,10 @@
-// Counts the time a student spends on the mission while the page is in front of them, and sends it
-// to the server: every 15 s, when the timer pauses, and on demand (with each action).
-// No React and no DOM here, so it can be tested with a fake clock. `useActiveTimer` wires it to the page.
-
 export const SAVE_EVERY_MS = 15_000
 
 export type TimerEnv = {
-  /** Milliseconds, e.g. performance.now() */
   now: () => number
-  /** Sends counted seconds; rejects when the save failed (the seconds are kept for the next save) */
   send: (seconds: number) => Promise<void>
 }
 
-/** "12:48", or "1:02:48" past one hour. */
 export function formatDuration(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds))
   const two = (n: number) => String(n).padStart(2, '0')
@@ -22,13 +15,9 @@ export function formatDuration(totalSeconds: number): string {
 
 export class ActiveTimer {
   private env: TimerEnv
-  /** The seconds the server holds */
   private base = 0
-  /** Counted since `base` was set, sent or not */
   private countedMs = 0
-  /** Counted and not sent yet */
   private pendingMs = 0
-  /** When the current counting stretch began, or null while paused */
   private since: number | null = null
   private sinceSave = 0
   private running = false
@@ -39,7 +28,6 @@ export class ActiveTimer {
     this.base = initialSeconds
   }
 
-  /** Replaces how seconds are sent (e.g. when the page's save function changes). */
   setSend(send: TimerEnv['send']) {
     this.env = { ...this.env, send }
   }
@@ -48,31 +36,26 @@ export class ActiveTimer {
     return this.since !== null
   }
 
-  /** The time to show, in whole seconds. */
   get seconds(): number {
     const live = this.since === null ? 0 : this.env.now() - this.since
     return this.base + Math.floor((this.countedMs + live) / 1000)
   }
 
-  /** Whether the mission is under way (intro done, not finished). */
   setRunning(running: boolean) {
     this.running = running
     this.update()
   }
 
-  /** Whether the page is visible and its window has focus. */
   setFront(front: boolean) {
     this.front = front
     this.update()
   }
 
-  /** Call about once a second: saves every 15 s of counting. */
   poll() {
     this.collect()
     if (this.counting && this.sinceSave >= SAVE_EVERY_MS) void this.flush()
   }
 
-  /** Sends the whole seconds counted since the last save. Failed seconds stay for the next save. */
   async flush(): Promise<void> {
     const seconds = this.take()
     if (seconds === 0) return
@@ -83,7 +66,6 @@ export class ActiveTimer {
     }
   }
 
-  /** Takes the whole seconds counted since the last save, to send with an action. */
   take(): number {
     this.collect()
     this.sinceSave = 0
@@ -92,19 +74,16 @@ export class ActiveTimer {
     return seconds
   }
 
-  /** Puts back seconds whose save failed. */
   giveBack(seconds: number) {
     this.pendingMs += seconds * 1000
   }
 
-  /** The server's time after a save: shows it plus what is still unsent. */
   sync(serverSeconds: number) {
     this.collect()
     this.base = serverSeconds
     this.countedMs = this.pendingMs
   }
 
-  /** Starts over from `seconds`, dropping anything unsent (a new attempt, or a reload from the server). */
   reset(seconds: number) {
     this.base = seconds
     this.countedMs = 0

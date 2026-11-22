@@ -1,11 +1,9 @@
-// Reads what the coach may know about a case, and the student's coach setting. See docs/specs/practice-coach.md.
 import { pool } from '../db.js'
 import { type ContentLang } from '../types/caseStudy.js'
 import { type Fact, type FactAction } from '../types/simulation.js'
 
 export type CoachDevice = { slug: string; name: string; shortDescription: string; purpose: string | null }
 
-/** Public case content, in the student's language with the English fallback. No student data. */
 export type CoachCase = {
   name: string
   mission: string
@@ -39,7 +37,6 @@ type GoalRow = {
   target_anchor: string | null
 }
 
-/** Four queries: case and progress, characters, devices, goal facts. */
 export async function getCoachCase(userId: number, slug: string, lang: ContentLang): Promise<CoachCaseResult> {
   const caseResult = await pool.query<CaseRow>(
     `select cs.id, coalesce(t.name, cs.name) as name, coalesce(t.mission, cs.mission) as mission,
@@ -116,7 +113,6 @@ export async function getCoachCase(userId: number, slug: string, lang: ContentLa
   }
 }
 
-/** Turns the coach on or off for a student. */
 export async function setCoachEnabled(userId: number, enabled: boolean): Promise<boolean> {
   const result = await pool.query<{ coach_enabled: boolean }>(
     'update app_user set coach_enabled = $2 where id = $1 returning coach_enabled',

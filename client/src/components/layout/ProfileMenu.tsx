@@ -4,7 +4,6 @@ import { useAuth } from '../../auth/useSession'
 import { useI18n } from '../../i18n'
 import { Icon } from '../ui'
 
-/** The signed-in student's menu in the header: who is signed in, and Sign out. */
 export function ProfileMenu({ user }: { user: PublicUser }) {
   const { t } = useI18n()
   const { signOut } = useAuth()
