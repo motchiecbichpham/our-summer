@@ -27,7 +27,7 @@ From left to right, 54px tall, full width:
 ```
 
 - **Brand:** an ink-coloured logo (an SVG icon with a hard offset drop-shadow) and the name in weight 800, 19px. Part of the name has a green highlighter-pen underline (we use "**Summer**").
-- **Main nav (side bar, not in the header):** 4 items stacked in a 220px left side bar under the header, each an icon (17px) and a label. The active item uses the green "pop" button style (ink border, offset shadow). The others have no border.
+- **Main nav (side bar, not in the header):** 4 items stacked in a 240px left side bar under the header, each an icon (17px) and a label. The active item uses the green "pop" button style (ink border, offset shadow). The others have no border.
 - **No search in the header** (removed 2026-11-21). Search is on the case study list page.
 - **Language button:** pushed to the right edge with theme and sign-in. A globe icon, the language code and a down arrow. It opens a menu.
 - **Theme button:** a 34×34 square with a moon or sun icon. On hover the icon tilts a little.
@@ -54,7 +54,7 @@ The reference site also shows a "designed by" credit on the far right. We leave 
 
 ### R3. Main nav
 
-- Shown in a 220px side bar on the left, below the header, on screens 1200px and wider. Narrower screens use the ☰ drawer.
+- Shown in a 240px side bar on the left, below the header, on screens 1200px and wider. Narrower screens use the ☰ drawer.
 - Items, in order: **Case Studies** (active on the home page; renamed from "Learn" by the case study list spec), **Chemistry Lab** (renamed from "Device Lab" on 2026-11-22, see the [Chemistry Lab list spec](chemistry-lab-list.md)), **Practice** (moved after Chemistry Lab on 2026-11-22), **Guides**. (Confirmed 2026-11-21.)
 - The active item uses the `pop` style and has `aria-current="page"`.
 - Clicking an item that isn't active does nothing for now. Each one says "Coming soon" in its tooltip (`title`).
