@@ -9,6 +9,10 @@ export type AuthActions = {
   signIn: (values: SignInValues) => Promise<PublicUser>
   signOut: () => Promise<void>
   refresh: () => Promise<void>
+  /** Replaces the signed-in user after a profile change, without a refetch. */
+  setUser: (user: PublicUser) => void
+  /** Marks the session signed out after the server already ended it (account deleted). */
+  markSignedOut: () => void
 }
 
 export type SessionContextValue = { session: Session; actions: AuthActions }

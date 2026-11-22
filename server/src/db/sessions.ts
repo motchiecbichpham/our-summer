@@ -28,3 +28,10 @@ export async function deleteSession(tokenHash: Buffer): Promise<void> {
 export async function deleteExpiredSessions(): Promise<void> {
   await pool.query('delete from user_session where expires_at < now()')
 }
+
+export async function deleteOtherSessions(userId: number, keepTokenHash: Buffer | null): Promise<void> {
+  await pool.query('delete from user_session where user_id = $1 and ($2::bytea is null or token_hash <> $2)', [
+    userId,
+    keepTokenHash,
+  ])
+}

@@ -36,6 +36,7 @@
   --color-red-tile-line: #ebbcb3;
   --color-red-icon: #f6cfc7;
   --color-red-ink: #8f2a22;
+  --color-danger: var(--color-red-ink);
   --color-rust: #d0683a;
 
   --color-success: #2f8a43;
@@ -96,7 +97,7 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   --topbar-h: 54px;
-  --side-nav-w: 220px;
+  --side-nav-w: 240px;
   --sidebar-w: 296px;
   --rail-w: 376px;
 }

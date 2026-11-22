@@ -9,15 +9,27 @@ export const PASSWORD_MAX = 128
 export const NICKNAME_MAX = 40
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+export function nicknameError(value: string): MessageKey | undefined {
+  const nickname = value.trim()
+  if (!nickname) return 'signin.errNickname'
+  if (nickname.length > NICKNAME_MAX) return 'signin.errNicknameLong'
+  return undefined
+}
+
+export const emailError = (value: string): MessageKey | undefined =>
+  EMAIL.test(value.trim()) ? undefined : 'signin.errEmail'
+
+export function passwordError(value: string): MessageKey | undefined {
+  if (value.length < PASSWORD_MIN) return 'signin.errPassword'
+  if (value.length > PASSWORD_MAX) return 'signin.errPasswordLong'
+  return undefined
+}
+
 export function validateSignIn(mode: SignInMode, values: SignInValues): SignInErrors {
   const errors: SignInErrors = {}
-  if (mode === 'sign-up') {
-    const nickname = values.nickname.trim()
-    if (!nickname) errors.nickname = 'signin.errNickname'
-    else if (nickname.length > NICKNAME_MAX) errors.nickname = 'signin.errNicknameLong'
-  }
-  if (!EMAIL.test(values.email.trim())) errors.email = 'signin.errEmail'
-  if (values.password.length < PASSWORD_MIN) errors.password = 'signin.errPassword'
-  else if (values.password.length > PASSWORD_MAX) errors.password = 'signin.errPasswordLong'
+  if (mode === 'sign-up') errors.nickname = nicknameError(values.nickname)
+  errors.email = emailError(values.email)
+  errors.password = passwordError(values.password)
+  for (const key of Object.keys(errors) as (keyof SignInValues)[]) if (!errors[key]) delete errors[key]
   return errors
 }

@@ -1,8 +1,8 @@
-import { type ButtonHTMLAttributes } from 'react'
+import { type ComponentProps } from 'react'
 
 export type ButtonVariant = 'pop' | 'ghost' | 'tool'
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type ButtonProps = ComponentProps<'button'> & {
   variant?: ButtonVariant
 }
 

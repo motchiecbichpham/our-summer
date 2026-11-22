@@ -7,6 +7,7 @@ import {
   CaseStudyToolbar,
 } from "../components/cases";
 import { PageShell } from "../components/layout";
+import { AccountDeletedNotice } from "../components/profile/AccountDeletedNotice";
 import { ListResults, type ListResultsTexts } from "../components/lists/ListResults";
 import { usePagedList, type FetchListPage } from "../components/lists/usePagedList";
 import { useI18n } from "../i18n";
@@ -51,6 +52,7 @@ export function HomePage() {
   return (
     <PageShell activeNavId="cases">
       <main className="home-body" ref={scrollRef}>
+        <AccountDeletedNotice />
         <div className="page-container">
           <header className="page-head">
             <h1

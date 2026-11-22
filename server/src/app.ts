@@ -9,6 +9,7 @@ import { devicesRouter } from './routes/devices.js'
 import { experimentsRouter } from './routes/experiments.js'
 import { materialsRouter } from './routes/materials.js'
 import { practiceRouter } from './routes/practice.js'
+import { profileRouter } from './routes/profile.js'
 
 export function createApp() {
   const app = express()
@@ -37,6 +38,7 @@ export function createApp() {
   app.use('/api/experiments', experimentsRouter)
   app.use('/api/materials', materialsRouter)
   app.use('/api/practice', practiceRouter)
+  app.use('/api/profile', profileRouter)
 
   app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
     if (typeof err === 'object' && err !== null && (err as { type?: unknown }).type === 'entity.parse.failed') {

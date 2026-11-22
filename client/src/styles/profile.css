@@ -1,0 +1,358 @@
+/* Profile page (docs/specs/profile.md). Tokens only. */
+
+.btn--small {
+  height: 30px;
+  padding: 0 11px;
+  gap: 6px;
+  font-size: var(--text-sm);
+}
+
+.btn--danger {
+  background: var(--color-red);
+  color: var(--color-danger);
+}
+
+.btn--pop.btn--danger:not(:disabled):hover {
+  background: var(--color-red-icon);
+}
+
+.profile-page {
+  display: grid;
+  gap: 22px;
+}
+
+.profile-page__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.profile-page__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  background: var(--color-green);
+  border: var(--border-ink-strong);
+  border-radius: 50%;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.profile-page__avatar.skeleton {
+  border-color: transparent;
+}
+
+.profile-page__name {
+  overflow-wrap: anywhere;
+}
+
+.profile-page__since {
+  margin-top: 4px;
+  color: var(--color-muted);
+}
+
+.profile-page__head-skeleton {
+  display: grid;
+  gap: 8px;
+  width: min(260px, 60%);
+}
+
+.profile-page__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-areas:
+    'info progress'
+    'danger progress';
+  grid-template-rows: auto 1fr;
+  gap: 16px 20px;
+  align-items: start;
+}
+
+.profile-info {
+  grid-area: info;
+}
+
+.profile-progress {
+  grid-area: progress;
+}
+
+.profile-danger {
+  grid-area: danger;
+}
+
+/* My info */
+
+.profile-info__private {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.profile-info__rows {
+  display: grid;
+}
+
+.profile-info__row {
+  display: grid;
+  grid-template-columns: minmax(80px, 9em) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'label value action'
+    'status status status';
+  align-items: center;
+  column-gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.profile-info__row:first-child {
+  border-top: 0;
+}
+
+.profile-info__row.is-editing {
+  grid-template-areas:
+    'label form form'
+    'status status status';
+  align-items: start;
+}
+
+.profile-info__row.is-editing .profile-info__label {
+  padding-top: 2px;
+}
+
+.profile-info__label {
+  grid-area: label;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink-2);
+}
+
+.profile-info__value {
+  grid-area: value;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-info__action {
+  grid-area: action;
+}
+
+.profile-info__form {
+  grid-area: form;
+  min-width: 0;
+}
+
+.profile-info__status {
+  grid-area: status;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-success);
+}
+
+.profile-info__status:not(:empty) {
+  margin-top: 6px;
+}
+
+.profile-info__row .skeleton {
+  grid-column: 1 / -1;
+  margin: 6px 0;
+}
+
+/* Edit forms, shared with the delete dialog */
+
+.profile-form {
+  display: grid;
+  gap: 12px;
+}
+
+.profile-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-form__langs {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.profile-form__lang {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-form__lang input {
+  accent-color: var(--color-ink);
+}
+
+.field__control--toggle input {
+  padding-inline-end: 42px;
+}
+
+/* In progress */
+
+.profile-progress__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-progress__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.profile-progress__item:first-child {
+  border-top: 0;
+}
+
+.profile-progress__item--skeleton {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.profile-progress__dot {
+  width: 8px;
+  height: 8px;
+  background: var(--color-rust);
+  border-radius: 50%;
+  align-self: start;
+  margin-top: 6px;
+}
+
+.profile-progress__text {
+  min-width: 0;
+}
+
+.profile-progress__title {
+  color: var(--color-ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-underline-offset: 3px;
+}
+
+.profile-progress__title:hover {
+  text-decoration-color: currentColor;
+}
+
+.profile-progress__meta {
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.profile-progress__type {
+  font-weight: 700;
+}
+
+.profile-progress__empty {
+  display: grid;
+  gap: 10px;
+  color: var(--color-muted);
+}
+
+.profile-progress__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-progress__footer {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-line);
+  font-size: var(--text-sm);
+}
+
+.profile-progress__counts {
+  color: var(--color-muted);
+}
+
+.profile-progress__all {
+  justify-self: start;
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.profile-progress .callout .btn {
+  margin-top: 8px;
+}
+
+/* Danger zone */
+
+.profile-danger__btn {
+  color: var(--color-danger);
+}
+
+.profile-delete {
+  width: min(92vw, 440px);
+}
+
+.profile-delete[open] {
+  display: grid;
+  gap: 12px;
+}
+
+.profile-notice {
+  margin: 0;
+}
+
+@media (max-width: 1023px) {
+  .profile-page__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      'progress'
+      'info'
+      'danger';
+  }
+}
+
+@media (max-width: 639px) {
+  .profile-page__avatar {
+    width: 48px;
+    height: 48px;
+    font-size: var(--text-lg);
+  }
+
+  .profile-info__row,
+  .profile-info__row.is-editing {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'label action'
+      'value value'
+      'status status';
+    row-gap: 4px;
+  }
+
+  .profile-info__row.is-editing {
+    grid-template-areas:
+      'label label'
+      'form form'
+      'status status';
+    row-gap: 8px;
+  }
+}

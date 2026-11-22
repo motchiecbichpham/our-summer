@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { type PublicUser } from '../../api/types'
 import { useAuth } from '../../auth/useSession'
 import { useI18n } from '../../i18n'
@@ -64,7 +65,12 @@ export function ProfileMenu({ user }: { user: PublicUser }) {
           </div>
           <ul role="menu" aria-label={t('profile.menu')}>
             <li role="none">
-              <button type="button" role="menuitem" className="profile-menu__item" onClick={onSignOut} autoFocus>
+              <Link role="menuitem" className="profile-menu__item" to="/profile" onClick={() => setOpen(false)} autoFocus>
+                {t('profile.myProfile')}
+              </Link>
+            </li>
+            <li role="none">
+              <button type="button" role="menuitem" className="profile-menu__item" onClick={onSignOut}>
                 {t('profile.signOut')}
               </button>
             </li>

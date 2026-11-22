@@ -1,6 +1,6 @@
 import { pool } from '../db.js'
 import { type ContentLang } from '../types/caseStudy.js'
-import { type PublicUser } from '../types/user.js'
+import { type Profile, type PublicUser } from '../types/user.js'
 
 type UserRow = { id: number; nickname: string; email: string; preferred_lang: ContentLang }
 
@@ -39,3 +39,53 @@ export async function touchLastSignIn(id: number): Promise<void> {
 
 export const isUniqueViolation = (err: unknown): boolean =>
   typeof err === 'object' && err !== null && (err as { code?: unknown }).code === '23505'
+
+type ProfileRow = UserRow & { created_at: Date }
+
+const PROFILE_COLUMNS = `${PUBLIC_COLUMNS}, created_at`
+
+const toProfile = (row: ProfileRow): Profile => ({ ...toPublicUser(row), createdAt: row.created_at.toISOString() })
+
+export async function findProfile(id: number): Promise<Profile | null> {
+  const { rows } = await pool.query<ProfileRow>(`select ${PROFILE_COLUMNS} from app_user where id = $1`, [id])
+  return rows[0] ? toProfile(rows[0]) : null
+}
+
+export async function updateNicknameAndLang(
+  id: number,
+  changes: { nickname?: string; lang?: ContentLang },
+): Promise<Profile | null> {
+  const { rows } = await pool.query<ProfileRow>(
+    `update app_user
+     set nickname = coalesce($2, nickname), preferred_lang = coalesce($3, preferred_lang)
+     where id = $1
+     returning ${PROFILE_COLUMNS}`,
+    [id, changes.nickname ?? null, changes.lang ?? null],
+  )
+  return rows[0] ? toProfile(rows[0]) : null
+}
+
+export async function updateEmail(id: number, email: string): Promise<Profile | null> {
+  const { rows } = await pool.query<ProfileRow>(
+    `update app_user set email = $2 where id = $1 returning ${PROFILE_COLUMNS}`,
+    [id, email],
+  )
+  return rows[0] ? toProfile(rows[0]) : null
+}
+
+export async function updatePasswordHash(id: number, passwordHash: string): Promise<Profile | null> {
+  const { rows } = await pool.query<ProfileRow>(
+    `update app_user set password_hash = $2 where id = $1 returning ${PROFILE_COLUMNS}`,
+    [id, passwordHash],
+  )
+  return rows[0] ? toProfile(rows[0]) : null
+}
+
+export async function findPasswordHash(id: number): Promise<string | null> {
+  const { rows } = await pool.query<{ password_hash: string }>('select password_hash from app_user where id = $1', [id])
+  return rows[0]?.password_hash ?? null
+}
+
+export async function deleteUser(id: number): Promise<void> {
+  await pool.query('delete from app_user where id = $1', [id])
+}

@@ -11,6 +11,7 @@ import { LabPage } from './pages/LabPage'
 import { LabPracticePage } from './pages/LabPracticePage'
 import { PracticeListPage } from './pages/PracticeListPage'
 import { PracticePage } from './pages/PracticePage'
+import { ProfilePage } from './pages/ProfilePage'
 import { SignInPage } from './pages/SignInPage'
 
 export default function App() {
@@ -30,6 +31,7 @@ export default function App() {
       <Route path="/chemistry-lab/:slug" element={<ExperimentPage />} />
       <Route path="/chemistry-lab/:slug/practice" element={<LabPracticePage />} />
       <Route path="/device-hub" element={<DeviceHubPage />} />
+      <Route path="/profile" element={<ProfilePage />} />
       <Route path="/sign-in" element={<SignInPage />} />
       <Route path="*" element={<Navigate to="/case-studies" replace />} />
     </Routes>
