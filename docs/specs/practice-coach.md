@@ -85,27 +85,26 @@ The **Guide pulse after 3 errors** is replaced by the coach (see "When the coach
 
 ### 3D movement
 
-**One coach for every case: Pin.** "Pin" means battery in Vietnamese, and reads the same in EN, FR and VI. Pin is a pocket-sized round robot (design: [Pin the Coach](https://claude.ai/artifact/1TTPmhngZyh9V1JQA7yn2u)): a big yellow head with a cream face and big dark eyes, two tall ears with dark tips that hold the antenna lights, warm cheeks, a round blue body with a cream belly and a half-moon pocket, small round hands and feet, and a lightning-bolt tail. About fifteen soft shapes with one ink outline (an inverted hull), no model file. It lives in its own small three.js canvas in the corner (`CoachFigure`), not in the board scene, seen from the front-right so it turns toward the board.
+**One coach for every case: Pin.** "Pin" means battery in Vietnamese, and reads the same in EN, FR and VI. Pin looks like the **Butter Bot** robot (the Hanoi kit's BB-01): a box head with one big camera eye in a ring, two antennas, a blue neck, long blue arms hanging from the head, and a tread base. The figure is built from the same pieces as the kit model (`buildRobotBody`, `buildRobotHead`, `buildRobotArm`, `buildRobotAntennas` in `client/src/three/kits/butterBot.ts`), rigged at the neck, shoulders and antenna base (`ROBOT_JOINTS`), no model file. It lives in its own small three.js canvas in the corner (`CoachFigure`), not in the board scene, seen from the front-right so it turns toward the board.
 
-Colours are tokens: `--color-3d-coach` (head, ears, tail) and `--color-3d-coach-2` (body, arms), new in light and dark, plus `--color-raised`, `--color-3d-lens`, `--color-3d-tread`, `--color-3d-glow`, `--color-3d-error` and `--color-rust`. The figure follows theme changes.
+Colours are the kit's tokens (`--color-raised`, `--color-blue`, `--color-3d-tread`, `--color-3d-lens`, `--color-3d-glass`…); the eye ring lights in `--color-3d-glow`, or `--color-3d-error` on a warning. The figure follows theme changes (it is rebuilt with the new palette).
 
 | State | Shown when | Movement |
 | ----- | ---------- | -------- |
-| **Idle** | Nothing to say | Floats up and down (±4px, 3 s loop), blinks every 4–7 s, ears and tail sway |
+| **Idle** | Nothing to say | Floats up and down (±4px, 3 s loop), blinks every 4–7 s, antennas sway. Wanders on a 22 s loop: looks around, drives a little left and right on its treads (turning toward where it goes), and stops to ponder (hand to chin, head tilted, eye looking up, eye ring softly pulsing) |
 | **Watching** | The student drags a part or a cable | Head and eyes turn toward the pointer (eased, at most 35°) |
-| **Thinking** | Waiting for the text | Eyes look up, head tilts, ear lights pulse, three dots in the bubble |
+| **Thinking** | Waiting for the text | Hand to chin and tapping, head tilts and sways, eye glances side to side, the eye ring pulses, three dots in the bubble |
 | **Point** | A message with pose `point` | Leans and points its left arm at the part the message is about (its screen position, from `SimulationBoard`), and looks at it |
-| **Ask** | Pose `think` (a level 1 question) | The thinking pose, ear lights steady |
-| **Nod** | Pose `nod` (reassuring) | One small nod, warm cheeks |
-| **Warn** | Pose `shake` | Shakes its head twice, eyes narrow, flat mouth, ear lights in `--color-3d-error` for 1 s |
-| **Cheer** | Pose `hop` | Hop and 360° spin in 600 ms, smiling eyes, glowing cheeks |
+| **Ask** | Pose `think` (a level 1 question) | The thinking pose, eye ring lit steady |
+| **Nod** | Pose `nod` (reassuring) | One small nod, eye ring warms a little |
+| **Warn** | Pose `shake` | Shakes its head twice, eye narrows, eye ring in `--color-3d-error` for 1 s |
+| **Cheer** | Pose `hop` | Hop and 360° spin in 600 ms, both arms up, a smiling eye on a glowing ring |
 | **Asleep** | Hidden, off, a cover or dialog open, or the tab in the back | Not rendered at all |
 
-- **Reduced motion:** no float, blink, sway, hop, spin or shake, and no render loop: each change of pose is drawn once, fully reached.
-- **No WebGL:** a flat CSS Pin (yellow circle, two eyes, dark-tipped ears; tokens only) with the same bubble and controls. Pointing is then only the glow on the board.
+- **Reduced motion:** no float, blink, sway, wandering, hop, spin or shake, and no render loop: each change of pose is drawn once, fully reached.
+- **No WebGL:** a flat CSS Butter Bot head (box, ringed camera eye, two antennas; tokens only) with the same bubble and controls. Pointing is then only the glow on the board.
 - The render loop runs at most 30 fps, only while Pin is awake and the tab is in front.
 - The canvas is `aria-hidden`. Everything it means is in the bubble text.
-- **Kept out on purpose** (from the design): no bell, red nose, whiskers, red circle cheeks or back stripes. Pin borrows shapes and ideas, never another character's exact look.
 
 ## What the coach watches
 
@@ -343,12 +342,12 @@ Nothing else is stored: no messages, no hint history. The short "recent messages
 | `client/src/components/coach/useCoach.ts` | Feeds events from `Mission.tsx` into the brain, calls the API, the 1.5 s template fallback, bubble timing, hide and on/off |
 | `client/src/components/coach/CoachCorner.tsx` | The corner: Pin's canvas or flat avatar, bubble, **Help me**, Hide, avatar button |
 | `client/src/components/coach/CoachBubble.tsx` | The bubble, tone mark, ✕, the `role="status"` region |
-| `client/src/three/CoachFigure.ts` | Pin in three.js: model, poses, look-at, pointing, a render loop that sleeps |
+| `client/src/three/CoachFigure.ts` | Pin in three.js: rigs the Butter Bot pieces, poses, look-at, pointing, a render loop that sleeps |
 | `client/src/api/coach.ts` | `askCoach`, `saveCoachSetting` |
 | `client/src/components/simulation/Mission.tsx` | Emits the coach events, the **?** shortcut, the 3 s glow, places the corner; the Guide pulse only when Pin is hidden or off |
 | `client/src/components/simulation/MissionBar.tsx` | The **Coach** toggle |
 | `client/src/three/SimulationBoard.ts` | `onAim(held, target)`: what is held and the spot it would snap to, during drags and cables |
-| `client/src/styles/coach.css`, `client/src/styles/tokens.css` | Corner, bubble, avatar; `--color-3d-coach` and `--color-3d-coach-2` |
+| `client/src/styles/coach.css`, `client/src/styles/tokens.css` | Corner, bubble, avatar (flat Butter Bot head) |
 | `server/db/migrations/008_coach.sql` | `app_user.coach_enabled` |
 | `server/src/routes/practice.ts` | The coach route and the settings route |
 | `server/src/routes/coachInput.ts` | Body validation |
@@ -417,11 +416,10 @@ Nothing else is stored: no messages, no hint history. The short "recent messages
 
 1. **`hover_wrong` strength.** Is warning before the drop (after a first mistake) helpful, or does it make students lean on hovering? To watch in testing with students.
 2. **Which model stays.** Claude Haiku 5.5 is the default; the OpenAI comparison on the prompt check set decides.
-3. **Pin's look and other characters.** Pin's yellow head with dark-tipped ears, bolt tail and warm cheeks, and the blue body with a half-moon pocket, are close to two famous characters. Have the design checked before Pin is public.
-4. **Voice** comes later: the bubble text and `pose` are already the shape a voice would need.
+3. **Voice** comes later: the bubble text and `pose` are already the shape a voice would need.
 
 ## Decisions (2026-11-22)
 
-1. **One coach for every case**, not the case's robot: **Pin**, from the design [Pin the Coach](https://claude.ai/artifact/1TTPmhngZyh9V1JQA7yn2u).
+1. **One coach for every case: Pin.** Its first design ([Pin the Coach](https://claude.ai/artifact/1TTPmhngZyh9V1JQA7yn2u), a yellow eared robot) was replaced on 2026-11-23 by the Butter Bot robot design, which also removes the look-alike risk.
 2. **Hints don't affect the score** (time, mistakes, best time) and are not shown in the completion dialog, for now.
 3. **The cheapest model for testing**, any provider: Claude Haiku 5.5 by default, an OpenAI adapter to compare, switched by env (see "The call").

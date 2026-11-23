@@ -11,8 +11,14 @@ const MODULES: { name: string; tone: PaletteKey; id: 'led' | 'temp' | 'gas' | 'p
   { id: 'perf', name: 'Perf board', tone: 'mint' },
 ]
 
-function buildRobot(b: ModelBuilder, withShadow = true) {
-  const g = new THREE.Group()
+export const ROBOT_JOINTS = {
+  neck: 52,
+  shoulder: { x: 104, y: -15 },
+  antenna: { x: -10, y: -114 },
+  eye: { x: 0, y: -25, z: 70 },
+} as const
+
+export function buildRobotBody(b: ModelBuilder, g: THREE.Group) {
   for (const s of [-1, 1]) {
     const t = b.part(g, s * 100, 229, 0, 46, 62, 124, 'tread')
     for (const face of ['front', 'back'] as const) for (let i = 0; i < 4; i++) b.rect(t, face, 0, 8 + i * 14, 46, 3, 'muted', 1, false)
@@ -43,11 +49,17 @@ function buildRobot(b: ModelBuilder, withShadow = true) {
   b.rect(neck, 'back', 14, 10, 8, 132, 'ink-2', 1, false)
   b.disc(neck, 'front', 15, 138, 6, 'line-strong', 1)
 
+  const port = b.part(g, 0, 57, 50, 56, 12, 20, 'ink-2')
+  b.rect(port, 'bottom', 6, 7, 44, 6, 'lens', 1, false)
+  for (let i = 0; i < 6; i++) b.rect(port, 'bottom', 9 + i * 7, 8, 3, 4, 'gold', 1.2, false)
+  b.disc(port, 'front', 44, 3, 6, 'muted', 1.2, false)
+}
+
+export function buildRobotHead(b: ModelBuilder, g: THREE.Group) {
   const head = b.part(g, 0, -25, 0, 150, 150, 140, 'raised')
-  b.disc(head, 'front', 23, 23, 104, 'muted', 3)
-  b.disc(head, 'front', 35, 35, 80, 'lens', 10)
-  b.disc(head, 'front', 55, 55, 40, 'glass', 14)
-  b.disc(head, 'front', 62, 60, 10, 'raised', 15, false)
+  const ring = b.disc(head, 'front', 23, 23, 104, 'muted', 3)
+  const lens = b.disc(head, 'front', 35, 35, 80, 'lens', 10)
+  const pupil = [b.disc(head, 'front', 55, 55, 40, 'glass', 14), b.disc(head, 'front', 62, 60, 10, 'raised', 15, false)]
   b.disc(head, 'front', 10, 98, 6, 'ink', 1, false)
   b.disc(head, 'front', 134, 98, 6, 'ink', 1, false)
   b.rect(head, 'back', 20, 18, 110, 78, 'sand', 1.5)
@@ -63,21 +75,29 @@ function buildRobot(b: ModelBuilder, withShadow = true) {
   b.rect(head, 'bottom', 50, 46, 50, 48, 'sand', 1.5)
   b.screws(head, 'bottom', 150, 140)
 
-  const port = b.part(g, 0, 57, 50, 56, 12, 20, 'ink-2')
-  b.rect(port, 'bottom', 6, 7, 44, 6, 'lens', 1, false)
-  for (let i = 0; i < 6; i++) b.rect(port, 'bottom', 9 + i * 7, 8, 3, 4, 'gold', 1.2, false)
-  b.disc(port, 'front', 44, 3, 6, 'muted', 1.2, false)
-
-  for (const s of [-1, 1]) {
-    b.part(g, s * 86, -15, 0, 22, 26, 44, 'sand')
-    b.part(g, s * 104, 70, 0, 18, 170, 26, 'blue')
-    b.part(g, s * 84, 160, 0, 58, 12, 26, 'raised')
-    b.part(g, s * 60, 147, 0, 10, 26, 26, 'raised')
-  }
+  for (const s of [-1, 1]) b.part(g, s * 86, -15, 0, 22, 26, 44, 'sand')
   b.part(g, -10, -107, 0, 56, 14, 28, 'raised')
+  b.part(g, 52, -105, 30, 10, 10, 10, 'red-ink')
+  return { ring, lens, pupil }
+}
+
+export function buildRobotAntennas(b: ModelBuilder, g: THREE.Group) {
   b.part(g, -22, -130, 0, 8, 32, 8, 'amber')
   b.part(g, 2, -130, 0, 8, 32, 8, 'rust')
-  b.part(g, 52, -105, 30, 10, 10, 10, 'red-ink')
+}
+
+export function buildRobotArm(b: ModelBuilder, g: THREE.Group, s: number) {
+  b.part(g, s * 104, 70, 0, 18, 170, 26, 'blue')
+  b.part(g, s * 84, 160, 0, 58, 12, 26, 'raised')
+  b.part(g, s * 60, 147, 0, 10, 26, 26, 'raised')
+}
+
+function buildRobot(b: ModelBuilder, withShadow = true) {
+  const g = new THREE.Group()
+  buildRobotBody(b, g)
+  buildRobotHead(b, g)
+  for (const s of [-1, 1]) buildRobotArm(b, g, s)
+  buildRobotAntennas(b, g)
   if (withShadow) b.floorShadow(g, -262, 230, 160)
   return g
 }

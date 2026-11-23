@@ -81,7 +81,6 @@ export function CoachCorner({ coach, screenOf, dimmed, asleep, onHelp }: CoachCo
         {flat && (
           <span className="coach__flat">
             <span className="coach__flat-eye" />
-            <span className="coach__flat-eye" />
           </span>
         )}
       </div>
@@ -102,7 +101,6 @@ export function CoachCorner({ coach, screenOf, dimmed, asleep, onHelp }: CoachCo
       ) : (
         <button type="button" className="coach__avatar" onClick={() => coach.setHidden(false)} aria-label={t('coach.show')}>
           <span className="coach__flat coach__flat--small" aria-hidden="true">
-            <span className="coach__flat-eye" />
             <span className="coach__flat-eye" />
           </span>
         </button>

@@ -52,7 +52,7 @@ Use only these keys (from `PALETTE_TOKENS` in `parts.ts`). The renderer rejects 
 | light body shells | `raised`, `sand`, `amber`, `blue`, `green`, `mint`, `violet` |
 | strong accents | `rust`, `red-ink`, `green-3`, `green-2`, `gold`, `glass` |
 | dark parts | `ink`, `ink-2`, `lens`, `tread`, `muted`, `line-strong` |
-| 3D specials | `pcb` (circuit boards), `mat` (grass, play mat), `glow` (lights on), `error` (fault), `coach`/`coach-2` (Pin only) |
+| 3D specials | `pcb` (circuit boards), `mat` (grass, play mat), `glow` (lights on), `error` (fault) |
 
 ## Style (the Butter Bot look)
 
