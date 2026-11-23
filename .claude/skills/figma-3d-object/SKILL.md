@@ -1,6 +1,6 @@
 ---
 name: figma-3d-object
-description: Use when the user asks for a 3D object, device, character, prop or scene piece (a house, a horse, a robot, a sensor, a tree...) designed in the Our Summer / Butter Bot 3D style. Stops at the local design (spec, 6-view preview, SVGs); pushes to Figma only when the user explicitly asks.
+description: Use when the user asks for a 3D object, device, character, prop or scene piece (a house, a horse, a robot, a sensor, a tree...) designed in the Our Summer / Butter Bot 3D style, including the simulation markers (pins, lights, buttons, sensors) for devices. Stops at the local design (spec, sim file, 6-view preview, marker views, SVGs); pushes to Figma only when the user explicitly asks.
 ---
 
 # Figma 3D object
@@ -12,17 +12,31 @@ The object is a **spec** (boxes, cylinders, face details) in the same model as `
 ## Steps
 
 1. **Design.** Read [spec.md](spec.md) in full. A one-word request needs no questions: pick a toy-like take that fits Our Summer (IoT, farms, homes, science) and note your assumptions for the final message. Ask only when the request contradicts itself.
-2. **Write the spec** to `docs/3d-objects/<slug>.mjs`. Start from the helpers in [examples/butter-bot.mjs](examples/butter-bot.mjs) (devices) or [examples/house.mjs](examples/house.mjs) (buildings, rotated roof, tree). Sketch the main masses first, then add detail to every face.
-3. **Render** into the scratchpad:
+2. **Sim file first (devices).** For anything a student wires or plugs in (a sensor, board, actuator, module, battery holder, breadboard), write `docs/3d-objects/<slug>.sim.json` before the spec (spec.md "Simulation file"). Pins come from the real part's datasheet or silkscreen, in printed order, with the source cited. Never guess a pin; mark anything unconfirmed `"unverified": true`. Props, buildings and characters need no sim file. For lab ingredients it is optional.
+3. **Write the spec** to `docs/3d-objects/<slug>.mjs`. Start from the helpers in [examples/butter-bot.mjs](examples/butter-bot.mjs) (devices) or [examples/house.mjs](examples/house.mjs) (buildings, rotated roof, tree). Sketch the main masses first, then add detail to every face.
+   - For devices, build the pins with the `headerRow` helper (spec.md "Markers") so parts and `PIN_*` markers come from one loop at the Hub `PITCH`.
+   - Add a marker for every `behaviour` entry in the sim file.
+   - Anything that lights, moves or is pressed is a separate part with an `id`, not a decal.
+4. **Render** into the scratchpad:
    ```bash
    node .claude/skills/figma-3d-object/scripts/render.mjs docs/3d-objects/<slug>.mjs <scratchpad>/<slug>
    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars \
      --window-size=1300,1100 --screenshot=<scratchpad>/<slug>/preview.png file://<scratchpad>/<slug>/preview.html
+   # devices with markers:
+   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars \
+     --force-device-scale-factor=2 --window-size=1300,600 --screenshot=<scratchpad>/<slug>/markers.png file://<scratchpad>/<slug>/markers.html
    ```
-   Read `preview.png`. If a view is cut off, raise the window height.
-4. **Review and fix** against the checklist below, then re-render. Stop once all 6 views read cleanly; this usually takes 1 to 3 rounds.
-5. **Stop here.** Don't load Figma tools or call `use_figma`.
-6. **Report:** the spec path, the `preview.png` path, the SVG paths (each can be dragged straight into Figma), and the design assumptions you made.
+   - Read `preview.png`. If a view is cut off, raise the window height.
+   - The render output ends with a `simulation` block (`errors`, `warnings`, `unverified`). Fix every error. Fix every warning unless you can say why it is right.
+   - Read `markers.png` and compare it with the real board: each pin name sits on the right physical pin, and every arrow points the way a wire plugs in.
+5. **Review and fix** against the checklist below, then re-render. Stop once all 6 views read cleanly, the marker views match the real part, and the simulation block has no errors. This usually takes 1 to 3 rounds.
+6. **Stop here.** Don't load Figma tools or call `use_figma`.
+7. **Report:**
+   - The spec path, and the sim file path if there is one.
+   - The `preview.png` and `markers.png` paths.
+   - The SVG paths (each can be dragged straight into Figma).
+   - The design assumptions you made.
+   - Every `unverified` pin fact and every remaining warning.
 
 ## Review checklist
 
@@ -35,6 +49,11 @@ The object is a **spec** (boxes, cylinders, face details) in the same model as `
 | A label hidden or mirrored | Check its face; labels read correctly from outside that face |
 | A part on the wrong side | Front is `+z`, right is `+x`; for rotation signs, see spec.md |
 | Muddy or too many colours | Use one light shell, one or two accents, and dark keys for small parts only |
+| A pin label on the wrong physical pin, or a row in the wrong order | Fix the `names` order in `headerRow` to match the silkscreen; the checker compares it with the sim file |
+| A marker arrow points into the body | Flip `dir`; remember `y` is down, so "up" is `'-y'` |
+| An LED, button cap, knob or servo horn drawn as a decal | Make it its own part with an `id` and point the marker's `part` at it |
+| Pin spacing warning | Use `PITCH` from spec.md, never a hand-typed gap |
+| A marker floats | Put it at the pin tip, socket mouth or sensing face, touching the part |
 
 ## Send to Figma (only if explicitly asked)
 
@@ -47,6 +66,7 @@ Skip this section unless the user asks to send the design to Figma.
 4. Check the returned JSON:
    - `taggedLayers: 0` means the SVG import dropped the layer names, so fills are plain hex, not tokens. Tell the user.
    - A non-empty `unboundColours` lists palette keys with no matching Figma variable. Name them for the user.
+   - Specs with markers also get `View=Markers front/back/bottom` variants, so reviewers can check the pinout in Figma. Their dots, arrows and labels keep plain hex colours on purpose; they are review aids, not part of the design.
 5. Call `get_screenshot` on the `componentSet` id and compare it with `preview.png`. The in-plugin `node.screenshot()` is not a reliable check.
 6. The Starter plan caps Figma calls. Budget one `use_figma` and one `get_screenshot` per object. Do all iteration on the local preview, never in Figma.
 
@@ -55,3 +75,9 @@ Link format: `https://www.figma.com/design/<fileKey>?node-id=<id with ":" replac
 ## Bringing it into the app (only if asked)
 
 Spec calls map 1:1 to `ModelBuilder` (`box` → `b.part`, decals → `b.rect` / `b.disc` / `b.label`, a z-axis `cyl` → `b.cylZ(g, x, y, z - len / 2, dia, len, color)`). Kit files live in `client/src/three/kits/`; follow `butterBot.ts`. Remember that `b.part` takes `cy` with y down, as specs do.
+
+For the Device Hub, `scripts/hub-seed.mjs` stores the object as `model = { parts, markers?, sim? }`.
+- Markers use the same y-down coordinates as the parts. `marker.part` names the part `id` the simulator animates.
+- `sim` is the sim file unchanged.
+- The seed refuses to write while the simulation check has errors.
+- On the `iot` shelf the sim file is required.

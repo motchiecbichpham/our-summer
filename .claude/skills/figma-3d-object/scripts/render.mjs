@@ -6,7 +6,8 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { dirname, resolve, join, extname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { toSolids, renderView, DEFAULT_VIEWS } from './core.mjs'
+import { toSolids, renderView, DEFAULT_VIEWS, MARKER_VIEWS } from './core.mjs'
+import { checkSim, loadSim } from './sim.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
@@ -64,6 +65,7 @@ function compactSpec(spec) {
       }
       return o
     }),
+    markers: spec.markers?.map((m) => ({ name: m.name, at: arr(m.at), dir: Array.isArray(m.dir) ? arr(m.dir) : m.dir, ...(m.row !== undefined ? { row: m.row } : {}) })),
   }
 }
 
@@ -143,21 +145,39 @@ async function main() {
   if (!spec?.name || !Array.isArray(spec.parts)) throw new Error('Spec needs a name and a parts array')
   const palette = loadPalette(findRepo())
   const solids = toSolids(spec, palette)
-  const views = (spec.views ?? DEFAULT_VIEWS).map((v) => ({ ...v, ...renderView(solids, spec, palette, v) }))
+  const designDefs = spec.views ?? DEFAULT_VIEWS
+  const markerDefs = spec.markers?.length ? (spec.markerViews ?? MARKER_VIEWS).map((v) => ({ ...v, markers: true })) : []
+  const views = designDefs.map((v) => ({ ...v, ...renderView(solids, spec, palette, v) }))
+  const markerViews = markerDefs.map((v) => ({ ...v, ...renderView(solids, spec, palette, v) }))
   mkdirSync(outDir, { recursive: true })
   const slug = spec.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-  for (const v of views) writeFileSync(join(outDir, `${slug}-${v.label.toLowerCase()}.svg`), v.svg)
-  writeFileSync(
-    join(outDir, 'preview.html'),
-    `<!doctype html><meta charset="utf-8"><title>${spec.name}</title><body style="margin:0;padding:24px;background:${palette.hex.raised};font:12px monospace;display:flex;flex-wrap:wrap;gap:24px">` +
-      views.map((v) => `<figure style="margin:0">${v.svg}<figcaption>${v.label}</figcaption></figure>`).join('') +
-      '</body>',
-  )
-  const viewDefs = (spec.views ?? DEFAULT_VIEWS).map(({ label, yaw, pitch }) => ({ label, yaw, pitch }))
+  for (const v of [...views, ...markerViews]) writeFileSync(join(outDir, `${slug}-${v.label.toLowerCase().replace(/\s+/g, '-')}.svg`), v.svg)
+  const page = (title, vs) =>
+    `<!doctype html><meta charset="utf-8"><title>${title}</title><body style="margin:0;padding:24px;background:${palette.hex.raised};font:12px monospace;display:flex;flex-wrap:wrap;gap:24px">` +
+    vs.map((v) => `<figure style="margin:0">${v.svg}<figcaption>${v.label}</figcaption></figure>`).join('') +
+    '</body>'
+  writeFileSync(join(outDir, 'preview.html'), page(spec.name, views))
+  if (markerViews.length) writeFileSync(join(outDir, 'markers.html'), page(`${spec.name} markers`, markerViews))
+  const viewDefs = [...designDefs, ...markerDefs].map(({ label, yaw, pitch, markers }) => ({ label, yaw, pitch, ...(markers ? { markers: true } : {}) }))
   const script = figmaScript(spec, palette, viewDefs)
   writeFileSync(join(outDir, 'figma.js'), script)
   const count = views.reduce((s, v) => s + (v.svg.match(/<path|<text/g) ?? []).length, 0)
-  console.log(JSON.stringify({ outDir: resolve(outDir), views: views.map((v) => `${v.label} ${v.width}x${v.height}`), elements: count, figmaScriptKB: Math.round(script.length / 1024) }, null, 2))
+  // Simulation check (sim file next to the spec). Problems are reported here and enforced by hub-seed.mjs.
+  const { path: simPath, sim } = loadSim(abs)
+  const check = checkSim(spec, sim)
+  console.log(JSON.stringify({
+    outDir: resolve(outDir),
+    views: [...views, ...markerViews].map((v) => `${v.label} ${v.width}x${v.height}`),
+    elements: count,
+    figmaScriptKB: Math.round(script.length / 1024),
+    simulation: {
+      simFile: sim ? simPath : null,
+      ...check.summary,
+      errors: check.errors,
+      warnings: check.warnings,
+      unverified: check.unverified,
+    },
+  }, null, 2))
 }
 
 main().catch((e) => {

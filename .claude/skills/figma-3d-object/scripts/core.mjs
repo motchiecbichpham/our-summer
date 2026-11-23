@@ -310,6 +310,7 @@ export function renderView(solids, spec, palette, view) {
   }
 
   for (const s of paintOrder(solids, cam)) draw(s)
+  if (view.markers) drawMarkers(spec.markers ?? [], cam, palette, els, pts)
 
   const xs = pts.map((p) => p[0])
   const ys = pts.map((p) => p[1])
@@ -330,6 +331,44 @@ export function renderView(solids, spec, palette, view) {
       `</svg>`,
   }
 }
+
+// ---------- simulation markers (overlay views only; see spec.md "Markers") ----------
+// Ids start with m_, not t_, so the Figma bundle leaves their colours as plain hex.
+const MARK_COLOUR = { PIN: 'red-ink', EMIT: 'gold', PRESS: 'blue', PIVOT: 'green-2', KNOB: 'amber', SENSE: 'violet', SCREEN: 'glass', OPENING: 'green-3', POUR: 'green-3', LID: 'green-3' }
+const MARK_AXES = { '+x': [1, 0, 0], '-x': [-1, 0, 0], '+y': [0, 1, 0], '-y': [0, -1, 0], '+z': [0, 0, 1], '-z': [0, 0, -1] }
+const ARROW = 14
+
+function drawMarkers(markers, cam, palette, els, pts) {
+  const ink = palette.hex.ink
+  const inRow = {}
+  markers.forEach((mk, i) => {
+    // Neighbouring pins in a row alternate short and long arrows so their labels don't overlap.
+    const stagger = mk.row !== undefined ? ((inRow[mk.row] = (inRow[mk.row] ?? -1) + 1) % 3) * 11 : 0
+    const raw = typeof mk.dir === 'string' ? MARK_AXES[mk.dir] : mk.dir
+    if (!Array.isArray(mk.at) || !Array.isArray(raw)) return
+    const d = norm([raw[0], -raw[1], raw[2]]) // spec y is down
+    const p = [mk.at[0], -mk.at[1], mk.at[2]]
+    const kind = (String(mk.name).split('/').pop().match(/^[A-Z]+/) ?? ['PIN'])[0]
+    const col = palette.hex[MARK_COLOUR[kind]] ?? ink
+    const op = dot(d, cam.c) > -0.25 ? 1 : 0.3
+    const [x0, y0] = cam.project(p)
+    const [x1, y1] = cam.project(add(p, mul(d, ARROW + stagger)))
+    const text = String(mk.name).replace(/(^|\/)PIN_/, '$1').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    const L = text.length * 4.2
+    pts.push([x0, y0], [x1, y1], [x1 + L * 0.77 + 4, y1 - L * 0.64 - 4])
+    els.push(
+      `<path id="m_arrow_${i}" d="M${r1(x0)} ${r1(y0)}L${r1(x1)} ${r1(y1)}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linecap="round" opacity="${op}"/>` +
+        `<circle id="m_dot_${i}" cx="${r1(x0)}" cy="${r1(y0)}" r="2.6" fill="${col}" stroke="${ink}" stroke-width="0.8" opacity="${op}"/>` +
+        `<text id="m_label_${i}" transform="translate(${r1(x1 + 2)} ${r1(y1 - 2)}) rotate(-40)" font-family="JetBrains Mono, monospace" font-size="7" font-weight="700" fill="${ink}" opacity="${op}">${text}</text>`,
+    )
+  })
+}
+
+export const MARKER_VIEWS = [
+  { label: 'Markers front', yaw: 35, pitch: 22, markers: true },
+  { label: 'Markers back', yaw: 215, pitch: 22, markers: true },
+  { label: 'Markers bottom', yaw: 35, pitch: -55, markers: true },
+]
 
 export function mix(hex, m) {
   let h = hex.replace('#', '')
