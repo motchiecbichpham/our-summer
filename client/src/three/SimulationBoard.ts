@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { FOV, SIDE_ANGLES, aim, angleOf, easeInOut, frameOf, makeScene } from './KitViewer'
 import { type Angle, type AnchorKind, type Side } from './kitSlugs'
 import { ModelBuilder, disposeTree, readPalette, type Palette } from './parts'
-import { Rope, cableLength, snapAngle, tightPull, type Vec3 } from './cable'
+import { Rope, cableLength, tightPull, type Vec3 } from './cable'
 import { Sounds, type SoundName } from './sounds'
 import { type KitAnchor, type KitDefinition } from './types'
 
@@ -66,18 +66,13 @@ const FOCUS_PITCH = 0.35
 const LIFT = 70
 const PULL_PX = 90
 const ALIGN = (35 * Math.PI) / 180
-const TURN_STEP = Math.PI / 12
+const TURN_TICK = Math.PI / 12
 const MAX_LIFT = 320
 const CREAK_MS = 700
 const WIRE_RADIUS = 2.6
 
 type Pose = { p: THREE.Vector3; q: THREE.Quaternion }
-type Axis = 'x' | 'y' | 'z'
-const AXES: Record<Axis, THREE.Vector3> = {
-  x: new THREE.Vector3(1, 0, 0),
-  y: new THREE.Vector3(0, 1, 0),
-  z: new THREE.Vector3(0, 0, 1),
-}
+const UP = new THREE.Vector3(0, 1, 0)
 type Ease = (k: number) => number
 const easeOutCubic: Ease = (k) => 1 - Math.pow(1 - k, 3)
 const easeOutQuart: Ease = (k) => 1 - Math.pow(1 - k, 4)
@@ -148,18 +143,7 @@ type Gesture =
   | { type: 'press-anchor'; key: string; x: number; y: number }
   | { type: 'hold'; key: string; start: number; ticks?: number }
   | { type: 'link'; from: string; clicked: boolean }
-  | {
-      type: 'ring'
-      axis: Axis
-      center: ScreenPoint
-      start: ScreenPoint
-      pivot: THREE.Vector3
-      p0: THREE.Vector3
-      q0: THREE.Quaternion
-      sign: number
-      edge: boolean
-      applied: number
-    }
+  | { type: 'turn'; x: number; y: number; last: ScreenPoint; moved: boolean; turned: number }
   | { type: 'lift'; y: number; extra0: number }
 
 export class SimulationBoard {
@@ -669,7 +653,7 @@ export class SimulationBoard {
     }
   }
 
-  /** Picks a part up: a part on its own lifts and gets the turning handles; a joined part is only selected. */
+  /** Picks a part up: a part on its own lifts and gets the lift handle (drag around it to turn it); a joined part is only selected. */
   private hold(key: string, again = false) {
     const piece = this.pieces.get(key)
     if (!piece) return
@@ -708,20 +692,6 @@ export class SimulationBoard {
     const size = new THREE.Box3().setFromObject(piece.group).getSize(new THREE.Vector3())
     const radius = Math.max(size.x, size.y, size.z) * 0.62 + 20
     const group = new THREE.Group()
-    const colors: Record<Axis, string> = { x: this.palette['axis-x'], y: this.palette['axis-y'], z: this.palette['axis-z'] }
-    const turn: Record<Axis, THREE.Euler> = { x: new THREE.Euler(0, Math.PI / 2, 0), y: new THREE.Euler(Math.PI / 2, 0, 0), z: new THREE.Euler() }
-    for (const axis of ['x', 'y', 'z'] as Axis[]) {
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(radius, 2.6, 8, 72),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(colors[axis]), depthTest: false, transparent: true, opacity: 0.9 }),
-      )
-      ring.rotation.copy(turn[axis])
-      ring.renderOrder = 30
-      const grip = new THREE.Mesh(new THREE.TorusGeometry(radius, 16, 6, 48), new THREE.MeshBasicMaterial({ visible: false }))
-      grip.rotation.copy(turn[axis])
-      grip.userData.handle = axis
-      group.add(ring, grip)
-    }
     const lift = new THREE.Mesh(
       new THREE.ConeGeometry(16, 34, 16),
       new THREE.MeshBasicMaterial({ color: new THREE.Color(this.palette.glow), depthTest: false }),
@@ -748,7 +718,7 @@ export class SimulationBoard {
     this.handles.position.copy(center)
   }
 
-  private pickHandle(clientX: number, clientY: number): Axis | 'lift' | null {
+  private pickHandle(clientX: number, clientY: number): 'lift' | null {
     if (!this.handles) return null
     const rect = this.renderer.domElement.getBoundingClientRect()
     this.pointer.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1)
@@ -756,17 +726,24 @@ export class SimulationBoard {
     ray.setFromCamera(this.pointer, this.camera)
     const grips = this.handles.children.filter((c) => c.userData.handle)
     const hit = ray.intersectObjects(grips, false)[0]
-    return (hit?.object.userData.handle as Axis | 'lift' | undefined) ?? null
+    return hit ? 'lift' : null
   }
 
-  /** Turns the held part around a board axis, about its centre. */
-  private turnHeld(g: Extract<Gesture, { type: 'ring' }>, angle: number) {
+  /** Turns the held part about its centre, like the 3D view on a device page: sideways spins it, up-down tips it toward you. */
+  private turnHeld(dx: number, dy: number) {
     const piece = this.held ? this.pieces.get(this.held.key) : null
-    if (!piece) return
-    const turn = new THREE.Quaternion().setFromAxisAngle(AXES[g.axis], angle)
-    piece.group.quaternion.copy(turn.clone().multiply(g.q0))
-    piece.group.position.copy(g.p0.clone().sub(g.pivot).applyQuaternion(turn).add(g.pivot))
+    if (!piece) return 0
+    const height = this.container.getBoundingClientRect().height || 1
+    const yaw = ((2 * Math.PI) / height) * dx
+    const pitch = ((2 * Math.PI) / height) * dy
+    const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0).setY(0).normalize()
+    const turn = new THREE.Quaternion().setFromAxisAngle(UP, yaw)
+    if (right.lengthSq() > 0) turn.premultiply(new THREE.Quaternion().setFromAxisAngle(right, pitch))
+    const pivot = new THREE.Box3().setFromObject(piece.group).getCenter(new THREE.Vector3())
+    piece.group.quaternion.premultiply(turn).normalize()
+    piece.group.position.sub(pivot).applyQuaternion(turn).add(pivot)
     this.storePose(piece.key, piece.group.position, piece.group.quaternion)
+    return Math.abs(yaw) + Math.abs(pitch)
   }
 
   private worldPerPixel() {
@@ -1218,37 +1195,7 @@ export class SimulationBoard {
       if (handle && this.held) {
         this.controls.enabled = false
         canvas.setPointerCapture(e.pointerId)
-        if (handle === 'lift') {
-          this.gesture = { type: 'lift', y: e.clientY, extra0: this.held.extra }
-          return
-        }
-        if (this.doubleClicked(`ring:${handle}`, false)) {
-          const piece = this.pieces.get(this.held.key)
-          if (piece) {
-            piece.group.quaternion.identity()
-            this.storePose(piece.key, piece.group.position, piece.group.quaternion)
-            this.sounds.play('tick')
-          }
-          this.gesture = { type: 'none' }
-          return
-        }
-        const piece = this.pieces.get(this.held.key)
-        if (!piece) return
-        const pivot = new THREE.Box3().setFromObject(piece.group).getCenter(new THREE.Vector3())
-        const view = this.camera.position.clone().sub(pivot).normalize()
-        const facing = AXES[handle].dot(view)
-        this.gesture = {
-          type: 'ring',
-          axis: handle,
-          center: this.project(pivot),
-          start: this.local(e.clientX, e.clientY),
-          pivot,
-          p0: piece.group.position.clone(),
-          q0: piece.group.quaternion.clone(),
-          sign: facing >= 0 ? 1 : -1,
-          edge: Math.abs(facing) < 0.25,
-          applied: 0,
-        }
+        this.gesture = { type: 'lift', y: e.clientY, extra0: this.held.extra }
         return
       }
       const { anchor, part } = this.pick(e.clientX, e.clientY)
@@ -1269,28 +1216,27 @@ export class SimulationBoard {
         canvas.setPointerCapture(e.pointerId)
         return
       }
+      if (this.held?.free) {
+        this.controls.enabled = false
+        canvas.setPointerCapture(e.pointerId)
+        canvas.style.cursor = 'grabbing'
+        const at = { x: e.clientX, y: e.clientY }
+        this.gesture = { type: 'turn', x: e.clientX, y: e.clientY, last: at, moved: false, turned: 0 }
+        return
+      }
       this.gesture = { type: 'press-orbit', key: null, x: e.clientX, y: e.clientY }
     }
 
     const onMove = (e: PointerEvent) => {
       const g = this.gesture
-      if (g.type === 'ring') {
-        const at = this.local(e.clientX, e.clientY)
-        let raw: number
-        if (g.edge) raw = ((at.x - g.start.x) / 120) * g.sign
-        else {
-          const a0 = Math.atan2(-(g.start.y - g.center.y), g.start.x - g.center.x)
-          const a1 = Math.atan2(-(at.y - g.center.y), at.x - g.center.x)
-          let d = a1 - a0
-          while (d > Math.PI) d -= 2 * Math.PI
-          while (d < -Math.PI) d += 2 * Math.PI
-          raw = d * g.sign
-        }
-        const applied = snapAngle(raw, TURN_STEP, e.shiftKey)
-        if (applied !== g.applied) {
-          if (!e.shiftKey) this.sounds.play('tick')
-          g.applied = applied
-          this.turnHeld(g, applied)
+      if (g.type === 'turn') {
+        if (!g.moved && Math.hypot(e.clientX - g.x, e.clientY - g.y) <= DRAG_THRESHOLD) return
+        g.moved = true
+        g.turned += this.turnHeld(e.clientX - g.last.x, e.clientY - g.last.y)
+        g.last = { x: e.clientX, y: e.clientY }
+        if (g.turned >= TURN_TICK) {
+          g.turned = 0
+          this.sounds.play('tick')
         }
         return
       }
@@ -1344,7 +1290,7 @@ export class SimulationBoard {
         const handle = this.held?.free ? this.pickHandle(e.clientX, e.clientY) : null
         const { anchor, part } = handle ? { anchor: null, part: null } : this.pick(e.clientX, e.clientY)
         const key = anchor ?? part
-        canvas.style.cursor = handle ? 'grab' : key ? 'pointer' : ''
+        canvas.style.cursor = handle ? 'ns-resize' : key ? 'pointer' : this.held?.free ? 'grab' : ''
         if (key !== this.hovered) {
           this.hovered = key
           callbacks.onHover(key, key ? this.local(e.clientX, e.clientY) : null)
@@ -1356,8 +1302,14 @@ export class SimulationBoard {
       const g = this.gesture
       this.controls.enabled = true
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId)
-      if (g.type === 'ring' || g.type === 'lift') {
+      if (g.type === 'lift') {
         this.gesture = { type: 'none' }
+        return
+      }
+      if (g.type === 'turn') {
+        this.gesture = { type: 'none' }
+        canvas.style.cursor = 'grab'
+        if (!g.moved) this.putDownHeld()
         return
       }
       if (g.type === 'hold') {
@@ -1637,7 +1589,7 @@ export class SimulationBoard {
     const carrying =
       g.type === 'press-part' && g.dragging
         ? (this.pieces.get(g.key) ?? null)
-        : (g.type === 'ring' || g.type === 'lift') && this.held
+        : (g.type === 'turn' || g.type === 'lift') && this.held
           ? (this.pieces.get(this.held.key) ?? null)
           : null
     this.updateRopes(carrying, now)
