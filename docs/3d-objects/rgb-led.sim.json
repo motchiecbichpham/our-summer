@@ -1,0 +1,70 @@
+{
+  "slug": "rgb-led",
+  "archetype": "emitter",
+  "source": "https://www.sparkfun.com/products/9264",
+  "real_size_mm": [
+    5.8,
+    8.6,
+    5.8
+  ],
+  "notes": "5 mm RGB LED, common cathode. Legs in order R, common (-, the longest), G, B. Each colour needs its own resistor. Pins here are the tails of the header socket the legs sit in.",
+  "pins": [
+    {
+      "connector": "female_header",
+      "name": "R",
+      "label": "R",
+      "type": "digital_in",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "COM",
+      "label": "- (common cathode, longest leg)",
+      "type": "ground",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "G",
+      "label": "G",
+      "type": "digital_in",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "B",
+      "label": "B",
+      "type": "digital_in",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "EMIT_R",
+      "emits": "light",
+      "colour": "red",
+      "pin": "R",
+      "forward_v": 2
+    },
+    {
+      "marker": "EMIT_G",
+      "emits": "light",
+      "colour": "green",
+      "pin": "G",
+      "forward_v": 3.2
+    },
+    {
+      "marker": "EMIT_B",
+      "emits": "light",
+      "colour": "blue",
+      "pin": "B",
+      "forward_v": 3.2
+    }
+  ],
+  "failure": {
+    "overcurrent_ma": 30,
+    "reverse_polarity": "no_light"
+  },
+  "subparts": []
+}

@@ -1,0 +1,66 @@
+{
+  "slug": "push-button",
+  "archetype": "input",
+  "source": "https://sparkfun.com/products/9190",
+  "real_size_mm": [
+    12,
+    7.3,
+    12
+  ],
+  "notes": "12 mm tactile switch, 4 legs. Legs on the same long side are taken as always connected (the usual 4-leg tactile layout; check the underside line on a given switch) (A and A_2, B and B_2); pressing joins A to B. Leg spacing in the model is 4 holes by 2 holes on the breadboard grid, so the pins have no row. Pins here are the tails of the header socket.",
+  "pins": [
+    {
+      "connector": "female_header",
+      "name": "A",
+      "label": "back-left leg",
+      "type": "other",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "A_2",
+      "label": "back-right leg",
+      "type": "other",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "B",
+      "label": "front-left leg",
+      "type": "other",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "B_2",
+      "label": "front-right leg",
+      "type": "other",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "PRESS",
+      "press": "joins A to B while held",
+      "connects": [
+        [
+          "A",
+          "B"
+        ]
+      ],
+      "always": [
+        [
+          "A",
+          "A_2"
+        ],
+        [
+          "B",
+          "B_2"
+        ]
+      ]
+    }
+  ],
+  "failure": {},
+  "subparts": []
+}

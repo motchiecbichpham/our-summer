@@ -1,0 +1,98 @@
+{
+  "slug": "mpu6050",
+  "archetype": "digital_sensor",
+  "source": "https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Datasheet1.pdf",
+  "sources": [
+    "https://components101.com/sensors/mpu6050-module"
+  ],
+  "real_size_mm": [
+    21,
+    3,
+    16
+  ],
+  "notes": "GY-521 breakout for the MPU6050 (3-axis accelerometer + 3-axis gyro). I2C address 0x68 with AD0 low, 0x69 high. XDA/XCL are the auxiliary I2C master for an extra sensor. On-board 3.3 V regulator: VCC 3 to 5 V. Red power LED.",
+  "pins": [
+    {
+      "name": "VCC",
+      "type": "power_in",
+      "voltage": [
+        3,
+        5
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SCL",
+      "type": "i2c_scl",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SDA",
+      "type": "i2c_sda",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "XDA",
+      "type": "i2c_sda",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "XCL",
+      "type": "i2c_scl",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "AD0",
+      "type": "digital_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "INT",
+      "type": "digital_out",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [
+    {
+      "type": "i2c",
+      "address": "0x68",
+      "pins": [
+        "SDA",
+        "SCL"
+      ]
+    }
+  ],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": [
+        "acceleration",
+        "rotation",
+        "tilt"
+      ]
+    },
+    {
+      "marker": "EMIT_PWR",
+      "emits": "light",
+      "colour": "red",
+      "on": "board powered"
+    }
+  ],
+  "failure": {
+    "overvoltage": 6
+  },
+  "subparts": []
+}

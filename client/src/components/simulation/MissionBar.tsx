@@ -13,6 +13,8 @@ type MissionBarProps = {
   nudgeGuide: boolean
   coachEnabled: boolean
   onToggleCoach: () => void
+  soundOn: boolean
+  onToggleSound: () => void
   onExit: () => void
   onGuide: () => void
   onPhoto: () => void
@@ -64,6 +66,16 @@ export function MissionBar(props: MissionBarProps) {
         onClick={props.onToggleCoach}
       >
         <span aria-hidden="true">🤖</span> <span className="mission-bar__long">{t('coach.setting')}</span>
+      </button>
+      <button
+        type="button"
+        className="btn btn--ghost mission-bar__sound"
+        aria-pressed={props.soundOn}
+        aria-label={props.soundOn ? t('sim.soundOn') : t('sim.soundOff')}
+        title={props.soundOn ? t('sim.soundOn') : t('sim.soundOff')}
+        onClick={props.onToggleSound}
+      >
+        <span aria-hidden="true">{props.soundOn ? '🔊' : '🔇'}</span>
       </button>
       <span className="mission-bar__guide-wrap">
         <Link

@@ -1,0 +1,69 @@
+{
+  "slug": "oled",
+  "archetype": "display",
+  "source": "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf",
+  "sources": [
+    "https://lastminuteengineers.com/oled-display-arduino-tutorial/"
+  ],
+  "real_size_mm": [
+    27,
+    4,
+    27
+  ],
+  "notes": "0.96 inch 128 x 64 OLED, SSD1306 driver, 4-pin I2C version (GND VCC SCL SDA; some boards print VCC first, so check the silkscreen). Address 0x3C. VCC 3.3 to 5 V.",
+  "pins": [
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "VCC",
+      "type": "power_in",
+      "voltage": [
+        3.3,
+        5
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SCL",
+      "type": "i2c_scl",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SDA",
+      "type": "i2c_sda",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [
+    {
+      "type": "i2c",
+      "address": "0x3C",
+      "pins": [
+        "SDA",
+        "SCL"
+      ]
+    }
+  ],
+  "behaviour": [
+    {
+      "marker": "SCREEN",
+      "shows": "pixels",
+      "resolution": [
+        128,
+        64
+      ],
+      "colour": "monochrome"
+    }
+  ],
+  "failure": {
+    "overvoltage": 6
+  },
+  "subparts": []
+}

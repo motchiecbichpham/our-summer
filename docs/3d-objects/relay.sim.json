@@ -1,0 +1,81 @@
+{
+  "slug": "relay",
+  "archetype": "actuator",
+  "source": "https://www.circuitbasics.com/wp-content/uploads/2015/11/SRD-05VDC-SL-C-Datasheet.pdf",
+  "sources": [
+    "https://lastminuteengineers.com/one-channel-relay-module-arduino-tutorial/"
+  ],
+  "real_size_mm": [
+    50,
+    18.5,
+    26
+  ],
+  "notes": "1-channel 5 V relay module (Songle SRD-05VDC-SL-C). Control side: DC+ 5 V, DC- GND, IN signal. Contact side (screw terminal): COM is switched to NO when the relay is on, to NC when off. Contacts rated 10 A at 250 VAC / 30 VDC; in class keep to low-voltage loads. Boards differ on whether IN is active LOW or HIGH (some have a jumper); this one is taken as active LOW, unverified.",
+  "unverified": true,
+  "pins": [
+    {
+      "connector": "male_header",
+      "name": "DC+",
+      "label": "DC+",
+      "type": "power_in",
+      "voltage": [
+        5,
+        5
+      ],
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "male_header",
+      "name": "DC-",
+      "label": "DC-",
+      "type": "ground",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "male_header",
+      "name": "IN",
+      "type": "digital_in",
+      "active": "low",
+      "unverified": true,
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "screw_terminal",
+      "name": "NC",
+      "type": "other",
+      "pitch_mm": 5
+    },
+    {
+      "connector": "screw_terminal",
+      "name": "COM",
+      "type": "other",
+      "pitch_mm": 5
+    },
+    {
+      "connector": "screw_terminal",
+      "name": "NO",
+      "type": "other",
+      "pitch_mm": 5
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "EMIT_PWR",
+      "emits": "light",
+      "colour": "red",
+      "on": "board powered"
+    },
+    {
+      "marker": "EMIT_IN",
+      "emits": "light",
+      "colour": "green",
+      "on": "relay on"
+    }
+  ],
+  "failure": {
+    "coil_overvoltage": 6,
+    "contact_max_a": 10
+  },
+  "subparts": []
+}

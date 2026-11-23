@@ -21,6 +21,8 @@ The coach is a helper, not an answer key: it never says more than the student ne
 
 ## Out of scope
 
+> **Changed by the [hands-on spec](practice-hands-on.md)** (draft 2026-11-23): `first_mistake` and `repeat_mistake` fire on refused joins, since wrong joins are no longer applied.
+
 - **Voice** (text-to-speech) and sound effects. The bubble is text only.
 - **The student talking to the coach.** No free-text input, no chat. The student can only ask "Help me" (a button) and dismiss or hide the coach.
 - **The guide page.** The coach can point to the **Guide** button, but the guide page keeps its own spec.

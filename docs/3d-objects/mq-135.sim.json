@@ -1,0 +1,76 @@
+{
+  "slug": "mq-135",
+  "archetype": "analog_sensor",
+  "source": "https://www.olimex.com/Products/Components/Sensors/Gas/SNS-MQ135/resources/SNS-MQ135.pdf",
+  "real_size_mm": [
+    32,
+    22,
+    24
+  ],
+  "notes": "MQ-135 gas module: senses ammonia, benzene, alcohol, smoke and CO2-related air quality. The heater needs 5 V and about 150 mA, so the module gets warm; readings settle after a 24 to 48 h first burn-in, then a few minutes per power-up. AO rises with gas; DO switches at the trimmer threshold (LOW when gas is above it). LEDs: power and DO.",
+  "pins": [
+    {
+      "name": "VCC",
+      "type": "power_in",
+      "voltage": [
+        5,
+        5
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "DO",
+      "type": "digital_out",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "AO",
+      "type": "analog_out",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": "gas",
+      "gases": [
+        "NH3",
+        "benzene",
+        "alcohol",
+        "smoke",
+        "CO2"
+      ],
+      "warm_up_s": 120
+    },
+    {
+      "marker": "KNOB",
+      "sets": "DO threshold"
+    },
+    {
+      "marker": "EMIT_PWR",
+      "emits": "light",
+      "colour": "red",
+      "on": "board powered"
+    },
+    {
+      "marker": "EMIT_DO",
+      "emits": "light",
+      "colour": "green",
+      "on": "gas above threshold"
+    }
+  ],
+  "failure": {
+    "overvoltage": 6
+  },
+  "subparts": []
+}

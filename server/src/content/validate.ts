@@ -97,7 +97,9 @@ const factKey = (fact: Fact) =>
     target: fact.target ? normalizeEnd(fact.target) : null,
   })
 
-function checkFacts(report: Report, path: string, facts: Fact[], devices: ReadonlySet<string>) {
+function checkFacts(report: Report, path: string, facts: Fact[], caseDevices: ReadonlySet<string>) {
+  // Scenery (a module panel, a breadboard) is named only by facts; a wire may start on it.
+  const devices = new Set([...caseDevices, ...facts.flatMap((f) => (f.target ? [f.target.device] : []))])
   const seen = new Set<string>()
   facts.forEach((fact, i) => {
     const at = `${path}[${i}]`

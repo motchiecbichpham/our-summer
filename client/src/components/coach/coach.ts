@@ -56,8 +56,7 @@ export type Decision = {
 export function predictError(model: SimModel, board: Fact[], intent: Intent | null): Fact | null {
   if (!intent) return null
   const outcome = applyIntent(model, board, intent)
-  if (outcome.kind !== 'applied' || !outcome.mistake) return null
-  return outcome.added.find((f) => isError(model, f)) ?? null
+  return outcome.kind === 'refused' ? outcome.tried : null
 }
 
 const subjectKey = (f: Fact) => partKey(f.subject)
@@ -73,6 +72,7 @@ export class CoachBrain {
   private hadMistake = false
   private halfwayCheered = false
   private mistakesByKey = new Map<string, number>()
+  private refusals = 0
   private madeWrong = new Set<string>()
   private fixedStreak = 0
   private peakErrors = 0
@@ -110,34 +110,27 @@ export class CoachBrain {
       return null
     }
     this.warnStreak = null
-    const errors = errorFacts(board, this.model.start, this.model.goal)
-    this.peakErrors = Math.max(this.peakErrors, errors.length)
-
-    for (const f of outcome.removed) this.undone.push({ key: factKey(f), at: now })
-    this.undone = this.undone.filter((u) => now - u.at <= QUIET.circleWindowMs)
-
-    if (outcome.mistake) {
+    if (outcome.kind === 'refused') {
       this.fixedStreak = 0
-      const wrong = outcome.added.find((f) => isError(this.model, f)) ?? null
-      if (wrong) {
-        const key = factKey(wrong)
-        const count = (this.mistakesByKey.get(key) ?? 0) + 1
-        this.mistakesByKey.set(key, count)
-        this.madeWrong.add(key)
-        if (count >= 2) {
-          return this.speak(
-            this.decide('repeat_mistake', board, wrong.subject.device, { level: 2, tried: wrong, focusKey: subjectKey(wrong) }),
-            now,
-          )
-        }
-      }
-      if (errors.length >= 3) {
-        this.stuckCount++
-        const red = errors[0] as Fact
+      this.refusals++
+      const wrong = outcome.tried
+      const key = factKey(wrong)
+      const count = (this.mistakesByKey.get(key) ?? 0) + 1
+      this.mistakesByKey.set(key, count)
+      this.madeWrong.add(key)
+      if (count >= 2) {
         return this.speak(
-          this.decide('stuck_errors', board, red.subject.device, {
+          this.decide('repeat_mistake', board, wrong.subject.device, { level: 2, tried: wrong, focusKey: subjectKey(wrong) }),
+          now,
+        )
+      }
+      if (this.refusals >= 3) {
+        this.refusals = 0
+        this.stuckCount++
+        return this.speak(
+          this.decide('stuck_errors', board, wrong.subject.device, {
             level: 1,
-            focusKey: subjectKey(red),
+            focusKey: subjectKey(wrong),
             guideButton: this.stuckCount >= 2,
           }),
           now,
@@ -145,10 +138,15 @@ export class CoachBrain {
       }
       if (!this.hadMistake) {
         this.hadMistake = true
-        return this.speak(this.decide('first_mistake', board, wrong?.subject.device ?? null, { level: 1 }), now)
+        return this.speak(this.decide('first_mistake', board, wrong.subject.device, { level: 1 }), now)
       }
       return null
     }
+    const errors = errorFacts(board, this.model.start, this.model.goal)
+    this.peakErrors = Math.max(this.peakErrors, errors.length)
+
+    for (const f of outcome.removed) this.undone.push({ key: factKey(f), at: now })
+    this.undone = this.undone.filter((u) => now - u.at <= QUIET.circleWindowMs)
 
     const fixed = outcome.removed.some((f) => isError(this.model, f))
     if (fixed) {

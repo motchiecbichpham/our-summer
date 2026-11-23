@@ -1,0 +1,74 @@
+{
+  "slug": "dht22",
+  "archetype": "digital_sensor",
+  "source": "https://cdn-shop.adafruit.com/datasheets/Digital+humidity+and+temperature+sensor+AM2302.pdf",
+  "real_size_mm": [
+    15.1,
+    25,
+    7.7
+  ],
+  "notes": "DHT22 / AM2302, 4 legs left to right facing the grille: VCC, DATA, NC, GND. One-wire style single-bus protocol (not Dallas 1-Wire) on DATA; needs a 4.7 to 10 kilo-ohm pull-up. One reading every 2 s. Pins here are the tails of the header socket.",
+  "pins": [
+    {
+      "connector": "female_header",
+      "name": "VCC",
+      "label": "+ (1)",
+      "type": "power_in",
+      "pitch_mm": 2.54,
+      "voltage": [
+        3.3,
+        6
+      ]
+    },
+    {
+      "connector": "female_header",
+      "name": "DATA",
+      "label": "D (2)",
+      "type": "digital_io",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "NC",
+      "label": "NC (3)",
+      "type": "other",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "GND",
+      "label": "- (4)",
+      "type": "ground",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": [
+        "temperature",
+        "humidity"
+      ],
+      "range": {
+        "temperature_c": [
+          -40,
+          80
+        ],
+        "humidity_pct": [
+          0,
+          100
+        ]
+      },
+      "accuracy": {
+        "temperature_c": 0.5,
+        "humidity_pct": 2
+      }
+    }
+  ],
+  "failure": {
+    "overvoltage": 6,
+    "reverse_polarity": "damaged"
+  },
+  "subparts": []
+}

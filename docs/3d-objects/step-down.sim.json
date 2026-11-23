@@ -1,0 +1,54 @@
+{
+  "slug": "step-down",
+  "archetype": "power",
+  "source": "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+  "real_size_mm": [
+    43,
+    14,
+    21
+  ],
+  "notes": "LM2596 step-down (buck) module. IN 4.5 to 40 V, OUT 1.25 to 37 V set by the blue multi-turn trimmer (clockwise usually raises it). IN must stay at least 1.5 V above OUT. Up to about 2 A without a heatsink. Set the output with a multimeter before connecting a board.",
+  "pins": [
+    {
+      "name": "IN+",
+      "type": "power_in",
+      "voltage": [
+        4.5,
+        40
+      ],
+      "connector": "solder_pad"
+    },
+    {
+      "name": "IN-",
+      "type": "ground",
+      "connector": "solder_pad"
+    },
+    {
+      "name": "OUT+",
+      "type": "power_out",
+      "voltage": [
+        1.25,
+        37
+      ],
+      "connector": "solder_pad"
+    },
+    {
+      "name": "OUT-",
+      "type": "ground",
+      "connector": "solder_pad"
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "KNOB",
+      "sets": "output voltage",
+      "turns": "multi-turn (25)"
+    }
+  ],
+  "failure": {
+    "overvoltage": 40,
+    "reverse_polarity": "damaged"
+  },
+  "subparts": []
+}

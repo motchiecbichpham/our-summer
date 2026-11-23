@@ -1,0 +1,74 @@
+{
+  "slug": "lcd-1602",
+  "archetype": "display",
+  "source": "https://www.ti.com/lit/ds/symlink/pcf8574.pdf",
+  "sources": [
+    "https://lastminuteengineers.com/i2c-lcd-arduino-tutorial/"
+  ],
+  "real_size_mm": [
+    80,
+    20,
+    36
+  ],
+  "notes": "16 x 2 character LCD (HD44780) with a PCF8574 I2C backpack. Header GND, VCC, SDA, SCL. 5 V. Address 0x27 (PCF8574T) or 0x3F (PCF8574AT). The blue trimmer sets the contrast: at the wrong end the screen looks blank. Which end of the header is GND is the one drawn on this model (GND at the back), unverified.",
+  "pins": [
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "VCC",
+      "type": "power_in",
+      "voltage": [
+        5,
+        5
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SDA",
+      "type": "i2c_sda",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SCL",
+      "type": "i2c_scl",
+      "connector": "male_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    }
+  ],
+  "buses": [
+    {
+      "type": "i2c",
+      "address": "0x27",
+      "pins": [
+        "SDA",
+        "SCL"
+      ]
+    }
+  ],
+  "behaviour": [
+    {
+      "marker": "SCREEN",
+      "shows": "characters",
+      "grid": [
+        16,
+        2
+      ]
+    },
+    {
+      "marker": "KNOB",
+      "sets": "contrast"
+    }
+  ],
+  "failure": {
+    "overvoltage": 5.5
+  },
+  "subparts": []
+}

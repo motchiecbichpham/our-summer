@@ -1,0 +1,87 @@
+{
+  "slug": "hc-05",
+  "archetype": "comms",
+  "source": "https://components101.com/wireless/hc-05-bluetooth-module",
+  "sources": [
+    "https://www.electronicaestudio.com/docs/istd016A.pdf"
+  ],
+  "real_size_mm": [
+    37,
+    4,
+    16
+  ],
+  "notes": "HC-05 on the ZS-040 carrier. Bluetooth 2.0 serial (default 9600 baud in data mode, 38400 in AT mode). VCC 3.6 to 6 V; RXD expects 3.3 V logic (use a divider from a 5 V board). EN high (or the button held at power-up) enters AT command mode. STATE is high when paired. The red LED blinks fast when unpaired, twice every 2 s when paired. The silkscreen order is the one drawn on this model; its direction (which end is STATE) could not be confirmed against a board photo.",
+  "pins": [
+    {
+      "name": "STATE",
+      "type": "digital_out",
+      "connector": "male_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "RXD",
+      "type": "uart_rx",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "TXD",
+      "type": "uart_tx",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "VCC",
+      "type": "power_in",
+      "voltage": [
+        3.6,
+        6
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "EN",
+      "type": "digital_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    }
+  ],
+  "buses": [
+    {
+      "type": "uart",
+      "pins": [
+        "TXD",
+        "RXD"
+      ]
+    }
+  ],
+  "behaviour": [
+    {
+      "marker": "EMIT_STATE",
+      "emits": "light",
+      "colour": "red",
+      "blink": {
+        "unpaired_hz": 5,
+        "paired": "double blink every 2 s"
+      }
+    },
+    {
+      "marker": "PRESS",
+      "press": "hold at power-up for AT command mode"
+    }
+  ],
+  "failure": {
+    "overvoltage": 6,
+    "rx_overvoltage": 3.6
+  },
+  "subparts": []
+}

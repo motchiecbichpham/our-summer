@@ -1,0 +1,38 @@
+{
+  "slug": "rain-sensor",
+  "archetype": "passive",
+  "source": "https://components101.com/sensors/rain-drop-sensor-module",
+  "real_size_mm": [
+    54,
+    1.6,
+    40
+  ],
+  "notes": "FC-37 rain sensing pad. Two interleaved traces: water bridging them lowers the resistance between the 2 pins (no polarity). On its own it is a variable resistor; the usual kit pairs it with an LM393 comparator board (VCC GND DO AO), which is not part of this model.",
+  "unverified": true,
+  "pins": [
+    {
+      "name": "P1",
+      "label": "+",
+      "type": "other",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "P2",
+      "label": "-",
+      "type": "other",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": "water",
+      "resistance": "falls when wet"
+    }
+  ],
+  "failure": {},
+  "subparts": []
+}

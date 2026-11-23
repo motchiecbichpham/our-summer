@@ -353,6 +353,358 @@
           }
         ]
       }
+    },
+    {
+      "slug": "hue-night-stairs",
+      "translations": {},
+      "characters": [
+        {
+          "name": "Bà Hoa (Grandma Hoa)",
+          "role": "An's grandmother, 78",
+          "avatar_url": null,
+          "description": "Proud and independent. She doesn't want to wake anyone up at night, so she never asks for help."
+        },
+        {
+          "name": "An",
+          "role": "Student, 13",
+          "avatar_url": null,
+          "description": "Curious and patient. She has opened the kit's projects book, but hasn't built anything useful yet."
+        },
+        {
+          "name": "Mr. Tuấn",
+          "role": "An's father",
+          "avatar_url": null,
+          "description": "Worried about his mother, but he works early and sleeps deeply."
+        }
+      ],
+      "devices": [
+        {
+          "device": "light-sensor",
+          "purpose": "Tells the board whether the stairs are dark.",
+          "quantity": 1
+        },
+        {
+          "device": "potentiometer",
+          "purpose": "Lets An set how dark it must be before the light comes on.",
+          "quantity": 1
+        },
+        {
+          "device": "push-button",
+          "purpose": "Grandma presses it beside her bed to ask for the light.",
+          "quantity": 1
+        },
+        {
+          "device": "arduino-uno",
+          "purpose": "The brain: reads the button, the knob and the light sensor, and decides.",
+          "quantity": 1
+        },
+        {
+          "device": "led-white",
+          "purpose": "Lights the stairs, softly enough not to wake An.",
+          "quantity": 1
+        },
+        {
+          "device": "resistor-220",
+          "purpose": "Keeps the LED's current safe, so it doesn't burn out.",
+          "quantity": 1
+        },
+        {
+          "device": "resistor-10k",
+          "purpose": "One pairs with the light sensor, one with the button, so the board reads them clearly.",
+          "quantity": 2
+        }
+      ],
+      "practice": {
+        "goal": [
+          {
+            "action": "mount",
+            "target": {
+              "anchor": "mount-uno",
+              "device": "wooden-base",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": null,
+              "device": "arduino-uno",
+              "instance": 1
+            }
+          },
+          {
+            "action": "connect_wire",
+            "target": {
+              "anchor": "rail-top-plus-1",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": "5v",
+              "device": "arduino-uno",
+              "instance": 1
+            }
+          },
+          {
+            "action": "connect_wire",
+            "target": {
+              "anchor": "rail-top-minus-1",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": "gnd",
+              "device": "arduino-uno",
+              "instance": 1
+            }
+          },
+          {
+            "action": "insert",
+            "target": {
+              "anchor": "c3-a",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": null,
+              "device": "light-sensor",
+              "instance": 1
+            }
+          },
+          {
+            "action": "insert",
+            "target": {
+              "anchor": "c4-c",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": null,
+              "device": "resistor-10k",
+              "instance": 1
+            }
+          },
+          {
+            "action": "connect_wire",
+            "target": {
+              "anchor": "rail-top-plus-2",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": "c3-d",
+              "device": "breadboard",
+              "instance": 1
+            }
+          },
+          {
+            "action": "connect_wire",
+            "target": {
+              "anchor": "rail-top-minus-2",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": "c8-d",
+              "device": "breadboard",
+              "instance": 1
+            }
+          },
+          {
+            "action": "connect_wire",
+            "target": {
+              "anchor": "c4-d",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": "a0",
+              "device": "arduino-uno",
+              "instance": 1
+            }
+          },
+          {
+            "action": "insert",
+            "target": {
+              "anchor": "c11-a",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": null,
+              "device": "potentiometer",
+              "instance": 1
+            }
+          },
+          {
+            "action": "connect_wire",
+            "target": {
+              "anchor": "rail-top-plus-3",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": "c11-d",
+              "device": "breadboard",
+              "instance": 1
+            }
+          },
+          {
+            "action": "connect_wire",
+            "target": {
+              "anchor": "rail-top-minus-3",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": "c15-d",
+              "device": "breadboard",
+              "instance": 1
+            }
+          },
+          {
+            "action": "connect_wire",
+            "target": {
+              "anchor": "c13-d",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": "a1",
+              "device": "arduino-uno",
+              "instance": 1
+            }
+          },
+          {
+            "action": "insert",
+            "target": {
+              "anchor": "c18-a",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": null,
+              "device": "push-button",
+              "instance": 1
+            }
+          },
+          {
+            "action": "insert",
+            "target": {
+              "anchor": "c20-c",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": null,
+              "device": "resistor-10k",
+              "instance": 2
+            }
+          },
+          {
+            "action": "connect_wire",
+            "target": {
+              "anchor": "rail-top-plus-4",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": "c18-d",
+              "device": "breadboard",
+              "instance": 1
+            }
+          },
+          {
+            "action": "connect_wire",
+            "target": {
+              "anchor": "rail-top-minus-4",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": "c24-d",
+              "device": "breadboard",
+              "instance": 1
+            }
+          },
+          {
+            "action": "connect_wire",
+            "target": {
+              "anchor": "c20-d",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": "d2",
+              "device": "arduino-uno",
+              "instance": 1
+            }
+          },
+          {
+            "action": "insert",
+            "target": {
+              "anchor": "c5-j",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": null,
+              "device": "led-white",
+              "instance": 1
+            }
+          },
+          {
+            "action": "insert",
+            "target": {
+              "anchor": "c6-h",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": null,
+              "device": "resistor-220",
+              "instance": 1
+            }
+          },
+          {
+            "action": "connect_wire",
+            "target": {
+              "anchor": "rail-bot-minus-1",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": "gnd-2",
+              "device": "arduino-uno",
+              "instance": 1
+            }
+          },
+          {
+            "action": "connect_wire",
+            "target": {
+              "anchor": "rail-bot-minus-2",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": "c10-g",
+              "device": "breadboard",
+              "instance": 1
+            }
+          },
+          {
+            "action": "connect_wire",
+            "target": {
+              "anchor": "c5-g",
+              "device": "breadboard",
+              "instance": 1
+            },
+            "subject": {
+              "anchor": "d9",
+              "device": "arduino-uno",
+              "instance": 1
+            }
+          }
+        ],
+        "start": []
+      }
     }
   ],
   "experiments": [
@@ -511,6 +863,10 @@
   ],
   "devices": [
     {
+      "slug": "arduino-uno",
+      "translations": {}
+    },
+    {
       "slug": "gas-sensor",
       "translations": {
         "fr": {
@@ -550,6 +906,14 @@
       }
     },
     {
+      "slug": "led-white",
+      "translations": {}
+    },
+    {
+      "slug": "light-sensor",
+      "translations": {}
+    },
+    {
       "slug": "motion-sensor",
       "translations": {
         "fr": {
@@ -561,6 +925,22 @@
           "short_description": "Nhận ra khi có vật ấm, như con người, di chuyển ở gần."
         }
       }
+    },
+    {
+      "slug": "potentiometer",
+      "translations": {}
+    },
+    {
+      "slug": "push-button",
+      "translations": {}
+    },
+    {
+      "slug": "resistor-10k",
+      "translations": {}
+    },
+    {
+      "slug": "resistor-220",
+      "translations": {}
     },
     {
       "slug": "robot-controller",

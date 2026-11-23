@@ -1,0 +1,42 @@
+{
+  "slug": "solenoid-lock",
+  "archetype": "actuator",
+  "source": "https://www.adafruit.com/product/1512",
+  "real_size_mm": [
+    55,
+    27,
+    42
+  ],
+  "notes": "12 V lock-style solenoid, about 650 mA. Powered, the slanted latch pulls in (about 6 mm) and the door can open; unpowered, the spring pushes it out. Use a transistor or relay and a flyback diode across the coil. Keep it on for a few seconds at a time; it heats up.",
+  "pins": [
+    {
+      "name": "SOL_PLUS",
+      "label": "+ (red wire)",
+      "type": "power_in",
+      "voltage": [
+        9,
+        12
+      ],
+      "connector": "wire_lead"
+    },
+    {
+      "name": "SOL_MINUS",
+      "label": "- (black wire)",
+      "type": "ground",
+      "connector": "wire_lead"
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "PRESS_LATCH",
+      "moves": "retracts while powered",
+      "stroke_mm": 6
+    }
+  ],
+  "failure": {
+    "overvoltage": 13,
+    "continuous_on_s": 10
+  },
+  "subparts": []
+}

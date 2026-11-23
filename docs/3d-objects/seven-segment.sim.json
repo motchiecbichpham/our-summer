@@ -1,0 +1,151 @@
+{
+  "slug": "seven-segment",
+  "archetype": "display",
+  "source": "https://www.xlitx.com/datasheet/5161AS.pdf",
+  "sources": [
+    "https://components101.com/displays/7-segment-display-pinout-working-datasheet"
+  ],
+  "real_size_mm": [
+    12.6,
+    8,
+    19
+  ],
+  "notes": "5161AS, 1 digit, 0.56 inch, common cathode. Pins numbered 1 to 5 along the bottom row (E D COM C DP) and 6 to 10 back along the top row (B A COM F G), so the top row reads G F COM A B from left to right. Each segment needs its own resistor. Rows are 15.24 mm apart.",
+  "unverified": true,
+  "pins": [
+    {
+      "connector": "female_header",
+      "name": "E",
+      "label": "1: E",
+      "type": "digital_in",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "D",
+      "label": "2: D",
+      "type": "digital_in",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "COM",
+      "label": "3: COM (-)",
+      "type": "ground",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "C",
+      "label": "4: C",
+      "type": "digital_in",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "DP",
+      "label": "5: DP",
+      "type": "digital_in",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "B",
+      "label": "6: B",
+      "type": "digital_in",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "A",
+      "label": "7: A",
+      "type": "digital_in",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "COM_2",
+      "label": "8: COM (-)",
+      "type": "ground",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "F",
+      "label": "9: F",
+      "type": "digital_in",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "G",
+      "label": "10: G",
+      "type": "digital_in",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "EMIT_A",
+      "emits": "light",
+      "colour": "red",
+      "pin": "A",
+      "segment": "A"
+    },
+    {
+      "marker": "EMIT_B",
+      "emits": "light",
+      "colour": "red",
+      "pin": "B",
+      "segment": "B"
+    },
+    {
+      "marker": "EMIT_C",
+      "emits": "light",
+      "colour": "red",
+      "pin": "C",
+      "segment": "C"
+    },
+    {
+      "marker": "EMIT_D",
+      "emits": "light",
+      "colour": "red",
+      "pin": "D",
+      "segment": "D"
+    },
+    {
+      "marker": "EMIT_E",
+      "emits": "light",
+      "colour": "red",
+      "pin": "E",
+      "segment": "E"
+    },
+    {
+      "marker": "EMIT_F",
+      "emits": "light",
+      "colour": "red",
+      "pin": "F",
+      "segment": "F"
+    },
+    {
+      "marker": "EMIT_G",
+      "emits": "light",
+      "colour": "red",
+      "pin": "G",
+      "segment": "G"
+    },
+    {
+      "marker": "EMIT_DP",
+      "emits": "light",
+      "colour": "red",
+      "pin": "DP",
+      "segment": "DP"
+    }
+  ],
+  "failure": {
+    "overcurrent_ma": 30,
+    "reverse_polarity": "no_light"
+  },
+  "subparts": []
+}

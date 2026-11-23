@@ -1,0 +1,61 @@
+{
+  "slug": "servo",
+  "archetype": "actuator",
+  "source": "http://www.towerpro.com.tw/product/sg90-7/",
+  "sources": [
+    "https://components101.com/motors/servo-motor-basics-pinout-datasheet"
+  ],
+  "real_size_mm": [
+    32,
+    30,
+    12
+  ],
+  "notes": "TowerPro SG90 micro servo. Lead: brown GND, red VCC (4.8 to 6 V), orange PWM signal (50 Hz, 1 to 2 ms pulse for 0 to 180 degrees). Stall current up to about 650 mA: power it from a separate 5 V supply with a shared GND, not from a board 5 V pin when several servos move.",
+  "pins": [
+    {
+      "name": "GND",
+      "label": "brown",
+      "type": "ground",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "VCC",
+      "label": "red",
+      "type": "power_in",
+      "voltage": [
+        4.8,
+        6
+      ],
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "PWM",
+      "label": "orange",
+      "type": "pwm",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "PIVOT_SHAFT",
+      "moves": "turns to an angle",
+      "range_deg": [
+        0,
+        180
+      ],
+      "pulse_ms": [
+        1,
+        2
+      ]
+    }
+  ],
+  "failure": {
+    "overvoltage": 6,
+    "stall_current_a": 0.65
+  },
+  "subparts": []
+}

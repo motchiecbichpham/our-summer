@@ -1,0 +1,529 @@
+{
+  "slug": "breadboard",
+  "archetype": "breadboard",
+  "source": "https://learn.sparkfun.com/tutorials/how-to-use-a-breadboard/all",
+  "real_size_mm": [
+    82,
+    55,
+    8.5
+  ],
+  "notes": "Half breadboard, 400 points. Each pin is one connected net: a terminal strip of 5 holes (column n, rows a-e or f-j) or a power rail of 25 holes. Its marker sits on the first hole (row a, row j, or the rail end at column 1). Columns run 1 to 30 from left (-x) to right; the centre channel separates a-e from f-j.",
+  "pins": [
+    {
+      "name": "C1_AE",
+      "label": "1a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C2_AE",
+      "label": "2a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C3_AE",
+      "label": "3a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C4_AE",
+      "label": "4a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C5_AE",
+      "label": "5a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C6_AE",
+      "label": "6a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C7_AE",
+      "label": "7a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C8_AE",
+      "label": "8a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C9_AE",
+      "label": "9a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C10_AE",
+      "label": "10a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C11_AE",
+      "label": "11a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C12_AE",
+      "label": "12a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C13_AE",
+      "label": "13a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C14_AE",
+      "label": "14a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C15_AE",
+      "label": "15a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C16_AE",
+      "label": "16a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C17_AE",
+      "label": "17a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C18_AE",
+      "label": "18a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C19_AE",
+      "label": "19a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C20_AE",
+      "label": "20a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C21_AE",
+      "label": "21a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C22_AE",
+      "label": "22a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C23_AE",
+      "label": "23a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C24_AE",
+      "label": "24a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C25_AE",
+      "label": "25a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C26_AE",
+      "label": "26a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C27_AE",
+      "label": "27a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C28_AE",
+      "label": "28a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C29_AE",
+      "label": "29a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C30_AE",
+      "label": "30a-e",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C1_FJ",
+      "label": "1f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C2_FJ",
+      "label": "2f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C3_FJ",
+      "label": "3f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C4_FJ",
+      "label": "4f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C5_FJ",
+      "label": "5f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C6_FJ",
+      "label": "6f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C7_FJ",
+      "label": "7f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C8_FJ",
+      "label": "8f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C9_FJ",
+      "label": "9f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C10_FJ",
+      "label": "10f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C11_FJ",
+      "label": "11f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C12_FJ",
+      "label": "12f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C13_FJ",
+      "label": "13f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C14_FJ",
+      "label": "14f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C15_FJ",
+      "label": "15f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C16_FJ",
+      "label": "16f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C17_FJ",
+      "label": "17f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C18_FJ",
+      "label": "18f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C19_FJ",
+      "label": "19f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C20_FJ",
+      "label": "20f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C21_FJ",
+      "label": "21f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C22_FJ",
+      "label": "22f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C23_FJ",
+      "label": "23f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C24_FJ",
+      "label": "24f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C25_FJ",
+      "label": "25f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C26_FJ",
+      "label": "26f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C27_FJ",
+      "label": "27f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C28_FJ",
+      "label": "28f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C29_FJ",
+      "label": "29f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "C30_FJ",
+      "label": "30f-j",
+      "type": "other",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 5
+    },
+    {
+      "name": "RAIL_TOP_PLUS",
+      "label": "+ (top, red line)",
+      "type": "power_in",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 25
+    },
+    {
+      "name": "RAIL_TOP_MINUS",
+      "label": "- (top, blue line)",
+      "type": "ground",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 25
+    },
+    {
+      "name": "RAIL_BOT_PLUS",
+      "label": "+ (bottom, red line)",
+      "type": "power_in",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 25
+    },
+    {
+      "name": "RAIL_BOT_MINUS",
+      "label": "- (bottom, blue line)",
+      "type": "ground",
+      "connector": "breadboard_hole",
+      "pitch_mm": 2.54,
+      "holes": 25
+    }
+  ],
+  "buses": [],
+  "behaviour": [],
+  "failure": {},
+  "subparts": []
+}

@@ -1,7 +1,7 @@
 import { type PoolClient } from 'pg'
 import { pool } from '../db.js'
 import { type CaseDeviceLink, type CasePractice, DEVICE_LINK_FIELDS } from '../content/shapes.js'
-import { isDone } from '../simulation/check.js'
+import { errorFacts, isDone } from '../simulation/check.js'
 import { type ContentLang, type DeviceKind } from '../types/caseStudy.js'
 import { type ProgressStatus } from '../types/practice.js'
 import { type Fact, type PracticeSession, type SessionProgress } from '../types/simulation.js'
@@ -219,10 +219,10 @@ export async function saveBoard(userId: number, slug: string, input: BoardInput)
     const { devices, start, goal } = await loadCaseDevicesAndFacts(db, caseStudyId)
     const quantity = new Map(devices.map((d) => [d.device, d.quantity]))
     const scenery = new Set(
-      [...start, ...goal].flatMap((f) => (f.target && !quantity.has(f.target.device) ? [f.target.device] : [])),
+      [...start, ...goal].flatMap((f) => [f.subject, ...(f.target ? [f.target] : [])].filter((e) => !quantity.has(e.device)).map((e) => e.device)),
     )
     for (const fact of input.board) {
-      const subjectMax = quantity.get(fact.subject.device)
+      const subjectMax = quantity.get(fact.subject.device) ?? (scenery.has(fact.subject.device) ? 1 : undefined)
       if (subjectMax === undefined || fact.subject.instance > subjectMax) {
         return { kind: 'invalid', error: `Unknown device: ${fact.subject.device}` }
       }
@@ -232,6 +232,11 @@ export async function saveBoard(userId: number, slug: string, input: BoardInput)
           return { kind: 'invalid', error: `Unknown device: ${fact.target.device}` }
         }
       }
+    }
+
+    // A wrong join never fits on the board (hands-on spec), so a board can only hold start and goal facts.
+    if (errorFacts(input.board, start, goal).length > 0) {
+      return { kind: 'invalid', error: 'A fact is not part of this build' }
     }
 
     const now = clock.now()

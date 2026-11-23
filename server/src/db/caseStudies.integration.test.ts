@@ -17,6 +17,8 @@ const HANOI_DEVICES = [
   'speaker',
   'ir-module',
 ]
+const HUE = 'hue-night-stairs'
+const HUE_DEVICES = ['light-sensor', 'potentiometer', 'push-button', 'arduino-uno', 'led-white', 'resistor-220', 'resistor-10k']
 
 describe.skipIf(!testUrl)('case studies against a test database', () => {
   let server: Awaited<ReturnType<typeof startTestServer>>
@@ -33,11 +35,11 @@ describe.skipIf(!testUrl)('case studies against a test database', () => {
   }
   const seed = async () => runSqlFiles(pool, await listSqlFiles('seed'))
   const asDraft = async (check: () => Promise<void>) => {
-    await pool.query(`update case_study set status = 'draft' where slug = $1`, [SLUG])
+    await pool.query(`update case_study set status = 'draft'`)
     try {
       await check()
     } finally {
-      await pool.query(`update case_study set status = 'published' where slug = $1`, [SLUG])
+      await pool.query(`update case_study set status = 'published'`)
     }
   }
 
@@ -66,7 +68,7 @@ describe.skipIf(!testUrl)('case studies against a test database', () => {
     await runSqlFiles(pool, await listSqlFiles('migrate'))
     await seed()
     expect(await count()).toEqual(before)
-    expect(before).toEqual({ cases: 1, devices: 7, links: 7, characters: 3 })
+    expect(before).toEqual({ cases: 2, devices: 14, links: 14, characters: 6 })
   })
 
   it.each([
@@ -80,8 +82,8 @@ describe.skipIf(!testUrl)('case studies against a test database', () => {
   it('AC3: returns page 1 with the right shape and totals', async () => {
     const { status, body } = await getPage()
     expect(status).toBe(200)
-    expect(body).toMatchObject({ page: 1, pageSize: 12, total: 1, totalPages: 1 })
-    expect(body.items).toHaveLength(1)
+    expect(body).toMatchObject({ page: 1, pageSize: 12, total: 2, totalPages: 1 })
+    expect(body.items.map((c) => c.slug)).toEqual([SLUG, HUE])
     expect(body.items[0]).toMatchObject({
       id: expect.any(Number),
       slug: SLUG,
@@ -118,10 +120,13 @@ describe.skipIf(!testUrl)('case studies against a test database', () => {
   })
 
   it('AC6: pages with a custom size, and returns an empty page past the end', async () => {
-    expect((await getPage('?pageSize=1')).body).toMatchObject({ page: 1, pageSize: 1, total: 1, totalPages: 1 })
+    const first = (await getPage('?pageSize=1')).body
+    expect(first).toMatchObject({ page: 1, pageSize: 1, total: 2, totalPages: 2 })
+    expect(first.items.map((c) => c.slug)).toEqual([SLUG])
+    expect((await getPage('?pageSize=1&page=2')).body.items.map((c) => c.slug)).toEqual([HUE])
     const past = await getPage('?page=99')
     expect(past.status).toBe(200)
-    expect(past.body).toEqual({ items: [], page: 99, pageSize: 12, total: 1, totalPages: 1 })
+    expect(past.body).toEqual({ items: [], page: 99, pageSize: 12, total: 2, totalPages: 1 })
   })
 
   it('AC9: uses at most 3 queries for any page size', async () => {
@@ -153,8 +158,9 @@ describe.skipIf(!testUrl)('case studies against a test database', () => {
     })
 
     it('AC4: ORs values within a filter and ANDs across filters', async () => {
-      expect(await slugs('difficulty=1,2')).toEqual([SLUG])
-      expect(await slugs('difficulty=2,3')).toEqual([])
+      expect(await slugs('difficulty=1,2')).toEqual([SLUG, HUE])
+      expect(await slugs('difficulty=2,3')).toEqual([HUE])
+      expect(await slugs('difficulty=3')).toEqual([])
       expect(await slugs('age=secondary,primary&difficulty=1')).toEqual([SLUG])
       expect(await slugs('age=primary&difficulty=1')).toEqual([])
     })
@@ -175,7 +181,7 @@ describe.skipIf(!testUrl)('case studies against a test database', () => {
       const res = await server.get('/api/devices')
       const body = res.body as { items: { slug: string; name: string; kind: string }[] }
       expect(res.status).toBe(200)
-      expect(body.items.map((d) => d.slug).sort()).toEqual([...HANOI_DEVICES].sort())
+      expect(body.items.map((d) => d.slug).sort()).toEqual([...HANOI_DEVICES, ...HUE_DEVICES].sort())
       const names = body.items.map((d) => d.name)
       expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
       expect(body.items[0]).toEqual({ slug: expect.any(String), name: expect.any(String), kind: expect.any(String) })

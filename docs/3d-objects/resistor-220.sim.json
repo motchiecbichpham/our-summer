@@ -1,0 +1,17 @@
+{
+  "slug": "resistor-220",
+  "archetype": "passive",
+  "source": "https://www.adafruit.com/product/1078",
+  "sources": ["https://learn.sparkfun.com/tutorials/resistors/all"],
+  "real_size_mm": [6.3, 2.4, 2.4],
+  "notes": "220 ohm, 1/4 W axial resistor from the Arduino Starter Kit, colour bands red, red, brown, gold (5% tolerance). No polarity. Its legs are bent down 4 holes (10.16 mm) apart to sit across breadboard columns.",
+  "resistance_ohm": 220,
+  "pins": [
+    { "name": "L1", "label": "leg 1", "type": "other", "connector": "wire_lead", "pitch_mm": 10.16 },
+    { "name": "L2", "label": "leg 2", "type": "other", "connector": "wire_lead", "pitch_mm": 10.16 }
+  ],
+  "buses": [],
+  "behaviour": [],
+  "failure": { "overpower_w": 0.25 },
+  "subparts": []
+}

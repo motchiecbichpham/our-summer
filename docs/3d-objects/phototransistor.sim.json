@@ -1,0 +1,16 @@
+{
+  "slug": "phototransistor",
+  "archetype": "analog_sensor",
+  "source": "https://www.adafruit.com/product/1078",
+  "real_size_mm": [5.8, 8.6, 5.8],
+  "notes": "NPN phototransistor in a clear 5 mm package, as listed in the Arduino Starter Kit (6 phototransistors). Light lets current flow from the collector (C) to the emitter (E). Used with a 10 kilo-ohm resistor from the emitter to ground: the voltage at the emitter rises with light and goes to an analog input. The kit's exact part number is not on the parts list, so the leg order (which leg is C) is not confirmed. Pins here are the tails of the header socket the legs sit in.",
+  "unverified": true,
+  "pins": [
+    { "name": "C", "label": "collector", "type": "other", "connector": "female_header", "pitch_mm": 2.54, "unverified": true },
+    { "name": "E", "label": "emitter", "type": "analog_out", "connector": "female_header", "pitch_mm": 2.54, "unverified": true }
+  ],
+  "buses": [],
+  "behaviour": [{ "marker": "SENSE", "senses": "light", "output": "current from C to E rises with light" }],
+  "failure": { "reverse_polarity": "no_output" },
+  "subparts": []
+}

@@ -1,0 +1,294 @@
+{
+  "slug": "arduino-uno",
+  "archetype": "mcu",
+  "source": "https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf",
+  "real_size_mm": [
+    68.6,
+    53.4,
+    15
+  ],
+  "notes": "Arduino Uno R3 headers, left to right with the USB-B jack on the left. 5 V logic, 20 mA per I/O pin. A4/A5 are wired to SDA/SCL too. The ICSP header is not modelled as pins. Board LEDs: L (D13), TX, RX, ON.",
+  "pins": [
+    {
+      "name": "SCL",
+      "type": "i2c_scl",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SDA",
+      "type": "i2c_sda",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "AREF",
+      "type": "analog_in",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D13",
+      "label": "13",
+      "type": "digital_io",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D12",
+      "label": "12",
+      "type": "digital_io",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D11",
+      "label": "~11",
+      "type": "pwm",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D10",
+      "label": "~10",
+      "type": "pwm",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D9",
+      "label": "~9",
+      "type": "pwm",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D8",
+      "label": "8",
+      "type": "digital_io",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D7",
+      "label": "7",
+      "type": "digital_io",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D6",
+      "label": "~6",
+      "type": "pwm",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D5",
+      "label": "~5",
+      "type": "pwm",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D4",
+      "label": "4",
+      "type": "digital_io",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D3",
+      "label": "~3",
+      "type": "pwm",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D2",
+      "label": "2",
+      "type": "digital_io",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D1",
+      "label": "TX→1",
+      "type": "uart_tx",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D0",
+      "label": "RX←0",
+      "type": "uart_rx",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "NC",
+      "label": "(unlabelled)",
+      "type": "other",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "IOREF",
+      "type": "power_out",
+      "voltage": [
+        5,
+        5
+      ],
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "RESET",
+      "type": "digital_in",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "3V3",
+      "label": "3.3V",
+      "type": "power_out",
+      "voltage": [
+        3.3,
+        3.3
+      ],
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "5V",
+      "type": "power_out",
+      "voltage": [
+        5,
+        5
+      ],
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND_2",
+      "label": "GND",
+      "type": "ground",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND_3",
+      "label": "GND",
+      "type": "ground",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "VIN",
+      "type": "power_in",
+      "voltage": [
+        7,
+        12
+      ],
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "A0",
+      "type": "analog_in",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "A1",
+      "type": "analog_in",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "A2",
+      "type": "analog_in",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "A3",
+      "type": "analog_in",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "A4",
+      "label": "A4/SDA",
+      "type": "analog_in",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "A5",
+      "label": "A5/SCL",
+      "type": "analog_in",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [
+    {
+      "type": "i2c",
+      "pins": [
+        "SDA",
+        "SCL"
+      ]
+    },
+    {
+      "type": "uart",
+      "pins": [
+        "D0",
+        "D1"
+      ]
+    }
+  ],
+  "behaviour": [
+    {
+      "marker": "EMIT_L",
+      "emits": "light",
+      "colour": "amber",
+      "pin": "D13"
+    },
+    {
+      "marker": "EMIT_TX",
+      "emits": "light",
+      "colour": "amber",
+      "on": "serial transmit"
+    },
+    {
+      "marker": "EMIT_RX",
+      "emits": "light",
+      "colour": "amber",
+      "on": "serial receive"
+    },
+    {
+      "marker": "EMIT_ON",
+      "emits": "light",
+      "colour": "green",
+      "on": "board powered"
+    },
+    {
+      "marker": "PRESS_RESET",
+      "press": "resets the ATmega328P",
+      "pin": "RESET"
+    }
+  ],
+  "failure": {
+    "overvoltage": 20,
+    "io_overcurrent_ma": 40,
+    "io_overvoltage": 5.5
+  },
+  "subparts": []
+}

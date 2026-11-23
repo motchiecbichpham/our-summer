@@ -1,0 +1,43 @@
+{
+  "slug": "dc-motor",
+  "archetype": "actuator",
+  "source": "https://www.adafruit.com/product/3777",
+  "real_size_mm": [
+    70,
+    22,
+    19
+  ],
+  "notes": "Yellow TT gear motor (DC, 1:48 gearbox), 3 to 6 V, about 150 to 250 mA running, more at stall. Swapping the two wires reverses the direction. Drive it through a motor driver (L298N) or a transistor, never straight from a microcontroller pin. Both shaft ends turn together. Speed and current are typical values for TT motors, unverified for this exact one.",
+  "unverified": true,
+  "pins": [
+    {
+      "name": "M_PLUS",
+      "label": "+ (red wire)",
+      "type": "power_in",
+      "voltage": [
+        3,
+        6
+      ],
+      "connector": "wire_lead"
+    },
+    {
+      "name": "M_MINUS",
+      "label": "- (black wire)",
+      "type": "power_in",
+      "connector": "wire_lead"
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "PIVOT_SHAFT",
+      "moves": "spins",
+      "rpm_at_6v": 200,
+      "direction": "follows polarity"
+    }
+  ],
+  "failure": {
+    "overvoltage": 9
+  },
+  "subparts": []
+}

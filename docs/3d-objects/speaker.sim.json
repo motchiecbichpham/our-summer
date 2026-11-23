@@ -1,0 +1,39 @@
+{
+  "slug": "speaker",
+  "archetype": "actuator",
+  "source": "https://www.adafruit.com/product/1890",
+  "real_size_mm": [
+    40,
+    20,
+    40
+  ],
+  "notes": "Small 40 mm 8 ohm, 0.5 W speaker. Drive it with tone() through a transistor or a small amplifier (e.g. PAM8403); straight from a pin it is quiet and stresses the pin. Polarity only matters for phase. The cited product is a similar small speaker; the exact part is generic.",
+  "unverified": true,
+  "pins": [
+    {
+      "name": "SPK_PLUS",
+      "label": "+ (red wire)",
+      "type": "other",
+      "connector": "wire_lead"
+    },
+    {
+      "name": "SPK_MINUS",
+      "label": "- (black wire)",
+      "type": "other",
+      "connector": "wire_lead"
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "EMIT",
+      "emits": "sound",
+      "impedance_ohm": 8,
+      "power_w": 0.5
+    }
+  ],
+  "failure": {
+    "overpower_w": 1
+  },
+  "subparts": []
+}

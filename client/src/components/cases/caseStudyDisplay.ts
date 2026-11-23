@@ -9,6 +9,7 @@ export const deviceKinds: Record<DeviceKind, { labelKey: MessageKey; tone: PillT
   controller: { labelKey: 'deviceKind.controller', tone: 'violet', symbol: '■' },
   actuator: { labelKey: 'deviceKind.actuator', tone: 'amber', symbol: '▲' },
   connectivity: { labelKey: 'deviceKind.connectivity', tone: 'blue', symbol: '◆' },
+  component: { labelKey: 'deviceKind.component', tone: 'sand', symbol: '◇' },
 }
 
 export const domains: Record<CaseDomain, { labelKey: MessageKey; tone: PillTone }> = {

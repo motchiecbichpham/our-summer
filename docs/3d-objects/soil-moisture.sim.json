@@ -1,0 +1,38 @@
+{
+  "slug": "soil-moisture",
+  "archetype": "passive",
+  "source": "https://components101.com/modules/soil-moisture-sensor-module",
+  "real_size_mm": [
+    20,
+    60,
+    1.6
+  ],
+  "notes": "YL-69 soil moisture probe in a pot of soil. The two prongs act as a resistor that falls as the soil gets wetter; the 2 pins have no polarity. The usual kit pairs it with a YL-38 comparator board (VCC GND DO AO), which is not part of this model.",
+  "unverified": true,
+  "pins": [
+    {
+      "name": "P1",
+      "label": "+",
+      "type": "other",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "P2",
+      "label": "-",
+      "type": "other",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": "soil_moisture",
+      "resistance": "falls when wet"
+    }
+  ],
+  "failure": {},
+  "subparts": []
+}

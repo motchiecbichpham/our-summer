@@ -1,0 +1,40 @@
+{
+  "slug": "reed-switch",
+  "archetype": "input",
+  "source": "https://components101.com/sensors/mc38-magnetic-switch-sensor-pinout-features-datasheet-working-alternative-application",
+  "sources": [
+    "https://uelectronics.com/wp-content/uploads/2019/12/Datasheet-MC-38.pdf"
+  ],
+  "real_size_mm": [
+    27,
+    14,
+    10
+  ],
+  "notes": "MC-38 wired door/window sensor: a reed switch in one block, a magnet in the other. The contact is taken as normally open (sellers use the MC-38 name for both normally open and normally closed units, so check the label) and closes when the magnet is within about 15 to 20 mm. No polarity. Wire one lead to a digital input with a pull-up and the other to GND.",
+  "unverified": true,
+  "pins": [
+    {
+      "name": "SW1",
+      "label": "wire 1",
+      "type": "other",
+      "connector": "wire_lead"
+    },
+    {
+      "name": "SW2",
+      "label": "wire 2",
+      "type": "other",
+      "connector": "wire_lead"
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": "magnet",
+      "closes_within_mm": 15,
+      "contact": "normally open"
+    }
+  ],
+  "failure": {},
+  "subparts": []
+}

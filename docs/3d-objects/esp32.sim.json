@@ -1,0 +1,267 @@
+{
+  "slug": "esp32",
+  "archetype": "mcu",
+  "source": "https://randomnerdtutorials.com/esp32-pinout-reference-gpios/",
+  "sources": [
+    "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf"
+  ],
+  "real_size_mm": [
+    55,
+    28,
+    13
+  ],
+  "notes": "DOIT ESP32 DevKit V1, 30-pin version. Rows read from the antenna end to the USB end; J1 is the left row and J2 the right row with the USB jack facing you. 3.3 V logic, not 5 V tolerant. GPIO34, 35, 36 (VP) and 39 (VN) are input only. On-board blue LED on GPIO2.",
+  "pins": [
+    {
+      "name": "EN",
+      "type": "digital_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "VP",
+      "label": "VP (GPIO36)",
+      "type": "analog_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "VN",
+      "label": "VN (GPIO39)",
+      "type": "analog_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D34",
+      "type": "analog_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D35",
+      "type": "analog_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D32",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D33",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D25",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D26",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D27",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D14",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D12",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D13",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "VIN",
+      "type": "power_in",
+      "voltage": [
+        5,
+        5
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D23",
+      "type": "spi_mosi",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D22",
+      "type": "i2c_scl",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "TX0",
+      "type": "uart_tx",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "RX0",
+      "type": "uart_rx",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D21",
+      "type": "i2c_sda",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D19",
+      "type": "spi_miso",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D18",
+      "type": "spi_sck",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D5",
+      "type": "spi_cs",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "TX2",
+      "type": "uart_tx",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "RX2",
+      "type": "uart_rx",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D4",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D2",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D15",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND_2",
+      "label": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "3V3",
+      "type": "power_out",
+      "voltage": [
+        3.3,
+        3.3
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [
+    {
+      "type": "i2c",
+      "pins": [
+        "D21",
+        "D22"
+      ]
+    },
+    {
+      "type": "spi",
+      "pins": [
+        "D23",
+        "D19",
+        "D18",
+        "D5"
+      ]
+    },
+    {
+      "type": "uart",
+      "pins": [
+        "TX0",
+        "RX0"
+      ]
+    },
+    {
+      "type": "uart",
+      "pins": [
+        "TX2",
+        "RX2"
+      ]
+    }
+  ],
+  "behaviour": [
+    {
+      "marker": "EMIT_PWR",
+      "emits": "light",
+      "colour": "red",
+      "on": "board powered"
+    },
+    {
+      "marker": "EMIT_LED",
+      "emits": "light",
+      "colour": "blue",
+      "pin": "D2"
+    },
+    {
+      "marker": "PRESS_EN",
+      "press": "resets the ESP32",
+      "pin": "EN"
+    },
+    {
+      "marker": "PRESS_BOOT",
+      "press": "holds GPIO0 low for flashing"
+    }
+  ],
+  "failure": {
+    "io_overvoltage": 3.6,
+    "vin_overvoltage": 12
+  },
+  "subparts": []
+}

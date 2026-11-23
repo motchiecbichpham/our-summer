@@ -1,0 +1,9 @@
+{
+  "slug": "resistor-220",
+  "shelf": "iot",
+  "category": "wiring",
+  "role": "Limits the current through an LED",
+  "modelledOn": "220 ohm 1/4 W resistor, legs bent for a breadboard",
+  "fr": { "name": "Résistance 220 Ω", "role": "Limite le courant dans une LED", "modelledOn": "Résistance 220 ohms 1/4 W, pattes pliées pour une plaque d’essai" },
+  "vi": { "name": "Điện trở 220 Ω", "role": "Giới hạn dòng điện qua đèn LED", "modelledOn": "Điện trở 220 ohm 1/4 W, chân bẻ để cắm bo mạch thử" }
+}

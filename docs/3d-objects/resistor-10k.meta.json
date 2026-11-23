@@ -1,0 +1,9 @@
+{
+  "slug": "resistor-10k",
+  "shelf": "iot",
+  "category": "wiring",
+  "role": "Pulls a sensor or button line to ground",
+  "modelledOn": "10 kilo-ohm 1/4 W resistor, legs bent for a breadboard",
+  "fr": { "name": "Résistance 10 kΩ", "role": "Ramène la ligne d’un capteur ou d’un bouton à la masse", "modelledOn": "Résistance 10 kiloohms 1/4 W, pattes pliées pour une plaque d’essai" },
+  "vi": { "name": "Điện trở 10 kΩ", "role": "Kéo đường tín hiệu của cảm biến hoặc nút bấm xuống mass", "modelledOn": "Điện trở 10 kilo-ohm 1/4 W, chân bẻ để cắm bo mạch thử" }
+}

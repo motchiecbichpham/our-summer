@@ -1,0 +1,46 @@
+{
+  "slug": "ir-transmitter",
+  "archetype": "emitter",
+  "source": "https://arduinomodules.info/ky-005-infrared-transmitter-sensor-module/",
+  "real_size_mm": [
+    25,
+    14,
+    16
+  ],
+  "notes": "KY-005 infrared transmitter: 940 nm IR LED with a series resistor. S is the signal (drive it with a 38 kHz carrier for remote-control codes), the middle pin is + and the right pin is -.",
+  "pins": [
+    {
+      "name": "S",
+      "type": "digital_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "VCC",
+      "label": "+",
+      "type": "power_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND",
+      "label": "-",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "EMIT",
+      "emits": "infrared",
+      "wavelength_nm": 940,
+      "visible": false
+    }
+  ],
+  "failure": {
+    "overvoltage": 5.5
+  },
+  "subparts": []
+}

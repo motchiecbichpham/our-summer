@@ -1,0 +1,67 @@
+{
+  "slug": "pir",
+  "archetype": "digital_sensor",
+  "source": "https://lastminuteengineers.com/pir-sensor-arduino-tutorial/",
+  "real_size_mm": [
+    32,
+    24,
+    24
+  ],
+  "notes": "HC-SR501 PIR motion sensor. VCC 4.5 to 20 V; OUT goes to 3.3 V HIGH when motion is seen, for the time set by the TIME trimmer (about 3 s to 5 min). SENS sets the range (about 3 to 7 m). Needs about 1 minute to settle after power-up.",
+  "pins": [
+    {
+      "name": "VCC",
+      "type": "power_in",
+      "voltage": [
+        4.5,
+        20
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "OUT",
+      "type": "digital_out",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": "motion",
+      "range_m": [
+        3,
+        7
+      ],
+      "angle_deg": 110
+    },
+    {
+      "marker": "KNOB_TIME",
+      "sets": "hold time",
+      "range_s": [
+        3,
+        300
+      ]
+    },
+    {
+      "marker": "KNOB_SENS",
+      "sets": "detection range",
+      "range_m": [
+        3,
+        7
+      ]
+    }
+  ],
+  "failure": {
+    "overvoltage": 20
+  },
+  "subparts": []
+}

@@ -20,16 +20,9 @@ export function OutputPhoto({ image, large = false }: { image: OutputImage; larg
   )
 }
 
-export function ProblemCount({ count }: { count: number }) {
-  const { t, lang } = useI18n()
-  if (count === 0) return <p className="output__problems is-ok">{t('output.noProblems')}</p>
-  const key = new Intl.PluralRules(lang).select(count) === 'one' ? 'output.problems_one' : 'output.problems_other'
-  return <p className="output__problems is-bad"><span aria-hidden="true">✕ </span>{t(key, { n: count })}</p>
-}
+type OutputPanelProps = { image: OutputImage; onOpen: () => void }
 
-type OutputPanelProps = { image: OutputImage; problems: number; onOpen: () => void }
-
-export function OutputPanel({ image, problems, onOpen }: OutputPanelProps) {
+export function OutputPanel({ image, onOpen }: OutputPanelProps) {
   const { t } = useI18n()
   return (
     <aside className="output" aria-labelledby="output-title">
@@ -38,7 +31,6 @@ export function OutputPanel({ image, problems, onOpen }: OutputPanelProps) {
         <OutputPhoto image={image} />
       </button>
       <p className="output__match">{t('output.match')}</p>
-      <ProblemCount count={problems} />
     </aside>
   )
 }

@@ -1,0 +1,44 @@
+{
+  "slug": "mini-fan",
+  "archetype": "actuator",
+  "source": "https://www.adafruit.com/product/3368",
+  "real_size_mm": [
+    40,
+    40,
+    10
+  ],
+  "notes": "40 mm 5 V brushless DC fan, 2 wires (red +, black -), about 100 mA. Polarity matters: reversed, it does not spin. Drive it through a transistor. The blades are 5 parts with the same id; the simulator spins them all around the hub (z axis).",
+  "unverified": true,
+  "pins": [
+    {
+      "name": "FAN_PLUS",
+      "label": "+ (red wire)",
+      "type": "power_in",
+      "voltage": [
+        5,
+        5
+      ],
+      "connector": "wire_lead"
+    },
+    {
+      "name": "FAN_MINUS",
+      "label": "- (black wire)",
+      "type": "ground",
+      "connector": "wire_lead"
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "PIVOT_BLADES",
+      "moves": "spins",
+      "axis": "z",
+      "rpm": 6000
+    }
+  ],
+  "failure": {
+    "reverse_polarity": "no_spin",
+    "overvoltage": 6
+  },
+  "subparts": []
+}

@@ -1,0 +1,194 @@
+{
+  "slug": "keypad-4x4",
+  "archetype": "input",
+  "source": "https://lastminuteengineers.com/arduino-keypad-tutorial/",
+  "real_size_mm": [
+    69,
+    1,
+    76
+  ],
+  "notes": "4 x 4 membrane keypad, 8-pin female connector. With the keypad face up and the ribbon toward you, pins 1 to 8 left to right are rows R1 to R4 then columns C1 to C4. Pressing a key joins its row to its column; scan it with the Keypad library.",
+  "pins": [
+    {
+      "name": "R1",
+      "type": "digital_io",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "R2",
+      "type": "digital_io",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "R3",
+      "type": "digital_io",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "R4",
+      "type": "digital_io",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "C1",
+      "type": "digital_io",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "C2",
+      "type": "digital_io",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "C3",
+      "type": "digital_io",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "C4",
+      "type": "digital_io",
+      "connector": "female_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "PRESS_1",
+      "key": "1",
+      "connects": [
+        "R1",
+        "C1"
+      ]
+    },
+    {
+      "marker": "PRESS_2",
+      "key": "2",
+      "connects": [
+        "R1",
+        "C2"
+      ]
+    },
+    {
+      "marker": "PRESS_3",
+      "key": "3",
+      "connects": [
+        "R1",
+        "C3"
+      ]
+    },
+    {
+      "marker": "PRESS_A",
+      "key": "A",
+      "connects": [
+        "R1",
+        "C4"
+      ]
+    },
+    {
+      "marker": "PRESS_4",
+      "key": "4",
+      "connects": [
+        "R2",
+        "C1"
+      ]
+    },
+    {
+      "marker": "PRESS_5",
+      "key": "5",
+      "connects": [
+        "R2",
+        "C2"
+      ]
+    },
+    {
+      "marker": "PRESS_6",
+      "key": "6",
+      "connects": [
+        "R2",
+        "C3"
+      ]
+    },
+    {
+      "marker": "PRESS_B",
+      "key": "B",
+      "connects": [
+        "R2",
+        "C4"
+      ]
+    },
+    {
+      "marker": "PRESS_7",
+      "key": "7",
+      "connects": [
+        "R3",
+        "C1"
+      ]
+    },
+    {
+      "marker": "PRESS_8",
+      "key": "8",
+      "connects": [
+        "R3",
+        "C2"
+      ]
+    },
+    {
+      "marker": "PRESS_9",
+      "key": "9",
+      "connects": [
+        "R3",
+        "C3"
+      ]
+    },
+    {
+      "marker": "PRESS_C",
+      "key": "C",
+      "connects": [
+        "R3",
+        "C4"
+      ]
+    },
+    {
+      "marker": "PRESS_STAR",
+      "key": "*",
+      "connects": [
+        "R4",
+        "C1"
+      ]
+    },
+    {
+      "marker": "PRESS_0",
+      "key": "0",
+      "connects": [
+        "R4",
+        "C2"
+      ]
+    },
+    {
+      "marker": "PRESS_HASH",
+      "key": "#",
+      "connects": [
+        "R4",
+        "C3"
+      ]
+    },
+    {
+      "marker": "PRESS_D",
+      "key": "D",
+      "connects": [
+        "R4",
+        "C4"
+      ]
+    }
+  ],
+  "failure": {},
+  "subparts": []
+}

@@ -163,10 +163,12 @@ describe.skipIf(!testUrl)('the simulation against a test database', () => {
     expect((await save(cookie, { boardVersion: 1, board: [{ ...goal[0], action: 'fly' }] })).status).toBe(400)
   })
 
-  it('AC4: a finished board finishes the attempt once; a wrong extra fact does not', async () => {
+  it('AC4: a finished board finishes the attempt once; a wrong join is refused (hands-on AC16)', async () => {
     const { cookie, start, goal } = await ready()
     const wrong: Fact = { action: 'push', subject: { device: 'speaker', instance: 1, anchor: 'latch' } }
-    const almost = await save(cookie, { boardVersion: 0, board: [...goal, wrong], seconds: 10 })
+    const refused = await save(cookie, { boardVersion: 0, board: [...goal, wrong], seconds: 10 })
+    expect(refused.status).toBe(400)
+    const almost = await save(cookie, { boardVersion: 0, board: goal.slice(1), seconds: 10 })
     expect(almost.body.done).toBe(false)
 
     advance(100)

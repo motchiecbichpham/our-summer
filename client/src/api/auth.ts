@@ -1,4 +1,4 @@
-import { type AuthErrorField, type ContentLang, type PublicUser } from './types'
+import { type AuthErrorField, type ContentLang, type PublicUser } from './types';
 
 export class AuthError extends Error {
   readonly status: number

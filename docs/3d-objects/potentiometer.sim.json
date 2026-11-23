@@ -1,0 +1,47 @@
+{
+  "slug": "potentiometer",
+  "archetype": "input",
+  "source": "https://www.bourns.com/docs/Product-Datasheets/PTV09.pdf",
+  "real_size_mm": [
+    16,
+    20,
+    30
+  ],
+  "notes": "B10K linear rotary potentiometer, 10 kilo-ohm, legs 5 mm apart (every other breadboard hole, so no row). Facing the knob: leg 1 left, wiper W centre, leg 3 right; the socket back reads VCC OUT GND from leg 1 to 3. Usual wiring: 1 to VCC, W to an analog input, 3 to GND. The datasheet is for a typical 16 mm pot; the modelled part is a generic B10K, so size and rotation are typical values.",
+  "unverified": true,
+  "pins": [
+    {
+      "connector": "female_header",
+      "name": "P1",
+      "label": "1 (VCC)",
+      "type": "power_in",
+      "pitch_mm": 5.08
+    },
+    {
+      "connector": "female_header",
+      "name": "W",
+      "label": "W (wiper, OUT)",
+      "type": "analog_out",
+      "pitch_mm": 5.08
+    },
+    {
+      "connector": "female_header",
+      "name": "P3",
+      "label": "3 (GND)",
+      "type": "ground",
+      "pitch_mm": 5.08
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "KNOB",
+      "turns": "wiper from leg 3 end to leg 1 end",
+      "resistance_ohm": 10000,
+      "taper": "linear",
+      "unverified": true
+    }
+  ],
+  "failure": {},
+  "subparts": []
+}

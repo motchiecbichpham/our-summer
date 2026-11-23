@@ -1,23 +1,43 @@
 import { Group } from 'three'
+import { fetchHubDevice } from '../api/deviceHub'
 import { type HubModel } from '../api/types'
 import { CoachFigure, type CoachFigureOptions } from './CoachFigure'
 import { buildHubModel } from './hubModel'
+import { ARDUINO_STARTER, buildArduinoStarterKit } from './kits/arduinoStarter'
 import { butterBot } from './kits/butterBot'
+import { KIT_HUB_MODELS } from './kitSlugs'
 import { KitViewer, type KitViewerOptions } from './KitViewer'
 import { SimulationBoard, type SimulationBoardOptions } from './SimulationBoard'
 import { type KitDefinition } from './types'
 
-const kits: Record<string, KitDefinition> = { [butterBot.slug]: butterBot }
-
-export function createKitViewer(container: HTMLElement, kitSlug: string, options: KitViewerOptions) {
-  const kit = kits[kitSlug]
-  if (!kit) throw new Error(`No 3D models for kit "${kitSlug}"`)
-  return new KitViewer(container, kit, options)
+const kits: Record<string, KitDefinition | Promise<KitDefinition>> = { [butterBot.slug]: butterBot }
+const HUB_KITS: Record<string, (models: Record<string, HubModel>) => KitDefinition> = {
+  [ARDUINO_STARTER]: buildArduinoStarterKit,
 }
 
-export function createSimulationBoard(container: HTMLElement, kitSlug: string, options: Omit<SimulationBoardOptions, 'kit'>) {
-  const kit = kits[kitSlug]
-  if (!kit?.board) throw new Error(`No simulation board for kit "${kitSlug}"`)
+/** A kit's 3D definition. Kits built from Device Hub models load those models once, then come from the cache. */
+export async function loadKit(kitSlug: string): Promise<KitDefinition> {
+  const known = kits[kitSlug]
+  if (known) return known
+  const build = HUB_KITS[kitSlug]
+  if (!build) throw new Error(`No 3D models for kit "${kitSlug}"`)
+  const slugs = [...new Set(Object.values(KIT_HUB_MODELS[kitSlug] ?? {}))]
+  const loading = Promise.all(slugs.map(async (slug) => [slug, (await fetchHubDevice(slug, 'en')).model] as const))
+    .then((entries) => build(Object.fromEntries(entries)))
+  kits[kitSlug] = loading
+  loading.catch(() => {
+    delete kits[kitSlug]
+  })
+  return loading
+}
+
+export async function createKitViewer(container: HTMLElement, kitSlug: string, options: KitViewerOptions) {
+  return new KitViewer(container, await loadKit(kitSlug), options)
+}
+
+export async function createSimulationBoard(container: HTMLElement, kitSlug: string, options: Omit<SimulationBoardOptions, 'kit'>) {
+  const kit = await loadKit(kitSlug)
+  if (!kit.board) throw new Error(`No simulation board for kit "${kitSlug}"`)
   return new SimulationBoard(container, { ...options, kit })
 }
 

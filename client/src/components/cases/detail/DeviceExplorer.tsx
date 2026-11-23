@@ -56,11 +56,16 @@ export function DeviceExplorer({ devices, kitSlug, kitName }: DeviceExplorerProp
         try {
           const { createKitViewer } = await import('../../../three')
           if (cancelled) return
-          viewerRef.current = createKitViewer(view, kitSlug, {
+          const viewer = await createKitViewer(view, kitSlug, {
             reducedMotion: prefersReducedMotion(),
             onAngle: setAngle,
             onThemeChange: () => setThemeVersion((v) => v + 1),
           })
+          if (cancelled) {
+            viewer.dispose()
+            return
+          }
+          viewerRef.current = viewer
           setStatus('ready')
         } catch (err) {
           console.error(err)

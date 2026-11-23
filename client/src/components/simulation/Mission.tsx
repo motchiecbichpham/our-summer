@@ -16,7 +16,7 @@ import { predictError } from '../coach/coach'
 import { CoachCorner } from '../coach/CoachCorner'
 import { useCoach } from '../coach/useCoach'
 import { KIT_BASE, KIT_SCENERY, anchorsOf, hasDeviceModel, hasKitModels, type Angle } from '../../three/kitSlugs'
-import type { BoardState, SimulationBoard } from '../../three/SimulationBoard'
+import type { BoardState, DropResult, SimulationBoard } from '../../three/SimulationBoard'
 import { ActionMenu, type TargetItem } from './ActionMenu'
 import { BoardMirror, type MirrorPart } from './BoardMirror'
 import { BoardViews } from './BoardViews'
@@ -36,7 +36,6 @@ import {
   anchorStateLine,
   applyIntent,
   boardParts,
-  errorFacts,
   factKey,
   initialBoard,
   intentFor,
@@ -85,15 +84,21 @@ function parseKey(key: string): { part: PartRef; anchor: string | null } {
 
 const endAnchorKey = (end: Fact['subject']) => `${end.device}#${end.instance}@${end.anchor ?? ''}`
 
-function boardStateOf(model: SimModel, board: Fact[]): BoardState {
-  const parts = board
-    .filter((f) => isPlace(f) && f.target)
-    .map((f) => ({
-      key: partKey(f.subject),
-      device: f.subject.device,
-      parent: f.target ? { key: partKey(f.target), anchor: f.target.anchor ?? '' } : null,
-      wrong: isError(model, f),
-    }))
+function boardStateOf(model: SimModel, board: Fact[], loose: readonly string[] = []): BoardState {
+  const parts = [
+    ...board
+      .filter((f) => isPlace(f) && f.target)
+      .map((f) => ({
+        key: partKey(f.subject),
+        device: f.subject.device,
+        parent: f.target ? { key: partKey(f.target), anchor: f.target.anchor ?? '' } : null,
+        wrong: isError(model, f),
+      })),
+    ...loose
+      .map((key) => parseKey(key).part)
+      .filter((p) => !isOnBoard(model, board, p))
+      .map((p) => ({ key: partKey(p), device: p.device, parent: null, wrong: false })),
+  ]
   const links = board.filter(isJoin).map((f) => ({
     key: factKey(f),
     kind: (f.action === 'connect_wire' ? 'wire' : f.action === 'plug_in' ? 'plug' : 'cable') as 'wire' | 'plug' | 'cable',
@@ -105,7 +110,6 @@ function boardStateOf(model: SimModel, board: Fact[]): BoardState {
   const linkable: string[] = []
   const holdable: string[] = []
   for (const p of boardParts(model, board)) {
-    if (isScenery(model, p.device)) continue
     for (const info of model.anchorsOf(p.device)) {
       const ref = { ...p, anchor: info.id }
       if ((info.kind === 'port' || info.kind === 'pin' || info.kind === 'plug') && !occupantOf(board, ref)) linkable.push(anchorKey(ref))
@@ -119,6 +123,15 @@ function boardStateOf(model: SimModel, board: Fact[]): BoardState {
     onAnchors: fastened.map((f) => endAnchorKey(f.subject)),
     linkable,
     holdable,
+  }
+}
+
+const SOUND_KEY = 'our-summer:sound'
+function readSound() {
+  try {
+    return localStorage.getItem(SOUND_KEY) !== 'off'
+  } catch {
+    return true
   }
 }
 
@@ -192,6 +205,15 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   const [hold, setHold] = useState<{ at: Point; progress: number } | null>(null)
   const [linking, setLinking] = useState<string | null>(null)
   const [pulling, setPulling] = useState(false)
+  const [aligning, setAligning] = useState(false)
+  const [held, setHeld] = useState<{ key: string; at: Point } | null>(null)
+  const [loose, setLooseState] = useState<string[]>([])
+  const looseRef = useRef<string[]>([])
+  const setLoose = useCallback((next: string[]) => {
+    looseRef.current = next
+    setLooseState(next)
+  }, [])
+  const [soundOn, setSoundOn] = useState(readSound)
   const [ghost, setGhost] = useState<{ device: string; x: number; y: number } | null>(null)
   const [closeUp, setCloseUp] = useState<{ key: string; angle: Angle | null; spinning: boolean } | null>(null)
   const [inspect, setInspect] = useState<{ device: string; tile: HTMLElement | null } | null>(null)
@@ -207,7 +229,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
 
   const [boardApi, setBoardApi] = useState<SimulationBoard | null>(null)
   const [webgl, setWebgl] = useState<'loading' | 'ready' | 'none'>(() =>
-    hasKitModels(kitSlug) && model.base ? 'loading' : 'none',
+    hasKitModels(kitSlug) ? 'loading' : 'none',
   )
   const [thumbs, setThumbs] = useState<Record<string, string>>({})
 
@@ -275,6 +297,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     (p: SessionProgress) => {
       const next = initialBoard(model, p.board)
       setBoard(next)
+      setLoose([])
       versionRef.current = p.boardVersion
       pendingMistakesRef.current = 0
       pendingSecondsRef.current = 0
@@ -285,7 +308,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       refreshTime()
       if (p.attemptFinishedAt) setPhase('done')
     },
-    [model, setBoard, timer, refreshTime],
+    [model, setBoard, setLoose, timer, refreshTime],
   )
 
   useEffect(() => {
@@ -380,26 +403,28 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   }, [boardApi])
 
   const perform = useCallback(
-    (intent: Intent | null) => {
-      if (!intent || phase !== 'playing') return
+    (intent: Intent | null): DropResult => {
+      if (!intent || phase !== 'playing') return 'ignored'
       const outcome = applyIntent(model, boardRef.current, intent)
-      if (outcome.kind === 'ignored') return
+      if (outcome.kind === 'ignored') return 'ignored'
       lastPartRef.current =
         'part' in intent ? intent.part.device : 'from' in intent ? intent.from.device : intent.anchor.device
-      if (outcome.kind === 'warning') {
+      if (outcome.kind === 'warning' || outcome.kind === 'refused') {
         const notice = { tone: 'warn' as const, text: tx.feedback(outcome.feedback) }
         setFeedback(notice)
         boardApiRef.current?.flash(outcome.flash)
+        if (outcome.kind === 'refused') {
+          pendingMistakesRef.current++
+          setMistakes((m) => m + 1)
+          pendingSecondsRef.current += timer.take()
+          dirtyRef.current = true
+          void queueSave()
+        }
         coach.outcome(boardRef.current, intent, outcome, notice)
-        return
+        return outcome.kind
       }
       setBoard(outcome.board)
-      const notice = outcome.feedback ? { tone: outcome.feedback.tone, text: tx.feedback(outcome.feedback) } : null
-      setFeedback(notice)
-      if (outcome.mistake) {
-        pendingMistakesRef.current++
-        setMistakes((m) => m + 1)
-      }
+      setFeedback(null)
       pendingSecondsRef.current += timer.take()
       dirtyRef.current = true
       if (isDone(model, outcome.board)) {
@@ -407,9 +432,10 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
         setCelebrating(!reducedMotion())
         boardApiRef.current?.celebrate(boardStateOf(model, outcome.board).parts.map((p) => p.key))
       } else {
-        coach.outcome(outcome.board, intent, outcome, notice)
+        coach.outcome(outcome.board, intent, outcome, null)
       }
       void queueSave()
+      return 'applied'
     },
     [phase, model, tx, setBoard, timer, queueSave, coach],
   )
@@ -499,14 +525,14 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   const handlers = useRef({
     partClick: (_key: string, _at: Point) => {},
     anchorClick: (_key: string, _at: Point) => {},
-    drop: (_part: string, _anchor: string) => {},
+    drop: (_part: string, _anchor: string): DropResult => 'ignored',
+    putDown: (_part: string, _overTray: boolean): DropResult => 'ignored',
     link: (_from: string, _to: string) => {},
     hold: (_key: string) => {},
     hover: (_key: string | null, _at: Point | null) => {},
     aim: (_held: string | null, _target: string | null) => {},
     gesture: (_on: boolean) => {},
     focus: (_key: string | null) => {},
-    pull: (_key: string) => {},
   })
   useLayoutEffect(() => {
     handlers.current = {
@@ -523,7 +549,20 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       const { part: on, anchor } = parseKey(target)
       const kind = model.anchorsOf(on.device).find((a) => a.id === anchor)?.kind
       const action = kind ? placeActionFor(kind) : null
-      if (action && anchor) perform({ action, part: ref, target: { ...on, anchor } })
+      if (!action || !anchor) return 'ignored'
+      const result = perform({ action, part: ref, target: { ...on, anchor } })
+      if (result === 'applied') setLoose(looseRef.current.filter((k) => k !== part))
+      return result
+    },
+    putDown: (part, overTray) => {
+      const ref = parseKey(part).part
+      if (!isOnBoard(model, boardRef.current, ref)) {
+        if (overTray) setLoose(looseRef.current.filter((k) => k !== part))
+        return 'applied'
+      }
+      const result = perform(pullOffIntent(boardRef.current, ref))
+      if (result === 'applied' && !overTray) setLoose([...looseRef.current.filter((k) => k !== part), part])
+      return result
     },
     link: (from, to) => {
       const a = parseKey(from)
@@ -550,7 +589,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       hoverTimer.current = window.setTimeout(() => setTooltip({ key, at: fromBoard(at) }), HOVER_DELAY_MS)
     },
     gesture: (on) => coach.setGesture(on),
-    pull: (key) => perform(pullOffIntent(boardRef.current, parseKey(key).part)),
     focus: (key) => {
       setCloseUp(key ? { key, angle: null, spinning: false } : null)
       if (key && menuRef.current) closeMenu()
@@ -582,21 +620,24 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
 
   useEffect(() => {
     const el = boardElRef.current
-    if (!el || !kitSlug || !model.base || !hasKitModels(kitSlug)) return
+    if (!el || !kitSlug || !hasKitModels(kitSlug)) return
     let disposed = false
     let created: SimulationBoard | null = null
     void (async () => {
       try {
         const { createSimulationBoard } = await import('../../three')
         if (disposed) return
-        created = createSimulationBoard(el, kitSlug, {
-          baseKey: `${model.base}#1`,
+        const board = await createSimulationBoard(el, kitSlug, {
+          baseKey: model.base ? `${model.base}#1` : null,
           sceneryKeys: model.scenery.map((s) => `${s}#1`),
           reducedMotion: reducedMotion(),
           callbacks: {
             onPartClick: (k, at) => handlers.current.partClick(k, at),
             onAnchorClick: (k, at) => handlers.current.anchorClick(k, at),
             onPartDrop: (p, a) => handlers.current.drop(p, a),
+            onPutDown: (p, overTray) => handlers.current.putDown(p, overTray),
+            onHeld: (k, at) => setHeld(k && at ? { key: k, at: fromBoard(at) } : null),
+            onAlign: setAligning,
             onLink: (a, b) => handlers.current.link(a, b),
             onHold: (k) => handlers.current.hold(k),
             onHoldProgress: (key, p, at) => {
@@ -607,7 +648,6 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
             onHover: (k, at) => handlers.current.hover(k, at),
             onLinking: setLinking,
             onFocus: (k) => handlers.current.focus(k),
-            onPartPull: (k) => handlers.current.pull(k),
             onPulling: (k) => setPulling(!!k),
             onAngle: (angle) => setCloseUp((c) => (c ? { ...c, angle } : c)),
             onSpin: (spinning) => setCloseUp((c) => (c ? { ...c, spinning } : c)),
@@ -629,7 +669,13 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
             },
           },
         })
-        created.setState(boardStateOf(model, boardRef.current))
+        if (disposed) {
+          board.dispose()
+          return
+        }
+        created = board
+        created.setSound(readSound())
+        created.setState(boardStateOf(model, boardRef.current, looseRef.current))
         setBoardApi(created)
         setWebgl('ready')
         const shots: Record<string, string> = {}
@@ -652,12 +698,21 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   }, [kitSlug, model, fromBoard])
 
   useEffect(() => {
-    boardApi?.setState(boardStateOf(model, board))
-  }, [boardApi, model, board])
+    boardApi?.setState(boardStateOf(model, board, loose))
+  }, [boardApi, model, board, loose])
+
+  useEffect(() => {
+    boardApi?.setSound(soundOn)
+    try {
+      localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off')
+    } catch {
+      // Private windows may refuse storage; the choice then lasts for this page only.
+    }
+  }, [boardApi, soundOn])
 
   const trayDragStart = (device: string) => {
     if (!boardApiRef.current || phase !== 'playing') return false
-    const part = nextInTray(model, boardRef.current, device)
+    const part = nextInTray(model, boardRef.current, device, looseRef.current)
     if (!part) return false
     draggingRef.current = part
     closeMenu()
@@ -677,11 +732,19 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     setGhost(null)
     if (!part) return
     const target = boardApiRef.current?.dragEnd(x, y)
-    if (target) handlers.current.drop(partKey(part), target)
+    if (target) {
+      handlers.current.drop(partKey(part), target)
+      return
+    }
+    const el = boardElRef.current?.getBoundingClientRect()
+    const onBoard = el && x >= el.left && x <= el.right && y >= el.top && y <= el.bottom
+    if (onBoard && boardApiRef.current?.dropLoose(partKey(part), x, y)) {
+      setLoose([...looseRef.current.filter((k) => k !== partKey(part)), partKey(part)])
+    }
   }
 
   const openFromTray = (device: string, tile: HTMLElement) => {
-    const part = nextInTray(model, board, device) ?? allParts(model).find((p) => p.device === device)
+    const part = nextInTray(model, board, device, loose) ?? allParts(model).find((p) => p.device === device)
     if (!part) return
     lastTileRef.current = tile
     openMenu(part, fromElement(tile), true)
@@ -707,7 +770,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       if (!menu) setTooltip(null)
       return
     }
-    const part = nextInTray(model, board, device) ?? allParts(model).find((p) => p.device === device)
+    const part = nextInTray(model, board, device, loose) ?? allParts(model).find((p) => p.device === device)
     if (!part) return
     const show = () => setTooltip({ key: partKey(part), at: fromElement(tile) })
     if (immediate) show()
@@ -871,16 +934,19 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     }
   }
 
-  const errors = errorFacts(board, model.start, model.goal)
   const built = progressCount(model, board)
-  const nudge = coach.mode !== 'on' && mistakes >= 3 && errors.length > 0 && !guideOpened
-  const tiles = trayTiles(model, board)
+  const nudge = coach.mode !== 'on' && mistakes >= 3 && !guideOpened
+  const tiles = trayTiles(model, board, loose)
   const linkingKind = linking ? model.anchorsOf(parseKey(linking).part.device).find((a) => a.id === parseKey(linking).anchor)?.kind : null
-  const hint = pulling
-    ? t('sim.pullHint')
-    : linkingKind
-      ? t('sim.cableHint', { kind: t(`anchor.${linkingKind}`).toLowerCase() })
-      : null
+  const hint = aligning
+    ? t('sim.hint.turn')
+    : pulling
+      ? t('sim.pullHint')
+      : linkingKind
+        ? t('sim.cableHint', { kind: t(`anchor.${linkingKind}`).toLowerCase() })
+        : held && boardApi?.heldFree
+          ? t('sim.hint.held')
+          : null
 
   const markGuide = () => {
     try {
@@ -902,6 +968,8 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
         nudgeGuide={nudge}
         coachEnabled={coach.enabled}
         onToggleCoach={() => void coach.setEnabled(!coach.enabled)}
+        soundOn={soundOn}
+        onToggleSound={() => setSoundOn((on) => !on)}
         onExit={() => {}}
         onGuide={markGuide}
         onPhoto={() => setPhotoOpen(true)}
@@ -985,6 +1053,23 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
               }
             />
           )}
+          {held && !menu && phase === 'playing' && (
+            <div className="held-tools" style={{ left: held.at.x, top: held.at.y }}>
+              <button
+                type="button"
+                className="held-tools__btn"
+                aria-label={t('sim.moreActions', { name: partLabel(parseKey(held.key).part) })}
+                onClick={() => openMenu(parseKey(held.key).part, held.at)}
+              >
+                ⋯
+              </button>
+              {boardApi?.heldFree && (
+                <button type="button" className="held-tools__btn held-tools__btn--text" onClick={() => boardApi.putDownHeld()}>
+                  {t('sim.putDown')}
+                </button>
+              )}
+            </div>
+          )}
           {hold && (
             <span
               className="hold-ring"
@@ -1011,7 +1096,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
             />
           )}
         </div>
-        <OutputPanel image={session.caseStudy.outputImage} problems={errors.length} onOpen={() => setPhotoOpen(true)} />
+        <OutputPanel image={session.caseStudy.outputImage} onOpen={() => setPhotoOpen(true)} />
         <CoachCorner
           coach={coach}
           screenOf={screenOfKey}

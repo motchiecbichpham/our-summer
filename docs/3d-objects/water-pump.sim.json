@@ -1,0 +1,47 @@
+{
+  "slug": "water-pump",
+  "archetype": "actuator",
+  "source": "https://www.adafruit.com/product/4546",
+  "real_size_mm": [
+    45,
+    33,
+    24
+  ],
+  "notes": "Mini submersible DC water pump, 3 to 6 V, about 100 to 200 mA, about 80 to 120 litres per hour. Must sit under water: running dry wears it out. Drive it through a transistor or relay. Flow and current are typical values for this kind of pump.",
+  "unverified": true,
+  "pins": [
+    {
+      "name": "PUMP_PLUS",
+      "label": "+ (red wire)",
+      "type": "power_in",
+      "voltage": [
+        3,
+        6
+      ],
+      "connector": "wire_lead"
+    },
+    {
+      "name": "PUMP_MINUS",
+      "label": "- (black wire)",
+      "type": "ground",
+      "connector": "wire_lead"
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "EMIT_WATER",
+      "emits": "water",
+      "flow_l_per_h": [
+        80,
+        120
+      ],
+      "needs": "submerged"
+    }
+  ],
+  "failure": {
+    "overvoltage": 7,
+    "runs_dry": "wears out"
+  },
+  "subparts": []
+}

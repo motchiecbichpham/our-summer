@@ -1,0 +1,70 @@
+{
+  "slug": "sound-sensor",
+  "archetype": "analog_sensor",
+  "source": "https://arduinomodules.info/ky-037-high-sensitivity-sound-detection-module/",
+  "real_size_mm": [
+    34,
+    15,
+    16
+  ],
+  "notes": "KY-037-style sound sensor: electret microphone, LM393 comparator. AO is the amplified microphone signal; DO goes HIGH when the sound is above the threshold set by the blue multi-turn trimmer. VCC 3.3 to 5 V. LEDs: power and DO. This model is a generic 4-pin LM393 sound board; KY-037 is the closest documented one.",
+  "unverified": true,
+  "pins": [
+    {
+      "name": "AO",
+      "type": "analog_out",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "VCC",
+      "type": "power_in",
+      "voltage": [
+        3.3,
+        5
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "DO",
+      "type": "digital_out",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": "sound"
+    },
+    {
+      "marker": "KNOB",
+      "sets": "DO threshold",
+      "turns": "multi-turn"
+    },
+    {
+      "marker": "EMIT_PWR",
+      "emits": "light",
+      "colour": "red",
+      "on": "board powered"
+    },
+    {
+      "marker": "EMIT_DO",
+      "emits": "light",
+      "colour": "green",
+      "on": "DO high"
+    }
+  ],
+  "failure": {
+    "overvoltage": 6
+  },
+  "subparts": []
+}

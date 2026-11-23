@@ -51,6 +51,9 @@
   --color-3d-gold: #d9a441;
   --color-3d-error: #d23b2a;
   --color-3d-glow: #f2b53c;
+  --color-3d-axis-x: #d9523f;
+  --color-3d-axis-y: #3f9c5a;
+  --color-3d-axis-z: #3f74c9;
   --color-3d-coach: #f5cd55;
   --color-3d-coach-2: #8fb8e6;
 
@@ -112,6 +115,9 @@
   --color-3d-gold: #d9a441;
   --color-3d-error: #ff6a55;
   --color-3d-glow: #ffd166;
+  --color-3d-axis-x: #ff7a66;
+  --color-3d-axis-y: #6fd08c;
+  --color-3d-axis-z: #7aa7ff;
   --color-3d-coach: #e3b844;
   --color-3d-coach-2: #6b93c2;
   --color-bg: #211e1a;
@@ -180,6 +186,9 @@
     --color-3d-gold: #d9a441;
     --color-3d-error: #ff6a55;
     --color-3d-glow: #ffd166;
+    --color-3d-axis-x: #ff7a66;
+    --color-3d-axis-y: #6fd08c;
+    --color-3d-axis-z: #7aa7ff;
     --color-3d-coach: #e3b844;
     --color-3d-coach-2: #6b93c2;
     --color-bg: #211e1a;

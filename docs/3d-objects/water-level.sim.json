@@ -1,0 +1,59 @@
+{
+  "slug": "water-level",
+  "archetype": "analog_sensor",
+  "source": "https://lastminuteengineers.com/water-level-sensor-arduino-tutorial/",
+  "real_size_mm": [
+    62,
+    1.6,
+    20
+  ],
+  "notes": "Water level sensor (red board, exposed traces, transistor amplifier, power LED). S is an analog voltage that rises as more of the traces are under water. VCC 3.3 to 5 V; power it only while reading to slow corrosion. The pin direction along the header (S at the back end) is the one drawn on this model, unverified.",
+  "pins": [
+    {
+      "name": "S",
+      "type": "analog_out",
+      "connector": "male_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "VCC",
+      "label": "+",
+      "type": "power_in",
+      "voltage": [
+        3.3,
+        5
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND",
+      "label": "-",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": "water_level",
+      "range_mm": [
+        0,
+        40
+      ]
+    },
+    {
+      "marker": "EMIT_PWR",
+      "emits": "light",
+      "colour": "red",
+      "on": "board powered"
+    }
+  ],
+  "failure": {
+    "overvoltage": 5.5
+  },
+  "subparts": []
+}

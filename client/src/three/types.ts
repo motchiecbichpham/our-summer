@@ -16,6 +16,11 @@ export type KitDevice = {
   pitch?: number
   anchors?: KitAnchor[]
   piece?: (builder: ModelBuilder) => THREE.Group
+  /**
+   * The point of the part that goes into an anchor (for example the tip of its first leg), in model space,
+   * and the turn (around the vertical axis) it must have to fit. Without it, a part is placed by its bounding box.
+   */
+  seat?: { at: [number, number, number]; yaw?: number }
 }
 
 export type KitAnchor = {
@@ -23,6 +28,10 @@ export type KitAnchor = {
   kind: AnchorKind
   position: [number, number, number]
   normal?: [number, number, number]
+  /** For a plug or port with a cable: the cable's length, in model units. */
+  cableLength?: number
+  /** Radius of the anchor's dot on the board (default 6, or 9 for places a part goes). */
+  size?: number
 }
 
 export type KitScenery = {
@@ -34,7 +43,8 @@ export type KitScenery = {
 
 export type KitBoard = {
   mat: (builder: ModelBuilder) => THREE.Group
-  base: string
+  /** The device that starts on the mat (the Butter Bot robot), or none when every device starts in the tray. */
+  base?: string
   basePosition: [number, number, number]
   scenery: Record<string, KitScenery>
   view: { target: [number, number, number]; dist: number; yaw: number; pitch: number }

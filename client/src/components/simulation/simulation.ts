@@ -47,7 +47,12 @@ export type SimModel = {
 export const partKey = (p: PartRef) => `${p.device}#${p.instance}`
 export const anchorKey = (a: AnchorRef) => `${partKey(a)}@${a.anchor}`
 const endKey = (e: FactEnd | undefined) => (e ? `${e.device}#${e.instance}@${e.anchor ?? ''}` : '-')
-export const factKey = (f: Fact) => `${f.action}|${endKey(f.subject)}|${endKey(f.target)}`
+/** A fact's identity. A wire or cable is the same whichever end it was started from. */
+export const factKey = (f: Fact) => {
+  const ends = [endKey(f.subject), endKey(f.target)]
+  if (f.action === 'connect_wire' || f.action === 'connect_cable') ends.sort()
+  return `${f.action}|${ends[0]}|${ends[1]}`
+}
 
 const samePart = (a: PartRef, b: PartRef) => a.device === b.device && a.instance === b.instance
 const sameAnchor = (end: FactEnd | undefined, a: AnchorRef) =>
@@ -95,8 +100,9 @@ export const boardParts = (model: SimModel, board: Fact[]): PartRef[] => [
   ...allParts(model).filter((p) => isOnBoard(model, board, p)),
 ]
 
-export function nextInTray(model: SimModel, board: Fact[], device: string): PartRef | null {
-  return allParts(model).find((p) => p.device === device && !isOnBoard(model, board, p)) ?? null
+/** The next part of this device still in the tray. `loose` lists parts lying on the mat, out of the tray but not joined. */
+export function nextInTray(model: SimModel, board: Fact[], device: string, loose: readonly string[] = []): PartRef | null {
+  return allParts(model).find((p) => p.device === device && !isOnBoard(model, board, p) && !loose.includes(partKey(p))) ?? null
 }
 
 export function occupantOf(board: Fact[], a: AnchorRef): Fact | undefined {
@@ -149,6 +155,7 @@ export type FeedbackValue = string | { device: string } | { anchor: string; on?:
 export type Outcome =
   | { kind: 'applied'; board: Fact[]; added: Fact[]; removed: Fact[]; mistake: boolean; feedback: Feedback | null }
   | { kind: 'warning'; feedback: Feedback; flash: string[] }
+  | { kind: 'refused'; feedback: Feedback; flash: string[]; tried: Fact }
   | { kind: 'ignored' }
 
 const warn = (key: string, flash: string[], params: Feedback['params'] = {}): Outcome => ({
@@ -172,41 +179,46 @@ function fastenedWarning(board: Fact[], p: PartRef): Outcome | null {
 
 const kindOf = (model: SimModel, a: AnchorRef) => model.anchorsOf(a.device).find((x) => x.id === a.anchor)?.kind
 
-export function errorFeedback(fact: Fact): Feedback {
+export function refusalFeedback(fact: Fact): Feedback {
   const device = { device: fact.subject.device }
   switch (fact.action) {
     case 'insert':
     case 'mount':
-      return { tone: 'error', key: 'sim.err.placeRemove', params: { device } }
     case 'attach':
     case 'connect':
-      return { tone: 'error', key: 'sim.err.placeDetach', params: { device } }
+      return { tone: 'warn', key: 'sim.refuse.place', params: { device } }
     case 'connect_cable':
-      return { tone: 'error', key: 'sim.err.cable', params: {} }
+      return { tone: 'warn', key: 'sim.refuse.cable', params: {} }
     case 'connect_wire':
-      return { tone: 'error', key: 'sim.err.wire', params: {} }
+      return { tone: 'warn', key: 'sim.refuse.wire', params: {} }
     case 'plug_in':
-      return { tone: 'error', key: 'sim.err.plug', params: {} }
+      return { tone: 'warn', key: 'sim.refuse.plug', params: {} }
     case 'tighten':
-      return { tone: 'error', key: 'sim.err.tighten', params: {} }
+      return { tone: 'warn', key: 'sim.refuse.tighten', params: {} }
     case 'secure':
-      return { tone: 'error', key: 'sim.err.secure', params: { device } }
+      return { tone: 'warn', key: 'sim.refuse.secure', params: { device } }
     case 'push':
-      return { tone: 'error', key: 'sim.err.push', params: {} }
+      return { tone: 'warn', key: 'sim.refuse.push', params: {} }
   }
 }
 
+const sameEnd = (a: FactEnd | undefined, b: FactEnd | undefined) =>
+  !a || !b ? a === b : a.device === b.device && a.instance === b.instance && (a.anchor ?? null) === (b.anchor ?? null)
+
+/** A place join is the start or goal fact with the same part and spot, whatever action the drop was read as. */
+function allowedPlace(model: SimModel, fact: Fact): Fact | null {
+  return [...model.start, ...model.goal].find((f) => isPlace(f) && sameEnd(f.subject, fact.subject) && sameEnd(f.target, fact.target)) ?? null
+}
+
+function flashOf(fact: Fact): string[] {
+  const keyOf = (x: FactEnd) => (x.anchor ? `${partKey(x)}@${x.anchor}` : partKey(x))
+  return fact.target ? [keyOf(fact.subject), keyOf(fact.target)] : [keyOf(fact.subject)]
+}
+
 function applied(model: SimModel, board: Fact[], added: Fact[], removed: Fact[]): Outcome {
-  const newError = added.find((f) => isError(model, f))
-  const fixed = removed.some((f) => isError(model, f))
-  return {
-    kind: 'applied',
-    board,
-    added,
-    removed,
-    mistake: !!newError,
-    feedback: newError ? errorFeedback(newError) : fixed ? { tone: 'ok', key: 'sim.fixed', params: {} } : null,
-  }
+  const wrong = added.find((f) => isError(model, f))
+  if (wrong) return { kind: 'refused', feedback: refusalFeedback(wrong), flash: flashOf(wrong), tried: wrong }
+  return { kind: 'applied', board, added, removed, mistake: false, feedback: null }
 }
 
 export function applyIntent(model: SimModel, board: Fact[], intent: Intent): Outcome {
@@ -230,7 +242,9 @@ export function applyIntent(model: SimModel, board: Fact[], intent: Intent): Out
         if (fastened) return fastened
         ;({ board: next, removed } = withoutPart(board, part))
       }
-      const fact: Fact = { action: intent.action, subject: end(part), target: end(target, target.anchor) }
+      const tried: Fact = { action: intent.action, subject: end(part), target: end(target, target.anchor) }
+      const fact = allowedPlace(model, tried) ?? tried
+      if (isError(model, fact)) return applied(model, board, [fact], [])
       return applied(model, [...next, fact], [fact], removed)
     }
 
@@ -245,7 +259,7 @@ export function applyIntent(model: SimModel, board: Fact[], intent: Intent): Out
       }
       const [fromKind, toKind] = kinds[intent.action]
       if (kindOf(model, from) !== fromKind || kindOf(model, to) !== toKind) return { kind: 'ignored' }
-      if (samePart(from, to)) return { kind: 'ignored' }
+      if (samePart(from, to) && (intent.action !== 'connect_wire' || from.anchor === to.anchor)) return { kind: 'ignored' }
       for (const p of [from, to]) {
         if (!isOnBoard(model, board, p)) return warn('sim.warn.notPlaced', [partKey(p)], { device: { device: p.device } })
       }
@@ -333,7 +347,8 @@ export function partOptions(model: SimModel, board: Fact[], part: PartRef): Menu
 }
 
 export function anchorOptions(model: SimModel, board: Fact[], a: AnchorRef, kind = kindOf(model, a)): MenuOption[] {
-  if (!kind || !isOnBoard(model, board, a) || isScenery(model, a.device)) return []
+  if (!kind || !isOnBoard(model, board, a)) return []
+  if (isScenery(model, a.device) && kind !== 'pin' && kind !== 'port') return []
   const option = (action: PracticeAction, pick: MenuOption['pick'] = null): MenuOption => ({
     id: `${action}@${a.anchor}`,
     action,
@@ -365,7 +380,7 @@ export type TargetOption = { ref: AnchorRef; free: boolean }
 export function placeTargets(model: SimModel, board: Fact[], part: PartRef, action: PlaceAction): TargetOption[] {
   const own = subtree(board, part)
   return boardParts(model, board)
-    .filter((p) => !isScenery(model, p.device) && !own.some((o) => samePart(o, p)))
+    .filter((p) => !own.some((o) => samePart(o, p)))
     .flatMap((p) =>
       model.anchorsOf(p.device)
         .filter((info) => info.kind === PLACE_KIND[action])
@@ -379,10 +394,10 @@ export function placeTargets(model: SimModel, board: Fact[], part: PartRef, acti
 export function joinTargets(model: SimModel, board: Fact[], from: AnchorRef, action: JoinAction): TargetOption[] {
   const toKind: AnchorKind = action === 'connect_wire' ? 'pin' : 'port'
   return boardParts(model, board)
-    .filter((p) => !isScenery(model, p.device) && !samePart(p, from))
+    .filter((p) => action === 'connect_wire' || !samePart(p, from))
     .flatMap((p) =>
       model.anchorsOf(p.device)
-        .filter((info) => info.kind === toKind)
+        .filter((info) => info.kind === toKind && !(samePart(p, from) && info.id === from.anchor))
         .map((info) => {
           const ref = { ...p, anchor: info.id }
           return { ref, free: !occupantOf(board, ref) }
@@ -425,11 +440,11 @@ export type TrayTile = {
   wrong: boolean
 }
 
-export function trayTiles(model: SimModel, board: Fact[]): TrayTile[] {
+export function trayTiles(model: SimModel, board: Fact[], loose: readonly string[] = []): TrayTile[] {
   const errors = errorFacts(board, model.start, model.goal)
   return model.devices.map((device) => {
     const parts = allParts(model).filter((p) => p.device === device.slug)
-    const placed = parts.filter((p) => isOnBoard(model, board, p))
+    const placed = parts.filter((p) => isOnBoard(model, board, p) || loose.includes(partKey(p)))
     return {
       device,
       left: parts.length - placed.length,
@@ -483,4 +498,17 @@ export function anchorStateLine(model: SimModel, board: Fact[], a: AnchorRef): S
   return null
 }
 
-export const initialBoard = (model: SimModel, saved: Fact[] | null) => saved ?? model.start.map((f) => ({ ...f }))
+/** The board to start from. Wrong facts saved before joins were refused are dropped, with what hung on them. */
+export function initialBoard(model: SimModel, saved: Fact[] | null): Fact[] {
+  if (!saved) return model.start.map((f) => ({ ...f }))
+  let board = saved.filter((f) => !isError(model, f))
+  for (let changed = true; changed; ) {
+    const kept = board.filter((f) => {
+      const ends = isPlace(f) ? [f.target] : [f.subject, f.target]
+      return ends.every((x) => !x || isOnBoard(model, board, toPart(x)))
+    })
+    changed = kept.length !== board.length
+    board = kept
+  }
+  return board
+}

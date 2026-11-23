@@ -1,0 +1,37 @@
+{
+  "slug": "solar-panel",
+  "archetype": "power",
+  "source": "https://www.adafruit.com/product/3809",
+  "real_size_mm": [
+    110,
+    4,
+    70
+  ],
+  "notes": "Mini 6 V 1 W solar panel: about 6 V in full sun (up to 7 V open circuit) and about 160 mA. Output falls with less light. The + and - pads sit on the junction box at the back. Use it to charge through a charger board, not straight into a microcontroller. The cited panel is a similar small 6 V panel.",
+  "unverified": true,
+  "pins": [
+    {
+      "name": "PV_PLUS",
+      "label": "+",
+      "type": "power_out",
+      "connector": "solder_pad"
+    },
+    {
+      "name": "PV_MINUS",
+      "label": "-",
+      "type": "ground",
+      "connector": "solder_pad"
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": "light",
+      "output": "voltage rises with light",
+      "max_w": 1
+    }
+  ],
+  "failure": {},
+  "subparts": []
+}

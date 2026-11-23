@@ -1,0 +1,74 @@
+{
+  "slug": "dht11",
+  "archetype": "digital_sensor",
+  "source": "https://www.mouser.com/datasheet/2/758/DHT11-Technical-Data-Sheet-Translated-Version-1143054.pdf",
+  "real_size_mm": [
+    12,
+    15.5,
+    5.5
+  ],
+  "notes": "DHT11, 4 legs left to right facing the grille: VCC, DATA, NC, GND. Single-bus protocol on DATA; needs a 5 kilo-ohm pull-up. One reading per second at most. Pins here are the tails of the header socket.",
+  "pins": [
+    {
+      "connector": "female_header",
+      "name": "VCC",
+      "label": "+ (1)",
+      "type": "power_in",
+      "pitch_mm": 2.54,
+      "voltage": [
+        3.3,
+        5.5
+      ]
+    },
+    {
+      "connector": "female_header",
+      "name": "DATA",
+      "label": "D (2)",
+      "type": "digital_io",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "NC",
+      "label": "NC (3)",
+      "type": "other",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "GND",
+      "label": "- (4)",
+      "type": "ground",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": [
+        "temperature",
+        "humidity"
+      ],
+      "range": {
+        "temperature_c": [
+          0,
+          50
+        ],
+        "humidity_pct": [
+          20,
+          90
+        ]
+      },
+      "accuracy": {
+        "temperature_c": 2,
+        "humidity_pct": 5
+      }
+    }
+  ],
+  "failure": {
+    "overvoltage": 5.5,
+    "reverse_polarity": "damaged"
+  },
+  "subparts": []
+}

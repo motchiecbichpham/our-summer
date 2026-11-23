@@ -1,0 +1,93 @@
+{
+  "slug": "lora",
+  "archetype": "comms",
+  "source": "https://docs.ai-thinker.com/_media/lora/docs/ra-02_specification.pdf",
+  "sources": [
+    "https://www.semtech.com/products/wireless-rf/lora-connect/sx1278"
+  ],
+  "real_size_mm": [
+    21,
+    12,
+    19
+  ],
+  "notes": "Ai-Thinker Ra-02 (SX1278, 433 MHz LoRa) on a pin breakout. The Ra-02 itself has 16 castellated pads; this breakout brings out the 8 used with a microcontroller over SPI. Breakout layouts differ between makers, so the pin order is the one drawn on this model, unverified. 3.3 V only; never transmit without the antenna.",
+  "unverified": true,
+  "pins": [
+    {
+      "name": "3V3",
+      "type": "power_in",
+      "voltage": [
+        3.3,
+        3.3
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "MISO",
+      "type": "spi_miso",
+      "connector": "male_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "MOSI",
+      "type": "spi_mosi",
+      "connector": "male_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "SCK",
+      "type": "spi_sck",
+      "connector": "male_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "NSS",
+      "type": "spi_cs",
+      "connector": "male_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "RST",
+      "type": "digital_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "DIO0",
+      "type": "digital_out",
+      "connector": "male_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    }
+  ],
+  "buses": [
+    {
+      "type": "spi",
+      "pins": [
+        "MOSI",
+        "MISO",
+        "SCK",
+        "NSS"
+      ]
+    }
+  ],
+  "behaviour": [],
+  "failure": {
+    "overvoltage": 3.6
+  },
+  "subparts": []
+}

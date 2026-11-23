@@ -1,0 +1,9 @@
+{
+  "slug": "phototransistor",
+  "shelf": "iot",
+  "category": "senses",
+  "role": "Light or dark, fast response",
+  "modelledOn": "Clear 5 mm phototransistor in a header socket",
+  "fr": { "name": "Phototransistor", "role": "Lumière ou obscurité, réponse rapide", "modelledOn": "Phototransistor transparent 5 mm sur un support à broches" },
+  "vi": { "name": "Phototransistor", "role": "Sáng hay tối, phản hồi nhanh", "modelledOn": "Phototransistor trong suốt 5 mm cắm trên đế chân" }
+}

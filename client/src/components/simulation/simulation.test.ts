@@ -72,6 +72,10 @@ const applied = (o: Outcome) => {
   if (o.kind !== 'applied') throw new Error(`Expected applied, got ${o.kind}`)
   return o
 }
+const refused = (o: Outcome) => {
+  if (o.kind !== 'refused') throw new Error(`Expected refused, got ${o.kind}`)
+  return o
+}
 const warned = (o: Outcome) => {
   if (o.kind !== 'warning') throw new Error(`Expected a warning, got ${o.kind}`)
   return o
@@ -106,32 +110,44 @@ describe('the simulation rules', () => {
     expect(isDone(model, board)).toBe(true)
   })
 
-  it('applies a wrong action, counts a mistake and names the fix; the fix shows "Fixed!"', () => {
-    const wrong = applied(applyIntent(model, board0, { action: 'insert', part: ir, target: at(robot, 'slot-1') }))
-    expect(wrong.mistake).toBe(true)
-    expect(wrong.feedback).toMatchObject({ tone: 'error', key: 'sim.err.placeRemove' })
-    expect(errorFacts(wrong.board, start, goal)).toHaveLength(1)
-
-    const fixed = applied(applyIntent(model, wrong.board, { action: 'remove', part: ir }))
-    expect(fixed.mistake).toBe(false)
-    expect(fixed.feedback).toMatchObject({ tone: 'ok', key: 'sim.fixed' })
-    expect(errorFacts(fixed.board, start, goal)).toEqual([])
+  it('refuses a wrong join: nothing changes, it counts a mistake and says it does not fit', () => {
+    const o = refused(applyIntent(model, board0, { action: 'insert', part: ir, target: at(robot, 'slot-1') }))
+    expect(o.feedback).toMatchObject({ tone: 'warn', key: 'sim.refuse.place' })
+    expect(o.flash).toEqual(['ir-module#1', 'robot-controller#1@slot-1'])
+    expect(o.tried).toEqual({ action: 'insert', subject: e('ir-module'), target: e('robot-controller', 'slot-1') })
   })
 
-  it('names the fix for each kind of wrong fact', () => {
-    let board = run(board0, ...solution.slice(0, 5))
+  it('names what did not fit for each kind of join', () => {
+    const board = run(board0, ...solution.slice(0, 5))
     const cases: [Intent, string][] = [
-      [{ action: 'connect_cable', from: at(gas1, 'port'), to: at(robot, 'port-1') }, 'sim.err.cable'],
-      [{ action: 'connect_wire', from: at(gas2, 'pin-a'), to: at(robot, 'pin-2') }, 'sim.err.wire'],
-      [{ action: 'tighten', anchor: at(gas1, 'screw') }, 'sim.err.tighten'],
-      [{ action: 'attach', part: gas1, target: at(robot, 'spot-right') }, 'sim.err.placeDetach'],
+      [{ action: 'connect_cable', from: at(gas1, 'port'), to: at(robot, 'port-1') }, 'sim.refuse.cable'],
+      [{ action: 'connect_wire', from: at(gas2, 'pin-a'), to: at(robot, 'pin-2') }, 'sim.refuse.wire'],
+      [{ action: 'plug_in', from: at(speaker, 'plug'), to: at(robot, 'port-2') }, 'sim.refuse.plug'],
+      [{ action: 'tighten', anchor: at(gas1, 'screw') }, 'sim.refuse.tighten'],
+      [{ action: 'attach', part: gas1, target: at(robot, 'spot-right') }, 'sim.refuse.place'],
     ]
     for (const [intent, key] of cases) {
-      const o = applied(applyIntent(model, board, intent))
-      expect(o.feedback?.key, intent.action).toBe(key)
+      expect(refused(applyIntent(model, board, intent)).feedback.key, intent.action).toBe(key)
     }
-    board = run(board, { action: 'plug_in', from: at(speaker, 'plug'), to: at(robot, 'port-2') })
-    expect(errorFacts(board, start, goal)[0]?.action).toBe('plug_in')
+  })
+
+  it('lets a part go back where it started, which is not a mistake', () => {
+    const board = run(board0, { action: 'detach', part: led })
+    const back = applied(applyIntent(model, board, { action: 'insert', part: led, target: at({ device: 'module-panel', instance: 1 }, 'slot-led') }))
+    expect(back.mistake).toBe(false)
+    expect(back.board).toEqual(start)
+  })
+
+  it('drops wrong facts from a board saved before joins were refused', () => {
+    const saved: Fact[] = [
+      ...start,
+      { action: 'mount', subject: e('ir-module'), target: e('robot-controller', 'mount-back') },
+      { action: 'insert', subject: e('speaker'), target: e('robot-controller', 'slot-1') },
+      { action: 'tighten', subject: e('speaker', 'screw-1') },
+      goal[0] as Fact,
+    ]
+    expect(initialBoard(model, saved)).toEqual([...start, goal[0]])
+    expect(initialBoard(model, [...start, goal[4] as Fact, goal[5] as Fact])).toEqual([...start, goal[4], goal[5]])
   })
 
   it('refuses impossible actions with a warning and no mistake', () => {
@@ -211,20 +227,20 @@ describe('the simulation rules', () => {
     ])
   })
 
-  it('counts tray tiles down, and marks wrong ones', () => {
-    const board = run(board0, { action: 'attach', part: gas1, target: at(robot, 'spot-top') })
+  it('counts tray tiles down', () => {
+    const board = run(board0, solution[0] as Intent)
     const gas = trayTiles(model, board).find((t) => t.device.slug === 'gas-sensor')
-    expect(gas).toMatchObject({ left: 1, onBoard: true, wrong: true })
+    expect(gas).toMatchObject({ left: 1, onBoard: true, wrong: false })
     expect(allParts(model)).toHaveLength(6)
   })
 
-  it('describes the state of a part, wrong lines included', () => {
+  it('describes the state of a part', () => {
     expect(stateLines(model, board0, led)[0]?.key).toBe('sim.state.in.module-panel')
     expect(stateLines(model, board0, gas1)[0]?.key).toBe('sim.state.tray')
-    const board = run(board0, solution[0] as Intent, { action: 'connect_cable', from: at(gas1, 'port'), to: at(robot, 'port-1') })
+    const board = run(board0, solution[0] as Intent, solution[8] as Intent)
     expect(stateLines(model, board, gas1).map((l) => [l.key, l.wrong])).toEqual([
       ['sim.state.insert', false],
-      ['sim.state.connect_cable', true],
+      ['sim.state.connect_cable', false],
     ])
   })
 })

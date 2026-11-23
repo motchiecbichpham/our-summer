@@ -1,0 +1,90 @@
+{
+  "slug": "rfid-rc522",
+  "archetype": "comms",
+  "source": "https://lastminuteengineers.com/how-rfid-works-rc522-arduino-tutorial/",
+  "real_size_mm": [
+    60,
+    3,
+    40
+  ],
+  "notes": "RFID-RC522 reader (MFRC522, 13.56 MHz, MIFARE). 3.3 V only, on SPI: SDA is the SPI chip select (SS). Reads cards and key tags within about 3 cm of the printed antenna.",
+  "pins": [
+    {
+      "name": "SDA",
+      "label": "SDA (SS)",
+      "type": "spi_cs",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SCK",
+      "type": "spi_sck",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "MOSI",
+      "type": "spi_mosi",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "MISO",
+      "type": "spi_miso",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "IRQ",
+      "type": "digital_out",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "RST",
+      "type": "digital_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "3V3",
+      "label": "3.3V",
+      "type": "power_in",
+      "voltage": [
+        3.3,
+        3.3
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [
+    {
+      "type": "spi",
+      "pins": [
+        "MOSI",
+        "MISO",
+        "SCK",
+        "SDA"
+      ]
+    }
+  ],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": "rfid",
+      "frequency_mhz": 13.56,
+      "range_mm": 30
+    }
+  ],
+  "failure": {
+    "overvoltage": 3.6
+  },
+  "subparts": []
+}

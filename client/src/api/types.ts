@@ -1,4 +1,4 @@
-export type DeviceKind = "sensor" | "actuator" | "controller" | "connectivity";
+export type DeviceKind = "sensor" | "actuator" | "controller" | "connectivity" | "component";
 export type CaseDomain =
   "smart_home" | "smart_city" | "smart_farm" | "health" | "environment";
 export type AgeGroup = "primary" | "secondary" | "high_school";

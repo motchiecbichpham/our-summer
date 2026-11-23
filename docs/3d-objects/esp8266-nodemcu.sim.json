@@ -1,0 +1,273 @@
+{
+  "slug": "esp8266-nodemcu",
+  "archetype": "mcu",
+  "source": "https://randomnerdtutorials.com/esp8266-pinout-reference-gpios/",
+  "sources": [
+    "https://github.com/nodemcu/nodemcu-devkit-v1.0"
+  ],
+  "real_size_mm": [
+    49,
+    26,
+    13
+  ],
+  "notes": "NodeMCU V2 (Amica, ESP-12E). Rows read from the antenna end to the USB end; J1 is the left row and J2 the right row with the USB jack facing you. 3.3 V logic. A0 reads 0 to 3.3 V on this board. LEDs: blue on the ESP-12E (GPIO2 = D4) and blue on the board (GPIO16 = D0), both lit when the pin is LOW.",
+  "pins": [
+    {
+      "name": "A0",
+      "type": "analog_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "RSV",
+      "type": "other",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "RSV_2",
+      "label": "RSV",
+      "type": "other",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SD3",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SD2",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SD1",
+      "type": "other",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "CMD",
+      "type": "other",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SD0",
+      "type": "other",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "CLK",
+      "type": "other",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "3V3",
+      "type": "power_out",
+      "voltage": [
+        3.3,
+        3.3
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "EN",
+      "type": "digital_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "RST",
+      "type": "digital_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND_2",
+      "label": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "VIN",
+      "type": "power_in",
+      "voltage": [
+        5,
+        5
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D0",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D1",
+      "type": "i2c_scl",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D2",
+      "type": "i2c_sda",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D3",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D4",
+      "type": "digital_io",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "3V3_2",
+      "label": "3V3",
+      "type": "power_out",
+      "voltage": [
+        3.3,
+        3.3
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND_3",
+      "label": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D5",
+      "type": "spi_sck",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D6",
+      "type": "spi_miso",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D7",
+      "type": "spi_mosi",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "D8",
+      "type": "spi_cs",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "RX",
+      "type": "uart_rx",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "TX",
+      "type": "uart_tx",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND_4",
+      "label": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "3V3_3",
+      "label": "3V3",
+      "type": "power_out",
+      "voltage": [
+        3.3,
+        3.3
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [
+    {
+      "type": "i2c",
+      "pins": [
+        "D2",
+        "D1"
+      ]
+    },
+    {
+      "type": "spi",
+      "pins": [
+        "D7",
+        "D6",
+        "D5",
+        "D8"
+      ]
+    },
+    {
+      "type": "uart",
+      "pins": [
+        "TX",
+        "RX"
+      ]
+    }
+  ],
+  "behaviour": [
+    {
+      "marker": "EMIT_LED",
+      "emits": "light",
+      "colour": "blue",
+      "pin": "D4",
+      "active": "low"
+    },
+    {
+      "marker": "EMIT_LED_D0",
+      "emits": "light",
+      "colour": "blue",
+      "pin": "D0",
+      "active": "low"
+    },
+    {
+      "marker": "PRESS_RST",
+      "press": "resets the ESP8266",
+      "pin": "RST"
+    },
+    {
+      "marker": "PRESS_FLASH",
+      "press": "holds GPIO0 (D3) low for flashing",
+      "pin": "D3"
+    }
+  ],
+  "failure": {
+    "io_overvoltage": 3.6
+  },
+  "subparts": []
+}

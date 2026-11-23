@@ -1,0 +1,44 @@
+{
+  "slug": "led",
+  "archetype": "emitter",
+  "source": "https://learn.sparkfun.com/tutorials/light-emitting-diodes-leds/all",
+  "real_size_mm": [
+    5.8,
+    8.6,
+    5.8
+  ],
+  "notes": "Red 5 mm LED. The anode (+) is the longer leg; the cathode (-) is the shorter leg by the flat on the rim. Forward voltage about 2.0 V at 20 mA; always use a series resistor (about 220 ohm at 5 V). Pins here are the tails of the header socket the legs sit in.",
+  "pins": [
+    {
+      "connector": "female_header",
+      "pitch_mm": 2.54,
+      "name": "A",
+      "label": "+ (anode, long leg)",
+      "type": "digital_in",
+      "forward_v": 2,
+      "max_ma": 20
+    },
+    {
+      "connector": "female_header",
+      "pitch_mm": 2.54,
+      "name": "K",
+      "label": "- (cathode, short leg)",
+      "type": "ground"
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "EMIT",
+      "emits": "light",
+      "colour": "red",
+      "when": "current flows A to K"
+    }
+  ],
+  "failure": {
+    "overcurrent_ma": 30,
+    "reverse_polarity": "no_light",
+    "reverse_voltage": 5
+  },
+  "subparts": []
+}

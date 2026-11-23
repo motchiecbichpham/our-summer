@@ -1,0 +1,78 @@
+{
+  "slug": "sim800l",
+  "archetype": "comms",
+  "source": "https://lastminuteengineers.com/sim800l-gsm-module-arduino-tutorial/",
+  "real_size_mm": [
+    25,
+    4,
+    23
+  ],
+  "notes": "SIM800L GSM/GPRS breakout (red board). This row: NET (antenna pad), VCC, RST, RXD, TXD, GND; the other edge (RING, DTR, MIC, SPK) is not modelled. VCC 3.4 to 4.4 V and up to 2 A bursts: a 5 V pin will damage it, use a Li-ion cell or a buck converter. Network LED: blinks every 1 s while searching, every 3 s when registered.",
+  "pins": [
+    {
+      "name": "NET",
+      "type": "other",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "VCC",
+      "type": "power_in",
+      "voltage": [
+        3.4,
+        4.4
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "RST",
+      "type": "digital_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "RXD",
+      "type": "uart_rx",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "TXD",
+      "type": "uart_tx",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [
+    {
+      "type": "uart",
+      "pins": [
+        "TXD",
+        "RXD"
+      ]
+    }
+  ],
+  "behaviour": [
+    {
+      "marker": "EMIT_NET",
+      "emits": "light",
+      "colour": "red",
+      "blink": {
+        "searching_s": 1,
+        "registered_s": 3
+      }
+    }
+  ],
+  "failure": {
+    "overvoltage": 4.4,
+    "peak_current_a": 2
+  },
+  "subparts": []
+}

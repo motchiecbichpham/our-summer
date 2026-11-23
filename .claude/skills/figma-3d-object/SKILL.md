@@ -81,3 +81,17 @@ For the Device Hub, `scripts/hub-seed.mjs` stores the object as `model = { parts
 - `sim` is the sim file unchanged.
 - The seed refuses to write while the simulation check has errors.
 - On the `iot` shelf the sim file is required.
+
+## Backfilling existing devices
+
+`hub-seed.mjs` refuses slugs that are already seeded. To add markers and a sim file to a device that is already in `hub_device` (iot shelf), use `scripts/hub-sim-backfill.mjs`:
+
+```bash
+node .claude/skills/figma-3d-object/scripts/hub-sim-backfill.mjs docs/3d-objects/<slug>.mjs <slug> [--with-parts] [out.sql]
+```
+
+- It reads `<slug>.sim.json` next to the spec, runs the simulation check with the sim file required, and refuses to write on errors.
+- It writes `server/db/seeds/015_hub-sim-<slug>.sql` (generated, don't edit), an idempotent `update` that merges `markers` and `sim` into `model`. It never inserts a row.
+- **Default (geometry unchanged):** the SQL raises if `model->'parts'` in the database differs from the spec's parts, so markers can never attach to changed geometry. Use it when the spec is the archived spec (`docs/3d-objects/archive/<slug>.mjs`) uncommented, plus markers.
+- **`--with-parts` (geometry fixed):** the SQL also replaces `model.parts`. Use it when the pins had to move to `PITCH` or an interactive part had to become its own part. That changes the design, so push it to Figma first.
+- Dry-run into the scratchpad (pass an `out.sql` there) before writing into `server/db/seeds/`.

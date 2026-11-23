@@ -1,0 +1,41 @@
+{
+  "slug": "aa-battery-holder",
+  "archetype": "power",
+  "source": "https://www.adafruit.com/product/830",
+  "real_size_mm": [
+    62,
+    15,
+    58
+  ],
+  "notes": "4 x AA battery holder with an on/off slide switch: 6 V with alkaline cells (4.8 V with NiMH). Red wire +, black wire -. Good for motors and servos; too high for 3.3 V boards without a regulator. The cited product is a similar 4 x AA switched holder.",
+  "unverified": true,
+  "pins": [
+    {
+      "name": "BAT_PLUS",
+      "label": "+ (red wire)",
+      "type": "power_out",
+      "voltage": [
+        4.8,
+        6
+      ],
+      "connector": "wire_lead"
+    },
+    {
+      "name": "BAT_MINUS",
+      "label": "- (black wire)",
+      "type": "ground",
+      "connector": "wire_lead"
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "PRESS_SWITCH",
+      "toggles": "battery output on/off"
+    }
+  ],
+  "failure": {
+    "short_circuit": "hot wires, drains cells"
+  },
+  "subparts": []
+}

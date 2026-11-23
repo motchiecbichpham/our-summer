@@ -1,0 +1,48 @@
+{
+  "slug": "buzzer",
+  "archetype": "actuator",
+  "source": "https://www.farnell.com/datasheets/2171929.pdf",
+  "sources": [
+    "https://components101.com/misc/buzzer-pinout-working-datasheet"
+  ],
+  "real_size_mm": [
+    12,
+    9.5,
+    12
+  ],
+  "notes": "Active 5 V buzzer, 12 mm: it beeps by itself when powered (about 2.3 kHz). The + leg is longer and marked + on the seal sticker. Legs 7.6 mm apart (3 breadboard holes, so no row). The datasheet is a typical 12 mm active buzzer; the exact part is generic.",
+  "unverified": true,
+  "pins": [
+    {
+      "connector": "female_header",
+      "name": "POS",
+      "label": "+ (long leg)",
+      "type": "digital_in",
+      "pitch_mm": 7.62
+    },
+    {
+      "connector": "female_header",
+      "name": "NEG",
+      "label": "-",
+      "type": "ground",
+      "pitch_mm": 7.62
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "EMIT",
+      "emits": "sound",
+      "frequency_hz": 2300,
+      "voltage": [
+        3.5,
+        5.5
+      ]
+    }
+  ],
+  "failure": {
+    "reverse_polarity": "silent",
+    "overvoltage": 6
+  },
+  "subparts": []
+}

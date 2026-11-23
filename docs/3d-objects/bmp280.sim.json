@@ -1,0 +1,85 @@
+{
+  "slug": "bmp280",
+  "archetype": "digital_sensor",
+  "source": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp280-ds001.pdf",
+  "sources": [
+    "https://learn.adafruit.com/adafruit-bmp280-barometric-pressure-plus-temperature-sensor-breakout/pinouts"
+  ],
+  "real_size_mm": [
+    11.5,
+    3,
+    15
+  ],
+  "notes": "GY-BMP280 6-pin breakout. I2C on SCL/SDA (address 0x76 with SDO low, 0x77 with SDO high) or SPI with CSB as chip select. Range 300 to 1100 hPa. Some GY-BMP280 boards have no regulator and take 3.3 V only; this model shows a regulator, so VCC is given as 3.3 to 5 V (unverified for a given board).",
+  "pins": [
+    {
+      "name": "VCC",
+      "type": "power_in",
+      "voltage": [
+        3.3,
+        5
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SCL",
+      "type": "i2c_scl",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SDA",
+      "type": "i2c_sda",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "CSB",
+      "type": "spi_cs",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "SDO",
+      "type": "spi_miso",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [
+    {
+      "type": "i2c",
+      "address": "0x76",
+      "pins": [
+        "SDA",
+        "SCL"
+      ]
+    }
+  ],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": [
+        "pressure",
+        "temperature"
+      ],
+      "range_hpa": [
+        300,
+        1100
+      ]
+    }
+  ],
+  "failure": {
+    "overvoltage": 3.6,
+    "unverified": true
+  },
+  "subparts": []
+}

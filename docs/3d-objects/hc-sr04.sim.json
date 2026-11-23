@@ -1,0 +1,62 @@
+{
+  "slug": "hc-sr04",
+  "archetype": "digital_sensor",
+  "source": "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf",
+  "real_size_mm": [
+    45,
+    20,
+    15
+  ],
+  "notes": "HC-SR04 ultrasonic distance sensor. 5 V. A 10 us HIGH pulse on TRIG sends a 40 kHz burst from T; ECHO stays HIGH for the round-trip time (distance cm = time us / 58). Range 2 to 400 cm, 15 degree cone. ECHO is 5 V: use a divider on 3.3 V boards.",
+  "pins": [
+    {
+      "name": "VCC",
+      "type": "power_in",
+      "voltage": [
+        5,
+        5
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "TRIG",
+      "type": "digital_in",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "ECHO",
+      "type": "digital_out",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "EMIT_T",
+      "emits": "ultrasound",
+      "frequency_khz": 40
+    },
+    {
+      "marker": "SENSE_R",
+      "senses": "distance",
+      "range_cm": [
+        2,
+        400
+      ],
+      "angle_deg": 15
+    }
+  ],
+  "failure": {
+    "overvoltage": 5.5
+  },
+  "subparts": []
+}

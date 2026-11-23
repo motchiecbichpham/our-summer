@@ -1,0 +1,63 @@
+{
+  "slug": "battery-18650",
+  "archetype": "power",
+  "source": "https://dlnmh9ip6v2uc.cloudfront.net/datasheets/Prototyping/TP4056.pdf",
+  "sources": [
+    "https://components101.com/modules/tp4056a-li-ion-battery-chargingdischarging-module"
+  ],
+  "real_size_mm": [
+    77,
+    21,
+    58
+  ],
+  "notes": "18650 Li-ion cell (3.0 to 4.2 V, 3.7 V nominal) in a holder, wired to a TP4056 charger board with protection (DW01). Charge from 5 V micro-USB at up to 1 A. Take power from OUT+ / OUT-; B+ / B- are already wired to the cell. LEDs: red while charging, blue when full.",
+  "pins": [
+    {
+      "connector": "micro_usb",
+      "name": "USB",
+      "label": "micro-USB 5 V in",
+      "type": "power_in",
+      "voltage": [
+        4.5,
+        5.5
+      ]
+    },
+    {
+      "connector": "solder_pad",
+      "name": "OUT+",
+      "label": "OUT+",
+      "type": "power_out",
+      "voltage": [
+        3,
+        4.2
+      ]
+    },
+    {
+      "connector": "solder_pad",
+      "name": "OUT-",
+      "label": "OUT-",
+      "type": "ground"
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "EMIT_CHARGE",
+      "emits": "light",
+      "colour": "red",
+      "on": "charging"
+    },
+    {
+      "marker": "EMIT_DONE",
+      "emits": "light",
+      "colour": "blue",
+      "on": "fully charged"
+    }
+  ],
+  "failure": {
+    "overdischarge_v": 2.5,
+    "overcurrent_a": 3,
+    "reverse_polarity": "damaged"
+  },
+  "subparts": []
+}

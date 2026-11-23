@@ -1,0 +1,47 @@
+{
+  "slug": "ldr",
+  "archetype": "passive",
+  "source": "https://cdn.sparkfun.com/datasheets/Sensors/LightImaging/SEN-09088.pdf",
+  "sources": [
+    "https://components101.com/resistors/ldr-datasheet"
+  ],
+  "real_size_mm": [
+    5.1,
+    30,
+    2.1
+  ],
+  "notes": "GL5528 light-dependent resistor, 5 mm. Two legs, no polarity. Resistance about 10 to 20 kilo-ohm at 10 lux and about 1 mega-ohm in the dark. Use it with a fixed resistor as a voltage divider into an analog input. The real legs are about 3.4 mm apart; in the model they sit in adjacent holes. The cited datasheet is for a similar 5 mm CdS cell.",
+  "unverified": true,
+  "pins": [
+    {
+      "connector": "female_header",
+      "name": "L1",
+      "label": "leg 1",
+      "type": "other",
+      "pitch_mm": 2.54
+    },
+    {
+      "connector": "female_header",
+      "name": "L2",
+      "label": "leg 2",
+      "type": "other",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": "light",
+      "resistance_ohm": {
+        "lux10": [
+          10000,
+          20000
+        ],
+        "dark": 1000000
+      }
+    }
+  ],
+  "failure": {},
+  "subparts": []
+}

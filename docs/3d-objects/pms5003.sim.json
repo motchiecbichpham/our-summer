@@ -1,0 +1,90 @@
+{
+  "slug": "pms5003",
+  "archetype": "digital_sensor",
+  "source": "https://www.aqmd.gov/docs/default-source/aq-spec/resources-page/plantower-pms5003-manual_v2-3.pdf",
+  "sources": [
+    "https://learn.adafruit.com/pm25-air-quality-sensor/"
+  ],
+  "real_size_mm": [
+    50,
+    21,
+    38
+  ],
+  "notes": "Plantower PMS5003 laser particle sensor on an 8-wire ribbon (1.27 mm) to a breakout with 6 holes at 2.54 mm: VCC (5 V for the fan), GND, SET (sleep when LOW), RX, TX, RESET. Logic is 3.3 V. Sends PM1.0, PM2.5 and PM10 over UART at 9600 baud. Breakout hole order follows the PMS5003 connector order (pins 7 and 8 are unused); the breakout itself is generic, so the order is unverified.",
+  "pins": [
+    {
+      "name": "VCC",
+      "type": "power_in",
+      "voltage": [
+        4.5,
+        5.5
+      ],
+      "connector": "female_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "female_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "SET",
+      "type": "digital_in",
+      "connector": "female_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "RX",
+      "type": "uart_rx",
+      "connector": "female_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "TX",
+      "type": "uart_tx",
+      "connector": "female_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    },
+    {
+      "name": "RESET",
+      "type": "digital_in",
+      "connector": "female_header",
+      "pitch_mm": 2.54,
+      "unverified": true
+    }
+  ],
+  "buses": [
+    {
+      "type": "uart",
+      "pins": [
+        "TX",
+        "RX"
+      ]
+    }
+  ],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": [
+        "pm1",
+        "pm2_5",
+        "pm10"
+      ],
+      "range_ug_m3": [
+        0,
+        500
+      ]
+    }
+  ],
+  "failure": {
+    "overvoltage": 5.5,
+    "logic_overvoltage": 3.6
+  },
+  "subparts": []
+}

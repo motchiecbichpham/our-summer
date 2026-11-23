@@ -1,0 +1,61 @@
+{
+  "slug": "ds18b20",
+  "archetype": "digital_sensor",
+  "source": "https://www.analog.com/media/en/technical-documentation/data-sheets/DS18B20.pdf",
+  "sources": [
+    "https://www.adafruit.com/product/381"
+  ],
+  "real_size_mm": [
+    6,
+    6,
+    1000
+  ],
+  "notes": "DS18B20 waterproof temperature probe (1-Wire). Wires: red VCC (3.0 to 5.5 V), yellow DATA, black GND. Needs a 4.7 kilo-ohm pull-up from DATA to VCC. Range -55 to 125 C, about 0.5 C accuracy, up to 750 ms per reading at 12-bit. Several probes can share one DATA line.",
+  "pins": [
+    {
+      "name": "VCC",
+      "label": "red",
+      "type": "power_in",
+      "voltage": [
+        3,
+        5.5
+      ],
+      "connector": "wire_lead"
+    },
+    {
+      "name": "DATA",
+      "label": "yellow",
+      "type": "digital_io",
+      "connector": "wire_lead"
+    },
+    {
+      "name": "GND",
+      "label": "black",
+      "type": "ground",
+      "connector": "wire_lead"
+    }
+  ],
+  "buses": [
+    {
+      "type": "onewire",
+      "pins": [
+        "DATA"
+      ]
+    }
+  ],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": "temperature",
+      "range_c": [
+        -55,
+        125
+      ],
+      "accuracy_c": 0.5
+    }
+  ],
+  "failure": {
+    "overvoltage": 6
+  },
+  "subparts": []
+}

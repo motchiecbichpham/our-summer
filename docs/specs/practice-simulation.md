@@ -22,6 +22,8 @@ When the board matches the finished build with nothing in red, the case is **Fin
 
 ## Out of scope
 
+> **Changed by the [hands-on spec](practice-hands-on.md)** (draft 2026-11-23): sound effects are now in scope.
+
 - **The guide page itself.** The **Guide** button links to `/case-studies/:slug/guide`, which gets its own spec. Until then it shows a "Coming soon" placeholder with "← Back to the mission".
 - **An admin interface** for the output photo and the expected build. They are set in the seeds for now.
 - **Programming the rules** (green, orange, red; IR off after 10 minutes). The simulation covers the build only. The rules come with the lessons.
@@ -147,6 +149,8 @@ The `action` value is used in the board state and the expected build. Labels are
 
 ### How the student does an action
 
+> **Changed by the [hands-on spec](practice-hands-on.md)** (draft 2026-11-23): a click on a part now picks it up (handles to turn it, the action menu moves to a ⋯ button); dragging carries it in 3D, and near a fitting spot it is pulled in.
+
 Two ways, which always give the same result.
 
 **1. Directly on the board (pointer and touch)**
@@ -170,6 +174,8 @@ Two ways, which always give the same result.
 **The glow while picking shows every physically possible spot**, right or wrong. It never gives away the right one.
 
 ## Warnings and errors
+
+> **Changed by the [hands-on spec](practice-hands-on.md)** (draft 2026-11-23): a wrong join is no longer applied. It doesn't fit: it is pushed back with a warning and counts as a mistake. The Error kind, "Fixed!" and the problem count go.
 
 Students can build it wrong. The board shows what is wrong in **red** (`--color-3d-error` on the board, the `danger` colour in the interface), and the feedback box says why.
 
@@ -207,6 +213,8 @@ Students can build it wrong. The board shows what is wrong in **red** (`--color-
 - Dragging from the tray starts `mount`, `insert`, `attach` or `connect`. `remove` puts a part back in the tray.
 
 ### Pulling a part off the board
+
+> **Changed by the [hands-on spec](practice-hands-on.md)** (draft 2026-11-23): a part let go on the mat stays there, loose, instead of going back to the tray; over the tray it goes back. Loose parts return to the tray on reload.
 
 Added 2026-11-22.
 

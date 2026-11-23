@@ -262,6 +262,7 @@
 .parts-tray__kind--actuator { background: var(--color-amber); }
 .parts-tray__kind--controller { background: var(--color-violet); }
 .parts-tray__kind--connectivity { background: var(--color-mint); }
+.parts-tray__kind--component { background: var(--color-sand); }
 
 .parts-tray__state {
   position: absolute;
@@ -435,9 +436,6 @@
   border-radius: 3px 3px 0 0;
 }
 .output__match { font-size: var(--text-sm); color: var(--color-ink-2); }
-.output__problems { font-weight: 800; }
-.output__problems.is-ok { color: var(--color-success); }
-.output__problems.is-bad { color: var(--color-red-ink); }
 
 .sim-cover {
   position: absolute;
@@ -581,3 +579,28 @@
   .board__close-up-tools { top: 62px; }
   .board__hint { display: none; }
 }
+
+/* The buttons that follow the part picked up on the board: more actions, put down. */
+.held-tools {
+  position: absolute;
+  z-index: 35;
+  display: flex;
+  gap: 6px;
+  transform: translate(-50%, calc(-100% - 14px));
+}
+.held-tools__btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 800;
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+}
+.held-tools__btn:hover { background: var(--color-raised-hover); }
+.held-tools__btn:active { box-shadow: var(--shadow-press); }
+.held-tools__btn--text { font-weight: 700; }

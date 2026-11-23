@@ -1,0 +1,74 @@
+{
+  "slug": "flame-sensor",
+  "archetype": "analog_sensor",
+  "source": "https://arduinomodules.info/ky-026-flame-sensor-module/",
+  "real_size_mm": [
+    32,
+    14,
+    16
+  ],
+  "notes": "Flame sensor module (KY-026 style): IR receiver for 760 to 1100 nm, LM393 comparator. AO falls as IR light rises; DO switches when the flame signal crosses the trimmer threshold. VCC 3.3 to 5 V. LEDs: power and DO. Generic 4-pin board; KY-026 is the closest documented one.",
+  "unverified": true,
+  "pins": [
+    {
+      "name": "AO",
+      "type": "analog_out",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "GND",
+      "type": "ground",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "VCC",
+      "type": "power_in",
+      "voltage": [
+        3.3,
+        5
+      ],
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    },
+    {
+      "name": "DO",
+      "type": "digital_out",
+      "connector": "male_header",
+      "pitch_mm": 2.54
+    }
+  ],
+  "buses": [],
+  "behaviour": [
+    {
+      "marker": "SENSE",
+      "senses": "flame",
+      "wavelength_nm": [
+        760,
+        1100
+      ],
+      "angle_deg": 60
+    },
+    {
+      "marker": "KNOB",
+      "sets": "DO threshold"
+    },
+    {
+      "marker": "EMIT_PWR",
+      "emits": "light",
+      "colour": "red",
+      "on": "board powered"
+    },
+    {
+      "marker": "EMIT_DO",
+      "emits": "light",
+      "colour": "green",
+      "on": "flame detected"
+    }
+  ],
+  "failure": {
+    "overvoltage": 6
+  },
+  "subparts": []
+}

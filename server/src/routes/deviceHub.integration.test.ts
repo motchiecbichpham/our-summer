@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { pool } from '../db.js'
 import { listSqlFiles, runSqlFiles } from '../db/runSqlFiles.js'
@@ -24,7 +25,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the device hub against a test d
     expect(res.status).toBe(200)
     const { categories } = res.body as { categories: HubCategory[] }
     expect(categories.map((c) => c.slug)).toEqual(['brain', 'senses', 'input', 'actuators', 'displays', 'comms', 'power', 'wiring'])
-    expect(categories.flatMap((c) => c.devices)).toHaveLength(51)
+    expect(categories.flatMap((c) => c.devices)).toHaveLength(54)
     expect(categories[0]?.devices[0]).toEqual({
       slug: 'arduino-uno',
       name: 'Arduino Uno',
@@ -82,5 +83,27 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the device hub against a test d
     expect((await server.get('/api/device-hub?shelf=kitchen')).status).toBe(400)
     expect((await server.get('/api/device-hub/nope?lang=en')).status).toBe(404)
     expect((await server.get('/api/device-hub/BAD!?lang=en')).status).toBe(404)
+  })
+
+  it('gives every backfilled iot device its simulation markers and sim file', async () => {
+    // One 015_hub-sim-<slug>.sql seed per backfilled device (written by the figma-3d-object hub-sim-backfill script).
+    const slugs = (await listSqlFiles('seed'))
+      .map((f) => path.basename(f).match(/^015_hub-sim-(.+)\.sql$/)?.[1])
+      .filter((s): s is string => s !== undefined)
+    expect(slugs).toHaveLength(50)
+    const { rows } = await pool.query<{ slug: string; shelf: string; markers: number | null; expected: number | null }>(
+      `select d.slug, c.shelf, jsonb_array_length(d.model->'markers') as markers,
+         jsonb_array_length(d.model->'sim'->'pins') + jsonb_array_length(d.model->'sim'->'behaviour') as expected
+       from hub_device d join hub_category c on c.id = d.category_id
+       where d.slug = any($1)`,
+      [slugs],
+    )
+    expect(rows.map((r) => r.slug).sort()).toEqual([...slugs].sort())
+    for (const r of rows) {
+      expect(r.shelf, r.slug).toBe('iot')
+      expect(r.markers, r.slug).toBeGreaterThan(0)
+      // One marker per pin plus one per behaviour entry (see the skill's spec.md).
+      expect(r.markers, r.slug).toBe(r.expected)
+    }
   })
 })

@@ -27,6 +27,9 @@ export const PALETTE_TOKENS = {
   glow: '--color-3d-glow',
   coach: '--color-3d-coach',
   'coach-2': '--color-3d-coach-2',
+  'axis-x': '--color-3d-axis-x',
+  'axis-y': '--color-3d-axis-y',
+  'axis-z': '--color-3d-axis-z',
 } as const
 
 export type PaletteKey = keyof typeof PALETTE_TOKENS

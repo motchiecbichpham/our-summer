@@ -38,4 +38,13 @@ rect(body, 'top', 0, 0, BW, 2, 'line-strong', 1, false)
 rect(body, 'top', 8, 10, 44, 8, 'ink-2', 1)
 rect(body, 'bottom', 6, 5, 48, 18, 'line-strong', 1)
 
-export default { name: 'DHT11', parts }
+const archived = { name: 'DHT11', parts }
+
+// ---- Simulation backfill (2026-11): archived model in git history (commit 79586ed), sim facts in dht11.sim.json ----
+import * as sim from './kit/sim.mjs'
+// Group B: Hub scale (archived scale 5 units/mm puts the legs at 12.7), socket tails as pins.
+const K = sim.PITCH / 2.54 / 5
+const { parts: P2 } = sim.scaleSpec(archived, K)
+const t = sim.socketTails(P2, sim.resocket(P2), ['VCC', 'DATA', 'NC', 'GND'])
+const bodyS = sim.byId(P2, 'body')
+export default { name: archived.name, parts: [...P2, ...t.parts], markers: [...t.markers, { name: 'SENSE', at: sim.onFace(bodyS, 'front', bodyS.box[3] / 2, bodyS.box[4] / 2, 1.5), dir: '+z' }] }

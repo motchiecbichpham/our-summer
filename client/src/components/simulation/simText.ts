@@ -23,6 +23,10 @@ export function simText(t: Translate, model: SimModel) {
     model.anchorsOf(device).find((a) => a.id === anchor)?.kind
 
   const anchorLabel = (device: string, anchor: string): string => {
+    const hole = /^c(\d+)-([a-j])$/.exec(anchor)
+    if (hole) return t('anchor.hole', { n: `${hole[1]}${hole[2]?.toUpperCase()}` })
+    const rail = /^rail-(top|bot)-(plus|minus)-(\d+)$/.exec(anchor)
+    if (rail) return t(`anchor.rail.${rail[1]}.${rail[2]}` as MessageKey, { n: rail[3] ?? '' })
     const kind = kindOf(device, anchor)
     const kindLabel = kind ? t(`anchor.${kind}` as MessageKey) : anchor
     const rest = kind && anchor.startsWith(`${kind}-`) ? anchor.slice(kind.length + 1) : anchor === kind ? '' : anchor
