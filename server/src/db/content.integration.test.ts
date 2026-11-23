@@ -22,13 +22,29 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('seeded content objects', () => 
     const catalog: Catalog = {
       deviceSlugs: new Set(content.devices.map((d) => d.slug)),
       materialSlugs: new Set(content.materials.map((m) => m.slug)),
+      materialLabs: new Map(content.materials.map((m) => [m.slug, m.lab])),
     }
     expect([
       ...content.caseStudies.flatMap((cs) => validateCaseStudy(cs, catalog)),
       ...content.experiments.flatMap((e) => validateExperiment(e, catalog)),
       ...content.devices.flatMap(validateDevice),
-      ...content.materials.flatMap(validateMaterial),
+      ...content.materials.flatMap((m) => validateMaterial(m, catalog.materialLabs)),
     ]).toEqual([])
+  })
+
+  it('holds the mini volcano lab: every shelf item has lab properties, and one goal reaction', async () => {
+    const { experiments, materials } = await loadContentObjects()
+    const volcano = experiments.find((e) => e.slug === 'mini-volcano')
+    const labs = new Map(materials.map((m) => [m.slug, m.lab]))
+    expect(volcano?.practice.items.map((i) => i.material)).toEqual([
+      'baking-soda', 'salt', 'vinegar', 'food-colouring', 'dish-soap', 'tablespoon', 'tray', 'bottle-or-cup',
+    ])
+    for (const item of volcano?.practice.items ?? []) expect(labs.get(item.material)).not.toBeNull()
+    expect(volcano?.practice.items.find((i) => i.material === 'salt')?.needed).toBe(false)
+    expect(volcano?.practice.reactions.filter((r) => r.is_goal)).toHaveLength(1)
+    expect(labs.get('baking-soda')?.measure).toBe('tablespoon')
+    expect(labs.get('tablespoon')?.roles).toEqual(['measure', 'stirrer'])
+    expect(labs.get('vinegar')?.translations?.fr?.description).toMatch(/acide/)
   })
 
   it('holds the Hanoi case', async () => {

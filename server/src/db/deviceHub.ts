@@ -1,12 +1,12 @@
 import { pool } from "../db.js";
-import { type ContentLang } from "../types/caseStudy.js";
+import { type ContentLang } from "../types/lang.js";
 import {
   type HubCategory,
   type HubDeviceDetail,
   type HubModel,
   type HubShelf,
 } from "../types/deviceHub.js";
-import { translated } from "./caseStudies.js";
+import { translated } from "./sql.js";
 
 type DeviceRow = {
   category_slug: string;

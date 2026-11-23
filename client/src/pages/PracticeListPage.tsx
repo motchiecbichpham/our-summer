@@ -10,6 +10,7 @@ import { PracticeCard } from '../components/practice/PracticeCard'
 import {
   filterPractice,
   parsePracticeTab,
+  practiceItemKey,
   practiceTabs,
   practiceTabSearch,
   type PracticeTab,
@@ -148,9 +149,14 @@ function PracticeContent() {
         <div className="card practice__empty">
           <h2 className="practice__empty-title">{t('practiceList.emptyTitle')}</h2>
           <p>{t('practiceList.emptyBody')}</p>
-          <Link className="btn btn--pop" to="/case-studies">
-            {t('practiceList.browse')}
-          </Link>
+          <div className="practice__empty-actions">
+            <Link className="btn btn--pop" to="/case-studies">
+              {t('practiceList.browse')}
+            </Link>
+            <Link className="btn btn--ghost" to="/chemistry-lab">
+              {t('practiceList.openLab')}
+            </Link>
+          </div>
         </div>
       )}
 
@@ -186,7 +192,7 @@ function PracticeContent() {
             {shown.length > 0 ? (
               <ul className="case-grid">
                 {shown.map((item) => (
-                  <li key={item.caseStudy.id}>
+                  <li key={practiceItemKey(item)}>
                     <PracticeCard item={item} />
                   </li>
                 ))}

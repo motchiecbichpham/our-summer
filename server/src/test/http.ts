@@ -6,8 +6,7 @@ import { createApp } from '../app.js'
 type RequestOptions = { cookie?: string; contentType?: string; headers?: Record<string, string> }
 
 export async function startTestServer(configure?: (app: Express) => void) {
-  const app = createApp()
-  configure?.(app)
+  const app = createApp(configure)
   const server: Server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s))
   })

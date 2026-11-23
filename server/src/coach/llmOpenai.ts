@@ -1,12 +1,12 @@
 import OpenAI from 'openai'
-import { coachModel, lastCall, MAX_TOKENS, OUTPUT_SCHEMA, TIMEOUT_MS, type CoachWriter } from './llm.js'
+import { coachModel, MAX_TOKENS, OUTPUT_SCHEMA, TIMEOUT_MS, type CoachWriter } from './llm.js'
 
 let client: OpenAI | null = null
 
 export const writeWithOpenai: CoachWriter = async (prompt) => {
-  if (!process.env.OPENAI_API_KEY) return null
+  if (!process.env.OPENAI_API_KEY) return { draft: null, usage: null }
   const model = coachModel()
-  if (!model) return null
+  if (!model) return { draft: null, usage: null }
   client ??= new OpenAI()
   const response = await client.chat.completions.create(
     {
@@ -23,7 +23,7 @@ export const writeWithOpenai: CoachWriter = async (prompt) => {
     },
     { timeout: TIMEOUT_MS, maxRetries: 0 },
   )
-  lastCall.usage = response.usage
+  const usage = response.usage
     ? {
         input: response.usage.prompt_tokens,
         output: response.usage.completion_tokens,
@@ -31,6 +31,6 @@ export const writeWithOpenai: CoachWriter = async (prompt) => {
       }
     : null
   const message = response.choices[0]?.message
-  if (!message || message.refusal || !message.content) return null
-  return JSON.parse(message.content)
+  if (!message || message.refusal || !message.content) return { draft: null, usage }
+  return { draft: JSON.parse(message.content), usage }
 }

@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express'
 import { listMaterialsInPublishedExperiments } from '../db/materials.js'
-import { LANG_ERROR, parseLang } from './listFilters.js'
+import { LANG_ERROR, parseLang } from './params.js'
 
 export const materialsRouter = Router()
 

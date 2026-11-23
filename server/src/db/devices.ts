@@ -1,6 +1,7 @@
 import { pool } from '../db.js'
-import { type ContentLang, type DeviceKind, type DeviceOption } from '../types/caseStudy.js'
-import { translated } from './caseStudies.js'
+import { type DeviceKind, type DeviceOption } from '../types/caseStudy.js'
+import { type ContentLang } from '../types/lang.js'
+import { translated } from './sql.js'
 
 type DeviceRow = { slug: string; name: string; kind: DeviceKind }
 

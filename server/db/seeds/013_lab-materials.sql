@@ -1,3 +1,6 @@
+-- Device Hub lab shelf: the categories and the household materials (names, roles, 3D models, FR and VI).
+-- This SQL is the source of truth: edit it by hand. The old generator (docs/3d-objects/archive/_build-lab-seed.mjs) is archived
+-- and no longer runs. New materials get their own 014_hub-<slug>.sql from .claude/skills/figma-3d-object/scripts/hub-seed.mjs.
 insert into hub_category (slug, shelf, name, sort_order, translations) values
   ('acids-bases', 'lab', 'Acids and bases', 1, $json${"fr":{"name":"Acides et bases"},"vi":{"name":"Axit và bazơ"}}$json$::jsonb),
   ('crystals', 'lab', 'Salts, sugars and starch', 2, $json${"fr":{"name":"Sels, sucres et amidon"},"vi":{"name":"Muối, đường và tinh bột"}}$json$::jsonb),

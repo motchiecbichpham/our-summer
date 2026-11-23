@@ -67,7 +67,9 @@ export function ExperimentPage() {
   }, [experiment])
 
   const { ref: ctaRef, inView: ctaInView } = useInView<HTMLDivElement>(experiment)
-  const gated = useGatedStart(labPracticePath(slug))
+  const gated = useGatedStart(
+    experiment?.myStatus === 'finished' ? `${labPracticePath(slug)}?again=1` : labPracticePath(slug),
+  )
   if (gated.redirect) return <Navigate to={gated.redirect} />
 
   const myStatus = gated.signedIn ? (experiment?.myStatus ?? null) : null

@@ -8,7 +8,7 @@ import {
   updateNicknameAndLang,
   updatePasswordHash,
 } from '../db/users.js'
-import { type ContentLang } from '../types/caseStudy.js'
+import { type ContentLang } from '../types/lang.js'
 import { type Profile, type ProfileErrorField, type PublicUser } from '../types/user.js'
 import { hashPassword, verifyPassword } from './passwords.js'
 import { clear, hit, retryAfter } from './rateLimit.js'

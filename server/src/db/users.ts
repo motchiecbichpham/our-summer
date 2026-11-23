@@ -1,5 +1,5 @@
 import { pool } from '../db.js'
-import { type ContentLang } from '../types/caseStudy.js'
+import { type ContentLang } from '../types/lang.js'
 import { type Profile, type PublicUser } from '../types/user.js'
 
 type UserRow = { id: number; nickname: string; email: string; preferred_lang: ContentLang }

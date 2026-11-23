@@ -7,6 +7,8 @@ import { ARDUINO_STARTER, buildArduinoStarterKit } from './kits/arduinoStarter'
 import { butterBot } from './kits/butterBot'
 import { KIT_HUB_MODELS } from './kitSlugs'
 import { KitViewer, type KitViewerOptions } from './KitViewer'
+import type { LabBench } from './lab/LabBench'
+import { hubModelsFor } from './labItems'
 import { SimulationBoard, type SimulationBoardOptions } from './SimulationBoard'
 import { type KitDefinition } from './types'
 
@@ -45,7 +47,26 @@ export function createCoachFigure(container: HTMLElement, options: CoachFigureOp
   return new CoachFigure(container, options)
 }
 
-export type { CoachFigure, KitViewer, SimulationBoard }
+export type { CoachFigure, KitViewer, LabBench, SimulationBoard }
+
+/**
+ * The lab bench. Substances reuse their Device Hub models; those load first. A model that fails to load is drawn
+ * as a plain jar instead, so the lab still works.
+ */
+export async function createLabBench(container: HTMLElement, modelKeys: string[], reducedMotion: boolean) {
+  const entries = await Promise.all(
+    hubModelsFor(modelKeys).map(async (slug) => {
+      try {
+        return [[slug, (await fetchHubDevice(slug, 'en')).model] as const]
+      } catch {
+        return []
+      }
+    }),
+  )
+  // Its own chunk, so the case pages don't download the lab.
+  const { LabBench } = await import('./lab/LabBench')
+  return new LabBench(container, { reducedMotion, hubModels: Object.fromEntries(entries.flat()) })
+}
 
 export function createHubViewer(container: HTMLElement, options: KitViewerOptions) {
   const devices: KitDefinition['devices'] = {}

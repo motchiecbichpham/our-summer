@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { type CaseStudyDetailDevice } from '../../../api/types'
-import { useI18n, type MessageKey } from '../../../i18n'
-import { SIDES, hasDeviceModel, hasKitModels, type Angle, type Side } from '../../../three/kitSlugs'
-import type { KitViewer } from '../../../three/KitViewer'
-import { deviceKinds, deviceLabel } from '../caseStudyDisplay'
+import { useEffect, useRef, useState } from 'react';
+import { type CaseStudyDetailDevice } from '../../../api/types';
+import { useI18n, type MessageKey } from '../../../i18n';
+import { SIDES, hasDeviceModel, hasKitModels, type Angle, type Side } from '../../../three/kitSlugs';
+import type { KitViewer } from '../../../three/KitViewer';
+import { deviceKinds, deviceLabel } from '../caseStudyDisplay';
 
 type DeviceExplorerProps = {
   devices: CaseStudyDetailDevice[]
@@ -14,15 +14,6 @@ type DeviceExplorerProps = {
 type StageStatus = 'idle' | 'loading' | 'ready' | 'failed'
 
 const THUMB = { width: 320, height: 240 }
-const SIDE_SIZE = 260
-const SIDE_YAW: Record<Side, [number, number]> = {
-  front: [0, 0.08],
-  right: [Math.PI / 2, 0.08],
-  back: [Math.PI, 0.08],
-  left: [-Math.PI / 2, 0.08],
-  top: [0.0001, Math.PI / 2 - 0.002],
-  bottom: [0.0001, -Math.PI / 2 + 0.002],
-}
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -36,13 +27,11 @@ export function DeviceExplorer({ devices, kitSlug, kitName }: DeviceExplorerProp
   const [angle, setAngle] = useState<Angle>('frontRight')
   const [themeVersion, setThemeVersion] = useState(0)
   const [thumbs, setThumbs] = useState<Record<string, string>>({})
-  const [sides, setSides] = useState<{ key: string; urls: (string | null)[] }>({ key: '', urls: [] })
 
   const withModels = hasKitModels(kitSlug)
   const ready = status === 'ready'
   const device = devices.find((d) => d.slug === selected) ?? devices[0]
   const selectedHasModel = !!device && hasDeviceModel(kitSlug, device.slug)
-  const sidesKey = `${device?.slug}:${themeVersion}`
 
   useEffect(() => {
     const view = viewRef.current
@@ -106,25 +95,6 @@ export function DeviceExplorer({ devices, kitSlug, kitName }: DeviceExplorerProp
     }
   }, [ready, devices, kitSlug, themeVersion])
 
-  useEffect(() => {
-    if (!ready || !device || !hasDeviceModel(kitSlug, device.slug)) return
-    let cancelled = false
-    const urls: (string | null)[] = []
-    let i = 0
-    const next = () => {
-      if (cancelled || i >= SIDES.length) return
-      const [yaw, pitch] = SIDE_YAW[SIDES[i++]]
-      urls.push(viewerRef.current?.snapshot(device.slug, SIDE_SIZE, SIDE_SIZE, yaw, pitch) ?? null)
-      setSides({ key: sidesKey, urls: [...urls] })
-      timer = window.setTimeout(next, 30)
-    }
-    let timer = window.setTimeout(next, 30)
-    return () => {
-      cancelled = true
-      window.clearTimeout(timer)
-    }
-  }, [ready, device, kitSlug, sidesKey])
-
   const select = (slug: string) => {
     setSelected(slug)
     viewRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' })
@@ -142,7 +112,6 @@ export function DeviceExplorer({ devices, kitSlug, kitName }: DeviceExplorerProp
   if (!device) return null
   const kind = deviceKinds[device.kind]
   const showView = withModels && status !== 'failed'
-  const sideUrls = sides.key === sidesKey ? sides.urls : []
 
   return (
     <div className="device-explorer">
@@ -201,24 +170,6 @@ export function DeviceExplorer({ devices, kitSlug, kitName }: DeviceExplorerProp
       </div>
 
       {status === 'failed' && <p className="kit-stage__unavailable">{t('stage.unavailable')}</p>}
-
-      {ready && selectedHasModel && (
-        <ul className="device-sides" aria-label={t('stage.sides')}>
-          {SIDES.map((side, i) => {
-            const label = t(`stage.angle.${side}` as MessageKey)
-            return (
-              <li key={side} className="device-sides__item">
-                {sideUrls[i] ? (
-                  <img src={sideUrls[i] ?? undefined} alt={t('stage.sideAlt', { name: device.name, side: label })} />
-                ) : (
-                  <span className="device-sides__placeholder" />
-                )}
-                <span>{label}</span>
-              </li>
-            )
-          })}
-        </ul>
-      )}
 
       <ul className="device-grid" aria-label={t('detail.deviceList')}>
         {devices.map((d) => {

@@ -51,6 +51,11 @@
   --color-3d-gold: #d9a441;
   --color-3d-error: #d23b2a;
   --color-3d-glow: #f2b53c;
+  --color-3d-liquid: #a9c9e0;
+  --color-3d-foam: #f7f3ea;
+  --color-3d-powder: #efeadf;
+  --color-3d-lava: #e2553a;
+  --color-3d-wood: #c99b6a;
 
   --color-track: #b9b0a3;
   --color-dot-line: #5f584f;
@@ -110,6 +115,11 @@
   --color-3d-gold: #d9a441;
   --color-3d-error: #ff6a55;
   --color-3d-glow: #ffd166;
+  --color-3d-liquid: #5b7f99;
+  --color-3d-foam: #e9e3d6;
+  --color-3d-powder: #d9d2c4;
+  --color-3d-lava: #ff7a57;
+  --color-3d-wood: #7d5a3a;
   --color-bg: #211e1a;
   --color-bg-2: #25211c;
   --color-sheet: #28241f;
@@ -176,6 +186,11 @@
     --color-3d-gold: #d9a441;
     --color-3d-error: #ff6a55;
     --color-3d-glow: #ffd166;
+    --color-3d-liquid: #5b7f99;
+    --color-3d-foam: #e9e3d6;
+    --color-3d-powder: #d9d2c4;
+    --color-3d-lava: #ff7a57;
+    --color-3d-wood: #7d5a3a;
     --color-bg: #211e1a;
     --color-bg-2: #25211c;
     --color-sheet: #28241f;

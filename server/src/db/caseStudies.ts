@@ -1,19 +1,11 @@
 import { pool } from '../db.js'
-import {
-  type AgeGroup,
-  type CaseDomain,
-  type CaseStudyFilters,
-  type CaseStudyDetail,
-  type CaseStudyDevice,
-  type CaseStudySummary,
-  type ContentLang,
-  type DeviceKind,
-  type Paginated,
-} from '../types/caseStudy.js'
+import { type AgeGroup, type CaseDomain, type CaseStudyFilters, type CaseStudyDetail, type CaseStudyDevice, type CaseStudySummary, type DeviceKind, type Paginated } from '../types/caseStudy.js'
+import { type ContentLang } from '../types/lang.js'
 import { type CaseCharacter, CHARACTER_FIELDS, type CaseDeviceLink, DEVICE_LINK_FIELDS } from '../content/shapes.js'
 import { type ProgressStatus } from '../types/practice.js'
 import { caseStudyCoverUrl } from './images.js'
 import { localize } from './localize.js'
+import { escapeLike, translated } from './sql.js'
 
 type CaseStudyRow = {
   id: number
@@ -41,13 +33,6 @@ type CaseStudyDeviceRow = {
   kind: DeviceKind
   quantity: number
 }
-
-export function escapeLike(text: string): string {
-  return text.replace(/[\\%_]/g, '\\$&')
-}
-
-export const translated = (alias: string, lang: string, column: string) =>
-  `coalesce(${alias}.translations #>> array[${lang}::text, '${column}'], ${alias}.${column})`
 
 const tr = (lang: string, column: string) => translated('cs', lang, column)
 

@@ -1,6 +1,6 @@
 import { type SignInInput, type SignUpInput } from '../auth/accounts.js'
 import { type AuthErrorField } from '../types/user.js'
-import { parseLang } from './caseStudyFilters.js'
+import { parseLang } from './params.js'
 
 export const NICKNAME_MAX = 40
 export const EMAIL_MAX = 254

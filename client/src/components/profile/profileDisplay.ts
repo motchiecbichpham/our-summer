@@ -11,8 +11,8 @@ export const ACCOUNT_DELETED_NOTICE = 'accountDeleted'
 type Named = { slug: string; name: string }
 
 /**
- * A `GET /api/practice` item. Until the experiment practice spec ships, items have no
- * `type` and are case studies; after it, each has `type` and either `caseStudy` or `experiment`.
+ * A `GET /api/practice` item: `type` with either `caseStudy` or `experiment`. An item without `type` is read as a
+ * case study (the shape before the lab shipped).
  */
 export type ProfilePracticeItem = ProgressInfo &
   ({ type?: 'case_study'; caseStudy: Named } | { type: 'experiment'; experiment: Named })

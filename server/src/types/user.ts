@@ -1,4 +1,4 @@
-import { type ContentLang } from './caseStudy.js'
+import { type ContentLang } from './lang.js'
 
 export type PublicUser = {
   id: number

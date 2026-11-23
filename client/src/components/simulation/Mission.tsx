@@ -1,13 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { SignInRequiredError } from '../../api/practice'
-import {
-  BoardConflictError,
-  fetchSession,
-  restartAttempt,
-  saveBoard,
-  sendTick,
-} from '../../api/simulation'
+import { fetchSession, restartAttempt, saveBoard, sendTick } from '../../api/simulation'
 import { type Fact, type PracticeSession, type SessionProgress } from '../../api/types'
 import { onBeforeSignOut } from '../../auth/beforeSignOut'
 import { useAuth } from '../../auth/useSession'
@@ -19,6 +13,7 @@ import { KIT_BASE, KIT_SCENERY, anchorsOf, hasDeviceModel, hasKitModels, type An
 import type { BoardState, DropResult, SimulationBoard } from '../../three/SimulationBoard'
 import { ActionMenu, type TargetItem } from './ActionMenu'
 import { BoardMirror, type MirrorPart } from './BoardMirror'
+import { BoardSync, type BoardSyncHandlers } from './boardSync'
 import { BoardViews } from './BoardViews'
 import { CompletionDialog } from './CompletionDialog'
 import { DeviceInspector } from './DeviceInspector'
@@ -70,6 +65,15 @@ import { useActiveTimer } from './useActiveTimer'
 
 type Phase = 'intro' | 'restart' | 'playing' | 'finishing' | 'done'
 type Point = { x: number; y: number }
+
+// Replaced on mount (in a layout effect, before any save can start).
+const NO_HANDLERS: BoardSyncHandlers = {
+  save: () => Promise.reject(new Error('BoardSync is not ready')),
+  getBoard: () => [],
+  onSaved: () => {},
+  onConflict: () => {},
+  onFailed: () => {},
+}
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const THUMB = { width: 96, height: 72 }
@@ -234,12 +238,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   const [thumbs, setThumbs] = useState<Record<string, string>>({})
 
   const boardRef = useRef(board)
-  const versionRef = useRef(initialProgress.boardVersion)
-  const pendingSecondsRef = useRef(0)
-  const pendingMistakesRef = useRef(0)
-  const dirtyRef = useRef(false)
-  const savingRef = useRef(0)
-  const chainRef = useRef<Promise<void>>(Promise.resolve())
+  const [sync] = useState(() => new BoardSync(NO_HANDLERS, initialProgress.boardVersion))
   const workRef = useRef<HTMLDivElement>(null)
   const boardElRef = useRef<HTMLDivElement>(null)
   const hoverTimer = useRef<number | undefined>(undefined)
@@ -263,14 +262,14 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       try {
         const result = await sendTick(slug, seconds)
         setOffline(false)
-        if (result.boardVersion !== versionRef.current && savingRef.current === 0 && !dirtyRef.current) reloadRef.current()
+        if (sync.isBehind(result.boardVersion)) reloadRef.current()
       } catch (err) {
         if (err instanceof SignInRequiredError) onSignInLost()
         else setOffline(true)
         throw err
       }
     },
-    [slug, onSignInLost],
+    [slug, sync, onSignInLost],
   )
   const running = phase === 'playing'
   const { timer, seconds, refresh: refreshTime } = useActiveTimer(running, sendTime)
@@ -298,24 +297,21 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       const next = initialBoard(model, p.board)
       setBoard(next)
       setLoose([])
-      versionRef.current = p.boardVersion
-      pendingMistakesRef.current = 0
-      pendingSecondsRef.current = 0
-      dirtyRef.current = false
+      sync.reset(p.boardVersion)
       setProgress(p)
       setMistakes(p.mistakes)
       timer.reset(p.activeSeconds)
       refreshTime()
       if (p.attemptFinishedAt) setPhase('done')
     },
-    [model, setBoard, setLoose, timer, refreshTime],
+    [model, setBoard, setLoose, sync, timer, refreshTime],
   )
 
   useEffect(() => {
     reloadRef.current = () => {
       fetchSession(slug, lang)
         .then((s) => {
-          if (s.progress.boardVersion === versionRef.current) return
+          if (s.progress.boardVersion === sync.version) return
           applyServer(s.progress)
           setToast(t('sim.reloaded'))
         })
@@ -323,62 +319,42 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
           if (err instanceof SignInRequiredError) onSignInLost()
         })
     }
-  }, [slug, lang, applyServer, t, onSignInLost])
+  }, [slug, lang, sync, applyServer, t, onSignInLost])
 
   const finishShown = useRef(false)
-  const doSave = useCallback(async () => {
-    if (!dirtyRef.current) return
-    dirtyRef.current = false
-    const secondsToSend = Math.min(pendingSecondsRef.current, 3600)
-    const mistakesToSend = Math.min(pendingMistakesRef.current, 100)
-    pendingSecondsRef.current -= secondsToSend
-    pendingMistakesRef.current -= mistakesToSend
-    savingRef.current++
-    try {
-      const result = await saveBoard(slug, {
-        boardVersion: versionRef.current,
-        board: boardRef.current,
-        seconds: secondsToSend,
-        mistakes: mistakesToSend,
-      })
-      versionRef.current = result.progress.boardVersion
-      setProgress(result.progress)
-      setMistakes(result.progress.mistakes + pendingMistakesRef.current)
-      timer.sync(result.progress.activeSeconds)
-      refreshTime()
-      setOffline(false)
-      if (result.done && !finishShown.current) {
-        finishShown.current = true
-        window.setTimeout(() => setPhase('done'), reducedMotion() ? 0 : 1800)
-      } else if (!result.done) {
-        setPhase((p) => (p === 'finishing' ? 'playing' : p))
-      }
-    } catch (err) {
-      if (err instanceof BoardConflictError) {
-        applyServer(err.progress)
+  useLayoutEffect(() => {
+    sync.setHandlers({
+      save: (body) => saveBoard(slug, body),
+      getBoard: () => boardRef.current,
+      onSaved: (result, unsentMistakes) => {
+        setProgress(result.progress)
+        setMistakes(result.progress.mistakes + unsentMistakes)
+        timer.sync(result.progress.activeSeconds)
+        refreshTime()
+        setOffline(false)
+        if (result.done && !finishShown.current) {
+          finishShown.current = true
+          window.setTimeout(() => setPhase('done'), reducedMotion() ? 0 : 1800)
+        } else if (!result.done) {
+          setPhase((p) => (p === 'finishing' ? 'playing' : p))
+        }
+      },
+      onConflict: (fresh) => {
+        applyServer(fresh)
         setToast(t('sim.reloaded'))
-        setPhase(err.progress.attemptFinishedAt ? 'done' : 'playing')
-        return
-      }
-      pendingSecondsRef.current += secondsToSend
-      pendingMistakesRef.current += mistakesToSend
-      dirtyRef.current = true
-      if (err instanceof SignInRequiredError) onSignInLost()
-      else setOffline(true)
-    } finally {
-      savingRef.current--
-    }
-  }, [slug, timer, refreshTime, applyServer, t, onSignInLost])
-
-  const queueSave = useCallback(() => {
-    chainRef.current = chainRef.current.then(doSave)
-    return chainRef.current
-  }, [doSave])
+        setPhase(fresh.attemptFinishedAt ? 'done' : 'playing')
+      },
+      onFailed: (err) => {
+        if (err instanceof SignInRequiredError) onSignInLost()
+        else setOffline(true)
+      },
+    })
+  }, [sync, slug, timer, refreshTime, applyServer, t, onSignInLost])
 
   useEffect(() => {
     if (!offline) return
     const retry = () => {
-      if (dirtyRef.current) void queueSave()
+      if (sync.dirty) void sync.save()
     }
     const every = window.setInterval(retry, 5000)
     window.addEventListener('online', retry)
@@ -386,15 +362,15 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       window.clearInterval(every)
       window.removeEventListener('online', retry)
     }
-  }, [offline, queueSave])
+  }, [offline, sync])
 
   useEffect(
     () =>
       onBeforeSignOut(async () => {
         await timer.flush()
-        await queueSave()
+        await sync.save()
       }),
-    [timer, queueSave],
+    [timer, sync],
   )
 
   const boardApiRef = useRef<SimulationBoard | null>(null)
@@ -414,19 +390,16 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
         setFeedback(notice)
         boardApiRef.current?.flash(outcome.flash)
         if (outcome.kind === 'refused') {
-          pendingMistakesRef.current++
           setMistakes((m) => m + 1)
-          pendingSecondsRef.current += timer.take()
-          dirtyRef.current = true
-          void queueSave()
+          sync.record(timer.take(), { mistake: true })
+          void sync.save()
         }
         coach.outcome(boardRef.current, intent, outcome, notice)
         return outcome.kind
       }
       setBoard(outcome.board)
       setFeedback(null)
-      pendingSecondsRef.current += timer.take()
-      dirtyRef.current = true
+      sync.record(timer.take())
       if (isDone(model, outcome.board)) {
         setPhase('finishing')
         setCelebrating(!reducedMotion())
@@ -434,10 +407,10 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       } else {
         coach.outcome(outcome.board, intent, outcome, null)
       }
-      void queueSave()
+      void sync.save()
       return 'applied'
     },
-    [phase, model, tx, setBoard, timer, queueSave, coach],
+    [phase, model, tx, setBoard, timer, sync, coach],
   )
 
   const fromBoard = useCallback((p: Point): Point => {
@@ -918,7 +891,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   const restart = async () => {
     setRestartPending(true)
     try {
-      await chainRef.current
+      await sync.settled()
       const { progress: fresh } = await restartAttempt(slug)
       finishShown.current = false
       applyServer(fresh)

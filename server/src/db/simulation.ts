@@ -2,15 +2,15 @@ import { type PoolClient } from 'pg'
 import { pool } from '../db.js'
 import { type CaseDeviceLink, type CasePractice, DEVICE_LINK_FIELDS } from '../content/shapes.js'
 import { errorFacts, isDone } from '../simulation/check.js'
-import { type ContentLang, type DeviceKind } from '../types/caseStudy.js'
+import { type DeviceKind } from '../types/caseStudy.js'
+import { type ContentLang } from '../types/lang.js'
 import { type ProgressStatus } from '../types/practice.js'
 import { type Fact, type PracticeSession, type SessionProgress } from '../types/simulation.js'
-import { translated } from './caseStudies.js'
+import { translated } from './sql.js'
 import { localize } from './localize.js'
+import { cappedSeconds, clock } from '../practice/tick.js'
 
-export const clock = { now: () => new Date() }
-
-export const TICK_SLACK_SECONDS = 2
+export { cappedSeconds, clock, TICK_SLACK_SECONDS } from '../practice/tick.js'
 
 type ProgressRow = {
   status: ProgressStatus
@@ -37,12 +37,6 @@ const toProgress = (row: ProgressRow): SessionProgress => ({
   bestSeconds: row.best_seconds,
   attemptFinishedAt: row.attempt_finished_at ? row.attempt_finished_at.toISOString() : null,
 })
-
-export function cappedSeconds(sent: number, lastTickAt: Date | null, now: Date): number {
-  if (!lastTickAt) return sent
-  const wall = Math.max(0, Math.floor((now.getTime() - lastTickAt.getTime()) / 1000))
-  return Math.min(sent, wall + TICK_SLACK_SECONDS)
-}
 
 async function loadCaseDevicesAndFacts(db: Pick<PoolClient, 'query'>, caseStudyId: number) {
   const result = await db.query<{ devices: CaseDeviceLink[]; practice: CasePractice }>(

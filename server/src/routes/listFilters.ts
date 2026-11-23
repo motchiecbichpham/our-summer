@@ -1,21 +1,13 @@
-import { type AgeGroup, type ContentLang } from '../types/caseStudy.js'
+import { type AgeGroup } from '../types/caseStudy.js'
+import { type ContentLang } from '../types/lang.js'
+import { LANG_ERROR, parseLang } from './params.js'
 
 export const MAX_QUERY_LENGTH = 100
 export const MAX_SLUG_FILTERS = 20
 
 const AGE_GROUPS: readonly AgeGroup[] = ['primary', 'secondary', 'high_school']
 const DIFFICULTIES = ['1', '2', '3'] as const
-const LANGS: readonly ContentLang[] = ['en', 'fr', 'vi']
-const SLUG = /^[a-z0-9-]+$/
-
-export const LANG_ERROR = `lang must be one of ${LANGS.join(', ')}`
-
-export function parseLang(value: unknown): ContentLang | null {
-  if (value === undefined) return 'en'
-  return typeof value === 'string' && (LANGS as readonly string[]).includes(value)
-    ? (value as ContentLang)
-    : null
-}
+const SLUG_FILTER = /^[a-z0-9-]+$/
 
 export type CommonListFilters = {
   q: string | null
@@ -56,7 +48,7 @@ export function parseListFilters(query: Record<string, unknown>, slugParam: stri
   }
 
   const slugs = readList(query[slugParam])
-  if (slugs === null || slugs.length > MAX_SLUG_FILTERS || !slugs.every((d) => SLUG.test(d))) {
+  if (slugs === null || slugs.length > MAX_SLUG_FILTERS || !slugs.every((d) => SLUG_FILTER.test(d))) {
     return {
       ok: false,
       error: `${slugParam} must be up to ${MAX_SLUG_FILTERS} comma-separated slugs (a-z, 0-9, -)`,

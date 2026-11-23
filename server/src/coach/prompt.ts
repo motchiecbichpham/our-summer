@@ -1,5 +1,5 @@
 import { type CoachCase } from '../db/coach.js'
-import { type ContentLang } from '../types/caseStudy.js'
+import { type ContentLang } from '../types/lang.js'
 import { type Situation } from './context.js'
 
 export const MAX_TEXT = 160

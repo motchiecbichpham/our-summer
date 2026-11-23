@@ -1,6 +1,6 @@
 # Feature spec: Experiment practice (the virtual lab)
 
-Status: **draft 2026-11-22**, waiting for review. **The substances and tools for each experiment will be provided later**: this spec defines how they work and where they go, with the mini volcano as a provisional example. Open choices are listed under "Decisions to take".
+Status: **draft 2026-11-22; built 2026-11-23** with the proposed answer to decisions 2–9 (see "Decisions to take"). **The substances and tools for each experiment will be provided later**: the mini volcano's lab is still the provisional example below. The details the draft left open are under "Built: rule details".
 
 Builds on:
 - [Experiment detail spec](experiment-detail.md): **Try it in the lab →**, the sign-in gate, safety notes, and the `/chemistry-lab/:slug/practice` placeholder that this spec replaces.
@@ -328,75 +328,21 @@ The tray and the bottle on it aren't steps of the recipe on the detail page, but
 
 ## Data model
 
-> **Note (2026-11-22):** since [one table per content object](../superpowers/specs/2026-11-22-content-as-objects-design.md), an experiment's own lists live in its row as `jsonb`. The lab follows that rule: the goal facts below become an `experiment.practice` column, `{ "start": [...], "goal": [...] }`, in the same shape as `case_study.practice`, not an `experiment_lab_goal` table. Translated text uses a `translations` map on the owning object (see [translations.md](../data-model/translations.md)), not `*_translation` tables. The tables below are the earlier draft and are rewritten to this rule when the lab is built.
+Following [one table per content object](../superpowers/specs/2026-11-22-content-as-objects-design.md), the lab lives in `jsonb` on its owners, not in tables of its own. The shapes are in [docs/data-model/experiment.md](../data-model/experiment.md).
 
-Migration `server/db/migrations/011_lab_practice.sql`, safe to run twice.
+Migration `server/db/migrations/017_lab_practice.sql`, safe to run twice:
 
-### Table `material_lab`
+| Where | What |
+| ----- | ---- |
+| `material.lab` | The lab properties of a material: `roles`, `form`, `unit`, `measure` (a slug), `capacity`, `colour_token`, `model`, `description` and its `translations`. Null: the material can't appear in the lab. The database checks the roles, a substance's `form` and `unit`, a container's `capacity` and the `colour_token` pattern |
+| `experiment.practice` | `{ items, start, goal, reactions }`: the shelf (`material`, `needed`, `quantity`, in shelf order), the start bench (place facts), the goal rows (`step`, `action`, `subject`, `target`, `min_units`, `max_units`) and the reactions (`effect`, `is_goal`, `inputs: [{ material, min_units }]`). The database checks the four lists and `max_units ≥ min_units ≥ 1` |
+| `experiment_progress` | A table, like `case_study_progress` with the simulation columns (below) |
 
-The lab properties of a material. A material without a row can't appear in the lab.
-
-| Column | Type | Required | Description |
-| ------ | ---- | -------- | ----------- |
-| `material_id` | → `material.id`, primary key | yes | Cascade delete |
-| `roles` | `text[]` | yes | Subset of `substance`, `container`, `measure`, `surface`, `stirrer`, at least one (check) |
-| `form` | `text`, enum | no | `powder`, `liquid`, `gel`, `solid`. Required for a `substance` (check) |
-| `unit` | `text`, enum | no | `tbsp`, `tsp`, `drop`, `squirt`, `splash`, `piece`. Required for a `substance` (check) |
-| `measure_material_id` | → `material.id` | no | The measure it needs, if any. Must have the `measure` role (checked in the seed test) |
-| `capacity` | `smallint`, > 0 | no | Units a container holds. Required for a `container` (check) |
-| `colour_token` | `text` | no | A `--color-3d-*` token name, for substances that tint (check: matches `^--color-3d-[a-z0-9-]+$`) |
-| `model` | `text` | yes | The 3D model key in `client/src/three/lab/items.ts` |
-| `description` | `text`, 1–200 | yes | The tooltip's "What it is" |
-
-### Table `experiment_lab_item`
-
-What is on the shelf (or table) for one experiment.
-
-| Column | Type | Required | Description |
-| ------ | ---- | -------- | ----------- |
-| `experiment_id` | → `experiment.id` | yes | Cascade delete |
-| `material_id` | → `material.id` | yes | Restrict delete. Must have a `material_lab` row |
-| `position` | `smallint`, ≥ 0 | yes | Order on the shelf. Unique per experiment |
-| `needed` | `boolean` | yes | `false` for an extra item. Never shown to the student |
-| `quantity` | `smallint`, ≥ 1, default 1 | yes | How many (two cups) |
-| `starts_on` | `text`, enum, default `shelf` | yes | `shelf` or `table` |
-
-Primary key `(experiment_id, material_id)`.
-
-### Table `experiment_lab_goal` (becomes `experiment.practice.goal`, see the note above)
-
-| Column | Type | Required | Description |
-| ------ | ---- | -------- | ----------- |
-| `id` | `integer`, identity | yes | |
-| `experiment_id` | → `experiment.id` | yes | Cascade delete |
-| `step_position` | `smallint`, ≥ 1 | yes | The `experiment_step` it belongs to (checked in the seed test) |
-| `action` | `text`, enum | yes | `place`, `add`, `stir` |
-| `subject_material_id` | → `material.id` | no | Required for `place` and `add` (check) |
-| `target_material_id` | → `material.id` | no | Container or surface. Null for `place` on the table |
-| `min_units`, `max_units` | `smallint`, ≥ 1 | no | For `add`: required `min_units`; `max_units` null means no maximum. `max_units ≥ min_units` (check) |
-
-### Tables `experiment_lab_reaction` and `experiment_lab_reaction_input`
-
-| Column | Type | Required | Description |
-| ------ | ---- | -------- | ----------- |
-| `id` | `integer`, identity | yes | |
-| `experiment_id` | → `experiment.id` | yes | Cascade delete |
-| `effect` | `text`, enum | yes | `bubbles`, `foam`, `colour`, `fizz`, `crystals`, `layers` |
-| `is_goal` | `boolean` | yes | Exactly one goal reaction per experiment with a lab (checked in the seed test) |
-
-`experiment_lab_reaction_input`: `(reaction_id, material_id)` primary key, `min_units` (`smallint`, ≥ 1).
-
-### Translations
-
-| Table | Key | Text columns |
-| ----- | --- | ------------ |
-| `material_lab_translation` | `(material_id, lang)` | `description` |
-
-Goal rows and reactions hold no text. Messages are built from item names and interface strings.
+- An item `starts_on` the table when a `start` fact places it; the API's `startsOn` is worked out from that.
+- Translated text: only the tooltip's `description`, in `material.lab.translations`. Goal rows and reactions hold no text; messages are built from item names and interface strings.
+- The rules the database can't check are in the content validator (`server/src/content/validate.ts`): every shelf item exists and has `lab`; each substance's measure is on the shelf and has the `measure` role; goal steps exist; `add` goes from a substance into a container, `place` onto a surface or the table; exactly one goal reaction, reachable by the goal rows; `start` only places.
 
 ### Table `experiment_progress`
-
-Like `case_study_progress` with the simulation columns, for experiments:
 
 | Column | Type | Required / default | Description |
 | ------ | ---- | ------------------ | ----------- |
@@ -416,32 +362,30 @@ Like `case_study_progress` with the simulation columns, for experiments:
 
 Primary key `(user_id, experiment_id)`. Indexes on `(user_id, last_opened_at desc)` and `experiment_id`.
 
-Add all these tables to [docs/data-model/experiment.md](../data-model/experiment.md).
-
 ### Seeds
 
-- `server/db/seeds/011_mini-volcano-lab.sql`: the mini volcano's lab from the provided list (the provisional example until then), in EN, FR and VI. `on conflict do nothing`.
-- No filler lab: the tests use the mini volcano's lab.
-- The integration tests' drop list adds every new table.
+- `server/db/seeds/018_mini-volcano-lab.sql`: the mini volcano's lab (the provisional example until the list is provided): the three new materials (`tablespoon`, `tray`, `salt`), `lab` for all eight, and `experiment.practice`, in EN, FR and VI. Safe to run twice.
+- No filler lab: the tests use the mini volcano's lab. `server/src/lab/fixtures.ts` holds the same rules for the rule tests, and the integration test checks the seed still matches it.
 
 ### New tokens
 
-`--color-3d-liquid`, `--color-3d-foam`, `--color-3d-powder`, `--color-3d-lava` (the default tint), with dark values. The bench reuses `--color-3d-mat`, `--color-3d-glass`, `--color-3d-error` and `--color-3d-glow`.
+`--color-3d-liquid`, `--color-3d-foam`, `--color-3d-powder`, `--color-3d-lava` (the default tint) and `--color-3d-wood` (the table), with dark values. The bench reuses `--color-3d-glass`, `--color-3d-error` and `--color-3d-glow`.
 
 ## 3D
 
 - **Bench:** `client/src/three/lab/LabBench.ts`, the lab's equivalent of `SimulationBoard`: table, spots, drag and drop, "in hand" item, pour hold, glows, red outlines and flashes, picking, camera views (Front, Top, Reset), `look` fly-to, screen positions for tooltips.
-- **Items:** `client/src/three/lab/items.ts`, one model per `material_lab.model` key, built in code from `parts.ts` helpers, as the kit files. Containers show their contents as a level that rises with the units and takes the mix's colour.
+- **Items:** `client/src/three/lab/items.ts`, one model per `material.lab.model` key, built in code from `parts.ts` helpers, as the kit files. Containers show their contents as a level that rises with the units and takes the mix's colour.
 - **Effects:** `client/src/three/lab/effects.ts`: bubbles, foam, colour, fizz, crystals and layers, sized by strength, paused off screen, skipped to their end state with reduced motion.
-- **Outside the chunk:** `client/src/three/labItems.ts` lists the model keys and spots, so tests and the page can check seeds without loading three.js. A test keeps it in step with `items.ts`.
-- Loaded with `await import('../three')`, like the other 3D code. The page imports types with `import type`.
+- **Outside the chunk:** `client/src/three/labItems.ts` lists the model keys and spots, so tests and the page can check seeds without loading three.js. A test keeps it in step with `items.ts` and with the seeds.
+- **Substances** reuse their Device Hub model (`LAB_MODELS[key].hub`); they only appear as shelf thumbnails. The bottle, the tray and the tablespoon are built in code. A hub model that fails to load is drawn as a plain jar.
+- Loaded with `await import('../three')`, like the other 3D code; `createLabBench` then loads `LabBench` as its own chunk, so case pages don't download it. The page imports types with `import type`.
 - **Without WebGL:** the DOM mirror becomes visible (shelf, table spots, containers with their contents), and the whole experiment works through the action menu. Reactions are described in text ("The foam rises and spills over the tray.").
 
 ## Tooltips
 
 Each item has a tooltip on the shelf and on the table, opened on hover, focus or tap, closed with Esc, as the case device tooltips:
 - name and kind mark
-- **What it is** (`material_lab.description`)
+- **What it is** (`material.lab.description`)
 - for a substance: its measure ("Measured with: tablespoon")
 - for a container: its contents, with amounts, wrong lines in red with ✕
 - its place ("On the shelf", "On the tray")
@@ -515,10 +459,12 @@ Each item gains `"type": "case_study" | "experiment"`, with `caseStudy` or `expe
 
 | File | What it is |
 | ---- | ---------- |
-| `server/db/migrations/011_lab_practice.sql` | Every table above |
+| `server/db/migrations/017_lab_practice.sql` | `material.lab`, `experiment.practice`, `experiment_progress` |
 | `server/src/routes/labPractice.ts` | The routes above |
-| `server/src/db/labPractice.ts` | `startExperiment`, `finishExperiment`, `getLabSession`, `saveBench`, `restartLab`, `countExperimentLearners`, `experimentStatus` |
-| `server/src/lab/check.ts` | `errorFacts(bench, goal, reactions)`, `isDone(bench, goal, reactions)` |
+| `server/src/db/labPractice.ts` | `startExperiment`, `finishExperiment`, `getLabSession`, `addLabTime`, `saveBench`, `restartLab`. The detail's learner count and status are subqueries in `getPublishedExperiment` |
+| `server/src/lab/check.ts` | `benchErrors`, `errorFacts`, `reactionsIn`, `isDone`, and `benchProblem` (why a bench can't be saved) |
+| `server/src/lab/fixtures.ts` | The mini volcano's rules and named benches, shared by the server and client rule tests |
+| `server/src/routes/labPracticeInput.ts` | The bench body's shape |
 | `server/src/practice/tick.ts` | The wall-clock tick cap, moved out of the case code so both use it |
 | `server/src/types/labPractice.ts`, `client/src/api/types.ts` | `LabItem`, `LabFact`, `LabGoal`, `LabReaction`, `LabSession`, `LabProgress`, and the `PracticeItem` union |
 
@@ -531,11 +477,14 @@ Each item gains `"type": "case_study" | "experiment"`, with `caseStudy` or `expe
 | `client/src/components/lab/practice/StepsPanel.tsx` | Aim for this, steps with ticks, container contents, problem count |
 | `client/src/components/lab/practice/Shelf.tsx` | Shelf tiles |
 | `client/src/components/lab/practice/ItemTooltip.tsx` | Tooltips for shelf and table |
-| `client/src/components/lab/practice/LabActionMenu.tsx`, `AmountStepper.tsx` | The action menu, "pick a target" and the amount stepper |
+| `client/src/components/lab/practice/LabActionMenu.tsx` | The action menu (with the item's tooltip on top), "pick a target" and the amount stepper |
 | `client/src/components/lab/practice/BenchMirror.tsx` | The DOM mirror and no-WebGL fallback |
 | `client/src/components/lab/practice/LabIntro.tsx`, `WhatHappenedCard.tsx`, `LabCompletionDialog.tsx` | Start, explanation, end |
-| `client/src/components/lab/practice/labBench.ts` | **Pure logic**: possible actions per item, the facts each action adds or removes, warnings, error facts, reactions and their strength, step ticks, done, and the message for each case |
-| `client/src/components/simulation/FeedbackBox.tsx`, `RestartScreen.tsx`, `activeTimer.ts`, `useActiveTimer.ts` | Reused. Move to `client/src/components/practice-shared/` if the imports read better |
+| `client/src/components/lab/practice/labBench.ts` | **Pure logic**: possible actions per item, the facts each action adds or removes, warnings, error facts, reactions and their strength, step ticks, done |
+| `client/src/components/lab/practice/labText.ts` | Names, amounts with units, places, and the message for each warning, error and reaction |
+| `client/src/components/lab/practice/LabPractice.tsx`, `benchSync.ts` | The page's state, gestures and saves; the save queue (`BoardSync` without mistakes) |
+| `client/src/components/lab/practice/LabDialog.tsx` | The Safety dialog, and Steps on small screens |
+| `client/src/components/simulation/FeedbackBox.tsx`, `RestartScreen.tsx` (gains a `body`), `activeTimer.ts`, `useActiveTimer.ts` | Reused where they are |
 | `client/src/three/lab/LabBench.ts`, `items.ts`, `effects.ts`, `client/src/three/labItems.ts` | 3D (see "3D") |
 | `client/src/api/labPractice.ts` | `startLab`, `fetchLabSession`, `sendLabTick` (`keepalive`), `saveBench`, `restartLab` |
 | `client/src/components/practice/PracticeCard.tsx`, `practiceDisplay.ts` | Handle both item types |
@@ -580,17 +529,32 @@ Each item gains `"type": "case_study" | "experiment"`, with `caseStudy` or `expe
   - `labBench.ts`: the add action chosen per unit, facts added and removed by each action (`empty` clears a container, `put_back` refuses a non-empty one), every warning, every error kind (extra substance, too much, too little once a later step starts, wrong order), reactions and their strength and tint, step ticks, done, and each message
   - shared fixtures run through both `labBench.ts` and `server/src/lab/check.ts`, which must agree
   - unit text in the three languages
-  - **content check:** every seeded lab item has a `material_lab` row and a model key in `labItems.ts`; every `measure_material_id` has the `measure` role; every goal row's step exists; each lab has exactly one goal reaction, reachable by its goal rows
+  - **content check:** every seeded lab item has `material.lab` and a model key in `labItems.ts`; every `measure` has the `measure` role; every goal row's step exists; each lab has exactly one goal reaction, reachable by its goal rows
 - **By hand in the browser:** AC 10–21.
+
+## Built: rule details
+
+The draft left these open; the build settled them as follows (2026-11-23).
+
+- **A measure must be on the table.** The student puts the tablespoon down like any tool; adding a powder that needs it is refused until then ("You need the tablespoon… Put it on the table first.").
+- **The table has five spots** (left, middle, right, back left, back right), one item each. A surface holds one container. Dropping onto an item that stands on a surface means onto that surface. A stirrer dropped on a container stirs it (from the shelf, it is put down at a free spot first).
+- **`seq`** is the order of the first add, moved to the latest add while the amount is still under the goal minimum. So topping up an earlier step after a later one started still reads as out of order, and adding more after the minimum doesn't.
+- **"Too little"** is reported on the later fact ("There wasn't enough baking soda before the vinegar went in"), as AC 6 asks; so is "out of order".
+- **A reaction is weak** when an input is under the reaction's minimum **or** the container holds an error (the vinegar-before-soap fizz of AC 14). The same reaction again plays weak ("uses up its inputs").
+- **Mistakes:** the server adds one for each error fact (by its key: substance and container) that the previous bench didn't have. A second spoonful of salt is not a second mistake; salt again after a rinse is.
+- **Pouring** starts as soon as the liquid is over a container and adds a unit every 0.6 s; letting go anywhere stops. Through the menu, each **Add one more** pours one unit.
+- **Warnings** besides the spec's: the spot is taken, only a container can stand on a surface, put the surface on the table first, take the bottle off the tray first, put the container on the table first, you need something to stir with, and substances go into a container.
+- **Tap** on an item opens its menu with the tooltip at the top, so touch shows the tooltip too.
+- **"Finishing"** waits 2.6 s for the foam (none with reduced motion), then "What happened?", then the completion dialog.
 
 ## Decisions to take
 
-1. **Substances and tools:** the list for the mini volcano, and the format above for later experiments. To be provided.
-2. **Extra items on the shelf** (salt next to the baking soda): proposed yes, to make students read and choose. Alternative: only what is needed.
-3. **Mistake fix:** "Empty and rinse" the whole container (proposed, as in real life) vs. an undo of the last add.
-4. **Amounts:** discrete units with a goal range (proposed) vs. a free slider.
-5. **Order matters:** adding a later step's substance too early is an error (proposed) vs. only the final mix counts.
-6. **Steps shown openly** beside the bench (proposed, they are already on the detail page) vs. hidden, with a Guide button as for cases.
-7. **The tray:** keep it as part of step 1 in the lab only (proposed), or add "Put the bottle on a tray" as a real first step of the recipe.
-8. **Practice tab:** experiments and case studies in one list (proposed) vs. separate tabs or a filter.
-9. **Pin, the coach, in the lab:** later spec (proposed) vs. now.
+1. **Substances and tools:** the list for the mini volcano, and the format above for later experiments. **Still to be provided**; the provisional list is built.
+2. **Extra items on the shelf** (salt next to the baking soda): **built as proposed** (yes).
+3. **Mistake fix:** **built as proposed** ("Empty and rinse" the whole container).
+4. **Amounts:** **built as proposed** (discrete units with a goal range).
+5. **Order matters:** **built as proposed** (a later step's substance too early is an error).
+6. **Steps shown openly** beside the bench: **built as proposed**.
+7. **The tray:** **built as proposed** (part of step 1 in the lab only; the recipe is unchanged).
+8. **Practice tab:** **built as proposed** (one list).
+9. **Pin, the coach, in the lab:** **later spec, as proposed**.

@@ -63,7 +63,7 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
     await runSqlFiles(pool, await listSqlFiles('migrate'))
     await seed()
     expect(await count()).toEqual(before)
-    expect(before).toEqual({ experiments: 1, materials: 5, links: 5, steps: 3, translations: 6 })
+    expect(before).toEqual({ experiments: 1, materials: 8, links: 5, steps: 3, translations: 6 })
   })
 
   it.each([

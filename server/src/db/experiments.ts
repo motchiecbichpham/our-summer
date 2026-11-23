@@ -1,10 +1,12 @@
 import { pool } from '../db.js'
-import { type AgeGroup, type ContentLang, type Paginated } from '../types/caseStudy.js'
+import { type AgeGroup, type Paginated } from '../types/caseStudy.js'
+import { type ContentLang } from '../types/lang.js'
 import {
   type ExperimentDetail,
   type ExperimentDetailMaterial,
   type ExperimentFilters,
   type ExperimentMaterial,
+  type ExperimentProgressStatus,
   type ExperimentSummary,
   type ExperimentTopic,
   MATERIAL_VIEWS,
@@ -13,7 +15,7 @@ import {
   type MaterialView,
 } from '../types/experiment.js'
 import { type ExperimentMaterialLink, MATERIAL_LINK_FIELDS, TEXT_ITEM_FIELDS, type TextItem } from '../content/shapes.js'
-import { escapeLike, translated } from './caseStudies.js'
+import { escapeLike, translated } from './sql.js'
 import { experimentCoverUrl, materialImageUrl } from './images.js'
 import { localize } from './localize.js'
 
@@ -121,6 +123,28 @@ export async function listPublishedExperiments(
   return { items, page, pageSize, total, totalPages }
 }
 
+/** Published experiment summaries by id (for the Practice list). */
+export async function getPublishedExperimentSummaries(
+  ids: number[],
+  lang: ContentLang,
+): Promise<Map<number, ExperimentSummary>> {
+  if (ids.length === 0) return new Map()
+  const result = await pool.query<ExperimentRow>(
+    `select e.id, e.slug, ${tr('$2', 'name')} as name, ${tr('$2', 'short_description')} as short_description,
+            ci.sha256 as cover_sha256, ${tr('$2', 'cover_image_alt')} as cover_image_alt,
+            e.topic, e.age_group, e.difficulty, e.estimated_minutes, jsonb_array_length(e.steps) as step_count
+       from experiment e
+       left join experiment_image ci on ci.experiment_id = e.id and ci.key = 'cover'
+      where e.id = any($1::int[]) and e.status = 'published'`,
+    [ids, lang],
+  )
+  const materials = await loadMaterials(
+    result.rows.map((row) => row.id),
+    lang,
+  )
+  return new Map(result.rows.map((row) => [row.id, toSummary(row, materials.get(row.id) ?? [])]))
+}
+
 async function loadMaterials(ids: number[], lang: ContentLang) {
   const result = await pool.query<ExperimentMaterialRow>(
     `select e.id as experiment_id, m.slug, ${translated('m', '$2', 'name')} as name, m.kind
@@ -157,6 +181,8 @@ function toSummary(row: ExperimentRow, materials: ExperimentMaterial[]): Experim
 }
 
 type ExperimentDetailRow = Omit<ExperimentRow, 'step_count'> & {
+  learner_count: number
+  my_status: ExperimentProgressStatus | null
   phenomenon: string
   needs_adult: boolean
   steps: TextItem[]
@@ -177,17 +203,19 @@ const positioned = (items: TextItem[], lang: ContentLang) =>
 export async function getPublishedExperiment(
   slug: string,
   lang: ContentLang,
-  _userId: number | null = null,
+  userId: number | null = null,
 ): Promise<ExperimentDetail | null> {
   const result = await pool.query<ExperimentDetailRow>(
     `select e.id, e.slug, ${tr('$2', 'name')} as name, ${tr('$2', 'short_description')} as short_description,
             ci.sha256 as cover_sha256, ${tr('$2', 'cover_image_alt')} as cover_image_alt,
             e.topic, e.age_group, e.difficulty, e.estimated_minutes,
-            ${tr('$2', 'phenomenon')} as phenomenon, e.needs_adult, e.steps, e.safety
+            ${tr('$2', 'phenomenon')} as phenomenon, e.needs_adult, e.steps, e.safety,
+            (select count(*)::int from experiment_progress p where p.experiment_id = e.id) as learner_count,
+            (select p.status from experiment_progress p where p.experiment_id = e.id and p.user_id = $3) as my_status
        from experiment e
        left join experiment_image ci on ci.experiment_id = e.id and ci.key = 'cover'
       where e.slug = $1 and e.status = 'published'`,
-    [slug, lang],
+    [slug, lang, userId],
   )
   const row = result.rows[0]
   if (!row) return null
@@ -235,7 +263,7 @@ export async function getPublishedExperiment(
     ),
     steps: positioned(row.steps, lang),
     safety: positioned(row.safety, lang),
-    learnerCount: 0,
-    myStatus: null,
+    learnerCount: row.learner_count,
+    myStatus: row.my_status,
   }
 }

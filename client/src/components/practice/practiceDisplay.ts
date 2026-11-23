@@ -1,5 +1,6 @@
 import { type PracticeItem, type ProgressStatus } from '../../api/types'
 import { type MessageKey } from '../../i18n'
+import { labPracticePath, practiceAgainPath, practicePath } from '../../lib/safeNext'
 
 export type PracticeTab = 'all' | ProgressStatus
 
@@ -13,6 +14,19 @@ export const practiceTabSearch = (tab: PracticeTab) => (tab === 'all' ? '' : `?s
 
 export function filterPractice(items: PracticeItem[], tab: PracticeTab): PracticeItem[] {
   return tab === 'all' ? items : items.filter((item) => item.status === tab)
+}
+
+/** A stable key for a Practice item: case studies and experiments can share an id. */
+export const practiceItemKey = (item: PracticeItem) =>
+  item.type === 'experiment' ? `experiment:${item.experiment.id}` : `case:${item.caseStudy.id}`
+
+/** Where a Practice card's action goes: continue, or try again from the "Start again?" screen. */
+export function practiceItemLinks(item: PracticeItem): { practice: string; again: string } {
+  if (item.type === 'experiment') {
+    const path = labPracticePath(item.experiment.slug)
+    return { practice: path, again: `${path}?again=1` }
+  }
+  return { practice: practicePath(item.caseStudy.slug), again: practiceAgainPath(item.caseStudy.slug) }
 }
 
 export function ctaLabelKey(status: ProgressStatus | null): MessageKey {

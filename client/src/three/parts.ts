@@ -25,6 +25,11 @@ export const PALETTE_TOKENS = {
   gold: '--color-3d-gold',
   error: '--color-3d-error',
   glow: '--color-3d-glow',
+  liquid: '--color-3d-liquid',
+  foam: '--color-3d-foam',
+  powder: '--color-3d-powder',
+  lava: '--color-3d-lava',
+  wood: '--color-3d-wood',
 } as const
 
 export type PaletteKey = keyof typeof PALETTE_TOKENS

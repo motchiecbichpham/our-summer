@@ -4,13 +4,16 @@ import {
   ctaLabelKey,
   filterPractice,
   parsePracticeTab,
+  practiceItemKey,
+  practiceItemLinks,
   practiceTabSearch,
   relativeTime,
   shortDate,
 } from './practiceDisplay'
 
 const item = (slug: string, status: PracticeItem['status']) =>
-  ({ status, caseStudy: { slug } }) as unknown as PracticeItem
+  ({ status, type: 'case_study', caseStudy: { slug } }) as unknown as PracticeItem
+const slugOf = (i: PracticeItem) => (i.type === 'experiment' ? i.experiment.slug : i.caseStudy.slug)
 
 describe('practice tabs', () => {
   it('parses ?status= and falls back to all', () => {
@@ -28,8 +31,25 @@ describe('practice tabs', () => {
   it('filters items, keeping their order', () => {
     const items = [item('a', 'in_progress'), item('b', 'finished'), item('c', 'in_progress')]
     expect(filterPractice(items, 'all')).toEqual(items)
-    expect(filterPractice(items, 'in_progress').map((i) => i.caseStudy.slug)).toEqual(['a', 'c'])
-    expect(filterPractice(items, 'finished').map((i) => i.caseStudy.slug)).toEqual(['b'])
+    expect(filterPractice(items, 'in_progress').map(slugOf)).toEqual(['a', 'c'])
+    expect(filterPractice(items, 'finished').map(slugOf)).toEqual(['b'])
+  })
+})
+
+describe('practice items of both kinds', () => {
+  const volcano = { status: 'finished', type: 'experiment', experiment: { id: 1, slug: 'mini-volcano' } } as unknown as PracticeItem
+  const hanoi = { status: 'finished', type: 'case_study', caseStudy: { id: 1, slug: 'hanoi-study-room' } } as unknown as PracticeItem
+
+  it('keys them apart even with the same id', () => {
+    expect(practiceItemKey(volcano)).not.toBe(practiceItemKey(hanoi))
+  })
+
+  it('links each to its own practice page', () => {
+    expect(practiceItemLinks(volcano)).toEqual({
+      practice: '/chemistry-lab/mini-volcano/practice',
+      again: '/chemistry-lab/mini-volcano/practice?again=1',
+    })
+    expect(practiceItemLinks(hanoi).practice).toBe('/case-studies/hanoi-study-room/practice')
   })
 })
 

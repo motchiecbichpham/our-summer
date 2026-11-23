@@ -4,9 +4,10 @@ import { finishCase, listProgress, startCase } from '../db/progress.js'
 import { coachMessage } from '../coach/service.js'
 import { setCoachEnabled } from '../db/coach.js'
 import { addTime, getSession, restartAttempt, saveBoard } from '../db/simulation.js'
+import { type ContentLang } from '../types/lang.js'
+import { type SessionProgress } from '../types/simulation.js'
 import { type PublicUser } from '../types/user.js'
-import { SLUG } from './caseStudies.js'
-import { LANG_ERROR, parseLang } from './caseStudyFilters.js'
+import { LANG_ERROR, parseLang, SLUG } from './params.js'
 import { parseCoach, parseCoachSetting } from './coachInput.js'
 import { parseBoard, parseTick } from './simulationInput.js'
 
@@ -27,58 +28,35 @@ practiceRouter.use((req: Request, res: Response, next: NextFunction) => {
 
 const student = (res: Response) => getUser(res) as PublicUser
 
-practiceRouter.get('/', async (req: Request, res: Response) => {
-  const lang = parseLang(req.query.lang)
-  if (lang === null) {
-    res.status(400).json({ error: LANG_ERROR })
-    return
-  }
-  try {
-    res.json(await listProgress(student(res).id, lang))
-  } catch (err) {
-    console.error('GET /api/practice failed', err)
-    res.status(500).json({ error: 'Could not load practice' })
-  }
-})
+type Failure =
+  | { kind: 'not-found' }
+  | { kind: 'not-started' }
+  | { kind: 'invalid'; error: string }
+  | { kind: 'stale' }
+  | { kind: 'conflict'; progress: SessionProgress }
 
-for (const [action, run] of [
-  ['start', startCase],
-  ['finish', finishCase],
-] as const) {
-  practiceRouter.post(`/:slug/${action}`, async (req: Request, res: Response) => {
-    const slug = String(req.params.slug)
-    if (!SLUG.test(slug)) {
-      res.status(404).json({ error: 'Case study not found' })
+/** Maps every non-ok result kind to its status. Unexpected throws go to the JSON error handler in `app.ts`. */
+function sendFailure(res: Response, failure: Failure): void {
+  switch (failure.kind) {
+    case 'not-found':
+      res.status(404).json(NOT_FOUND)
       return
-    }
-    try {
-      const progress = await run(student(res).id, slug)
-      if (!progress) {
-        res.status(404).json({ error: 'Case study not found' })
-        return
-      }
-      res.json(progress)
-    } catch (err) {
-      console.error(`POST /api/practice/${slug}/${action} failed`, err)
-      res.status(500).json({ error: 'Could not save progress' })
-    }
-  })
+    case 'not-started':
+      res.status(409).json({ error: 'Mission not started' })
+      return
+    case 'invalid':
+      res.status(400).json({ error: failure.error })
+      return
+    case 'stale':
+      res.status(409).json({ error: 'This attempt is over' })
+      return
+    case 'conflict':
+      res.status(409).json({ error: 'The board changed in another tab', progress: failure.progress })
+      return
+  }
 }
 
 const NOT_FOUND = { error: 'Case study not found' }
-const NOT_STARTED = { error: 'Mission not started' }
-
-function sendFailure(res: Response, result: { kind: string }): boolean {
-  if (result.kind === 'not-found') {
-    res.status(404).json(NOT_FOUND)
-    return true
-  }
-  if (result.kind === 'not-started') {
-    res.status(409).json(NOT_STARTED)
-    return true
-  }
-  return false
-}
 
 function readSlug(req: Request, res: Response): string | null {
   const slug = String(req.params.slug)
@@ -87,116 +65,93 @@ function readSlug(req: Request, res: Response): string | null {
   return null
 }
 
-practiceRouter.get('/:slug/session', async (req: Request, res: Response) => {
+function readLang(req: Request, res: Response): ContentLang | null {
   const lang = parseLang(req.query.lang)
-  if (lang === null) {
-    res.status(400).json({ error: LANG_ERROR })
-    return
-  }
+  if (lang === null) res.status(400).json({ error: LANG_ERROR })
+  return lang
+}
+
+function readBody<T>(res: Response, parsed: { ok: true; value: T } | { ok: false; error: string }): T | null {
+  if (parsed.ok) return parsed.value
+  res.status(400).json({ error: parsed.error })
+  return null
+}
+
+practiceRouter.get('/', async (req: Request, res: Response) => {
+  const lang = readLang(req, res)
+  if (!lang) return
+  res.json(await listProgress(student(res).id, lang))
+})
+
+for (const [action, run] of [
+  ['start', startCase],
+  ['finish', finishCase],
+] as const) {
+  practiceRouter.post(`/:slug/${action}`, async (req: Request, res: Response) => {
+    const slug = readSlug(req, res)
+    if (!slug) return
+    const progress = await run(student(res).id, slug)
+    if (progress) res.json(progress)
+    else sendFailure(res, { kind: 'not-found' })
+  })
+}
+
+practiceRouter.get('/:slug/session', async (req: Request, res: Response) => {
+  const lang = readLang(req, res)
+  if (!lang) return
   const slug = readSlug(req, res)
   if (!slug) return
-  try {
-    const result = await getSession(student(res).id, slug, lang)
-    if (sendFailure(res, result) || result.kind !== 'ok') return
-    res.json(result.session)
-  } catch (err) {
-    console.error(`GET /api/practice/${slug}/session failed`, err)
-    res.status(500).json({ error: 'Could not load the mission' })
-  }
+  const result = await getSession(student(res).id, slug, lang)
+  if (result.kind === 'ok') res.json(result.session)
+  else sendFailure(res, result)
 })
 
 practiceRouter.post('/:slug/session/tick', async (req: Request, res: Response) => {
   const slug = readSlug(req, res)
   if (!slug) return
-  const parsed = parseTick(req.body)
-  if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error })
-    return
-  }
-  try {
-    const result = await addTime(student(res).id, slug, parsed.value)
-    if (sendFailure(res, result) || result.kind !== 'ok') return
+  const tick = readBody(res, parseTick(req.body))
+  if (tick === null) return
+  const result = await addTime(student(res).id, slug, tick)
+  if (result.kind === 'ok') {
     res.json({ activeSeconds: result.progress.activeSeconds, boardVersion: result.progress.boardVersion })
-  } catch (err) {
-    console.error(`POST /api/practice/${slug}/session/tick failed`, err)
-    res.status(500).json({ error: 'Could not save the time' })
-  }
+  } else sendFailure(res, result)
 })
 
 practiceRouter.post('/:slug/session/board', async (req: Request, res: Response) => {
   const slug = readSlug(req, res)
   if (!slug) return
-  const parsed = parseBoard(req.body)
-  if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error })
-    return
-  }
-  try {
-    const result = await saveBoard(student(res).id, slug, parsed.value)
-    if (sendFailure(res, result)) return
-    if (result.kind === 'invalid') {
-      res.status(400).json({ error: result.error })
-      return
-    }
-    if (result.kind === 'conflict') {
-      res.status(409).json({ error: 'The board changed in another tab', progress: result.progress })
-      return
-    }
-    if (result.kind === 'ok') res.json({ progress: result.progress, done: result.done })
-  } catch (err) {
-    console.error(`POST /api/practice/${slug}/session/board failed`, err)
-    res.status(500).json({ error: 'Could not save the board' })
-  }
+  const board = readBody(res, parseBoard(req.body))
+  if (board === null) return
+  const result = await saveBoard(student(res).id, slug, board)
+  if (result.kind === 'ok') res.json({ progress: result.progress, done: result.done })
+  else sendFailure(res, result)
 })
 
 practiceRouter.post('/:slug/session/restart', async (req: Request, res: Response) => {
   const slug = readSlug(req, res)
   if (!slug) return
-  try {
-    const result = await restartAttempt(student(res).id, slug)
-    if (sendFailure(res, result) || result.kind !== 'ok') return
-    res.json({ progress: result.progress })
-  } catch (err) {
-    console.error(`POST /api/practice/${slug}/session/restart failed`, err)
-    res.status(500).json({ error: 'Could not start again' })
-  }
+  const result = await restartAttempt(student(res).id, slug)
+  if (result.kind === 'ok') res.json({ progress: result.progress })
+  else sendFailure(res, result)
 })
 
 practiceRouter.patch('/settings', async (req: Request, res: Response) => {
-  const parsed = parseCoachSetting(req.body)
-  if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error })
-    return
-  }
-  try {
-    res.json({ coachEnabled: await setCoachEnabled(student(res).id, parsed.value) })
-  } catch (err) {
-    console.error('PATCH /api/practice/settings failed', err)
-    res.status(500).json({ error: 'Could not save the setting' })
-  }
+  const enabled = readBody(res, parseCoachSetting(req.body))
+  if (enabled === null) return
+  res.json({ coachEnabled: await setCoachEnabled(student(res).id, enabled) })
 })
 
 practiceRouter.post('/:slug/coach', async (req: Request, res: Response) => {
   const slug = readSlug(req, res)
   if (!slug) return
-  const parsed = parseCoach(req.body)
-  if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error })
-    return
-  }
+  const request = readBody(res, parseCoach(req.body))
+  if (request === null) return
   try {
-    const result = await coachMessage(student(res).id, slug, parsed.value)
-    if (sendFailure(res, result)) return
-    if (result.kind === 'invalid') {
-      res.status(400).json({ error: result.error })
-      return
-    }
-    if (result.kind === 'stale') {
-      res.status(409).json({ error: 'This attempt is over' })
-      return
-    }
+    const result = await coachMessage(student(res).id, slug, request)
     if (result.kind === 'ok') res.json(result.reply)
+    else sendFailure(res, result)
   } catch (err) {
+    // The coach never fails the mission: any error falls back to the template on the client.
     console.error(`POST /api/practice/${slug}/coach failed`, err)
     res.json({ source: 'template' })
   }

@@ -1,4 +1,5 @@
-import { type AgeGroup, type ContentLang } from './caseStudy.js'
+import { type AgeGroup } from './caseStudy.js'
+import { type ContentLang } from './lang.js'
 
 export type MaterialKind = 'ingredient' | 'equipment'
 export type ExperimentTopic = 'acid_base' | 'gases' | 'colour_change' | 'mixtures' | 'crystals'

@@ -1,4 +1,5 @@
 import { MATERIAL_VIEWS } from '../types/experiment.js'
+import { LAB_EFFECTS, LAB_FACT_ACTIONS, LAB_SPOTS, type LabFact } from '../types/labPractice.js'
 import { type Fact, type FactEnd, FACT_ACTIONS, TARGET_ACTIONS } from '../types/simulation.js'
 import { LIMITS, type LimitKey } from './limits.js'
 import {
@@ -11,6 +12,8 @@ import {
   EXPERIMENT_TRANSLATED_FIELDS,
   type ExperimentObject,
   MATERIAL_FIELDS,
+  MATERIAL_LAB_FIELDS,
+  type MaterialLab,
   MATERIAL_LINK_FIELDS,
   type MaterialObject,
   TEXT_ITEM_FIELDS,
@@ -18,7 +21,12 @@ import {
 } from './shapes.js'
 
 export type Problem = { object: string; path: string; message: string }
-export type Catalog = { deviceSlugs: ReadonlySet<string>; materialSlugs: ReadonlySet<string> }
+export type Catalog = {
+  deviceSlugs: ReadonlySet<string>
+  materialSlugs: ReadonlySet<string>
+  /** Each material's lab properties (null: not in the lab). Without it, the lab roles aren't checked. */
+  materialLabs?: ReadonlyMap<string, MaterialLab | null>
+}
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 const IMAGE_KEY = new RegExp(`^(cover|material/([a-z0-9]+(?:-[a-z0-9]+)*)/(${MATERIAL_VIEWS.join('|')}))$`)
@@ -170,6 +178,8 @@ export function validateExperiment(e: ExperimentObject, catalog: Catalog): Probl
     })
   }
 
+  if (e.practice) checkPractice(report, e, catalog)
+
   const materials = new Set(e.materials.map((m) => m.material))
   e.imageKeys.forEach((key, i) => {
     const match = IMAGE_KEY.exec(key)
@@ -185,8 +195,96 @@ export function validateDevice(d: DeviceObject): Problem[] {
   return problems
 }
 
-export function validateMaterial(m: MaterialObject): Problem[] {
+export function validateMaterial(m: MaterialObject, materialLabs?: ReadonlyMap<string, MaterialLab | null>): Problem[] {
   const { problems, report } = reporter(`material:${m.slug}`)
   checkTranslations(report, 'translations', m.translations, limitsFor(MATERIAL_FIELDS, 'material'))
+  if (m.lab) {
+    checkText(report, 'lab.description', m.lab.description, 'material_lab.description', false)
+    checkTranslations(report, 'lab.translations', m.lab.translations, limitsFor(MATERIAL_LAB_FIELDS, 'material_lab'))
+    if (m.lab.measure && materialLabs && !materialLabs.get(m.lab.measure)?.roles.includes('measure')) {
+      report('lab.measure', `names no material with the measure role: ${m.lab.measure}`)
+    }
+  }
   return problems
+}
+
+// The lab rules from docs/specs/experiment-practice.md ("content check"). The database checks each material's
+// lab shape and the goal units; this checks the references between them.
+function checkPractice(report: Report, e: ExperimentObject, catalog: Catalog) {
+  const { items, start, goal, reactions } = e.practice
+  checkSlugList(
+    report,
+    items.map((item, i) => ({ slug: item.material, path: `practice.items[${i}].material` })),
+    catalog.materialSlugs,
+    'material',
+  )
+  const quantity = new Map(items.map((item) => [item.material, item.quantity]))
+  const labOf = (slug: string | null) => (slug ? (catalog.materialLabs?.get(slug) ?? null) : null)
+  // A slug that isn't on the shelf is reported once, by `onShelf`, not again for its role.
+  const hasRole = (slug: string | null, role: MaterialLab['roles'][number]) =>
+    !catalog.materialLabs || (slug !== null && !quantity.has(slug)) || !!labOf(slug)?.roles.includes(role)
+  items.forEach((item, i) => {
+    const at = `practice.items[${i}]`
+    if (!Number.isInteger(item.quantity) || item.quantity < 1) report(`${at}.quantity`, 'must be 1 or more')
+    if (typeof item.needed !== 'boolean') report(`${at}.needed`, 'must be true or false')
+    if (catalog.materialLabs && catalog.materialSlugs.has(item.material) && !labOf(item.material)) {
+      report(`${at}.material`, `has no lab properties: ${item.material}`)
+    }
+    const measure = labOf(item.material)?.measure
+    if (measure && !quantity.has(measure)) report(`${at}.material`, `needs ${measure}, which isn't on the shelf`)
+  })
+  const onShelf = (slug: string | null, path: string) => {
+    if (slug !== null && !quantity.has(slug)) report(path, `is not on this experiment's shelf: ${slug}`)
+  }
+
+  start.forEach((fact: LabFact, i) => {
+    const at = `practice.start[${i}]`
+    if (fact.action !== 'place') return report(`${at}.action`, 'must be place: a start bench holds no substances')
+    onShelf(fact.subject.item, `${at}.subject.item`)
+    if ('spot' in fact.target) {
+      if (!(LAB_SPOTS as readonly string[]).includes(fact.target.spot)) report(`${at}.target.spot`, 'is not a table spot')
+    } else onShelf(fact.target.item, `${at}.target.item`)
+  })
+
+  goal.forEach((row, i) => {
+    const at = `practice.goal[${i}]`
+    if (!Number.isInteger(row.step) || row.step < 1 || row.step > e.steps.length) {
+      report(`${at}.step`, `must be one of the experiment's steps (1 to ${e.steps.length})`)
+    }
+    if (!(LAB_FACT_ACTIONS as readonly string[]).includes(row.action)) report(`${at}.action`, `is not a lab action: ${row.action}`)
+    if (row.action === 'stir') {
+      if (row.subject !== null) report(`${at}.subject`, 'must be null for stir')
+    } else if (!row.subject) report(`${at}.subject`, `is required for ${row.action}`)
+    onShelf(row.subject, `${at}.subject`)
+    onShelf(row.target, `${at}.target`)
+    if (row.action === 'add') {
+      if (!hasRole(row.subject, 'substance')) report(`${at}.subject`, 'must be a substance')
+      if (!row.target || !hasRole(row.target, 'container')) report(`${at}.target`, 'must be a container')
+      if (!Number.isInteger(row.min_units) || (row.min_units ?? 0) < 1) report(`${at}.min_units`, 'must be 1 or more')
+    } else if (row.action === 'place' && row.target !== null && !hasRole(row.target, 'surface')) {
+      report(`${at}.target`, 'must be a surface, or null for the table')
+    } else if (row.action === 'stir' && (!row.target || !hasRole(row.target, 'container'))) {
+      report(`${at}.target`, 'must be a container')
+    }
+  })
+
+  if (goal.length > 0 && reactions.filter((r) => r.is_goal).length !== 1) {
+    report('practice.reactions', 'must have exactly one goal reaction')
+  }
+  reactions.forEach((r, i) => {
+    const at = `practice.reactions[${i}]`
+    if (!(LAB_EFFECTS as readonly string[]).includes(r.effect)) report(`${at}.effect`, `is not an effect: ${r.effect}`)
+    if (r.inputs.length === 0) report(`${at}.inputs`, 'must list at least one input')
+    r.inputs.forEach((input, j) => {
+      onShelf(input.material, `${at}.inputs[${j}].material`)
+      if (!Number.isInteger(input.min_units) || input.min_units < 1) report(`${at}.inputs[${j}].min_units`, 'must be 1 or more')
+      if (!r.is_goal) return
+      // The goal reaction must play at full strength once every goal row is met.
+      const row = goal.find((g) => g.action === 'add' && g.subject === input.material)
+      if (!row) report(`${at}.inputs[${j}]`, `is not added by any goal row: ${input.material}`)
+      else if (row.max_units != null && row.max_units < input.min_units) {
+        report(`${at}.inputs[${j}].min_units`, `is more than the goal allows for ${input.material}`)
+      }
+    })
+  })
 }

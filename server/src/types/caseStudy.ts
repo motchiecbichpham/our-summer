@@ -1,3 +1,4 @@
+import { type ContentLang } from './lang.js'
 import { type ProgressStatus } from './practice.js'
 
 export type DeviceKind = 'sensor' | 'actuator' | 'controller' | 'connectivity' | 'component'
@@ -41,10 +42,6 @@ export type Paginated<T> = {
   total: number
   totalPages: number
 }
-
-export type ContentLang = 'en' | 'fr' | 'vi'
-
-export const TRANSLATION_LANGS = ['fr', 'vi'] as const satisfies readonly Exclude<ContentLang, 'en'>[]
 
 export type CaseStudyFilters = {
   q: string | null

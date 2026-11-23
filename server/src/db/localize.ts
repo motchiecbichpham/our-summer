@@ -1,5 +1,5 @@
 import { type Translations } from '../content/shapes.js'
-import { type ContentLang } from '../types/caseStudy.js'
+import { type ContentLang } from '../types/lang.js'
 
 export function localize<T extends { translations?: Translations<F> }, F extends string>(
   item: T,

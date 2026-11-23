@@ -1,6 +1,6 @@
 import { deleteExpiredSessions, deleteSession, findUserBySessionHash, insertSession } from '../db/sessions.js'
 import { findUserForSignIn, insertUser, isUniqueViolation, touchLastSignIn } from '../db/users.js'
-import { type ContentLang } from '../types/caseStudy.js'
+import { type ContentLang } from '../types/lang.js'
 import { type AuthErrorField, type PublicUser } from '../types/user.js'
 import { hashPassword, verifyAgainstDummy, verifyPassword } from './passwords.js'
 import { clear, hit, retryAfter } from './rateLimit.js'

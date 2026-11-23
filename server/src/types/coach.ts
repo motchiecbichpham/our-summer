@@ -1,4 +1,4 @@
-import { type ContentLang } from './caseStudy.js'
+import { type ContentLang } from './lang.js'
 import { type Fact } from './simulation.js'
 
 export const COACH_RULES = [

@@ -62,7 +62,7 @@ describe.skipIf(!testUrl)('the coach against a test database', () => {
     answer = () => ({ text: 'Look at the photo: where does the {device} go?', pose: 'think' })
     setCoachWriter(async (prompt) => {
       prompts.push(prompt)
-      return answer()
+      return { draft: answer(), usage: null }
     })
     vi.stubEnv('COACH_LLM_PROVIDER', 'anthropic')
     vi.spyOn(console, 'info').mockImplementation(() => {})
@@ -159,6 +159,26 @@ describe.skipIf(!testUrl)('the coach against a test database', () => {
     expect((after.body as PracticeSession).coachEnabled).toBe(false)
     expect((await ask(cookie)).body).toEqual({ source: 'template' })
     expect((await server.patch('/api/practice/settings', { coachEnabled: 'x' }, { cookie })).status).toBe(400)
+  })
+
+  it('logs each call with its own token counts when two calls overlap', async () => {
+    const cookies = [await ready('Minh'), await ready('Lan')]
+    // The first call finishes last, so a shared "last usage" would log the second call's counts twice.
+    const delays = [40, 5]
+    let n = 0
+    setCoachWriter(async () => {
+      const i = n++
+      await new Promise((resolve) => setTimeout(resolve, delays[i]))
+      return { draft: answer(), usage: { input: 100 + i, output: 10 + i, cacheRead: 0 } }
+    })
+    const info = vi.mocked(console.info)
+    info.mockClear()
+    await Promise.all(cookies.map((cookie) => ask(cookie)))
+    const logged = info.mock.calls.map((call) => JSON.parse(String(call[1])) as { input: number; output: number })
+    expect(logged.map((l) => [l.input, l.output]).sort()).toEqual([
+      [100, 10],
+      [101, 11],
+    ])
   })
 
   it('cheers never call the model', async () => {

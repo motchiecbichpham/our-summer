@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { type Fact } from '../types/simulation.js'
-import { type CaseStudyObject, type DeviceObject, type ExperimentObject, type MaterialObject } from './shapes.js'
+import { type CaseStudyObject, type DeviceObject, type ExperimentObject, type MaterialLab, type MaterialObject } from './shapes.js'
 import {
   type Catalog,
   type Problem,
@@ -10,9 +10,19 @@ import {
   validateMaterial,
 } from './validate.js'
 
+const LABS: Record<string, MaterialLab> = {
+  'bottle-or-cup': { roles: ['container'], capacity: 20, model: 'bottle', description: 'A bottle.' },
+  'baking-soda': { roles: ['substance'], form: 'powder', unit: 'tbsp', measure: 'tablespoon', model: 'baking-soda', description: 'A base.' },
+  vinegar: { roles: ['substance'], form: 'liquid', unit: 'splash', model: 'vinegar', description: 'An acid.' },
+  salt: { roles: ['substance'], form: 'powder', unit: 'tbsp', measure: 'tablespoon', model: 'salt', description: 'Salt.' },
+  tablespoon: { roles: ['measure', 'stirrer'], model: 'tablespoon', description: 'A spoon.' },
+  tray: { roles: ['surface'], model: 'tray', description: 'A tray.' },
+}
+
 const catalog: Catalog = {
   deviceSlugs: new Set(['gas-sensor', 'robot-controller', 'speaker', 'led-module']),
-  materialSlugs: new Set(['bottle-or-cup', 'baking-soda', 'vinegar', 'salt']),
+  materialSlugs: new Set(['bottle-or-cup', 'baking-soda', 'vinegar', 'salt', 'tablespoon', 'tray']),
+  materialLabs: new Map(Object.entries(LABS)),
 }
 
 const insertGas: Fact = {
@@ -64,6 +74,26 @@ const validExperiment = (): ExperimentObject => ({
   ],
   steps: [{ text: 'Put baking soda in the bottle.', translations: { fr: { text: 'Mets du bicarbonate dans la bouteille.' } } }],
   safety: [{ text: 'Do it on a tray.', translations: { fr: { text: 'Fais-le sur un plateau.' }, vi: { text: 'Làm trên khay.' } } }],
+  practice: {
+    items: [
+      { material: 'baking-soda', needed: true, quantity: 1 },
+      { material: 'salt', needed: false, quantity: 1 },
+      { material: 'vinegar', needed: true, quantity: 1 },
+      { material: 'tablespoon', needed: true, quantity: 1 },
+      { material: 'tray', needed: true, quantity: 1 },
+      { material: 'bottle-or-cup', needed: true, quantity: 1 },
+    ],
+    start: [],
+    goal: [
+      { step: 1, action: 'place', subject: 'tray', target: null },
+      { step: 1, action: 'place', subject: 'bottle-or-cup', target: 'tray' },
+      { step: 1, action: 'add', subject: 'baking-soda', target: 'bottle-or-cup', min_units: 2, max_units: 3 },
+      { step: 1, action: 'add', subject: 'vinegar', target: 'bottle-or-cup', min_units: 3, max_units: null },
+    ],
+    reactions: [
+      { effect: 'bubbles', is_goal: true, inputs: [{ material: 'baking-soda', min_units: 2 }, { material: 'vinegar', min_units: 3 }] },
+    ],
+  },
   imageKeys: ['cover', 'material/bottle-or-cup/front-right'],
 })
 
@@ -72,7 +102,11 @@ const validDevice = (): DeviceObject => ({
   translations: { fr: { name: 'Capteur de gaz', short_description: 'Mesure les gaz dans l’air.' } },
 })
 
-const validMaterial = (): MaterialObject => ({ slug: 'vinegar', translations: { fr: { name: 'Vinaigre' }, vi: { name: 'Giấm' } } })
+const validMaterial = (): MaterialObject => ({
+  slug: 'vinegar',
+  translations: { fr: { name: 'Vinaigre' }, vi: { name: 'Giấm' } },
+  lab: { ...LABS.vinegar!, translations: { fr: { description: 'Un acide.' } } },
+})
 
 const paths = (problems: Problem[]) => problems.map((p) => p.path)
 
@@ -178,7 +212,56 @@ describe('validateExperiment', () => {
   })
 })
 
+describe('validateExperiment: the lab', () => {
+  it('reports a shelf item without lab properties', () => {
+    const labs = new Map(catalog.materialLabs)
+    labs.set('salt', null)
+    const e = validExperiment()
+    expect(paths(validateExperiment(e, { ...catalog, materialLabs: labs }))).toEqual(['practice.items[1].material'])
+  })
+  it('reports a substance whose measure is not on the shelf', () => {
+    expect(experimentWith((e) => e.practice.items.splice(3, 1))).toEqual(['practice.items[0].material', 'practice.items[1].material'])
+  })
+  it('reports a goal row for a step the experiment does not have', () => {
+    expect(experimentWith((e) => (e.practice.goal[0]!.step = 2))).toEqual(['practice.goal[0].step'])
+  })
+  it('reports an add of something that is not a substance, or into something that is not a container', () => {
+    expect(experimentWith((e) => (e.practice.goal[2]!.subject = 'tray'))).toEqual(['practice.goal[2].subject', 'practice.reactions[0].inputs[0]'])
+    expect(experimentWith((e) => (e.practice.goal[2]!.target = 'tray'))).toEqual(['practice.goal[2].target'])
+  })
+  it('reports a place onto something that is not a surface', () => {
+    expect(experimentWith((e) => (e.practice.goal[1]!.target = 'tablespoon'))).toEqual(['practice.goal[1].target'])
+  })
+  it('reports a goal subject that is not on the shelf', () => {
+    expect(experimentWith((e) => (e.practice.goal[3]!.subject = 'lemon'))).toEqual(['practice.goal[3].subject', 'practice.reactions[0].inputs[1]'])
+  })
+  it('reports no goal reaction, or two', () => {
+    expect(experimentWith((e) => (e.practice.reactions[0]!.is_goal = false))).toEqual(['practice.reactions'])
+    expect(
+      experimentWith((e) => e.practice.reactions.push(structuredClone(e.practice.reactions[0]!))),
+    ).toEqual(['practice.reactions'])
+  })
+  it('reports a goal reaction its goal rows cannot reach', () => {
+    expect(experimentWith((e) => (e.practice.reactions[0]!.inputs[0]!.min_units = 4))).toEqual([
+      'practice.reactions[0].inputs[0].min_units',
+    ])
+  })
+  it('reports a start fact that adds a substance', () => {
+    expect(
+      experimentWith((e) => (e.practice.start = [
+        { action: 'add', subject: { item: 'salt' }, target: { item: 'bottle-or-cup', instance: 1 }, units: 1, seq: 1 },
+      ])),
+    ).toEqual(['practice.start[0].action'])
+  })
+})
+
 describe('validateDevice and validateMaterial', () => {
+  it('reports a lab description that is too long, and a measure without the measure role', () => {
+    const m = validMaterial()
+    m.lab!.description = 'x'.repeat(201)
+    m.lab!.measure = 'tray'
+    expect(paths(validateMaterial(m, catalog.materialLabs))).toEqual(['lab.description', 'lab.measure'])
+  })
   it('reports a device short description that is too long', () => {
     const d = validDevice()
     d.translations.fr!.short_description = 'x'.repeat(161)

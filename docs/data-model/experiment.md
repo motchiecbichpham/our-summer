@@ -1,6 +1,6 @@
 # Data model: Experiment (Chemistry Lab)
 
-Status: **approved and built 2026-11-22** (migrations `009_experiments.sql`, `010_experiment_detail.sql`, and `012_content_objects.sql`, which folded the lists and translations into the row)
+Status: **approved and built 2026-11-22** (migrations `009_experiments.sql`, `010_experiment_detail.sql`, and `012_content_objects.sql`, which folded the lists and translations into the row). The virtual lab (`017_lab_practice.sql`, 2026-11-23) added `material.lab`, `experiment.practice` and `experiment_progress`
 
 The full column list, the constraints and the reasons behind them are in the [Chemistry Lab list spec](../specs/chemistry-lab-list.md#data-model). In short:
 
@@ -18,10 +18,32 @@ experiment ── experiment_image
   | `steps` | `[{ text, translations: { fr: { text } } }]`, text 1–300. In the API, `position` is the index + 1 |
   | `safety` | Same shape as `steps`, text 1–200. Added by the [experiment detail spec](../specs/experiment-detail.md#data-model) |
 
+- **`experiment.practice`** (`jsonb`, `not null`, default all lists empty): the virtual lab, from the [experiment practice spec](../specs/experiment-practice.md#data-model). An experiment whose `goal` is empty has no lab yet.
+
+  | Key | Shape |
+  | --- | ----- |
+  | `items` | `[{ material, needed, quantity }]`, the shelf in order (substances first, then tools). `needed: false` marks an extra item; it is never sent to the client |
+  | `start` | Lab facts already on the bench at the start (only `place` facts) |
+  | `goal` | `[{ step, action, subject, target, min_units, max_units }]`. `action` is `place`, `add` or `stir`; `subject` and `target` are material slugs (`target` null for a `place` on the table); `step` is an index + 1 into `steps` |
+  | `reactions` | `[{ effect, is_goal, inputs: [{ material, min_units }] }]`, exactly one `is_goal` |
+
 - **`material`:** a shared catalogue of `ingredient` and `equipment`, like `device` for case studies, with a `translations` map (`{ fr?: { name? }, vi?: … }`).
+- **`material.lab`** (`jsonb`, nullable): what the item is and does on the lab bench. Null means it can't appear in the lab.
+
+  | Key | Shape |
+  | --- | ----- |
+  | `roles` | Non-empty subset of `substance`, `container`, `measure`, `surface`, `stirrer` |
+  | `form`, `unit` | For a substance: `powder` / `liquid` / `gel` / `solid`, and `tbsp` / `tsp` / `drop` / `squirt` / `splash` / `piece` |
+  | `measure` | The slug of the measure it needs (a tablespoon), or absent |
+  | `capacity` | For a container: how many units it holds |
+  | `colour_token` | A `--color-3d-*` token for a substance that tints |
+  | `model` | A model key in `client/src/three/labItems.ts` |
+  | `description`, `translations` | The tooltip's "What it is", 1–200, with `{ fr: { description } }` |
+
+- **`experiment_progress`:** one row per student and experiment, like `case_study_progress` with the simulation columns: `status`, `started_at`, `last_opened_at`, `finished_at`, `bench` (the lab facts, null for the start bench), `bench_version`, `active_seconds`, `last_tick_at`, `mistakes`, `attempt`, `attempt_finished_at`, `best_seconds`. Primary key `(user_id, experiment_id)`, cascade delete with both.
 - **Images:** the cover and the material views live in `experiment_image`, keyed by `cover` or `material/<slug>/<view>`. See [images.md](images.md).
 - **Translations:** the rules in [translations.md](translations.md): only `fr` and `vi`, and English as the fallback for each field.
 
-The database checks only the top-level type of each `jsonb` column. The content validator (`server/src/content/validate.ts`) checks slugs, duplicates and lengths, and `content.integration.test.ts` runs it on the seeds.
+The database checks only the top-level type of each `jsonb` column, plus the shape of `material.lab` (roles, a substance's form and unit, a container's capacity, the colour token) and the goal units (`max_units ≥ min_units ≥ 1`). The content validator (`server/src/content/validate.ts`) checks slugs, duplicates and lengths, and the lab's references (every shelf item has `lab`, measures are on the shelf, goal steps exist, add targets are containers, one goal reaction reachable by the goal rows), and `content.integration.test.ts` runs it on the seeds.
 
 The first content is [docs/experiments/001-mini-volcano.md](../experiments/001-mini-volcano.md).

@@ -1,3 +1,6 @@
+-- Device Hub catalogue: the IoT categories and devices (names, roles, 3D models, FR and VI).
+-- This SQL is the source of truth: edit it by hand. The old generator (docs/3d-objects/archive/_build-seed.mjs) is archived
+-- and no longer runs. New devices get their own 014_hub-<slug>.sql from .claude/skills/figma-3d-object/scripts/hub-seed.mjs.
 insert into hub_category (slug, name, sort_order, translations) values
   ('brain', 'Brain: controllers', 1, $json${"fr":{"name":"Cerveau : contrôleurs"},"vi":{"name":"Bộ não: bộ điều khiển"}}$json$::jsonb),
   ('senses', 'Senses: sensors', 2, $json${"fr":{"name":"Sens : capteurs"},"vi":{"name":"Giác quan: cảm biến"}}$json$::jsonb),

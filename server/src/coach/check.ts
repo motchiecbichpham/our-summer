@@ -1,4 +1,4 @@
-import { type ContentLang } from '../types/caseStudy.js'
+import { type ContentLang } from '../types/lang.js'
 import { COACH_POSES, type CoachPose } from '../types/coach.js'
 import { type Placeholder } from './context.js'
 import { MAX_TEXT } from './prompt.js'

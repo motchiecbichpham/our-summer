@@ -61,7 +61,7 @@ function MaterialRow({ material: m }: { material: ExperimentDetailMaterial }) {
 
 function MaterialCard({ material: m }: { material: ExperimentDetailMaterial }) {
   const { t } = useI18n()
-  const [view, setView] = useState<MaterialView>(m.images[0].view)
+  const [view] = useState<MaterialView>(m.images[0].view)
   const image = m.images.find((i) => i.view === view) ?? m.images[0]
   const current = materialViews.find((v) => v.id === image.view) ?? materialViews[0]
   const viewLabel = t(current.labelKey)

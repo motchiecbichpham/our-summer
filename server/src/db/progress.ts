@@ -1,7 +1,14 @@
 import { pool } from '../db.js'
-import { type ContentLang } from '../types/caseStudy.js'
-import { type PracticeList, type ProgressInfo, type ProgressStatus } from '../types/practice.js'
+import { type ContentLang } from '../types/lang.js'
+import {
+  type PracticeItem,
+  type PracticeItemType,
+  type PracticeList,
+  type ProgressInfo,
+  type ProgressStatus,
+} from '../types/practice.js'
 import { getPublishedSummaries } from './caseStudies.js'
+import { getPublishedExperimentSummaries } from './experiments.js'
 
 export const PRACTICE_LIMIT = 100
 
@@ -13,7 +20,7 @@ type ProgressRow = {
   finished_at: Date | null
 }
 
-const toInfo = (row: ProgressRow): ProgressInfo => ({
+const toInfo = (row: Omit<ProgressRow, 'case_study_id'>): ProgressInfo => ({
   status: row.status,
   startedAt: row.started_at.toISOString(),
   lastOpenedAt: row.last_opened_at.toISOString(),
@@ -22,24 +29,39 @@ const toInfo = (row: ProgressRow): ProgressInfo => ({
 
 const PROGRESS_COLUMNS = 'case_study_id, status, started_at, last_opened_at, finished_at'
 
+type ListRow = Omit<ProgressRow, 'case_study_id'> & { type: PracticeItemType; id: number }
+
+/** Case studies and experiments together, most recently opened first (at most 5 queries). */
 export async function listProgress(userId: number, lang: ContentLang): Promise<PracticeList> {
-  const progress = await pool.query<ProgressRow>(
-    `select p.case_study_id, p.status, p.started_at, p.last_opened_at, p.finished_at
-       from case_study_progress p
-       join case_study cs on cs.id = p.case_study_id and cs.status = 'published'
-      where p.user_id = $1
-      order by p.last_opened_at desc, p.case_study_id
-      limit $2`,
+  const progress = await pool.query<ListRow>(
+    `select * from (
+       select 'case_study' as type, p.case_study_id as id, p.status, p.started_at, p.last_opened_at, p.finished_at
+         from case_study_progress p
+         join case_study cs on cs.id = p.case_study_id and cs.status = 'published'
+        where p.user_id = $1
+       union all
+       select 'experiment', p.experiment_id, p.status, p.started_at, p.last_opened_at, p.finished_at
+         from experiment_progress p
+         join experiment e on e.id = p.experiment_id and e.status = 'published'
+        where p.user_id = $1
+     ) x
+     order by x.last_opened_at desc, x.type, x.id
+     limit $2`,
     [userId, PRACTICE_LIMIT],
   )
-  const summaries = await getPublishedSummaries(
-    progress.rows.map((row) => row.case_study_id),
-    lang,
-  )
+  const idsOf = (type: PracticeItemType) => progress.rows.filter((r) => r.type === type).map((r) => r.id)
+  const [cases, experiments] = await Promise.all([
+    getPublishedSummaries(idsOf('case_study'), lang),
+    getPublishedExperimentSummaries(idsOf('experiment'), lang),
+  ])
 
-  const items = progress.rows.flatMap((row) => {
-    const caseStudy = summaries.get(row.case_study_id)
-    return caseStudy ? [{ ...toInfo(row), caseStudy }] : []
+  const items = progress.rows.flatMap((row): PracticeItem[] => {
+    if (row.type === 'experiment') {
+      const experiment = experiments.get(row.id)
+      return experiment ? [{ ...toInfo(row), type: 'experiment', experiment }] : []
+    }
+    const caseStudy = cases.get(row.id)
+    return caseStudy ? [{ ...toInfo(row), type: 'case_study', caseStudy }] : []
   })
   const finished = items.filter((item) => item.status === 'finished').length
   return { items, counts: { all: items.length, inProgress: items.length - finished, finished } }

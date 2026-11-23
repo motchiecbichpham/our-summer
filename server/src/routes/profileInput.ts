@@ -1,4 +1,4 @@
-import { type ContentLang } from '../types/caseStudy.js'
+import { type ContentLang } from '../types/lang.js'
 import { type ProfileErrorField } from '../types/user.js'
 import {
   EMAIL_ERROR,
@@ -10,7 +10,7 @@ import {
   PASSWORD_MAX,
   validPassword,
 } from './authInput.js'
-import { LANG_ERROR } from './listFilters.js'
+import { LANG_ERROR } from './params.js'
 
 const LANGS: readonly ContentLang[] = ['en', 'fr', 'vi']
 

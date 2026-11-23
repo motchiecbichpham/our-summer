@@ -2,7 +2,8 @@ import { Router, type Request, type Response } from 'express'
 import { getUser } from '../auth/sessionMiddleware.js'
 import { getPublishedCaseStudy, listPublishedCaseStudies } from '../db/caseStudies.js'
 import { getCaseStudyCover } from '../db/images.js'
-import { LANG_ERROR, parseCaseStudyFilters, parseLang } from './caseStudyFilters.js'
+import { parseCaseStudyFilters } from './caseStudyFilters.js'
+import { LANG_ERROR, parseLang, SLUG } from './params.js'
 import { parsePagination } from './pagination.js'
 import { sendImage } from './sendImage.js'
 
@@ -27,8 +28,6 @@ caseStudiesRouter.get('/', async (req: Request, res: Response) => {
     res.status(500).json({ error: 'Could not load case studies' })
   }
 })
-
-export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 caseStudiesRouter.get('/:slug', async (req: Request, res: Response) => {
   const lang = parseLang(req.query.lang)

@@ -3,7 +3,7 @@ import { getCoachCase } from '../db/coach.js'
 import { RULE_KIND, type CoachReply, type CoachRequest } from '../types/coach.js'
 import { checkDraft } from './check.js'
 import { buildSituation } from './context.js'
-import { coachModel, lastCall, writeCoachText } from './llm.js'
+import { coachModel, writeCoachText } from './llm.js'
 import { caseBlock, situationMessage, SYSTEM_PROMPT } from './prompt.js'
 import { recall, remember } from './recent.js'
 
@@ -45,12 +45,11 @@ export async function coachMessage(userId: number, slug: string, req: CoachReque
   hit('coachGlobal', 'all')
 
   const started = Date.now()
-  const raw = await writeCoachText({
+  const { draft: raw, usage } = await writeCoachText({
     system: SYSTEM_PROMPT,
     caseBlock: caseBlock(found.caseStudy, req.lang),
     situation: situationMessage(built.situation, recall(userId, req.recent)),
   })
-  const usage = lastCall.usage
   const stats = {
     ...base,
     ms: Date.now() - started,

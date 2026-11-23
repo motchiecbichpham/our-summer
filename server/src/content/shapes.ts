@@ -1,4 +1,5 @@
-import { TRANSLATION_LANGS } from '../types/caseStudy.js'
+import { TRANSLATION_LANGS } from '../types/lang.js'
+import { type LabEffect, type LabFact, type LabFactAction, type LabForm, type LabRole, type LabUnit } from '../types/labPractice.js'
 import { type Fact } from '../types/simulation.js'
 
 export { TRANSLATION_LANGS }
@@ -20,6 +21,7 @@ export const MATERIAL_LINK_FIELDS = ['amount'] as const
 export const TEXT_ITEM_FIELDS = ['text'] as const
 export const DEVICE_FIELDS = ['name', 'short_description'] as const
 export const MATERIAL_FIELDS = ['name'] as const
+export const MATERIAL_LAB_FIELDS = ['description'] as const
 
 export type CaseCharacter = {
   name: string
@@ -55,7 +57,41 @@ export type ExperimentObject = {
   materials: ExperimentMaterialLink[]
   steps: TextItem[]
   safety: TextItem[]
+  practice: ExperimentPractice
   imageKeys: string[]
 }
 export type DeviceObject = { slug: string; translations: Translations<(typeof DEVICE_FIELDS)[number]> }
-export type MaterialObject = { slug: string; translations: Translations<(typeof MATERIAL_FIELDS)[number]> }
+export type MaterialObject = {
+  slug: string
+  translations: Translations<(typeof MATERIAL_FIELDS)[number]>
+  lab: MaterialLab | null
+}
+
+/** `material.lab`: what the item is and does on the lab bench. Null when it can't appear in the lab. */
+export type MaterialLab = {
+  roles: LabRole[]
+  form?: LabForm | null
+  unit?: LabUnit | null
+  /** The slug of the measure it needs (a tablespoon), if any. */
+  measure?: string | null
+  capacity?: number | null
+  colour_token?: string | null
+  model: string
+  description: string
+  translations?: Translations<(typeof MATERIAL_LAB_FIELDS)[number]>
+}
+
+/** `experiment.practice`: the lab's shelf, start bench, goal rows and reactions, in shelf order. */
+export type ExperimentPractice = {
+  items: { material: string; needed: boolean; quantity: number }[]
+  start: LabFact[]
+  goal: {
+    step: number
+    action: LabFactAction
+    subject: string | null
+    target: string | null
+    min_units?: number | null
+    max_units?: number | null
+  }[]
+  reactions: { effect: LabEffect; is_goal: boolean; inputs: { material: string; min_units: number }[] }[]
+}

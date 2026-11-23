@@ -1,7 +1,7 @@
 import { pool } from '../db.js'
-import { type ContentLang } from '../types/caseStudy.js'
+import { type ContentLang } from '../types/lang.js'
 import { type MaterialKind, type MaterialOption } from '../types/experiment.js'
-import { translated } from './caseStudies.js'
+import { translated } from './sql.js'
 
 type MaterialRow = { slug: string; name: string; kind: MaterialKind }
 

@@ -23,6 +23,7 @@ export const LIMITS = {
   'experiment.cover_image_alt': [1, Infinity],
   'material.name': [1, 60],
   'material_link.amount': [1, 60],
+  'material_lab.description': [1, 200],
   'step.text': [1, 300],
   'safety.text': [1, 200],
 } as const satisfies Record<string, Limit>

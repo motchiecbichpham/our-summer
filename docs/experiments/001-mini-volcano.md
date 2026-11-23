@@ -52,3 +52,15 @@ Status: **approved 2026-11-22**. The VI text is the source the user gave. EN and
 
 - The foam rising (the VI step 4) is the result, not an action, so it opens `phenomenon` and the experiment has 3 steps.
 - Safety notes are listed above, from the [experiment detail spec](../specs/experiment-detail.md).
+
+## Virtual lab (provisional)
+
+Seeded by `server/db/seeds/018_mini-volcano-lab.sql`, from the provisional example in the [experiment practice spec](../specs/experiment-practice.md#provisional-example-mini-volcano), until the real substances and tools are provided. It adds three materials (`tablespoon`, `tray`, and `salt` as the extra item) and a tooltip description for each of the eight, in EN, FR and VI (**FR and VI to review**). The 3D thumbnails of the substances are their Device Hub models (`salt` uses `table-salt`).
+
+| Step | Goal | Units |
+| ---- | ---- | ----- |
+| 1 | Tray on the table, bottle on the tray, baking soda (with the tablespoon on the table) | 2–3 tablespoons |
+| 2 | Food colouring and dish soap, in either order | 1–5 drops, 1–2 squirts |
+| 3 | Vinegar | 3–10 splashes |
+
+The goal reaction is the foam (baking soda 2, vinegar 3, dish soap 1), tinted by the food colouring (`--color-3d-lava`). Baking soda and vinegar alone give bubbles.

@@ -1,4 +1,4 @@
-import { type ContentLang } from '../types/caseStudy.js'
+import { type ContentLang } from '../types/lang.js'
 import { COACH_RULES, type CoachRequest, type CoachRule, type HintLevel } from '../types/coach.js'
 import { parseFact } from './simulationInput.js'
 

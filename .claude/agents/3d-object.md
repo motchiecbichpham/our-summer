@@ -30,7 +30,7 @@ Write `docs/3d-objects/<slug>.sim.json` first, following the skill's `spec.md` "
 ## 2. Design (local)
 
 1. Invoke the `figma-3d-object` skill and follow its Steps 1 to 4 exactly: read `spec.md`, write `docs/3d-objects/<slug>.mjs`, render to `<scratchpad>/<slug>/`, and review against the checklist until all 6 views read cleanly. Detail the back and bottom too, because students rotate these 360°.
-   - The other files in `docs/3d-objects/` are archived (fully commented out). Read them for style and helpers, e.g. `_lab.mjs` and the material specs for ingredients, or `_module.mjs` / `_board.mjs` for breakout boards. To reuse a helper, copy it into your spec; don't uncomment or edit the archived files.
+   - Live helpers are in `docs/3d-objects/kit/`. `docs/3d-objects/archive/` holds the old, fully commented-out specs and generators (e.g. `_lab.mjs` and the material specs for ingredients, `_module.mjs` / `_board.mjs` for breakout boards). Read them for style; to reuse a helper, copy it into your spec or `kit/`; don't uncomment or edit the archived files. `012_device-hub.sql` and `013_lab-materials.sql` are hand-edited SQL, not generated.
    - The slug must be new. Check `grep -n "('<slug>'," server/db/seeds/*.sql` returns nothing; if it does, ask before overwriting.
 2. **Markers.** The spec exports `markers` as `spec.md` "Markers" defines:
    - Build header pins with the `headerRow` helper, so the pin parts and the `PIN_*` markers come from one loop at the Hub `PITCH`.

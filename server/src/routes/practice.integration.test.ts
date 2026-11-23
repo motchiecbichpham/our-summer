@@ -5,10 +5,16 @@ import { listSqlFiles, runSqlFiles } from '../db/runSqlFiles.js'
 import { startTestServer } from '../test/http.js'
 import { resetTestDatabase } from '../test/resetDb.js'
 import { type CaseStudyDetail } from '../types/caseStudy.js'
-import { type PracticeList, type ProgressInfo } from '../types/practice.js'
+import { type PracticeItem, type PracticeList, type ProgressInfo } from '../types/practice.js'
 
 const testUrl = process.env.TEST_DATABASE_URL
 const SLUG = 'hanoi-study-room'
+
+/** The case study of a practice item; fails the test if the item is an experiment. */
+const caseOf = (item: PracticeItem | undefined) => {
+  if (item?.type !== 'case_study') throw new Error(`Expected a case study item, got ${item?.type}`)
+  return item.caseStudy
+}
 
 describe.skipIf(!testUrl)('practice against a test database', () => {
   let server: Awaited<ReturnType<typeof startTestServer>>
@@ -73,14 +79,14 @@ describe.skipIf(!testUrl)('practice against a test database', () => {
     const res = await server.get('/api/practice', { cookie: minh })
     expect(res.headers.get('cache-control')).toBe('no-store')
     const body = res.body as PracticeList
-    expect(body.items.map((i) => [i.caseStudy.slug, i.status])).toEqual([[SLUG, 'in_progress']])
+    expect(body.items.map((i) => [caseOf(i).slug, i.status])).toEqual([[SLUG, 'in_progress']])
     expect(body.counts).toEqual({ all: 1, inProgress: 1, finished: 0 })
     expect(body.items[0]).toMatchObject({
       lastOpenedAt: '2026-11-21T10:00:00.000Z',
       finishedAt: null,
       caseStudy: { kit: { slug: 'butter-bot' } },
     })
-    expect(body.items[0]?.caseStudy.devices.length).toBeGreaterThan(0)
+    expect(caseOf(body.items[0]).devices.length).toBeGreaterThan(0)
 
     await finish(SLUG, minh)
     const done = (await list(minh)).body
@@ -94,9 +100,9 @@ describe.skipIf(!testUrl)('practice against a test database', () => {
   it('AC1: returns case content in the requested language, and validates lang', async () => {
     const minh = await newStudent('Minh')
     await start('hanoi-study-room', minh)
-    const en = (await list(minh, '?lang=en')).body.items[0]?.caseStudy.name
+    const en = caseOf((await list(minh, '?lang=en')).body.items[0]).name
     for (const lang of ['fr', 'vi']) {
-      const name = (await list(minh, `?lang=${lang}`)).body.items[0]?.caseStudy.name
+      const name = caseOf((await list(minh, `?lang=${lang}`)).body.items[0]).name
       expect(name).toBeTruthy()
       expect(name).not.toBe(en)
     }

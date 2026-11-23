@@ -1,17 +1,20 @@
 import cookieParser from 'cookie-parser'
-import express, { type NextFunction, type Request, type Response } from 'express'
+import express, { type Express, type Request, type Response } from 'express'
 import { loadUser } from './auth/sessionMiddleware.js'
 import { pool } from './db.js'
 import { authRouter } from './routes/auth.js'
 import { caseStudiesRouter } from './routes/caseStudies.js'
 import { deviceHubRouter } from './routes/deviceHub.js'
+import { apiNotFound, errorHandler } from './routes/errors.js'
 import { devicesRouter } from './routes/devices.js'
 import { experimentsRouter } from './routes/experiments.js'
+import { labPracticeRouter } from './routes/labPractice.js'
 import { materialsRouter } from './routes/materials.js'
 import { practiceRouter } from './routes/practice.js'
 import { profileRouter } from './routes/profile.js'
 
-export function createApp() {
+/** `extraRoutes` lets tests mount routes before the final 404 and error handlers. */
+export function createApp(extraRoutes?: (app: Express) => void) {
   const app = express()
   if (process.env.TRUST_PROXY) {
     const hops = Number(process.env.TRUST_PROXY)
@@ -36,17 +39,15 @@ export function createApp() {
   app.use('/api/device-hub', deviceHubRouter)
   app.use('/api/devices', devicesRouter)
   app.use('/api/experiments', experimentsRouter)
+  app.use('/api/lab-practice', labPracticeRouter)
   app.use('/api/materials', materialsRouter)
   app.use('/api/practice', practiceRouter)
   app.use('/api/profile', profileRouter)
 
-  app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
-    if (typeof err === 'object' && err !== null && (err as { type?: unknown }).type === 'entity.parse.failed') {
-      res.status(400).json({ error: 'Invalid JSON' })
-      return
-    }
-    next(err)
-  })
+  extraRoutes?.(app)
+
+  app.use('/api', apiNotFound)
+  app.use(errorHandler)
 
   return app
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { escapeLike } from '../db/caseStudies.js'
+import { escapeLike } from '../db/sql.js'
 import { parseCaseStudyFilters } from './caseStudyFilters.js'
 
 describe('parseCaseStudyFilters', () => {

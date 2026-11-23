@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { type ExperimentSummary } from '../../api/types'
 import { useI18n } from '../../i18n'
@@ -10,9 +10,12 @@ export const LAB_PATH = '/chemistry-lab'
 
 type ExperimentCardProps = {
   experiment: ExperimentSummary
+  /** A status pill over the cover (the Practice tab). */
+  badge?: ReactNode
+  footer?: ReactNode
 }
 
-export function ExperimentCard({ experiment }: ExperimentCardProps) {
+export function ExperimentCard({ experiment, badge, footer }: ExperimentCardProps) {
   const { t, lang } = useI18n()
   const location = useLocation()
   const [coverFailed, setCoverFailed] = useState(false)
@@ -37,11 +40,12 @@ export function ExperimentCard({ experiment }: ExperimentCardProps) {
             onError={() => setCoverFailed(true)}
           />
         )}
-        <span className="case-card__domain">
+        <span className={`case-card__domain ${badge ? 'case-card__domain--start' : ''}`.trim()}>
           <Pill kind="label" tone={topic.tone}>
             {t(topic.labelKey)}
           </Pill>
         </span>
+        {badge && <span className="case-card__badge">{badge}</span>}
       </div>
 
       <div className="case-card__body">
@@ -86,6 +90,7 @@ export function ExperimentCard({ experiment }: ExperimentCardProps) {
             </ul>
           </>
         )}
+        {footer && <div className="case-card__footer">{footer}</div>}
       </div>
     </article>
   )

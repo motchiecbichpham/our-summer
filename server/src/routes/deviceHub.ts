@@ -1,7 +1,6 @@
 import { Router, type Request, type Response } from "express";
 import { getHubDevice, listHubCategories } from "../db/deviceHub.js";
-import { SLUG } from "./caseStudies.js";
-import { LANG_ERROR, parseLang } from "./listFilters.js";
+import { LANG_ERROR, parseLang, SLUG } from "./params.js";
 import { HUB_SHELVES, type HubShelf } from "../types/deviceHub.js";
 
 const SHELF_ERROR = `shelf must be one of ${HUB_SHELVES.join(", ")}`;
