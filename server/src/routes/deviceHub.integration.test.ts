@@ -24,7 +24,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the device hub against a test d
     expect(res.status).toBe(200)
     const { categories } = res.body as { categories: HubCategory[] }
     expect(categories.map((c) => c.slug)).toEqual(['brain', 'senses', 'input', 'actuators', 'displays', 'comms', 'power', 'wiring'])
-    expect(categories.flatMap((c) => c.devices)).toHaveLength(50)
+    expect(categories.flatMap((c) => c.devices)).toHaveLength(51)
     expect(categories[0]?.devices[0]).toEqual({
       slug: 'arduino-uno',
       name: 'Arduino Uno',

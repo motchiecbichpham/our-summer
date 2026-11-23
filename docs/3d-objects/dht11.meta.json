@@ -1,0 +1,9 @@
+{
+  "slug": "dht11",
+  "shelf": "iot",
+  "category": "senses",
+  "role": "Air temperature and humidity, basic range",
+  "modelledOn": "Blue DHT11 in a header socket",
+  "fr": { "name": "DHT11", "role": "Température et humidité de l'air, version de base", "modelledOn": "DHT11 bleu sur un support à broches" },
+  "vi": { "name": "DHT11", "role": "Nhiệt độ và độ ẩm không khí, bản cơ bản", "modelledOn": "DHT11 màu xanh cắm trên đế chân" }
+}
