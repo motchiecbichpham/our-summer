@@ -4,7 +4,7 @@
 
 - Test: `npm test` (Vitest in `server/` and `client/`). Server integration tests need `TEST_DATABASE_URL` in `server/.env` (database name must end in `_test`; tests drop and recreate its tables) and are skipped without it
 - Database: `npm run db:migrate`, `npm run db:seed`. SQL files live in `server/db/migrations/` and `server/db/seeds/`; every file must be safe to run twice
-- Content: the only case study is the Hanoi study room and the only experiment is the mini volcano. Never add filler, placeholder or fake cases, experiments, devices or materials, in seeds or anywhere else; tests use the real seeds
+- Content: the case studies are the Hanoi study room and the Huế night stairs; the experiments are the mini volcano, red cabbage colour change, elephant toothpaste and rainbow milk (`docs/experiments/`). Never add filler, placeholder or fake cases, experiments, devices or materials, in seeds or anywhere else; tests use the real seeds
 - Local Postgres: Docker container `our-summer-db` (`docker start our-summer-db`)
 
 ## Workspaces (MCP servers in `.mcp.json`)

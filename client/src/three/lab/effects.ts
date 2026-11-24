@@ -1,10 +1,10 @@
-// Reaction effects in a container: bubbles, foam, fizz, crystals (colour and layers show in the mix itself).
+// Reaction effects in a container: bubbles, foam, fizz, crystals, swirl (colour and layers show in the mix itself).
 // Each effect is sized by its strength, plays for 2–6 s, and with reduced motion jumps to its end state.
 import * as THREE from 'three'
 import { type LabEffect } from '../../api/types'
 import { type LabObject } from './items'
 
-type Blob = { mesh: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; delay: number; size: number }
+type Blob = { mesh: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; delay: number; size: number; flat: boolean }
 
 export type EffectInput = {
   effect: LabEffect
@@ -17,6 +17,8 @@ export type EffectInput = {
   level: number
   /** Where spilled foam lands, relative to the container's base (the tray top is below it). */
   floor: number
+  /** The colours a swirl spreads, already read from their tokens. */
+  swirl?: THREE.Color[]
 }
 
 const rand = (seed: number) => {
@@ -36,6 +38,8 @@ export class ReactionEffect {
   private readonly fades: boolean
   private readonly geometry: THREE.BufferGeometry
   private readonly material: THREE.MeshLambertMaterial
+  /** One material per swirl colour. */
+  private readonly swirlMaterials: THREE.MeshLambertMaterial[] = []
 
   constructor(obj: LabObject, input: EffectInput, now: number, reducedMotion: boolean) {
     const inner = obj.inner
@@ -46,19 +50,19 @@ export class ReactionEffect {
     this.start = now
     this.loops = input.effect === 'bubbles' || input.effect === 'fizz'
     this.fades = this.loops || (input.effect === 'foam' && !full)
-    this.duration = (input.effect === 'crystals' ? 6000 : full ? 4000 : 2200) * (reducedMotion ? 0 : 1)
+    this.duration = (input.effect === 'crystals' ? 6000 : input.effect === 'swirl' ? 5000 : full ? 4000 : 2200) * (reducedMotion ? 0 : 1)
 
     const tinted = input.foam.clone().lerp(input.color, input.effect === 'foam' ? 0.7 : 0.25)
     this.material = new THREE.MeshLambertMaterial({ color: tinted, transparent: this.loops, opacity: this.loops ? 0.7 : 1 })
     this.geometry =
       input.effect === 'crystals' ? new THREE.OctahedronGeometry(1, 0) : new THREE.SphereGeometry(1, 12, 8)
 
-    const add = (from: THREE.Vector3, to: THREE.Vector3, size: number, delay: number) => {
-      const mesh = new THREE.Mesh(this.geometry, this.material)
+    const add = (from: THREE.Vector3, to: THREE.Vector3, size: number, delay: number, material = this.material) => {
+      const mesh = new THREE.Mesh(this.geometry, material)
       mesh.position.copy(from)
       mesh.scale.setScalar(0.001)
       this.group.add(mesh)
-      this.blobs.push({ mesh, from, to, delay, size })
+      this.blobs.push({ mesh, from, to, delay, size, flat: material !== this.material })
     }
     const inside = (y: number) => {
       const a = next() * Math.PI * 2
@@ -112,6 +116,27 @@ export class ReactionEffect {
         }
         break
       }
+      case 'swirl': {
+        // Drops of colour rush out from the middle along curving arms, flat on the surface of the milk.
+        const colours = input.swirl?.length ? input.swirl : [input.color]
+        for (const c of colours) this.swirlMaterials.push(new THREE.MeshLambertMaterial({ color: c }))
+        const arms = full ? 5 : 3
+        const reach = (r - 8) * (full ? 0.95 : 0.5)
+        const y = input.level + 0.6
+        for (let arm = 0; arm < arms; arm++) {
+          const material = this.swirlMaterials[arm % this.swirlMaterials.length]!
+          const turn = (arm / arms) * Math.PI * 2 + next() * 0.4
+          const n = full ? 16 : 8
+          for (let i = 0; i < n; i++) {
+            const k = (i + 1) / n
+            const a = turn + k * 2.2
+            const d = reach * k
+            const from = new THREE.Vector3(Math.cos(turn) * 6, y, Math.sin(turn) * 6)
+            add(from, new THREE.Vector3(Math.cos(a) * d, y, Math.sin(a) * d), 5 + next() * 4 + k * 3, k * 0.7, material)
+          }
+        }
+        break
+      }
       case 'colour':
       case 'layers':
         break
@@ -134,7 +159,9 @@ export class ReactionEffect {
       const e = 1 - Math.pow(1 - k, 3)
       blob.mesh.position.lerpVectors(blob.from, blob.to, e)
       const fade = this.fades && t >= 1 ? 0.001 : 1
-      blob.mesh.scale.setScalar(Math.max(0.001, blob.size * e * fade))
+      const size = Math.max(0.001, blob.size * e * fade)
+      // Swirl drops lie flat on the surface.
+      blob.mesh.scale.set(size, blob.flat ? Math.max(0.001, size * 0.15) : size, size)
     }
     return t < 1 || !this.fades
   }
@@ -147,5 +174,6 @@ export class ReactionEffect {
     this.group.removeFromParent()
     this.geometry.dispose()
     this.material.dispose()
+    for (const m of this.swirlMaterials) m.dispose()
   }
 }

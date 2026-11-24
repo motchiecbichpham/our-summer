@@ -24,8 +24,10 @@ experiment ── experiment_image
   | --- | ----- |
   | `items` | `[{ material, needed, quantity }]`, the shelf in order (substances first, then tools). `needed: false` marks an extra item; it is never sent to the client |
   | `start` | Lab facts already on the bench at the start (only `place` facts) |
-  | `goal` | `[{ step, action, subject, target, min_units, max_units }]`. `action` is `place`, `add` or `stir`; `subject` and `target` are material slugs (`target` null for a `place` on the table); `step` is an index + 1 into `steps` |
-  | `reactions` | `[{ effect, is_goal, inputs: [{ material, min_units }] }]`, exactly one `is_goal` |
+  | `goal` | `[{ step, action, subject, target, instance, min_units, max_units }]`. `action` is `place`, `add` or `stir`; `subject` and `target` are material slugs (`target` null for a `place` on the table); `step` is an index + 1 into `steps`. `instance` (optional, adds and stirs only) pins the row to one of several containers (cup 2 of 4); missing or null means any one. A step with no rows happens off the bench and is ticked once the steps before it are |
+  | `reactions` | `[{ effect, is_goal, inputs: [{ material, min_units }], colour_token }]`, exactly one `is_goal`, whose inputs the goal rows put into one container. `colour_token` (optional, a `--color-3d-*` token) is the colour the mix turns while the reaction plays (red cabbage turning pink or green) |
+
+- **`material.lab.model`**: a model built in code (`LAB_BUILT_IN_MODELS`: `bottle`, `tray`, `tablespoon`, `plate`, `cotton-swab`, the tools and containers, which need an inside or a surface), or else the slug of a Device Hub device, whose model the bench loads from the hub API. There is no hand-kept list in between: a new ingredient with a hub design only needs its slug here.
 
 - **`material`:** a shared catalogue of `ingredient` and `equipment`, like `device` for case studies, with a `translations` map (`{ fr?: { name? }, vi?: … }`).
 - **`material.lab`** (`jsonb`, nullable): what the item is and does on the lab bench. Null means it can't appear in the lab.

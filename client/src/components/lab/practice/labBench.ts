@@ -46,14 +46,17 @@ export const sameRef = (a: LabRef, b: LabRef) => a.item === b.item && a.instance
 export const addsIn = (bench: LabFact[], container: LabRef): AddFact[] =>
   bench.filter((f): f is AddFact => f.action === 'add' && sameRef(f.target, container))
 
-const addRowsFor = (goal: LabGoal[], containerItem: string) =>
-  goal.filter((g) => g.action === 'add' && g.target === containerItem)
+/** The goal adds into this container (rows for its item that name no instance, or its own), in step order. */
+const addRowsFor = (goal: LabGoal[], container: LabRef) =>
+  goal.filter(
+    (g) => g.action === 'add' && g.target === container.item && (g.instance === null || g.instance === container.instance),
+  )
 
 export function benchErrors(bench: LabFact[], rules: Pick<LabRules, 'goal'>): LabError[] {
   const errors: LabError[] = []
   for (const fact of bench) {
     if (fact.action !== 'add') continue
-    const rows = addRowsFor(rules.goal, fact.target.item)
+    const rows = addRowsFor(rules.goal, fact.target)
     const row = rows.find((g) => g.subject === fact.subject.item)
     if (!row) {
       errors.push({ fact, kind: 'extra', missing: null })
@@ -90,7 +93,7 @@ export function reactionsIn(bench: LabFact[], container: LabRef, rules: Omit<Lab
     .map((reaction) => ({
       reaction,
       strength: !wrong && reaction.inputs.every((i) => (units.get(i.item) ?? 0) >= i.minUnits) ? 'full' : 'weak',
-      tint,
+      tint: reaction.colourToken ?? tint,
     }))
 }
 
@@ -112,7 +115,10 @@ export function rowMet(bench: LabFact[], row: LabGoal, container: LabRef | null 
         (row.target === null ? 'spot' in f.target : 'item' in f.target && f.target.item === row.target),
     )
   }
-  const inTarget = (ref: LabRef) => ref.item === row.target && (!container || sameRef(ref, container))
+  const inTarget = (ref: LabRef) =>
+    ref.item === row.target &&
+    (row.instance === null || ref.instance === row.instance) &&
+    (!container || sameRef(ref, container))
   if (row.action === 'stir') return bench.some((f) => f.action === 'stir' && inTarget(f.target))
   return bench.some(
     (f) => f.action === 'add' && f.subject.item === row.subject && inTarget(f.target) && unitsOk(row, f.units),
@@ -123,14 +129,15 @@ export function isDone(bench: LabFact[], rules: Omit<LabRules, 'start'>): boolea
   if (rules.goal.length === 0) return false
   if (benchErrors(bench, rules).length > 0) return false
   if (!rules.goal.filter((g) => g.action === 'place').every((g) => rowMet(bench, g))) return false
-  const targets = [...new Set(rules.goal.filter((g) => g.action !== 'place').map((g) => g.target))]
+  // The adds and stirs, grouped by container: one group per target item, and one per named instance of it.
+  const groups = new Map<string, LabGoal[]>()
+  for (const g of rules.goal.filter((row) => row.action !== 'place')) {
+    const key = `${g.target}#${g.instance ?? '*'}`
+    groups.set(key, [...(groups.get(key) ?? []), g])
+  }
   const containers = filledContainers(bench)
-  const doneIn = targets.map((target) =>
-    containers.find(
-      (c) =>
-        c.item === target &&
-        rules.goal.filter((g) => g.action !== 'place' && g.target === target).every((g) => rowMet(bench, g, c)),
-    ),
+  const doneIn = [...groups.values()].map((rows) =>
+    containers.find((c) => c.item === rows[0]?.target && rows.every((g) => rowMet(bench, g, c))),
   )
   if (doneIn.some((c) => c === undefined)) return false
   const goalReaction = rules.reactions.find((r) => r.isGoal)
@@ -209,8 +216,10 @@ export function leadReaction(model: LabModel, bench: LabFact[], container: LabRe
   return states.find((s) => s.reaction.isGoal) ?? states[0] ?? null
 }
 
-/** The colour the mix in a container takes (the first colour substance in it), or null. */
+/** The colour the mix in a container takes: its reaction's colour, else the first colour substance in it, or null. */
 export function tintOf(model: LabModel, bench: LabFact[], container: LabRef): string | null {
+  const reacted = leadReaction(model, bench, container)?.reaction.colourToken
+  if (reacted) return reacted
   const colours = new Map(model.items.map((i) => [i.slug, i.colourToken]))
   return (
     addsIn(bench, container)
@@ -220,14 +229,20 @@ export function tintOf(model: LabModel, bench: LabFact[], container: LabRef): st
   )
 }
 
-/** The steps that are ticked: all their rows met, their adds in a container with nothing wrong. */
-export function tickedSteps(model: LabModel, bench: LabFact[]): Set<number> {
+/**
+ * The steps that are ticked: all their rows met, their adds in a container with nothing wrong. A step with no goal
+ * rows happens off the bench (an adult soaks the cabbage): it is ticked once every step before it is.
+ */
+export function tickedSteps(model: LabModel, bench: LabFact[], stepCount = 0): Set<number> {
   const ticked = new Set<number>()
-  const steps = [...new Set(model.goal.map((g) => g.step))]
+  const last = Math.max(stepCount, ...model.goal.map((g) => g.step))
   const clean = filledContainers(bench).filter((c) => !isWrong(model, bench, c))
-  for (const step of steps) {
+  for (let step = 1; step <= last; step++) {
     const rows = model.goal.filter((g) => g.step === step)
-    const ok = rows.every((row) => (row.action === 'place' ? rowMet(bench, row) : clean.some((c) => rowMet(bench, row, c))))
+    const ok =
+      rows.length === 0
+        ? Array.from({ length: step - 1 }, (_, i) => i + 1).every((s) => ticked.has(s))
+        : rows.every((row) => (row.action === 'place' ? rowMet(bench, row) : clean.some((c) => rowMet(bench, row, c))))
     if (ok) ticked.add(step)
   }
   return ticked
@@ -355,7 +370,7 @@ export function apply(model: LabModel, bench: LabFact[], intent: LabIntent): Out
       }
       if (totalIn(bench, container) + 1 > (box.capacity ?? 0)) return warn({ code: 'full', container: container.item }, refKey(container))
       const existing = addsIn(bench, container).find((f) => f.subject.item === substance)
-      const row = model.goal.find((g) => g.action === 'add' && g.subject === substance && g.target === container.item)
+      const row = addRowsFor(model.goal, container).find((g) => g.subject === substance)
       let fact: AddFact
       if (existing) {
         // Still under the goal minimum: this add is the one that counts for the order (see LabFact in the types).

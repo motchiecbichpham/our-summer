@@ -11,6 +11,22 @@ const testUrl = process.env.TEST_DATABASE_URL
 
 const SLUG = 'mini-volcano'
 const VOLCANO_MATERIALS = ['bottle-or-cup', 'baking-soda', 'food-colouring', 'dish-soap', 'vinegar']
+const PUBLISHED = ['mini-volcano', 'red-cabbage-indicator', 'elephant-toothpaste', 'rainbow-milk']
+const WITH_VINEGAR = ['mini-volcano', 'red-cabbage-indicator']
+// The materials used by the published experiments.
+const PUBLISHED_MATERIALS = [
+  ...VOLCANO_MATERIALS,
+  'cotton-swab',
+  'dry-yeast',
+  'hydrogen-peroxide',
+  'lemon-juice',
+  'red-cabbage-juice',
+  'safety-goggles',
+  'shallow-plate',
+  'tray',
+  'water',
+  'whole-milk',
+]
 
 
 describe.skipIf(!testUrl)('experiments against a test database', () => {
@@ -63,7 +79,7 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
     await runSqlFiles(pool, await listSqlFiles('migrate'))
     await seed()
     expect(await count()).toEqual(before)
-    expect(before).toEqual({ experiments: 1, materials: 8, links: 5, steps: 3, translations: 6 })
+    expect(before).toEqual({ experiments: 4, materials: 17, links: 24, steps: 15, translations: 30 })
   })
 
   it.each([
@@ -79,8 +95,8 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
   it('AC3: returns page 1 in sort order with the right shape and totals, without drafts', async () => {
     const { status, body } = await getPage()
     expect(status).toBe(200)
-    expect(body.items).toHaveLength(1)
-    expect(body).toMatchObject({ page: 1, pageSize: 12, total: 1, totalPages: 1 })
+    expect(body.items.map((i) => i.slug)).toEqual(PUBLISHED)
+    expect(body).toMatchObject({ page: 1, pageSize: 12, total: 4, totalPages: 1 })
     expect(body.items[0]).toEqual({
       id: expect.any(Number),
       slug: 'mini-volcano',
@@ -104,29 +120,30 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
       ],
     })
     await asDraft(async () => {
-      expect(await slugs('')).toEqual([])
-      expect(await slugs('q=vinegar')).toEqual([])
-      expect(((await server.get('/api/materials')).body as { items: unknown[] }).items).toEqual([])
+      expect(await slugs('')).toEqual(PUBLISHED.slice(1))
+      expect(await slugs('q=vinegar')).toEqual(['red-cabbage-indicator'])
+      const materials = ((await server.get('/api/materials')).body as { items: MaterialOption[] }).items
+      expect(materials.map((m) => m.slug).sort()).toEqual([...PUBLISHED_MATERIALS].sort())
     })
   })
 
   it('AC4: searches ignoring case and accents, in the chosen language', async () => {
-    expect(await slugs('q=vinegar')).toEqual(['mini-volcano'])
-    expect(await slugs('q=VINEGAR')).toEqual(['mini-volcano'])
-    expect(await slugs('q=giam&lang=vi')).toEqual(['mini-volcano'])
-    expect(await slugs('q=vinaigre&lang=fr')).toEqual(['mini-volcano'])
-    expect(await slugs(`q=${encodeURIComponent('giấm')}&lang=vi`)).toEqual(['mini-volcano'])
-    expect(await slugs('q=bicarbonate&lang=fr')).toEqual(['mini-volcano'])
+    expect(await slugs('q=vinegar')).toEqual(WITH_VINEGAR)
+    expect(await slugs('q=VINEGAR')).toEqual(WITH_VINEGAR)
+    expect(await slugs('q=giam&lang=vi')).toEqual(WITH_VINEGAR)
+    expect(await slugs('q=vinaigre&lang=fr')).toEqual(WITH_VINEGAR)
+    expect(await slugs(`q=${encodeURIComponent('giấm')}&lang=vi`)).toEqual(WITH_VINEGAR)
+    expect(await slugs('q=bicarbonate&lang=fr')).toEqual(WITH_VINEGAR)
     expect(await slugs('q=bicarbonate&lang=en')).toEqual([])
     expect(await slugs('q=100%25')).toEqual([])
     expect(await slugs('q=draft')).toEqual([])
   })
 
   it('AC5: combines filters', async () => {
-    expect(await slugs('material=vinegar,unknown-thing')).toEqual(['mini-volcano'])
+    expect(await slugs('material=vinegar,unknown-thing')).toEqual(WITH_VINEGAR)
     expect(await slugs('material=unknown-thing')).toEqual([])
-    expect(await slugs('age=primary,secondary&difficulty=1,2')).toEqual(['mini-volcano'])
-    expect(await slugs('age=primary&difficulty=2')).toEqual([])
+    expect(await slugs('age=primary,secondary&difficulty=1,2')).toEqual(PUBLISHED)
+    expect(await slugs('age=primary&difficulty=2')).toEqual(['elephant-toothpaste'])
     expect(await slugs('age=secondary&difficulty=1')).toEqual([])
   })
 
@@ -178,7 +195,7 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
     const res = await server.get('/api/materials')
     const items = (res.body as { items: MaterialOption[] }).items
     expect(res.status).toBe(200)
-    expect(items.map((m) => m.slug).sort()).toEqual([...VOLCANO_MATERIALS].sort())
+    expect(items.map((m) => m.slug).sort()).toEqual([...PUBLISHED_MATERIALS].sort())
     const names = items.map((m) => m.name)
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
     expect((await server.get('/api/materials?lang=de')).status).toBe(400)
@@ -346,7 +363,7 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
         `select (select count(*)::int from experiment_image where key = 'cover') as covers,
                 (select count(*)::int from experiment_image where key like 'material/%') as views`,
       )
-      expect(rows[0]).toEqual({ covers: 1, views: 5 })
+      expect(rows[0]).toEqual({ covers: 4, views: 20 })
     })
 
     it('stores the material views in experiment_image, keyed by material and view', async () => {

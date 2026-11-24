@@ -68,7 +68,7 @@ from (values
     }
   }$json$::jsonb),
   ('salt', $json${
-    "roles": ["substance"], "form": "powder", "unit": "tbsp", "measure": "tablespoon", "model": "salt",
+    "roles": ["substance"], "form": "powder", "unit": "tbsp", "measure": "tablespoon", "model": "table-salt",
     "description": "Table salt: small white crystals that look a lot like baking soda.",
     "translations": {
       "fr": {"description": "Du sel de table : de petits cristaux blancs qui ressemblent beaucoup au bicarbonate."},

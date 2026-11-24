@@ -406,8 +406,12 @@ export type LabForm = (typeof LAB_FORMS)[number];
 export const LAB_UNITS = ["tbsp", "tsp", "drop", "squirt", "splash", "piece"] as const;
 export type LabUnit = (typeof LAB_UNITS)[number];
 
-export const LAB_EFFECTS = ["bubbles", "foam", "colour", "fizz", "crystals", "layers"] as const;
+export const LAB_EFFECTS = ["bubbles", "foam", "colour", "fizz", "crystals", "layers", "swirl"] as const;
 export type LabEffect = (typeof LAB_EFFECTS)[number];
+
+/** The lab models built in code; any other model is a Device Hub slug. */
+export const LAB_BUILT_IN_MODELS = ["bottle", "tray", "tablespoon", "plate", "cotton-swab"] as const;
+export type LabBuiltInModel = (typeof LAB_BUILT_IN_MODELS)[number];
 
 export const LAB_SPOTS = [
   "table-left",
@@ -435,13 +439,14 @@ export type LabGoal = {
   action: LabFactAction;
   subject: string | null;
   target: string | null;
+  instance: number | null;
   minUnits: number | null;
   maxUnits: number | null;
 };
 
 export type LabReactionInput = { item: string; minUnits: number };
 
-export type LabReaction = { effect: LabEffect; isGoal: boolean; inputs: LabReactionInput[] };
+export type LabReaction = { effect: LabEffect; isGoal: boolean; inputs: LabReactionInput[]; colourToken: string | null };
 
 export type LabItem = {
   slug: string;

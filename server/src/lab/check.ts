@@ -36,15 +36,17 @@ const sameRef = (a: LabRef, b: LabRef) => a.item === b.item && a.instance === b.
 const addsIn = (bench: LabFact[], container: LabRef): AddFact[] =>
   bench.filter((f): f is AddFact => f.action === 'add' && sameRef(f.target, container))
 
-/** The goal adds into containers of this item, in step order. */
-const addRowsFor = (goal: LabGoal[], containerItem: string) =>
-  goal.filter((g) => g.action === 'add' && g.target === containerItem)
+/** The goal adds into this container (rows for its item that name no instance, or its own), in step order. */
+const addRowsFor = (goal: LabGoal[], container: LabRef) =>
+  goal.filter(
+    (g) => g.action === 'add' && g.target === container.item && (g.instance === null || g.instance === container.instance),
+  )
 
 export function benchErrors(bench: LabFact[], rules: Pick<LabRules, 'goal'>): LabError[] {
   const errors: LabError[] = []
   for (const fact of bench) {
     if (fact.action !== 'add') continue
-    const rows = addRowsFor(rules.goal, fact.target.item)
+    const rows = addRowsFor(rules.goal, fact.target)
     const row = rows.find((g) => g.subject === fact.subject.item)
     if (!row) {
       errors.push({ fact, kind: 'extra', missing: null })
@@ -85,7 +87,7 @@ export function reactionsIn(bench: LabFact[], container: LabRef, rules: Omit<Lab
     .map((reaction) => ({
       reaction,
       strength: !wrong && reaction.inputs.every((i) => (units.get(i.item) ?? 0) >= i.minUnits) ? 'full' : 'weak',
-      tint,
+      tint: reaction.colourToken ?? tint,
     }))
 }
 
@@ -109,7 +111,10 @@ export function rowMet(bench: LabFact[], row: LabGoal, container: LabRef | null 
         (row.target === null ? 'spot' in f.target : 'item' in f.target && f.target.item === row.target),
     )
   }
-  const inTarget = (ref: LabRef) => ref.item === row.target && (!container || sameRef(ref, container))
+  const inTarget = (ref: LabRef) =>
+    ref.item === row.target &&
+    (row.instance === null || ref.instance === row.instance) &&
+    (!container || sameRef(ref, container))
   if (row.action === 'stir') return bench.some((f) => f.action === 'stir' && inTarget(f.target))
   return bench.some(
     (f) => f.action === 'add' && f.subject.item === row.subject && inTarget(f.target) && unitsOk(row, f.units),
@@ -121,14 +126,15 @@ export function isDone(bench: LabFact[], rules: Omit<LabRules, 'start'>): boolea
   if (rules.goal.length === 0) return false
   if (benchErrors(bench, rules).length > 0) return false
   if (!rules.goal.filter((g) => g.action === 'place').every((g) => rowMet(bench, g))) return false
-  const targets = [...new Set(rules.goal.filter((g) => g.action !== 'place').map((g) => g.target))]
+  // The adds and stirs, grouped by container: one group per target item, and one per named instance of it.
+  const groups = new Map<string, LabGoal[]>()
+  for (const g of rules.goal.filter((row) => row.action !== 'place')) {
+    const key = `${g.target}#${g.instance ?? '*'}`
+    groups.set(key, [...(groups.get(key) ?? []), g])
+  }
   const containers = filledContainers(bench)
-  const doneIn = targets.map((target) =>
-    containers.find(
-      (c) =>
-        c.item === target &&
-        rules.goal.filter((g) => g.action !== 'place' && g.target === target).every((g) => rowMet(bench, g, c)),
-    ),
+  const doneIn = [...groups.values()].map((rows) =>
+    containers.find((c) => c.item === rows[0]?.target && rows.every((g) => rowMet(bench, g, c))),
   )
   if (doneIn.some((c) => c === undefined)) return false
   const goalReaction = rules.reactions.find((r) => r.isGoal)

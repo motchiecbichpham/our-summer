@@ -56,6 +56,11 @@
   --color-3d-powder: #efeadf;
   --color-3d-lava: #e2553a;
   --color-3d-wood: #c99b6a;
+  /* Lab mixes: red cabbage juice, and the colours it turns in an acid and a base; milk. */
+  --color-3d-cabbage: #7b4f9e;
+  --color-3d-acid: #e77fa6;
+  --color-3d-base: #5fae6a;
+  --color-3d-milk: #fbf8f1;
 
   --color-track: #b9b0a3;
   --color-dot-line: #5f584f;
@@ -120,6 +125,10 @@
   --color-3d-powder: #d9d2c4;
   --color-3d-lava: #ff7a57;
   --color-3d-wood: #7d5a3a;
+  --color-3d-cabbage: #a678cc;
+  --color-3d-acid: #f39ac0;
+  --color-3d-base: #7cc987;
+  --color-3d-milk: #e9e4da;
   --color-bg: #211e1a;
   --color-bg-2: #25211c;
   --color-sheet: #28241f;
@@ -191,6 +200,10 @@
     --color-3d-powder: #d9d2c4;
     --color-3d-lava: #ff7a57;
     --color-3d-wood: #7d5a3a;
+    --color-3d-cabbage: #a678cc;
+    --color-3d-acid: #f39ac0;
+    --color-3d-base: #7cc987;
+    --color-3d-milk: #e9e4da;
     --color-bg: #211e1a;
     --color-bg-2: #25211c;
     --color-sheet: #28241f;

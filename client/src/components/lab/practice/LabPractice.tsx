@@ -830,7 +830,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
 
   // --- What to show ---
 
-  const ticked = tickedSteps(model, bench)
+  const ticked = tickedSteps(model, bench, session.steps.length)
   const problems = problemCount(model, bench)
   const nudge = mistakes >= 3 && problems > 0
 

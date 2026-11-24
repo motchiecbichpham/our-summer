@@ -1,19 +1,36 @@
 import { describe, expect, it } from 'vitest'
-import { type LabFact } from '../types/labPractice.js'
+import { type LabFact, type LabRules } from '../types/labPractice.js'
 import { benchErrors, benchProblem, filledContainers, isDone, reactionsIn } from './check.js'
-import { BENCHES, SET_UP, VOLCANO_RULES } from './fixtures.js'
+import { BENCHES, CABBAGE_BENCHES, CABBAGE_RULES, LABS, MILK_BENCHES, MILK_RULES, SET_UP, VOLCANO_RULES } from './fixtures.js'
 
-const effects = (bench: LabFact[]) =>
-  filledContainers(bench).flatMap((c) =>
-    reactionsIn(bench, c, VOLCANO_RULES).map((s) => `${s.reaction.effect}:${s.strength}`),
-  )
+const effects = (bench: LabFact[], rules: LabRules) =>
+  filledContainers(bench).flatMap((c) => reactionsIn(bench, c, rules).map((s) => `${s.reaction.effect}:${s.strength}`))
+
+const cases = LABS.flatMap(({ slug, rules, benches }) => benches.map((b) => ({ ...b, slug, rules })))
 
 describe('the lab bench rules', () => {
-  it.each(BENCHES)('$name', ({ bench, errors, effects: expected, done }) => {
-    expect(benchErrors(bench, VOLCANO_RULES).map((e) => `${e.kind}:${e.fact.subject.item}`)).toEqual(errors)
-    expect(effects(bench)).toEqual(expected)
-    expect(isDone(bench, VOLCANO_RULES)).toBe(done)
-    expect(benchProblem(bench, VOLCANO_RULES)).toBeNull()
+  it.each(cases)('$slug: $name', ({ bench, rules, errors, effects: expected, done }) => {
+    expect(benchErrors(bench, rules).map((e) => `${e.kind}:${e.fact.subject.item}`)).toEqual(errors)
+    expect(effects(bench, rules)).toEqual(expected)
+    expect(isDone(bench, rules)).toBe(done)
+    expect(benchProblem(bench, rules)).toBeNull()
+  })
+
+  it("turns the mix the reaction's colour: pink in the acids, green in the base", () => {
+    const bench = CABBAGE_BENCHES.find((b) => b.name === 'four colours')!.bench
+    const tint = (instance: number) => reactionsIn(bench, { item: 'bottle-or-cup', instance }, CABBAGE_RULES)[0]?.tint
+    expect([2, 3, 4].map(tint)).toEqual(['--color-3d-acid', '--color-3d-acid', '--color-3d-base'])
+    expect(reactionsIn(bench, { item: 'bottle-or-cup', instance: 1 }, CABBAGE_RULES)).toEqual([])
+  })
+
+  it('keeps the first colour in the mix when the reaction has none (milk under the drops)', () => {
+    const bench = MILK_BENCHES.find((b) => b.name === 'the swirl')!.bench
+    expect(reactionsIn(bench, { item: 'shallow-plate', instance: 1 }, MILK_RULES)[0]?.tint).toBe('--color-3d-milk')
+  })
+
+  it('counts an add into the wrong cup as extra, even when the substance belongs in another cup', () => {
+    const bench = CABBAGE_BENCHES.find((b) => b.name === 'vinegar in the water cup')!.bench
+    expect(benchErrors(bench, CABBAGE_RULES).map((e) => `${e.kind}:${e.fact.target.instance}`)).toEqual(['extra:1'])
   })
 
   it('tints the reaction with the first colour in the mix', () => {

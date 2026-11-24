@@ -154,6 +154,7 @@ export class LabBench {
         foam: this.builder.color('foam'),
         level,
         floor: 0,
+        swirl: ['--color-3d-lava', '--color-3d-glow', '--color-3d-base', '--color-3d-glass'].map((t) => this.token(t)),
       },
       instant ? -1e9 : performance.now(),
       this.options.reducedMotion || instant,

@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { resetRateLimits } from '../auth/rateLimit.js'
 import { pool } from '../db.js'
 import { listSqlFiles, runSqlFiles } from '../db/runSqlFiles.js'
-import { BENCHES, SET_UP, VOLCANO_RULES } from '../lab/fixtures.js'
+import { BENCHES, LABS, SET_UP, VOLCANO_RULES } from '../lab/fixtures.js'
 import { clock } from '../practice/tick.js'
 import { startTestServer } from '../test/http.js'
 import { resetTestDatabase } from '../test/resetDb.js'
@@ -93,13 +93,18 @@ describe.skipIf(!testUrl)('the lab against a test database', () => {
       description: expect.any(String), quantity: 1, startsOn: 'shelf',
     })
     for (const item of lab.items) expect(item).not.toHaveProperty('needed')
-    // The seed and the shared test fixtures describe the same lab.
-    expect(lab.goal).toEqual(VOLCANO_RULES.goal)
-    expect(lab.reactions).toEqual(VOLCANO_RULES.reactions)
-    expect(lab.start).toEqual(VOLCANO_RULES.start)
-    expect(
-      lab.items.map(({ slug, roles, capacity, colourToken, quantity }) => ({ slug, roles, capacity, colourToken, quantity })),
-    ).toEqual(VOLCANO_RULES.items)
+    // The seeds and the shared test fixtures describe the same labs.
+    for (const { slug, rules } of LABS) {
+      if (slug !== SLUG) await server.post(`${base(slug)}/start`, {}, { cookie: minh })
+      const seeded = slug === SLUG ? lab : (await session(minh, '', slug)).body
+      expect(seeded.goal, slug).toEqual(rules.goal)
+      expect(seeded.reactions, slug).toEqual(rules.reactions)
+      expect(seeded.start, slug).toEqual(rules.start)
+      expect(
+        seeded.items.map(({ slug, roles, capacity, colourToken, quantity }) => ({ slug, roles, capacity, colourToken, quantity })),
+        slug,
+      ).toEqual(rules.items)
+    }
     expect(lab.progress).toEqual({
       status: 'in_progress', attempt: 1, bench: null, benchVersion: 0, activeSeconds: 0,
       mistakes: 0, bestSeconds: null, attemptFinishedAt: null,

@@ -266,14 +266,30 @@ function checkPractice(report: Report, e: ExperimentObject, catalog: Catalog) {
     } else if (row.action === 'stir' && (!row.target || !hasRole(row.target, 'container'))) {
       report(`${at}.target`, 'must be a container')
     }
+    if (row.instance != null) {
+      if (row.action === 'place') report(`${at}.instance`, 'must be null for place')
+      else if (!Number.isInteger(row.instance) || row.instance < 1 || row.instance > (quantity.get(row.target ?? '') ?? 0)) {
+        report(`${at}.instance`, `must be one of the ${row.target} on the shelf (1 to ${quantity.get(row.target ?? '') ?? 0})`)
+      }
+    }
   })
 
   if (goal.length > 0 && reactions.filter((r) => r.is_goal).length !== 1) {
     report('practice.reactions', 'must have exactly one goal reaction')
   }
+  // The containers the goal fills: a target item and an instance (rows naming no instance count for every one).
+  const adds = goal.filter((g) => g.action === 'add')
+  const containers = [...new Set(adds.map((g) => `${g.target}#${g.instance ?? '*'}`))]
+  const rowsInto = (key: string) => {
+    const [target, instance] = key.split('#')
+    return adds.filter((g) => g.target === target && (g.instance == null || `${g.instance}` === instance))
+  }
   reactions.forEach((r, i) => {
     const at = `practice.reactions[${i}]`
     if (!(LAB_EFFECTS as readonly string[]).includes(r.effect)) report(`${at}.effect`, `is not an effect: ${r.effect}`)
+    if (r.colour_token != null && !/^--color-3d-[a-z0-9-]+$/.test(r.colour_token)) {
+      report(`${at}.colour_token`, `is not a --color-3d-* token: ${r.colour_token}`)
+    }
     if (r.inputs.length === 0) report(`${at}.inputs`, 'must list at least one input')
     r.inputs.forEach((input, j) => {
       onShelf(input.material, `${at}.inputs[${j}].material`)
@@ -286,5 +302,12 @@ function checkPractice(report: Report, e: ExperimentObject, catalog: Catalog) {
         report(`${at}.inputs[${j}].min_units`, `is more than the goal allows for ${input.material}`)
       }
     })
+    // ...and all its inputs must go into the same container.
+    // (Only when each input has a goal row: a missing one is reported above.)
+    const reachable = r.inputs.every((input) => adds.some((g) => g.subject === input.material))
+    if (r.is_goal && r.inputs.length > 0 && reachable) {
+      const together = containers.some((key) => r.inputs.every((input) => rowsInto(key).some((g) => g.subject === input.material)))
+      if (!together) report(`${at}.inputs`, 'are not all added to the same container by the goal rows')
+    }
   })
 }

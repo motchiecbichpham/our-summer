@@ -369,15 +369,15 @@ Primary key `(user_id, experiment_id)`. Indexes on `(user_id, last_opened_at des
 
 ### New tokens
 
-`--color-3d-liquid`, `--color-3d-foam`, `--color-3d-powder`, `--color-3d-lava` (the default tint) and `--color-3d-wood` (the table), with dark values. The bench reuses `--color-3d-glass`, `--color-3d-error` and `--color-3d-glow`.
+`--color-3d-liquid`, `--color-3d-foam`, `--color-3d-powder`, `--color-3d-lava` (the default tint) and `--color-3d-wood` (the table), with dark values. Added for the red cabbage and rainbow milk labs: `--color-3d-cabbage`, `--color-3d-acid`, `--color-3d-base` and `--color-3d-milk`. The bench reuses `--color-3d-glass`, `--color-3d-error` and `--color-3d-glow`.
 
 ## 3D
 
 - **Bench:** `client/src/three/lab/LabBench.ts`, the lab's equivalent of `SimulationBoard`: table, spots, drag and drop, "in hand" item, pour hold, glows, red outlines and flashes, picking, camera views (Front, Top, Reset), `look` fly-to, screen positions for tooltips.
 - **Items:** `client/src/three/lab/items.ts`, one model per `material.lab.model` key, built in code from `parts.ts` helpers, as the kit files. Containers show their contents as a level that rises with the units and takes the mix's colour.
-- **Effects:** `client/src/three/lab/effects.ts`: bubbles, foam, colour, fizz, crystals and layers, sized by strength, paused off screen, skipped to their end state with reduced motion.
-- **Outside the chunk:** `client/src/three/labItems.ts` lists the model keys and spots, so tests and the page can check seeds without loading three.js. A test keeps it in step with `items.ts` and with the seeds.
-- **Substances** reuse their Device Hub model (`LAB_MODELS[key].hub`); they only appear as shelf thumbnails. The bottle, the tray and the tablespoon are built in code. A hub model that fails to load is drawn as a plain jar.
+- **Effects:** `client/src/three/lab/effects.ts`: bubbles, foam, colour, fizz, crystals, layers and swirl, sized by strength, paused off screen, skipped to their end state with reduced motion. `colour` draws nothing itself: the mix takes the reaction's `colour_token`. `swirl` spreads flat arms of colour (lava, glow, base, glass) across the surface from the middle (rainbow milk).
+- **Outside the chunk:** `client/src/three/labItems.ts` holds the spots and tells built-in models from hub slugs, so tests and the page can check seeds without loading three.js. A test checks every seeded model is built in code or has a Device Hub design in `docs/3d-objects/`.
+- **Substances** use the Device Hub model named by `material.lab.model` (a hub slug); they only appear as shelf thumbnails. The tools and containers (`LAB_BUILT_IN_MODELS`: bottle, tray, tablespoon, plate, cotton swab) are built in code, because a container needs an inside for the mix. A hub model that fails to load (or isn't in the hub yet) is drawn as a plain jar.
 - Loaded with `await import('../three')`, like the other 3D code; `createLabBench` then loads `LabBench` as its own chunk, so case pages don't download it. The page imports types with `import type`.
 - **Without WebGL:** the DOM mirror becomes visible (shelf, table spots, containers with their contents), and the whole experiment works through the action menu. Reactions are described in text ("The foam rises and spills over the tray.").
 

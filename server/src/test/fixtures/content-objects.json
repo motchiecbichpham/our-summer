@@ -709,6 +709,339 @@
   ],
   "experiments": [
     {
+      "slug": "elephant-toothpaste",
+      "translations": {
+        "fr": {
+          "name": "Dentifrice d'éléphant",
+          "phenomenon": "Une épaisse colonne de mousse sort de la bouteille, et la bouteille devient tiède. L'eau oxygénée se décompose lentement en eau et en oxygène. La levure est un catalyseur : elle rend cette réaction très rapide. Le liquide vaisselle retient l'oxygène dans la mousse. La réaction dégage de la chaleur, donc la mousse est tiède.",
+          "cover_image_alt": "Une haute colonne de mousse colorée qui sort d'une bouteille en plastique sur un plateau",
+          "short_description": "Verse de la levure dans l'eau oxygénée et le savon : une énorme colonne de mousse tiède jaillit de la bouteille."
+        },
+        "vi": {
+          "name": "Kem đánh răng voi",
+          "phenomenon": "Một cột bọt dày trào ra khỏi chai, và chai ấm lên. Oxy già tự phân hủy rất chậm thành nước và khí oxy. Men là chất xúc tác: nó làm phản ứng này xảy ra rất nhanh. Nước rửa chén giữ khí oxy lại thành bọt. Phản ứng tỏa nhiệt nên bọt ấm.",
+          "cover_image_alt": "Cột bọt màu cao trào ra từ chai nhựa đặt trên khay",
+          "short_description": "Đổ men vào oxy già và xà phòng, một cột bọt ấm khổng lồ phun ra khỏi chai."
+        }
+      },
+      "materials": [
+        {
+          "amount": null,
+          "material": "safety-goggles"
+        },
+        {
+          "amount": null,
+          "material": "tray"
+        },
+        {
+          "amount": "1 plastic bottle (500 ml)",
+          "material": "bottle-or-cup",
+          "translations": {
+            "fr": {
+              "amount": "1 bouteille en plastique (500 ml)"
+            },
+            "vi": {
+              "amount": "1 chai nhựa (500 ml)"
+            }
+          }
+        },
+        {
+          "amount": "½ cup (125 ml), 3% only",
+          "material": "hydrogen-peroxide",
+          "translations": {
+            "fr": {
+              "amount": "½ verre (125 ml), à 3 % seulement"
+            },
+            "vi": {
+              "amount": "½ cốc (125 ml), chỉ loại 3%"
+            }
+          }
+        },
+        {
+          "amount": "1 big squirt",
+          "material": "dish-soap",
+          "translations": {
+            "fr": {
+              "amount": "1 bonne giclée"
+            },
+            "vi": {
+              "amount": "1 lần bóp lớn"
+            }
+          }
+        },
+        {
+          "amount": "A few drops",
+          "material": "food-colouring",
+          "translations": {
+            "fr": {
+              "amount": "Quelques gouttes"
+            },
+            "vi": {
+              "amount": "Vài giọt"
+            }
+          }
+        },
+        {
+          "amount": "1 tablespoon",
+          "material": "dry-yeast",
+          "translations": {
+            "fr": {
+              "amount": "1 cuillère à soupe"
+            },
+            "vi": {
+              "amount": "1 thìa"
+            }
+          }
+        },
+        {
+          "amount": "3 tablespoons, warm",
+          "material": "water",
+          "translations": {
+            "fr": {
+              "amount": "3 cuillères à soupe, tiède"
+            },
+            "vi": {
+              "amount": "3 thìa nước ấm"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "text": "Put on the safety goggles and stand the bottle on the tray.",
+          "translations": {
+            "fr": {
+              "text": "Mets les lunettes de protection et pose la bouteille sur le plateau."
+            },
+            "vi": {
+              "text": "Đeo kính bảo hộ và đặt chai lên khay."
+            }
+          }
+        },
+        {
+          "text": "With an adult, pour the hydrogen peroxide into the bottle. Add the dish soap and a few drops of food colouring.",
+          "translations": {
+            "fr": {
+              "text": "Avec un adulte, verse l'eau oxygénée dans la bouteille. Ajoute le liquide vaisselle et quelques gouttes de colorant."
+            },
+            "vi": {
+              "text": "Cùng người lớn đổ oxy già vào chai. Thêm nước rửa chén và vài giọt phẩm màu."
+            }
+          }
+        },
+        {
+          "text": "In a cup, mix the yeast with the warm water for about 30 seconds.",
+          "translations": {
+            "fr": {
+              "text": "Dans un verre, mélange la levure avec l'eau tiède pendant environ 30 secondes."
+            },
+            "vi": {
+              "text": "Trong một cốc, khuấy men với nước ấm khoảng 30 giây."
+            }
+          }
+        },
+        {
+          "text": "Pour the yeast mix into the bottle and step back.",
+          "translations": {
+            "fr": {
+              "text": "Verse le mélange de levure dans la bouteille et recule."
+            },
+            "vi": {
+              "text": "Đổ nước men vào chai rồi lùi lại."
+            }
+          }
+        }
+      ],
+      "safety": [
+        {
+          "text": "Use only 3% hydrogen peroxide from the pharmacy, and let an adult pour it.",
+          "translations": {
+            "fr": {
+              "text": "Utilise seulement de l'eau oxygénée à 3 % de la pharmacie, et laisse un adulte la verser."
+            },
+            "vi": {
+              "text": "Chỉ dùng oxy già 3% mua ở hiệu thuốc, và để người lớn rót."
+            }
+          }
+        },
+        {
+          "text": "Wear safety goggles: hydrogen peroxide stings the eyes. If it splashes, rinse with lots of water.",
+          "translations": {
+            "fr": {
+              "text": "Porte des lunettes de protection : l'eau oxygénée pique les yeux. Si elle éclabousse, rince avec beaucoup d'eau."
+            },
+            "vi": {
+              "text": "Đeo kính bảo hộ: oxy già làm cay mắt. Nếu bị bắn vào, rửa thật nhiều nước."
+            }
+          }
+        },
+        {
+          "text": "Don't touch the foam while it is still rising, and wash your hands afterwards.",
+          "translations": {
+            "fr": {
+              "text": "Ne touche pas la mousse tant qu'elle monte, et lave-toi les mains après."
+            },
+            "vi": {
+              "text": "Không chạm vào bọt khi nó còn đang trào, và rửa tay sau khi làm."
+            }
+          }
+        },
+        {
+          "text": "Don't drink or taste anything: it is not real toothpaste.",
+          "translations": {
+            "fr": {
+              "text": "Ne bois et ne goûte rien : ce n'est pas du vrai dentifrice."
+            },
+            "vi": {
+              "text": "Không uống hay nếm gì cả: đây không phải kem đánh răng thật."
+            }
+          }
+        }
+      ],
+      "practice": {
+        "goal": [
+          {
+            "step": 1,
+            "action": "place",
+            "target": null,
+            "subject": "tray"
+          },
+          {
+            "step": 1,
+            "action": "place",
+            "target": "tray",
+            "subject": "bottle-or-cup"
+          },
+          {
+            "step": 2,
+            "action": "add",
+            "target": "bottle-or-cup",
+            "subject": "hydrogen-peroxide",
+            "max_units": 6,
+            "min_units": 3
+          },
+          {
+            "step": 2,
+            "action": "add",
+            "target": "bottle-or-cup",
+            "subject": "dish-soap",
+            "max_units": 2,
+            "min_units": 1
+          },
+          {
+            "step": 2,
+            "action": "add",
+            "target": "bottle-or-cup",
+            "subject": "food-colouring",
+            "max_units": 5,
+            "min_units": 1
+          },
+          {
+            "step": 4,
+            "action": "add",
+            "target": "bottle-or-cup",
+            "subject": "water",
+            "max_units": 2,
+            "min_units": 1
+          },
+          {
+            "step": 4,
+            "action": "add",
+            "target": "bottle-or-cup",
+            "subject": "dry-yeast",
+            "max_units": 1,
+            "min_units": 1
+          }
+        ],
+        "items": [
+          {
+            "needed": true,
+            "material": "hydrogen-peroxide",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "dish-soap",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "food-colouring",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "water",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "dry-yeast",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "tablespoon",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "tray",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "bottle-or-cup",
+            "quantity": 1
+          }
+        ],
+        "start": [],
+        "reactions": [
+          {
+            "effect": "bubbles",
+            "inputs": [
+              {
+                "material": "hydrogen-peroxide",
+                "min_units": 3
+              },
+              {
+                "material": "dry-yeast",
+                "min_units": 1
+              }
+            ],
+            "is_goal": false
+          },
+          {
+            "effect": "foam",
+            "inputs": [
+              {
+                "material": "hydrogen-peroxide",
+                "min_units": 3
+              },
+              {
+                "material": "dry-yeast",
+                "min_units": 1
+              },
+              {
+                "material": "dish-soap",
+                "min_units": 1
+              }
+            ],
+            "is_goal": true
+          }
+        ]
+      },
+      "imageKeys": [
+        "cover",
+        "material/bottle-or-cup/front-right",
+        "material/dish-soap/front-right",
+        "material/dry-yeast/front-right",
+        "material/food-colouring/front-right",
+        "material/hydrogen-peroxide/front-right",
+        "material/water/front-right"
+      ]
+    },
+    {
       "slug": "mini-volcano",
       "translations": {
         "fr": {
@@ -984,6 +1317,603 @@
         "material/food-colouring/front-right",
         "material/vinegar/front-right"
       ]
+    },
+    {
+      "slug": "rainbow-milk",
+      "translations": {
+        "fr": {
+          "name": "Lait arc-en-ciel",
+          "phenomenon": "Les couleurs s'écartent du coton-tige et continuent de tourbillonner. La surface du lait est tendue comme une fine peau (la tension superficielle). Le savon casse cette peau là où il la touche : la surface s'écarte et emporte les couleurs. Le savon attrape aussi la matière grasse du lait, ce qui fait bouger les couleurs encore longtemps.",
+          "cover_image_alt": "Des tourbillons de colorant rouge, jaune, vert et bleu sur une assiette de lait",
+          "short_description": "Dépose du colorant sur du lait, touche-le avec un coton-tige savonneux et regarde les couleurs tourbillonner."
+        },
+        "vi": {
+          "name": "Sữa cầu vồng",
+          "phenomenon": "Các màu chạy ra xa tăm bông và tiếp tục xoáy. Mặt sữa căng như một lớp da mỏng (sức căng bề mặt). Xà phòng phá vỡ lớp da đó ở chỗ nó chạm vào, nên mặt sữa kéo ra xa và mang màu theo. Xà phòng còn bám vào chất béo trong sữa, làm các màu chuyển động mãi.",
+          "cover_image_alt": "Những vòng xoáy phẩm màu đỏ, vàng, xanh lá và xanh dương trên đĩa sữa",
+          "short_description": "Nhỏ phẩm màu lên sữa, chấm tăm bông có xà phòng vào và xem các màu xoáy tung ra."
+        }
+      },
+      "materials": [
+        {
+          "amount": null,
+          "material": "shallow-plate"
+        },
+        {
+          "amount": "Enough to cover the plate",
+          "material": "whole-milk",
+          "translations": {
+            "fr": {
+              "amount": "De quoi couvrir le fond de l'assiette"
+            },
+            "vi": {
+              "amount": "Đủ phủ kín đáy đĩa"
+            }
+          }
+        },
+        {
+          "amount": "A few drops of 3–4 colours",
+          "material": "food-colouring",
+          "translations": {
+            "fr": {
+              "amount": "Quelques gouttes de 3 ou 4 couleurs"
+            },
+            "vi": {
+              "amount": "Vài giọt của 3–4 màu"
+            }
+          }
+        },
+        {
+          "amount": "1 drop",
+          "material": "dish-soap",
+          "translations": {
+            "fr": {
+              "amount": "1 goutte"
+            },
+            "vi": {
+              "amount": "1 giọt"
+            }
+          }
+        },
+        {
+          "amount": null,
+          "material": "cotton-swab"
+        }
+      ],
+      "steps": [
+        {
+          "text": "Pour the milk into the plate until it covers the bottom, and let it settle.",
+          "translations": {
+            "fr": {
+              "text": "Verse le lait dans l'assiette jusqu'à couvrir le fond, et laisse-le se calmer."
+            },
+            "vi": {
+              "text": "Rót sữa vào đĩa cho phủ kín đáy rồi để yên cho mặt sữa phẳng lại."
+            }
+          }
+        },
+        {
+          "text": "Drop a few drops of each colour near the middle of the milk.",
+          "translations": {
+            "fr": {
+              "text": "Dépose quelques gouttes de chaque couleur près du centre du lait."
+            },
+            "vi": {
+              "text": "Nhỏ vài giọt mỗi màu gần giữa mặt sữa."
+            }
+          }
+        },
+        {
+          "text": "Dip the end of the cotton swab in the dish soap.",
+          "translations": {
+            "fr": {
+              "text": "Trempe le bout du coton-tige dans le liquide vaisselle."
+            },
+            "vi": {
+              "text": "Nhúng đầu tăm bông vào nước rửa chén."
+            }
+          }
+        },
+        {
+          "text": "Touch the middle of the milk with the soapy end and hold it still. Watch the colours move.",
+          "translations": {
+            "fr": {
+              "text": "Touche le centre du lait avec le bout savonneux et ne bouge plus. Regarde les couleurs bouger."
+            },
+            "vi": {
+              "text": "Chạm đầu tăm có xà phòng vào giữa mặt sữa và giữ yên. Quan sát các màu chuyển động."
+            }
+          }
+        }
+      ],
+      "safety": [
+        {
+          "text": "Don't drink the milk once it has soap and colouring in it.",
+          "translations": {
+            "fr": {
+              "text": "Ne bois pas le lait une fois qu'il contient du savon et du colorant."
+            },
+            "vi": {
+              "text": "Không uống sữa sau khi đã có xà phòng và phẩm màu."
+            }
+          }
+        },
+        {
+          "text": "Food colouring can stain: wear old clothes and work on a table you can wipe.",
+          "translations": {
+            "fr": {
+              "text": "Le colorant peut tacher : mets de vieux vêtements et travaille sur une table facile à essuyer."
+            },
+            "vi": {
+              "text": "Phẩm màu có thể làm bẩn: mặc quần áo cũ và làm trên bàn dễ lau."
+            }
+          }
+        },
+        {
+          "text": "Keep the soap away from your eyes. If it gets in, rinse with water.",
+          "translations": {
+            "fr": {
+              "text": "Garde le savon loin de tes yeux. S'il y entre, rince à l'eau."
+            },
+            "vi": {
+              "text": "Giữ xà phòng xa mắt. Nếu bị dính vào, rửa ngay bằng nước."
+            }
+          }
+        }
+      ],
+      "practice": {
+        "goal": [
+          {
+            "step": 1,
+            "action": "place",
+            "target": null,
+            "subject": "shallow-plate"
+          },
+          {
+            "step": 1,
+            "action": "add",
+            "target": "shallow-plate",
+            "subject": "whole-milk",
+            "max_units": 5,
+            "min_units": 2
+          },
+          {
+            "step": 2,
+            "action": "add",
+            "target": "shallow-plate",
+            "subject": "food-colouring",
+            "max_units": 6,
+            "min_units": 2
+          },
+          {
+            "step": 4,
+            "action": "add",
+            "target": "shallow-plate",
+            "subject": "dish-soap",
+            "max_units": 1,
+            "min_units": 1
+          },
+          {
+            "step": 4,
+            "action": "stir",
+            "target": "shallow-plate",
+            "subject": null
+          }
+        ],
+        "items": [
+          {
+            "needed": true,
+            "material": "whole-milk",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "food-colouring",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "dish-soap",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "cotton-swab",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "shallow-plate",
+            "quantity": 1
+          }
+        ],
+        "start": [],
+        "reactions": [
+          {
+            "effect": "swirl",
+            "inputs": [
+              {
+                "material": "whole-milk",
+                "min_units": 2
+              },
+              {
+                "material": "food-colouring",
+                "min_units": 2
+              },
+              {
+                "material": "dish-soap",
+                "min_units": 1
+              }
+            ],
+            "is_goal": true
+          }
+        ]
+      },
+      "imageKeys": [
+        "cover",
+        "material/dish-soap/front-right",
+        "material/food-colouring/front-right",
+        "material/whole-milk/front-right"
+      ]
+    },
+    {
+      "slug": "red-cabbage-indicator",
+      "translations": {
+        "fr": {
+          "name": "Le chou rouge change de couleur",
+          "phenomenon": "Le jus violet change de couleur dans chaque verre. Le chou rouge contient un pigment (l'anthocyane) qui change de couleur selon le pH. Dans un acide comme le vinaigre ou le jus de citron, il devient rose ou rouge ; dans l'eau, il reste violet ; dans une base comme le bicarbonate, il devient bleu ou vert.",
+          "cover_image_alt": "Une rangée de verres de jus de chou, du rose au violet puis au vert",
+          "short_description": "Le jus violet de chou rouge devient rose, bleu ou vert : découvre quels liquides de la cuisine sont des acides et lesquels sont des bases."
+        },
+        "vi": {
+          "name": "Bắp cải tím đổi màu",
+          "phenomenon": "Nước tím đổi màu ở mỗi cốc. Bắp cải tím có sắc tố anthocyanin đổi màu theo độ pH. Gặp axit như giấm hay nước chanh, nó chuyển hồng hoặc đỏ; trong nước lọc, nó vẫn tím; gặp bazơ như baking soda, nó chuyển xanh dương hoặc xanh lá.",
+          "cover_image_alt": "Một hàng cốc nước bắp cải chuyển từ hồng sang tím rồi xanh lá",
+          "short_description": "Nước bắp cải tím chuyển sang hồng, xanh dương hay xanh lá: cùng tìm xem chất lỏng nào trong bếp là axit, chất nào là bazơ."
+        }
+      },
+      "materials": [
+        {
+          "amount": "1 cup (from ¼ cabbage soaked in hot water)",
+          "material": "red-cabbage-juice",
+          "translations": {
+            "fr": {
+              "amount": "1 verre (¼ de chou trempé dans l'eau chaude)"
+            },
+            "vi": {
+              "amount": "1 cốc (¼ bắp cải ngâm nước nóng)"
+            }
+          }
+        },
+        {
+          "amount": "4 clear cups",
+          "material": "bottle-or-cup",
+          "translations": {
+            "fr": {
+              "amount": "4 verres transparents"
+            },
+            "vi": {
+              "amount": "4 cốc trong"
+            }
+          }
+        },
+        {
+          "amount": "2 tablespoons",
+          "material": "water",
+          "translations": {
+            "fr": {
+              "amount": "2 cuillères à soupe"
+            },
+            "vi": {
+              "amount": "2 thìa"
+            }
+          }
+        },
+        {
+          "amount": "2 tablespoons",
+          "material": "vinegar",
+          "translations": {
+            "fr": {
+              "amount": "2 cuillères à soupe"
+            },
+            "vi": {
+              "amount": "2 thìa"
+            }
+          }
+        },
+        {
+          "amount": "2 tablespoons",
+          "material": "lemon-juice",
+          "translations": {
+            "fr": {
+              "amount": "2 cuillères à soupe"
+            },
+            "vi": {
+              "amount": "2 thìa"
+            }
+          }
+        },
+        {
+          "amount": "1 teaspoon",
+          "material": "baking-soda",
+          "translations": {
+            "fr": {
+              "amount": "1 cuillère à café"
+            },
+            "vi": {
+              "amount": "1 thìa cà phê"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "text": "With an adult, chop a quarter of a red cabbage, soak it in hot water for 10 minutes, then strain out the purple juice.",
+          "translations": {
+            "fr": {
+              "text": "Avec un adulte, coupe un quart de chou rouge, laisse-le tremper 10 minutes dans l'eau chaude, puis filtre le jus violet."
+            },
+            "vi": {
+              "text": "Cùng người lớn thái nhỏ ¼ bắp cải tím, ngâm nước nóng 10 phút rồi lọc lấy nước màu tím."
+            }
+          }
+        },
+        {
+          "text": "Pour a little cabbage juice into each of the 4 cups.",
+          "translations": {
+            "fr": {
+              "text": "Verse un peu de jus de chou dans chacun des 4 verres."
+            },
+            "vi": {
+              "text": "Rót một ít nước bắp cải vào mỗi cốc trong 4 cốc."
+            }
+          }
+        },
+        {
+          "text": "Add water to the first cup, vinegar to the second, lemon juice to the third and baking soda to the fourth.",
+          "translations": {
+            "fr": {
+              "text": "Ajoute de l'eau dans le premier verre, du vinaigre dans le deuxième, du jus de citron dans le troisième et du bicarbonate dans le quatrième."
+            },
+            "vi": {
+              "text": "Thêm nước lọc vào cốc thứ nhất, giấm vào cốc thứ hai, nước chanh vào cốc thứ ba và baking soda vào cốc thứ tư."
+            }
+          }
+        },
+        {
+          "text": "Stir and compare the colours: pink means acid, purple means neutral, blue or green means base.",
+          "translations": {
+            "fr": {
+              "text": "Remue et compare les couleurs : rose veut dire acide, violet neutre, bleu ou vert base."
+            },
+            "vi": {
+              "text": "Khuấy đều và so sánh màu: hồng là axit, tím là trung tính, xanh dương hoặc xanh lá là bazơ."
+            }
+          }
+        }
+      ],
+      "safety": [
+        {
+          "text": "Only an adult handles the hot water and the knife.",
+          "translations": {
+            "fr": {
+              "text": "Seul un adulte manipule l'eau chaude et le couteau."
+            },
+            "vi": {
+              "text": "Chỉ người lớn được dùng nước nóng và dao."
+            }
+          }
+        },
+        {
+          "text": "Keep vinegar and lemon juice away from your eyes. If they splash, rinse with water.",
+          "translations": {
+            "fr": {
+              "text": "Garde le vinaigre et le jus de citron loin de tes yeux. S'ils éclaboussent, rince à l'eau."
+            },
+            "vi": {
+              "text": "Giữ giấm và nước chanh xa mắt. Nếu bị bắn vào, rửa ngay bằng nước."
+            }
+          }
+        },
+        {
+          "text": "Don't drink the mixtures.",
+          "translations": {
+            "fr": {
+              "text": "Ne bois pas les mélanges."
+            },
+            "vi": {
+              "text": "Không uống các hỗn hợp."
+            }
+          }
+        },
+        {
+          "text": "Cabbage juice stains: wear old clothes.",
+          "translations": {
+            "fr": {
+              "text": "Le jus de chou tache : mets de vieux vêtements."
+            },
+            "vi": {
+              "text": "Nước bắp cải dễ làm bẩn: mặc quần áo cũ."
+            }
+          }
+        }
+      ],
+      "practice": {
+        "goal": [
+          {
+            "step": 2,
+            "action": "place",
+            "target": null,
+            "subject": "bottle-or-cup"
+          },
+          {
+            "step": 2,
+            "action": "add",
+            "target": "bottle-or-cup",
+            "subject": "red-cabbage-juice",
+            "instance": 1,
+            "max_units": 4,
+            "min_units": 2
+          },
+          {
+            "step": 2,
+            "action": "add",
+            "target": "bottle-or-cup",
+            "subject": "red-cabbage-juice",
+            "instance": 2,
+            "max_units": 4,
+            "min_units": 2
+          },
+          {
+            "step": 2,
+            "action": "add",
+            "target": "bottle-or-cup",
+            "subject": "red-cabbage-juice",
+            "instance": 3,
+            "max_units": 4,
+            "min_units": 2
+          },
+          {
+            "step": 2,
+            "action": "add",
+            "target": "bottle-or-cup",
+            "subject": "red-cabbage-juice",
+            "instance": 4,
+            "max_units": 4,
+            "min_units": 2
+          },
+          {
+            "step": 3,
+            "action": "add",
+            "target": "bottle-or-cup",
+            "subject": "water",
+            "instance": 1,
+            "max_units": 3,
+            "min_units": 1
+          },
+          {
+            "step": 3,
+            "action": "add",
+            "target": "bottle-or-cup",
+            "subject": "vinegar",
+            "instance": 2,
+            "max_units": 3,
+            "min_units": 1
+          },
+          {
+            "step": 3,
+            "action": "add",
+            "target": "bottle-or-cup",
+            "subject": "lemon-juice",
+            "instance": 3,
+            "max_units": 3,
+            "min_units": 1
+          },
+          {
+            "step": 3,
+            "action": "add",
+            "target": "bottle-or-cup",
+            "subject": "baking-soda",
+            "instance": 4,
+            "max_units": 1,
+            "min_units": 1
+          }
+        ],
+        "items": [
+          {
+            "needed": true,
+            "material": "red-cabbage-juice",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "water",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "vinegar",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "lemon-juice",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "baking-soda",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "tablespoon",
+            "quantity": 1
+          },
+          {
+            "needed": true,
+            "material": "bottle-or-cup",
+            "quantity": 4
+          }
+        ],
+        "start": [],
+        "reactions": [
+          {
+            "effect": "colour",
+            "inputs": [
+              {
+                "material": "red-cabbage-juice",
+                "min_units": 2
+              },
+              {
+                "material": "vinegar",
+                "min_units": 1
+              }
+            ],
+            "is_goal": false,
+            "colour_token": "--color-3d-acid"
+          },
+          {
+            "effect": "colour",
+            "inputs": [
+              {
+                "material": "red-cabbage-juice",
+                "min_units": 2
+              },
+              {
+                "material": "lemon-juice",
+                "min_units": 1
+              }
+            ],
+            "is_goal": false,
+            "colour_token": "--color-3d-acid"
+          },
+          {
+            "effect": "colour",
+            "inputs": [
+              {
+                "material": "red-cabbage-juice",
+                "min_units": 2
+              },
+              {
+                "material": "baking-soda",
+                "min_units": 1
+              }
+            ],
+            "is_goal": true,
+            "colour_token": "--color-3d-base"
+          }
+        ]
+      },
+      "imageKeys": [
+        "cover",
+        "material/baking-soda/front-right",
+        "material/bottle-or-cup/front-right",
+        "material/lemon-juice/front-right",
+        "material/red-cabbage-juice/front-right",
+        "material/vinegar/front-right",
+        "material/water/front-right"
+      ]
     }
   ],
   "devices": [
@@ -1165,6 +2095,32 @@
       }
     },
     {
+      "slug": "cotton-swab",
+      "translations": {
+        "fr": {
+          "name": "Coton-tige"
+        },
+        "vi": {
+          "name": "Tăm bông"
+        }
+      },
+      "lab": {
+        "model": "cotton-swab",
+        "roles": [
+          "stirrer"
+        ],
+        "description": "A thin stick with cotton at each end. Touch the middle of the milk with it and hold it still.",
+        "translations": {
+          "fr": {
+            "description": "Un petit bâton avec du coton à chaque bout. Touche le centre du lait avec et ne bouge plus."
+          },
+          "vi": {
+            "description": "Que nhỏ có bông ở hai đầu. Chạm nó vào giữa mặt sữa và giữ yên."
+          }
+        }
+      }
+    },
+    {
       "slug": "dish-soap",
       "translations": {
         "fr": {
@@ -1188,6 +2144,35 @@
           },
           "vi": {
             "description": "Nước rửa chén. Nó giữ các bọt khí lại và biến chúng thành bọt."
+          }
+        }
+      }
+    },
+    {
+      "slug": "dry-yeast",
+      "translations": {
+        "fr": {
+          "name": "Levure sèche"
+        },
+        "vi": {
+          "name": "Men khô"
+        }
+      },
+      "lab": {
+        "form": "powder",
+        "unit": "tbsp",
+        "model": "dry-yeast",
+        "roles": [
+          "substance"
+        ],
+        "measure": "tablespoon",
+        "description": "Dry baker's yeast. Here it is a catalyst: it makes hydrogen peroxide break down very fast.",
+        "translations": {
+          "fr": {
+            "description": "De la levure de boulanger sèche. Ici, c'est un catalyseur : elle fait se décomposer l'eau oxygénée très vite."
+          },
+          "vi": {
+            "description": "Men nở khô. Ở đây nó là chất xúc tác: làm oxy già phân hủy rất nhanh."
           }
         }
       }
@@ -1222,6 +2207,103 @@
       }
     },
     {
+      "slug": "hydrogen-peroxide",
+      "translations": {
+        "fr": {
+          "name": "Eau oxygénée à 3 %"
+        },
+        "vi": {
+          "name": "Oxy già 3%"
+        }
+      },
+      "lab": {
+        "form": "liquid",
+        "unit": "splash",
+        "model": "hydrogen-peroxide",
+        "roles": [
+          "substance"
+        ],
+        "description": "A 3% solution from the pharmacy. On its own it slowly breaks down into water and oxygen gas.",
+        "translations": {
+          "fr": {
+            "description": "Une solution à 3 % de la pharmacie. Seule, elle se décompose lentement en eau et en oxygène."
+          },
+          "vi": {
+            "description": "Dung dịch 3% mua ở hiệu thuốc. Để riêng, nó tự phân hủy rất chậm thành nước và khí oxy."
+          }
+        }
+      }
+    },
+    {
+      "slug": "lemon-juice",
+      "translations": {
+        "fr": {
+          "name": "Jus de citron"
+        },
+        "vi": {
+          "name": "Nước cốt chanh"
+        }
+      },
+      "lab": {
+        "form": "liquid",
+        "unit": "splash",
+        "model": "lemon-juice",
+        "roles": [
+          "substance"
+        ],
+        "description": "Juice squeezed from lemons. It is a weak acid (citric acid).",
+        "translations": {
+          "fr": {
+            "description": "Le jus pressé des citrons. C'est un acide faible (l'acide citrique)."
+          },
+          "vi": {
+            "description": "Nước vắt từ quả chanh. Đây là một axit yếu (axit xitric)."
+          }
+        }
+      }
+    },
+    {
+      "slug": "red-cabbage-juice",
+      "translations": {
+        "fr": {
+          "name": "Jus de chou rouge"
+        },
+        "vi": {
+          "name": "Nước bắp cải tím"
+        }
+      },
+      "lab": {
+        "form": "liquid",
+        "unit": "splash",
+        "model": "red-cabbage-juice",
+        "roles": [
+          "substance"
+        ],
+        "description": "Purple juice from red cabbage. Its colour shows the pH: pink in an acid, purple in water, green in a base.",
+        "colour_token": "--color-3d-cabbage",
+        "translations": {
+          "fr": {
+            "description": "Le jus violet du chou rouge. Sa couleur montre le pH : rose dans un acide, violet dans l'eau, vert dans une base."
+          },
+          "vi": {
+            "description": "Nước tím từ bắp cải tím. Màu của nó cho biết độ pH: hồng trong axit, tím trong nước, xanh lá trong bazơ."
+          }
+        }
+      }
+    },
+    {
+      "slug": "safety-goggles",
+      "translations": {
+        "fr": {
+          "name": "Lunettes de protection"
+        },
+        "vi": {
+          "name": "Kính bảo hộ"
+        }
+      },
+      "lab": null
+    },
+    {
       "slug": "salt",
       "translations": {
         "fr": {
@@ -1234,7 +2316,7 @@
       "lab": {
         "form": "powder",
         "unit": "tbsp",
-        "model": "salt",
+        "model": "table-salt",
         "roles": [
           "substance"
         ],
@@ -1246,6 +2328,33 @@
           },
           "vi": {
             "description": "Muối ăn: những tinh thể nhỏ màu trắng trông rất giống baking soda."
+          }
+        }
+      }
+    },
+    {
+      "slug": "shallow-plate",
+      "translations": {
+        "fr": {
+          "name": "Assiette creuse"
+        },
+        "vi": {
+          "name": "Đĩa nông"
+        }
+      },
+      "lab": {
+        "model": "plate",
+        "roles": [
+          "container"
+        ],
+        "capacity": 14,
+        "description": "A plate with a low rim. The milk goes in here, in a thin layer.",
+        "translations": {
+          "fr": {
+            "description": "Une assiette au bord bas. On y verse le lait en une couche fine."
+          },
+          "vi": {
+            "description": "Đĩa có vành thấp. Sữa được rót vào đây thành một lớp mỏng."
           }
         }
       }
@@ -1327,6 +2436,63 @@
           },
           "vi": {
             "description": "Một axit yếu (khoảng 5% axit axetic). Nó sủi bọt khi gặp baking soda."
+          }
+        }
+      }
+    },
+    {
+      "slug": "water",
+      "translations": {
+        "fr": {
+          "name": "Eau"
+        },
+        "vi": {
+          "name": "Nước"
+        }
+      },
+      "lab": {
+        "form": "liquid",
+        "unit": "splash",
+        "model": "water",
+        "roles": [
+          "substance"
+        ],
+        "description": "Plain water. It is neutral: neither an acid nor a base.",
+        "translations": {
+          "fr": {
+            "description": "De l'eau. Elle est neutre : ni acide, ni base."
+          },
+          "vi": {
+            "description": "Nước lọc. Nước trung tính: không phải axit, cũng không phải bazơ."
+          }
+        }
+      }
+    },
+    {
+      "slug": "whole-milk",
+      "translations": {
+        "fr": {
+          "name": "Lait entier"
+        },
+        "vi": {
+          "name": "Sữa tươi nguyên kem"
+        }
+      },
+      "lab": {
+        "form": "liquid",
+        "unit": "splash",
+        "model": "whole-milk",
+        "roles": [
+          "substance"
+        ],
+        "description": "Milk with all its fat. Drops of colour sit on top of it without mixing.",
+        "colour_token": "--color-3d-milk",
+        "translations": {
+          "fr": {
+            "description": "Du lait avec toute sa matière grasse. Les gouttes de couleur restent à sa surface sans se mélanger."
+          },
+          "vi": {
+            "description": "Sữa còn nguyên chất béo. Các giọt màu nằm trên mặt sữa mà không hòa lẫn."
           }
         }
       }

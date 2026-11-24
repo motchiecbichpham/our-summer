@@ -90,8 +90,16 @@ export type ExperimentPractice = {
     action: LabFactAction
     subject: string | null
     target: string | null
+    /** Which one of the target containers, for an add or a stir. Missing or null: any one. */
+    instance?: number | null
     min_units?: number | null
     max_units?: number | null
   }[]
-  reactions: { effect: LabEffect; is_goal: boolean; inputs: { material: string; min_units: number }[] }[]
+  reactions: {
+    effect: LabEffect
+    is_goal: boolean
+    inputs: { material: string; min_units: number }[]
+    /** The colour the mix turns while the reaction plays. */
+    colour_token?: string | null
+  }[]
 }

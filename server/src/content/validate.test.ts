@@ -227,7 +227,10 @@ describe('validateExperiment: the lab', () => {
   })
   it('reports an add of something that is not a substance, or into something that is not a container', () => {
     expect(experimentWith((e) => (e.practice.goal[2]!.subject = 'tray'))).toEqual(['practice.goal[2].subject', 'practice.reactions[0].inputs[0]'])
-    expect(experimentWith((e) => (e.practice.goal[2]!.target = 'tray'))).toEqual(['practice.goal[2].target'])
+    expect(experimentWith((e) => (e.practice.goal[2]!.target = 'tray'))).toEqual([
+      'practice.goal[2].target',
+      'practice.reactions[0].inputs',
+    ])
   })
   it('reports a place onto something that is not a surface', () => {
     expect(experimentWith((e) => (e.practice.goal[1]!.target = 'tablespoon'))).toEqual(['practice.goal[1].target'])
@@ -244,6 +247,25 @@ describe('validateExperiment: the lab', () => {
   it('reports a goal reaction its goal rows cannot reach', () => {
     expect(experimentWith((e) => (e.practice.reactions[0]!.inputs[0]!.min_units = 4))).toEqual([
       'practice.reactions[0].inputs[0].min_units',
+    ])
+  })
+  it('reports a goal reaction whose inputs go into different containers', () => {
+    expect(experimentWith((e) => (e.practice.goal[2]!.instance = 1))).toEqual([])
+    expect(
+      experimentWith((e) => {
+        e.practice.items.find((i) => i.material === 'bottle-or-cup')!.quantity = 2
+        e.practice.goal[2]!.instance = 2
+        e.practice.goal[3]!.instance = 1
+      }),
+    ).toEqual(['practice.reactions[0].inputs'])
+  })
+  it('reports an instance past the shelf quantity, or on a place', () => {
+    expect(experimentWith((e) => (e.practice.goal[2]!.instance = 2))).toEqual(['practice.goal[2].instance'])
+    expect(experimentWith((e) => (e.practice.goal[0]!.instance = 1))).toEqual(['practice.goal[0].instance'])
+  })
+  it('reports a reaction colour that is not a 3D colour token', () => {
+    expect(experimentWith((e) => (e.practice.reactions[0]!.colour_token = '#ff0000'))).toEqual([
+      'practice.reactions[0].colour_token',
     ])
   })
   it('reports a start fact that adds a substance', () => {

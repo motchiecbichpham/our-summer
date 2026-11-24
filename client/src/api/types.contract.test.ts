@@ -112,13 +112,14 @@ describe('client API types', () => {
     expectTypeOf(C.PRACTICE_ACTIONS).toEqualTypeOf(server_PRACTICE_ACTIONS)
     expect(C.FACT_ACTIONS).toEqual(server_FACT_ACTIONS)
     expectTypeOf(C.FACT_ACTIONS).toEqualTypeOf(server_FACT_ACTIONS)
-    for (const name of ['LAB_ROLES', 'LAB_FORMS', 'LAB_UNITS', 'LAB_EFFECTS', 'LAB_SPOTS', 'LAB_FACT_ACTIONS'] as const) {
+    for (const name of ['LAB_ROLES', 'LAB_FORMS', 'LAB_UNITS', 'LAB_EFFECTS', 'LAB_BUILT_IN_MODELS', 'LAB_SPOTS', 'LAB_FACT_ACTIONS'] as const) {
       expect(C[name]).toEqual(serverLab[name])
     }
     expectTypeOf(C.LAB_ROLES).toEqualTypeOf(serverLab.LAB_ROLES)
     expectTypeOf(C.LAB_FORMS).toEqualTypeOf(serverLab.LAB_FORMS)
     expectTypeOf(C.LAB_UNITS).toEqualTypeOf(serverLab.LAB_UNITS)
     expectTypeOf(C.LAB_EFFECTS).toEqualTypeOf(serverLab.LAB_EFFECTS)
+    expectTypeOf(C.LAB_BUILT_IN_MODELS).toEqualTypeOf(serverLab.LAB_BUILT_IN_MODELS)
     expectTypeOf(C.LAB_SPOTS).toEqualTypeOf(serverLab.LAB_SPOTS)
     expectTypeOf(C.LAB_FACT_ACTIONS).toEqualTypeOf(serverLab.LAB_FACT_ACTIONS)
   })

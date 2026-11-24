@@ -120,6 +120,7 @@ function toRules(practice: ExperimentPractice, items: LabItem[]): LabRules {
       action: g.action,
       subject: g.subject,
       target: g.target,
+      instance: g.instance ?? null,
       minUnits: g.min_units ?? null,
       maxUnits: g.max_units ?? null,
     })),
@@ -127,6 +128,7 @@ function toRules(practice: ExperimentPractice, items: LabItem[]): LabRules {
       effect: r.effect,
       isGoal: r.is_goal,
       inputs: r.inputs.map((i) => ({ item: i.material, minUnits: i.min_units })),
+      colourToken: r.colour_token ?? null,
     })),
   }
 }

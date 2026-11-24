@@ -1,0 +1,14 @@
+{
+  "slug": "hydrogen-peroxide",
+  "archetype": "substance",
+  "source": "https://pubchem.ncbi.nlm.nih.gov/compound/Hydrogen-Peroxide",
+  "real_size_mm": [60, 170, 40],
+  "notes": "Household 3% hydrogen peroxide (H2O2) in water, sold in brown or opaque pharmacy bottles because light slowly breaks it down. Yeast (catalase) or a catalyst speeds up 2 H2O2 -> 2 H2O + O2. Bottle size is typical for a 250 mL pharmacy bottle.",
+  "pins": [],
+  "buses": [],
+  "behaviour": [
+    { "marker": "OPENING", "holds": "liquid" },
+    { "marker": "LID", "moves": "unscrews" }
+  ],
+  "subparts": []
+}

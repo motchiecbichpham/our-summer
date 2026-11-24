@@ -1,9 +1,8 @@
-// The lab's 3D items, one per `LAB_MODELS` key in `../labItems.ts`. Tools and containers are built here from
-// simple shapes; substances reuse their Device Hub model (they only appear as shelf thumbnails).
+// The lab's 3D items. Tools and containers (`LAB_BUILT_IN_MODELS`) are built here from simple shapes, because a
+// container needs an inside for the mix; substances use their Device Hub model (they only appear as shelf thumbnails).
 import * as THREE from 'three'
 import { type HubModel } from '../../api/types'
 import { buildHubModel } from '../hubModel'
-import { LAB_MODELS, type LabModelKey } from '../labItems'
 import { type ModelBuilder } from '../parts'
 
 export type LabObject = {
@@ -93,6 +92,66 @@ function tablespoon(b: ModelBuilder): LabObject {
   return { group, height: 16, radius: 95 }
 }
 
+/** A wide plate with a low rim: the milk lies in a thin layer, so a swirl has room to spread. */
+function plate(b: ModelBuilder): LabObject {
+  const group = new THREE.Group()
+  const radius = 120
+  const height = 22
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(radius - 30, radius - 34, 6, 48), b.mat('raised'))
+  base.position.y = 3
+  b.outline(base, 40)
+  group.add(base)
+  const bowlMat = new THREE.MeshLambertMaterial({ color: b.color('raised'), side: THREE.DoubleSide })
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius - 30, height - 6, 48, 1, true), bowlMat)
+  bowl.position.y = 6 + (height - 6) / 2
+  b.outline(bowl, 40)
+  group.add(bowl)
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(radius - 30, 48), b.mat('raised'))
+  floor.rotation.x = -Math.PI / 2
+  floor.position.y = 6.2
+  group.add(floor)
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(radius, 3, 8, 48), b.mat('raised'))
+  rim.rotation.x = Math.PI / 2
+  rim.position.y = height
+  b.outline(rim, 40)
+  group.add(rim)
+  // A thin see-through skin over the bowl: the bench tints it red when the mix is wrong, as it does a bottle's glass.
+  const glassMat = new THREE.MeshLambertMaterial({
+    color: b.color('glass'),
+    transparent: true,
+    opacity: 0.28,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  })
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(radius + 1, radius - 29, height - 5, 48, 1, true), glassMat)
+  glass.position.y = bowl.position.y
+  group.add(glass)
+  const liquidMat = new THREE.MeshLambertMaterial({ color: b.color('liquid'), transparent: true, opacity: 0.95 })
+  const liquid = new THREE.Mesh(new THREE.CylinderGeometry(radius - 8, radius - 30, 1, 48), liquidMat)
+  liquid.visible = false
+  group.add(liquid)
+  return { group, height, radius: radius + 4, inner: { radius: radius - 10, bottom: 7, top: height - 3, liquid, glass } }
+}
+
+/** A cotton swab lying on the table: a thin stick with a cotton bud at each end. */
+function cottonSwab(b: ModelBuilder): LabObject {
+  const group = new THREE.Group()
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 150, 12), b.mat('raised'))
+  stick.rotation.z = Math.PI / 2
+  stick.position.y = 7
+  b.outline(stick)
+  group.add(stick)
+  for (const x of [-80, 80]) {
+    const bud = new THREE.Mesh(new THREE.SphereGeometry(8, 16, 12), b.mat('raised'))
+    bud.scale.set(1.6, 1, 1)
+    bud.position.set(x, 7, 0)
+    b.outline(bud, 40)
+    group.add(bud)
+  }
+  group.rotation.y = -0.4
+  return { group, height: 15, radius: 90 }
+}
+
 function jar(b: ModelBuilder): LabObject {
   const group = new THREE.Group()
   const body = new THREE.Mesh(new THREE.CylinderGeometry(40, 40, 110, 32), b.mat('raised'))
@@ -111,8 +170,9 @@ export function buildLabItem(b: ModelBuilder, key: string, hubModels: Record<str
   if (key === 'bottle') return bottle(b)
   if (key === 'tray') return tray(b)
   if (key === 'tablespoon') return tablespoon(b)
-  const hub = key in LAB_MODELS ? LAB_MODELS[key as LabModelKey].hub : null
-  const model = hub ? hubModels[hub] : undefined
+  if (key === 'plate') return plate(b)
+  if (key === 'cotton-swab') return cottonSwab(b)
+  const model = hubModels[key]
   if (!model) return jar(b)
   const group = buildHubModel(b, model)
   const box = new THREE.Box3().setFromObject(group)
@@ -120,5 +180,5 @@ export function buildLabItem(b: ModelBuilder, key: string, hubModels: Record<str
   return { group, height: size.y, radius: Math.max(size.x, size.z) / 2 }
 }
 
-/** The keys built in code (the others come from the hub). Used by `labItems.test.ts`. */
-export const BUILT_IN_CODE = ['bottle', 'tray', 'tablespoon'] as const
+/** The keys built in code above: `labItems.test.ts` checks they are exactly `LAB_BUILT_IN_MODELS`. */
+export const BUILT_IN_CODE = ['bottle', 'tray', 'tablespoon', 'plate', 'cotton-swab'] as const
