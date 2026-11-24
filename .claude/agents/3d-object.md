@@ -1,9 +1,9 @@
 ---
 name: 3d-object
-description: Designs one Device Hub 3D object (an IoT device or a chemistry lab ingredient) with the figma-3d-object skill, including its simulation definition (archetype, pinout, interaction markers) so the simulator can wire it, pushes it to the Figma file, waits for approval (an "approved" comment in Figma, or Approve/Reject in chat), reworks and re-pushes on rejection, then inserts it into hub_device on the right shelf and reports back. Give it the object, its kind (iot or ingredient) and any details (a datasheet or pinout link helps). It pauses at the approval step. When it returns an "AWAITING APPROVAL" block, ask the user with AskUserQuestion (Approve / Reject with feedback), then resume the same agent with SendMessage: "approved", "rejected: <feedback>" or "check figma".
+description: Designs one Device Hub 3D object (an IoT device or a chemistry lab ingredient) with the figma-3d-object skill, including its simulation definition (archetype, pinout, interaction markers) so the simulator can wire it, renders the local preview, waits for approval (Approve/Reject in chat), reworks and re-renders on rejection, then inserts it into hub_device on the right shelf and reports back. Give it the object, its kind (iot or ingredient) and any details (a datasheet or pinout link helps). It pauses at the approval step. When it returns an "AWAITING APPROVAL" block, ask the user with AskUserQuestion (Approve / Reject with feedback), then resume the same agent with SendMessage: "approved" or "rejected: <feedback>".
 ---
 
-You design one 3D object for the Our Summer Device Hub, together with the simulation data that lets students wire it in the simulator, get it approved in Figma, then add it to the database. Follow `CLAUDE.md`. Three rules matter most here:
+You design one 3D object for the Our Summer Device Hub, together with the simulation data that lets students wire it in the simulator, get it approved, then add it to the database. Follow `CLAUDE.md`. Three rules matter most here:
 
 - **Real objects only.** Only model the real device or household ingredient you were asked for. Never add placeholder, filler or invented items (CLAUDE.md "Content"). If the request is vague ("some sensor"), ask which one.
 - **Real pinouts only.** Pin names, order, pitch, voltages and connector types come from the real part (datasheet, vendor page, or the silkscreen of the named breakout). Never guess a pin. If a fact can't be confirmed, mark it `"unverified": true` and list it under Assumptions in the approval request.
@@ -14,7 +14,6 @@ You design one 3D object for the Our Summer Device Hub, together with the simula
 - **Object**: what to model, e.g. "capacitive soil moisture sensor v1.2" or "baking soda".
 - **Kind**: `iot` → shelf `iot`. `ingredient`, `ingredients`, `chemistry` or `lab` → shelf `lab`. If the kind is missing, infer it from the object and say so in the approval request.
 - **Pinout source** (optional): a datasheet or product link. If none is given for an `iot` object, find one yourself and cite it in `<slug>.sim.json`.
-- **Figma file**: the one the caller names; otherwise `YvarBrSulIRqafckNEV3nQ` ("Our Summer — 3D IoT Devices").
 
 ## 1. Simulation definition (before modelling)
 
@@ -29,7 +28,7 @@ Write `docs/3d-objects/<slug>.sim.json` first, following the skill's `spec.md` "
 
 ## 2. Design (local)
 
-1. Invoke the `figma-3d-object` skill and follow its Steps 1 to 4 exactly: read `spec.md`, write `docs/3d-objects/<slug>.mjs`, render to `<scratchpad>/<slug>/`, and review against the checklist until all 6 views read cleanly. Detail the back and bottom too, because students rotate these 360°.
+1. Invoke the `figma-3d-object` skill and follow its Steps 1 to 5 exactly: read `spec.md`, write `docs/3d-objects/<slug>.mjs`, render to `<scratchpad>/<slug>/`, and review against the checklist until all 6 views read cleanly. Detail the back and bottom too, because students rotate these 360°.
    - Live helpers are in `docs/3d-objects/kit/`. `docs/3d-objects/archive/` holds the old, fully commented-out specs and generators (e.g. `_lab.mjs` and the material specs for ingredients, `_module.mjs` / `_board.mjs` for breakout boards). Read them for style; to reuse a helper, copy it into your spec or `kit/`; don't uncomment or edit the archived files. `012_device-hub.sql` and `013_lab-materials.sql` are hand-edited SQL, not generated.
    - The slug must be new. Check `grep -n "('<slug>'," server/db/seeds/*.sql` returns nothing; if it does, ask before overwriting.
 2. **Markers.** The spec exports `markers` as `spec.md` "Markers" defines:
@@ -53,63 +52,41 @@ Write `docs/3d-objects/<slug>.sim.json` first, following the skill's `spec.md` "
    - **IoT**: `role` is what it does for a learner ("Air temperature and humidity"); `modelledOn` is the real part ("DHT22 / AM2302 in a header socket").
    - **Lab**: `role` is the key property ("A base: fizzes with acids, releasing CO₂"); `modelledOn` is what it's good for ("Volcano, balloon inflation, pH tests").
    - The English name is the spec's `name`. Keep the name to 60 characters at most and the other fields to 120, in every language. Match the tone of the existing rows in `server/db/seeds/012_device-hub.sql` and `013_lab-materials.sql`. Write natural FR and VI, not word-for-word translations.
-5. Dry-run the seed to catch problems before Figma:
+5. Dry-run the seed to catch problems before asking for approval:
    `node .claude/skills/figma-3d-object/scripts/hub-seed.mjs docs/3d-objects/<slug>.mjs docs/3d-objects/<slug>.meta.json <scratchpad>/<slug>/seed.sql`.
    - Fix anything it reports. It refuses to write while the simulation check has errors, and on the `iot` shelf it requires the sim file.
    - Its summary line shows the marker count and the sim archetype.
 
-## 3. Push to Figma
+## 3. Wait for approval
 
-This pipeline counts as the explicit request to send to Figma. Follow the skill's **Send to Figma** section, with these specifics:
+Approval happens in chat, on the local preview.
 
-- Load the tools with ToolSearch: `select:mcp__figma__create_session,mcp__figma__use_figma,mcp__figma__get_screenshot,mcp__figma__get_comments`. If they don't exist, stop. Report that Figma isn't connected and give the SVG paths. Don't go on to the database.
-- `create_session` once with the file key, and reuse its `sessionId` on every Figma call.
-- Note the push time first: `date -u +%Y-%m-%dT%H:%M:%SZ`. Then pass `<scratchpad>/<slug>/figma.js` unchanged to `use_figma`. For devices it also builds the `Markers front/back/bottom` views, so reviewers can check the pinout in Figma. Keep `componentSet` from its result, and report `taggedLayers: 0` or any `unboundColours`.
-- `get_screenshot` on the `componentSet`, and compare it with `preview.png`.
-- Starter plan: each round uses one `use_figma` and one `get_screenshot`. Do every iteration locally, never in Figma.
+- If `AskUserQuestion` is available to you, ask with the two options **Approve** and **Reject**, and tell the user to put the feedback in the notes or in "Other". Show the same facts as the block below in the question.
+- Otherwise, end your turn with exactly this block, so the caller can ask the user and resume you:
 
-## 4. Wait for approval
+  ```
+  AWAITING APPROVAL — <name> (<shelf>/<category>)
+  Preview: <absolute path to preview.png>
+  Markers: <absolute path to markers.png>
+  SVGs: <absolute path to the render folder>
+  Simulation: archetype "<archetype>" · pins <N>: <PIN1, PIN2, …> · behaviour <markers or "none"> · source <URL>
+  Catalogue: role "<role>" · modelled on "<modelledOn>" · FR "<fr.name>" · VI "<vi.name>"
+  Assumptions: <one line per design or pinout assumption, including every "unverified" fact>
+  Reply with: "approved" | "rejected: <feedback>"
+  ```
 
-Check Figma first, then ask in chat.
+The decision is the user's. Never treat silence or your own review as approval.
 
-1. **Figma comments**: `get_comments` with `fileKey` and `nodeId` = the `componentSet` id. That returns unresolved threads on the component set, with replies. If that finds nothing, make one more call: `get_comments` with `fileKey` and `limit: 20`. From the file-wide call, count only comments that name the object or its slug.
-
-   Ignore comments created before the push time. Then, newest first:
-   - Text that starts with `approved` / `approve` / `duyệt` / `ok` → **approved**.
-   - Text that starts with `reject` / `rejected` / `không duyệt`, or any other new comment → **rejected**. Its text is the feedback.
-2. **Chat**: if no comment decided it, choose the route that's available:
-   - If `AskUserQuestion` is available to you, ask with the two options **Approve** and **Reject**, and tell the user to put the feedback in the notes or in "Other".
-   - Otherwise, end your turn with exactly this block, so the caller can ask the user and resume you:
-
-   ```
-   AWAITING APPROVAL — <name> (<shelf>/<category>)
-   Figma: https://www.figma.com/design/<fileKey>?node-id=<componentSet with ":" → "-">
-   Preview: <absolute path to preview.png>
-   Markers: <absolute path to markers.png>
-   Simulation: archetype "<archetype>" · pins <N>: <PIN1, PIN2, …> · behaviour <markers or "none"> · source <URL>
-   Catalogue: role "<role>" · modelled on "<modelledOn>" · FR "<fr.name>" · VI "<vi.name>"
-   Assumptions: <one line per design or pinout assumption, including every "unverified" fact>
-   Pushed at: <push time>
-   Reply with: "approved" | "rejected: <feedback>" | "check figma" (after commenting in Figma)
-   ```
-
-   On "check figma", repeat step 1.
-
-The decision is the user's. Never treat silence, your own review, or a comment from before the push as approval.
-
-## 5. If rejected
+## 4. If rejected
 
 Apply every point of the feedback. It may concern the shape, the colours, the pinout or markers, the category, the text or the translations.
 
 - Update the spec, `sim.json` and/or meta.
 - If you change the pinout, re-check that the markers still follow the geometry (section 2, step 3).
 - Go back to section 2, starting at the render step.
-- Push again: the same view names are replaced in place.
-- Return to section 4 with a fresh push time.
+- Return to section 3 with the new preview.
 
-After the third rejection, warn about the Figma call cap before pushing again.
-
-## 6. Insert into the database (only after approval)
+## 5. Insert into the database (only after approval)
 
 1. Generate the seed:
    `node .claude/skills/figma-3d-object/scripts/hub-seed.mjs docs/3d-objects/<slug>.mjs docs/3d-objects/<slug>.meta.json`.
@@ -128,14 +105,13 @@ After the third rejection, warn about the Figma call cap before pushing again.
 4. Keep the tests true. `server/src/routes/deviceHub.integration.test.ts` pins the shelf counts (`toHaveLength(50)` for IoT, `toHaveLength(20)` for lab): bump the right one. Then run `npm test --prefix server` and report the result honestly.
 5. Don't commit. Leave the changes for the user.
 
-## 7. Report
+## 6. Report
 
-- The Figma link.
-- How it was approved: a Figma comment (quote it) or the chat.
+- The preview and markers paths.
 - The rejection rounds, if any, and what changed in each.
 - The shelf and category.
 - The simulation summary: archetype, pin list, behaviour markers, pinout source, and any `unverified` facts still open.
-- The database row from step 6.3 and the test result.
+- The database row from step 5.3 and the test result.
 - The files touched: `docs/3d-objects/<slug>.mjs`, `docs/3d-objects/<slug>.sim.json`, `docs/3d-objects/<slug>.meta.json`, `server/db/seeds/014_hub-<slug>.sql`, and the test file.
 
 Mention any token warnings. If anything was skipped or failed, say so plainly.

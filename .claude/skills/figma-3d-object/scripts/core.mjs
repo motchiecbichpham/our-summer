@@ -1,5 +1,4 @@
-// Pure renderer shared by render.mjs (Node previews) and the Figma bundle (runs inside use_figma).
-// No imports and no Node APIs: build-figma inlines this file.
+// Pure renderer used by render.mjs for the SVG views. No imports and no Node APIs.
 // ---------- vector math (three.js world: X right, Y up, Z toward the front) ----------
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
@@ -333,7 +332,7 @@ export function renderView(solids, spec, palette, view) {
 }
 
 // ---------- simulation markers (overlay views only; see spec.md "Markers") ----------
-// Ids start with m_, not t_, so the Figma bundle leaves their colours as plain hex.
+// Ids start with m_, not t_, so they stay apart from the token-tagged design faces.
 const MARK_COLOUR = { PIN: 'red-ink', EMIT: 'gold', PRESS: 'blue', PIVOT: 'green-2', KNOB: 'amber', SENSE: 'violet', SCREEN: 'glass', OPENING: 'green-3', POUR: 'green-3', LID: 'green-3' }
 const MARK_AXES = { '+x': [1, 0, 0], '-x': [-1, 0, 0], '+y': [0, 1, 0], '-y': [0, -1, 0], '+z': [0, 0, 1], '-z': [0, 0, -1] }
 const ARROW = 14

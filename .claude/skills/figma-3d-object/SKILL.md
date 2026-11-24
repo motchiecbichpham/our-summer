@@ -1,13 +1,13 @@
 ---
 name: figma-3d-object
-description: Use when the user asks for a 3D object, device, character, prop or scene piece (a house, a horse, a robot, a sensor, a tree...) designed in the Our Summer / Butter Bot 3D style, including the simulation markers (pins, lights, buttons, sensors) for devices. Stops at the local design (spec, sim file, 6-view preview, marker views, SVGs); pushes to Figma only when the user explicitly asks.
+description: Use when the user asks for a 3D object, device, character, prop or scene piece (a house, a horse, a robot, a sensor, a tree...) designed in the Our Summer / Butter Bot 3D style, including the simulation markers (pins, lights, buttons, sensors) for devices. Delivers the local design: spec, sim file, 6-view preview, marker views and SVGs.
 ---
 
-# Figma 3D object
+# 3D object
 
-Turn a short request ("a horse", "a greenhouse with a fan") into a token-coloured, outlined, toy-like 3D object in the Butter Bot style. Render it from 6 angles and deliver the local design: the spec, a preview and one SVG per view. **Don't push to Figma** unless the user explicitly asks for it in this request.
+Turn a short request ("a horse", "a greenhouse with a fan") into a token-coloured, outlined, toy-like 3D object in the Butter Bot style. Render it from 6 angles and deliver the local design: the spec, a preview and one SVG per view.
 
-The object is a **spec** (boxes, cylinders, face details) in the same model as `ModelBuilder` in `client/src/three/parts.ts`. `scripts/render.mjs` projects it, shades faces with the KitViewer light rig, and writes the Figma code.
+The object is a **spec** (boxes, cylinders, face details) in the same model as `ModelBuilder` in `client/src/three/parts.ts`. `scripts/render.mjs` projects it, shades faces with the KitViewer light rig, and writes the SVG views and HTML previews.
 
 ## Steps
 
@@ -30,11 +30,10 @@ The object is a **spec** (boxes, cylinders, face details) in the same model as `
    - The render output ends with a `simulation` block (`errors`, `warnings`, `unverified`). Fix every error. Fix every warning unless you can say why it is right.
    - Read `markers.png` and compare it with the real board: each pin name sits on the right physical pin, and every arrow points the way a wire plugs in.
 5. **Review and fix** against the checklist below, then re-render. Stop once all 6 views read cleanly, the marker views match the real part, and the simulation block has no errors. This usually takes 1 to 3 rounds.
-6. **Stop here.** Don't load Figma tools or call `use_figma`.
-7. **Report:**
+6. **Report:**
    - The spec path, and the sim file path if there is one.
    - The `preview.png` and `markers.png` paths.
-   - The SVG paths (each can be dragged straight into Figma).
+   - The SVG paths.
    - The design assumptions you made.
    - Every `unverified` pin fact and every remaining warning.
 
@@ -54,23 +53,6 @@ The object is a **spec** (boxes, cylinders, face details) in the same model as `
 | An LED, button cap, knob or servo horn drawn as a decal | Make it its own part with an `id` and point the marker's `part` at it |
 | Pin spacing warning | Use `PITCH` from spec.md, never a hand-typed gap |
 | A marker floats | Put it at the pin tip, socket mouth or sensing face, touching the part |
-
-## Send to Figma (only if explicitly asked)
-
-Skip this section unless the user asks to send the design to Figma.
-
-1. Load the tools with ToolSearch, query `figma`. They are named `mcp__claude_ai_Figma__*` (`use_figma`, `get_screenshot`, and a session tool).
-   **If no Figma tools exist,** stop here. Tell the user the Figma connector isn't connected in this session; the SVG paths from step 3 remain the deliverable.
-2. Use the file the user names. Otherwise use the file in the `figma-3d-devices-file` memory (key `YvarBrSulIRqafckNEV3nQ`). If the tools ask for a session, open one first, as their own instructions say.
-3. Read `<scratchpad>/<slug>/figma.js` and pass its **entire content, unchanged**, as the `use_figma` code. It carries the renderer and the spec (about 25 to 30 KB), builds all 6 views inside Figma on the page **3D Objects**, and binds each fill to the matching variable in the `Theme / Light` collection. Darker faces get a black overlay and lit faces a white one, so the base colour stays a token. Running it again replaces existing views of the same name.
-4. Check the returned JSON:
-   - `taggedLayers: 0` means the SVG import dropped the layer names, so fills are plain hex, not tokens. Tell the user.
-   - A non-empty `unboundColours` lists palette keys with no matching Figma variable. Name them for the user.
-   - Specs with markers also get `View=Markers front/back/bottom` variants, so reviewers can check the pinout in Figma. Their dots, arrows and labels keep plain hex colours on purpose; they are review aids, not part of the design.
-5. Call `get_screenshot` on the `componentSet` id and compare it with `preview.png`. The in-plugin `node.screenshot()` is not a reliable check.
-6. The Starter plan caps Figma calls. Budget one `use_figma` and one `get_screenshot` per object. Do all iteration on the local preview, never in Figma.
-
-Link format: `https://www.figma.com/design/<fileKey>?node-id=<id with ":" replaced by "-">`.
 
 ## Bringing it into the app (only if asked)
 
@@ -93,5 +75,5 @@ node .claude/skills/figma-3d-object/scripts/hub-sim-backfill.mjs docs/3d-objects
 - It reads `<slug>.sim.json` next to the spec, runs the simulation check with the sim file required, and refuses to write on errors.
 - It writes `server/db/seeds/015_hub-sim-<slug>.sql` (generated, don't edit), an idempotent `update` that merges `markers` and `sim` into `model`. It never inserts a row.
 - **Default (geometry unchanged):** the SQL raises if `model->'parts'` in the database differs from the spec's parts, so markers can never attach to changed geometry. Use it when the spec is the archived spec (`docs/3d-objects/archive/<slug>.mjs`) uncommented, plus markers.
-- **`--with-parts` (geometry fixed):** the SQL also replaces `model.parts`. Use it when the pins had to move to `PITCH` or an interactive part had to become its own part. That changes the design, so push it to Figma first.
+- **`--with-parts` (geometry fixed):** the SQL also replaces `model.parts`. Use it when the pins had to move to `PITCH` or an interactive part had to become its own part. That changes the design, so get the new preview approved first.
 - Dry-run into the scratchpad (pass an `out.sql` there) before writing into `server/db/seeds/`.

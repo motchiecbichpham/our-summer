@@ -15,8 +15,7 @@
   - Marketing (positioning, channels, messaging, launch): `420a770c5ae6813d9368f6c8c77f85ff`
   - Growth (metrics, acquisition, retention, experiments): `420a770c5ae6819bb577c6170ea5f381`
   - Users (segments, interviews, feedback, personas): `420a770c5ae68146b4ebca1466f0617c`
-- Figma (`figma`): design. File "Our Summer — 3D IoT Devices": https://www.figma.com/design/YvarBrSulIRqafckNEV3nQ (Starter plan: tool-call cap, batch calls)
-- Code specs stay in `docs/`; Notion and Figma link to them, not copy them
+- Code specs stay in `docs/`; Notion links to them, not copy them
 
 ## Architecture
 
