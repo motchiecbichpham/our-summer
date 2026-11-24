@@ -14,8 +14,6 @@ export const LIMITS = {
   'character.name': [1, 60],
   'character.role': [1, 80],
   'character.description': [1, 300],
-  'device.name': [1, 60],
-  'device.short_description': [1, 160],
   'device_link.purpose': [1, 160],
   'experiment.name': [1, 80],
   'experiment.short_description': [1, 240],

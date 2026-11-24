@@ -56,7 +56,7 @@ Experiments get their own tables instead of reusing `case_study`: they have no s
 | `name` | `text`, 1–80 | yes | e.g. "Mini volcano" |
 | `short_description` | `text`, 1–240 | yes | One or two sentences for the card |
 | `phenomenon` | `text`, 1–500 | yes | What the student sees and why, for the detail page |
-| `cover_image_alt` | `text` | yes | As for case studies. The cover itself is in `experiment_image`, see [images.md](../data-model/images.md) |
+| `cover_image_alt` | `text` | yes | As for case studies. The cover itself is in `experiment.cover_image`, see [images.md](../data-model/images.md) |
 | `topic` | `text`, enum | yes | `acid_base`, `gases`, `colour_change`, `mixtures`, `crystals`. Shown as the pill on the cover |
 | `age_group` | `text`, enum | yes | `primary`, `secondary`, `high_school` (same values as case studies) |
 | `difficulty` | `smallint`, 1–3 | yes | Same meaning as case studies |

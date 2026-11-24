@@ -12,7 +12,7 @@ on conflict (slug) do update set name = excluded.name, kind = excluded.kind, tra
 update material m set lab = v.lab
 from (values
   ('bottle-or-cup', $json${
-    "roles": ["container"], "capacity": 20, "model": "bottle",
+    "roles": ["container"], "capacity": 20, "hub_device": "bottle-or-cup",
     "description": "A clear plastic bottle or a cup. The mix goes in here, and the reaction happens inside.",
     "translations": {
       "fr": {"description": "Une bouteille en plastique transparente ou un verre. On y met le mélange, et la réaction se passe dedans."},
@@ -20,7 +20,7 @@ from (values
     }
   }$json$::jsonb),
   ('baking-soda', $json${
-    "roles": ["substance"], "form": "powder", "unit": "tbsp", "measure": "tablespoon", "model": "baking-soda",
+    "roles": ["substance"], "form": "powder", "unit": "tbsp", "measure": "tablespoon", "hub_device": "baking-soda",
     "description": "A white powder (sodium bicarbonate). It is a base: it fizzes when it meets an acid.",
     "translations": {
       "fr": {"description": "Une poudre blanche (bicarbonate de sodium). C'est une base : elle pétille au contact d'un acide."},
@@ -28,7 +28,7 @@ from (values
     }
   }$json$::jsonb),
   ('food-colouring', $json${
-    "roles": ["substance"], "form": "liquid", "unit": "drop", "colour_token": "--color-3d-lava", "model": "food-colouring",
+    "roles": ["substance"], "form": "liquid", "unit": "drop", "colour_token": "--color-3d-lava", "hub_device": "food-colouring",
     "description": "A few drops colour a whole mix. It doesn't react: it only adds colour.",
     "translations": {
       "fr": {"description": "Quelques gouttes colorent tout un mélange. Il ne réagit pas : il ajoute seulement de la couleur."},
@@ -36,7 +36,7 @@ from (values
     }
   }$json$::jsonb),
   ('dish-soap', $json${
-    "roles": ["substance"], "form": "gel", "unit": "squirt", "model": "dish-soap",
+    "roles": ["substance"], "form": "gel", "unit": "squirt", "hub_device": "dish-soap",
     "description": "Washing-up liquid. It traps gas bubbles and turns them into foam.",
     "translations": {
       "fr": {"description": "Du liquide vaisselle. Il retient les bulles de gaz et en fait de la mousse."},
@@ -44,7 +44,7 @@ from (values
     }
   }$json$::jsonb),
   ('vinegar', $json${
-    "roles": ["substance"], "form": "liquid", "unit": "splash", "model": "vinegar",
+    "roles": ["substance"], "form": "liquid", "unit": "splash", "hub_device": "vinegar",
     "description": "A weak acid (about 5% acetic acid). It fizzes with baking soda.",
     "translations": {
       "fr": {"description": "Un acide faible (environ 5 % d'acide acétique). Il pétille avec le bicarbonate."},
@@ -52,7 +52,7 @@ from (values
     }
   }$json$::jsonb),
   ('tablespoon', $json${
-    "roles": ["measure", "stirrer"], "model": "tablespoon",
+    "roles": ["measure", "stirrer"], "hub_device": "tablespoon",
     "description": "A big spoon for measuring powders, one spoonful at a time. You can stir with it too.",
     "translations": {
       "fr": {"description": "Une grande cuillère pour mesurer les poudres, une cuillerée à la fois. On peut aussi remuer avec."},
@@ -60,7 +60,7 @@ from (values
     }
   }$json$::jsonb),
   ('tray', $json${
-    "roles": ["surface"], "model": "tray",
+    "roles": ["surface"], "hub_device": "tray",
     "description": "A flat tray to stand things on. It catches anything that spills over.",
     "translations": {
       "fr": {"description": "Un plateau plat pour poser les choses. Il récupère ce qui déborde."},
@@ -68,7 +68,7 @@ from (values
     }
   }$json$::jsonb),
   ('salt', $json${
-    "roles": ["substance"], "form": "powder", "unit": "tbsp", "measure": "tablespoon", "model": "table-salt",
+    "roles": ["substance"], "form": "powder", "unit": "tbsp", "measure": "tablespoon", "hub_device": "table-salt",
     "description": "Table salt: small white crystals that look a lot like baking soda.",
     "translations": {
       "fr": {"description": "Du sel de table : de petits cristaux blancs qui ressemblent beaucoup au bicarbonate."},

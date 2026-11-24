@@ -67,8 +67,6 @@ export type CaseStudyCharacter = {
 export type CaseStudyDetailDevice = CaseStudyDevice & {
   shortDescription: string
   purpose: string | null
-  icon: string | null
-  modelUrl: string | null
 }
 
 export type CaseStudyDetail = Omit<CaseStudySummary, 'devices'> & {

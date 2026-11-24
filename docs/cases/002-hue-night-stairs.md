@@ -1,5 +1,7 @@
 # Case 2: A light for Grandma's stairs
 
+> **2026-11-24:** this case was removed from the database and the seeds while the IoT lab is rebuilt. Its devices will be Device Hub objects. The story below is kept for the rebuild.
+
 Status: **draft 2026-11-23**, waiting for review. Seeded in English only (`server/db/seeds/016_hue-night-stairs.sql`), published so it shows in the list; FR and VI fall back to English until the translations are approved. Its mission (22 build steps on the Arduino Starter Kit board) is playable; see "Simulation".
 
 Kit: **Arduino Starter Kit** (the official kit from Arduino, code K000007, with an Arduino Uno and a 170-page projects book of 15 projects). The story only uses what the kit really has. It is the second mission and the first one built with wires on a breadboard, so it also tests the hands-on board (see [the hands-on spec](../specs/practice-hands-on.md)) on parts the Butter Bot kit doesn't have: a board screwed to a base, parts pushed into a breadboard, jumper wires pin to pin, and a USB cable.

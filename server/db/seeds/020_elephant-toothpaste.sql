@@ -71,8 +71,8 @@ on conflict (slug) do update set
   safety = excluded.safety,
   status = excluded.status;
 
-insert into experiment_image (experiment_id, key, content_type, data)
-select e.id, 'cover', 'image/svg+xml', decode(replace($b64$
+update experiment o set cover_image = v.data, cover_image_type = v.type
+from (select 'image/svg+xml'::text as type, decode(replace($b64$
 PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjgwIDcyMCIgd2lkdGg9IjEyODAiIGhlaWdodD0iNzIwIj48
 ZGVmcz48cGF0dGVybiBpZD0iZG90cyIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIx
 NiIgY3k9IjE2IiByPSIxLjYiIGZpbGw9IiNkZGQzYzUiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjcyMCIgZmlsbD0i
@@ -118,9 +118,6 @@ IiB5PSItMjYiIHdpZHRoPSI4MCIgaGVpZ2h0PSI0MCIgcng9IjYiIGZpbGw9IiNmYmY3ZjEiIHN0cm9r
 dHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSItMTYiIGN5PSItNiIgcj0iNSIgZmlsbD0iI2Q5
 YTQ0MSIvPjxjaXJjbGUgY3g9IjQiIGN5PSItNCIgcj0iNCIgZmlsbD0iI2Q5YTQ0MSIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iLTgiIHI9IjUiIGZpbGw9IiNk
 OWE0NDEiLz4KPC9nPgo8L3N2Zz4K
-$b64$, E'\n', ''), 'base64')
-from experiment e where e.slug = 'elephant-toothpaste'
-on conflict (experiment_id, key) do update set
-  content_type = excluded.content_type,
-  data = excluded.data
-where experiment_image.data is distinct from excluded.data;
+$b64$, E'\n', ''), 'base64') as data) v
+where o.slug = 'elephant-toothpaste'
+  and (o.cover_image is distinct from v.data or o.cover_image_type is distinct from v.type);

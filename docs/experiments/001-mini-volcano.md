@@ -10,7 +10,7 @@ Status: **approved 2026-11-22**. The VI text is the source the user gave. EN and
 | `topic` | `acid_base` |
 | `age_group` / `difficulty` | `primary` / 1 |
 | `estimated_minutes` | 15 |
-| cover image | `experiment_image`, seeded by `server/db/seeds/011_mini-volcano-images.sql` |
+| cover image | `experiment.cover_image`, seeded by `server/db/seeds/011_mini-volcano-images.sql` |
 
 | Field | EN | FR | VI |
 | ----- | -- | -- | -- |

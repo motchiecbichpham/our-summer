@@ -1,0 +1,9 @@
+{
+  "slug": "cotton-swab",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "Carries a drop of soap to the milk's surface",
+  "modelledOn": "Dipping in soap to start rainbow milk",
+  "fr": { "name": "Coton-tige", "role": "Porte une goutte de savon à la surface du lait", "modelledOn": "Trempé dans le savon pour lancer le lait arc-en-ciel" },
+  "vi": { "name": "Tăm bông", "role": "Mang một giọt xà phòng đến mặt sữa", "modelledOn": "Chấm vào xà phòng để bắt đầu sữa cầu vồng" }
+}

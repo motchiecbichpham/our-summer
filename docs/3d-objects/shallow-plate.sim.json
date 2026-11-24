@@ -1,0 +1,13 @@
+{
+  "slug": "shallow-plate",
+  "archetype": "container",
+  "source": "https://en.wikipedia.org/wiki/Plate_(dishware)",
+  "real_size_mm": [240, 22, 240],
+  "notes": "A wide, shallow dish. In the rainbow milk experiment it holds the thin layer of milk so the swirl has room to spread. Modelled on the bench plate in the lab view; real plates vary in size.",
+  "pins": [],
+  "buses": [],
+  "behaviour": [
+    { "marker": "OPENING", "holds": "liquid" }
+  ],
+  "subparts": []
+}

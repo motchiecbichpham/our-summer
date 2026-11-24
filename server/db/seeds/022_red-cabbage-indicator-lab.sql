@@ -5,7 +5,7 @@
 update material m set lab = v.lab
 from (values
   ('red-cabbage-juice', $json${
-    "roles": ["substance"], "form": "liquid", "unit": "splash", "colour_token": "--color-3d-cabbage", "model": "red-cabbage-juice",
+    "roles": ["substance"], "form": "liquid", "unit": "splash", "colour_token": "--color-3d-cabbage", "hub_device": "red-cabbage-juice",
     "description": "Purple juice from red cabbage. Its colour shows the pH: pink in an acid, purple in water, green in a base.",
     "translations": {
       "fr": {"description": "Le jus violet du chou rouge. Sa couleur montre le pH : rose dans un acide, violet dans l'eau, vert dans une base."},
@@ -13,7 +13,7 @@ from (values
     }
   }$json$::jsonb),
   ('lemon-juice', $json${
-    "roles": ["substance"], "form": "liquid", "unit": "splash", "model": "lemon-juice",
+    "roles": ["substance"], "form": "liquid", "unit": "splash", "hub_device": "lemon-juice",
     "description": "Juice squeezed from lemons. It is a weak acid (citric acid).",
     "translations": {
       "fr": {"description": "Le jus pressé des citrons. C'est un acide faible (l'acide citrique)."},
@@ -21,7 +21,7 @@ from (values
     }
   }$json$::jsonb),
   ('water', $json${
-    "roles": ["substance"], "form": "liquid", "unit": "splash", "model": "water",
+    "roles": ["substance"], "form": "liquid", "unit": "splash", "hub_device": "water",
     "description": "Plain water. It is neutral: neither an acid nor a base.",
     "translations": {
       "fr": {"description": "De l'eau. Elle est neutre : ni acide, ni base."},

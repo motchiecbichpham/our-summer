@@ -2,7 +2,7 @@ import { type CaseCharacter, type CaseDeviceLink, CHARACTER_FIELDS, DEVICE_LINK_
 import { pool } from '../db.js'
 import { type ContentLang } from '../types/lang.js'
 import { type Fact } from '../types/simulation.js'
-import { translated } from './sql.js'
+import { CASE_HUB_DEVICES, translated } from './sql.js'
 import { localize } from './localize.js'
 
 export type CoachDevice = { slug: string; name: string; shortDescription: string; purpose: string | null }
@@ -49,10 +49,8 @@ export async function getCoachCase(userId: number, slug: string, lang: ContentLa
 
   const devices = await pool.query<{ slug: string; name: string; short_description: string; link: CaseDeviceLink }>(
     `select d.slug, ${translated('d', '$2', 'name')} as name,
-            ${translated('d', '$2', 'short_description')} as short_description, l.link
-       from case_study cs
-       cross join lateral jsonb_array_elements(cs.devices) with ordinality as l(link, position)
-       join device d on d.slug = l.link->>'device'
+            ${translated('d', '$2', 'role')} as short_description, l.link
+       from ${CASE_HUB_DEVICES}
       where cs.id = $1
       order by l.position`,
     [row.id, lang],

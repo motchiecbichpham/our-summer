@@ -2,7 +2,7 @@
 // in each container, glows, red outlines and flashes, reactions, camera views and picking. The page owns every
 // gesture and every rule; this only draws what it is told and says what is under the pointer.
 import * as THREE from 'three'
-import { type HubModel, type LabEffect, type LabSpot } from '../../api/types'
+import { type HubModel, type LabEffect, type LabRole, type LabSpot } from '../../api/types'
 import { easeInOut, FOV, makeScene } from '../KitViewer'
 import { LAB_SPOT_AT } from '../labItems'
 import { ModelBuilder, disposeTree, readPalette, type Palette } from '../parts'
@@ -11,7 +11,8 @@ import { buildLabItem, type LabObject } from './items'
 
 export type BenchPlaced = {
   key: string
-  model: string
+  /** The Device Hub object it is drawn with. */
+  hubDevice: string
   /** A table spot, or the key of the surface it stands on. */
   at: { spot: LabSpot } | { on: string }
 }
@@ -40,9 +41,11 @@ export type CameraView = 'front' | 'top' | 'reset'
 export type LabBenchOptions = {
   reducedMotion: boolean
   hubModels: Record<string, HubModel>
+  /** The lab roles of each hub object on the shelf: a container gets an inside, a surface a top. */
+  roles: Record<string, LabRole[]>
 }
 
-type Entry = { key: string; model: string; obj: LabObject; ring: THREE.Mesh; base: THREE.Vector3 }
+type Entry = { key: string; hubDevice: string; obj: LabObject; ring: THREE.Mesh; base: THREE.Vector3 }
 
 type Pose = { target: THREE.Vector3; dist: number; yaw: number; pitch: number }
 
@@ -107,12 +110,12 @@ export class LabBench {
     }
     for (const placed of view.placed) {
       let entry = this.entries.get(placed.key)
-      if (!entry || entry.model !== placed.model) {
+      if (!entry || entry.hubDevice !== placed.hubDevice) {
         if (entry) {
           disposeTree(entry.obj.group)
           entry.obj.group.removeFromParent()
         }
-        entry = this.makeEntry(placed.key, placed.model)
+        entry = this.makeEntry(placed.key, placed.hubDevice)
       }
     }
     // Surfaces first, so what stands on them knows their place.
@@ -270,8 +273,8 @@ export class LabBench {
     return true
   }
 
-  /** A picture of one model, for the shelf. */
-  snapshot(model: string, width: number, height: number): string | null {
+  /** A picture of one hub object, for the shelf. */
+  snapshot(hubDevice: string, width: number, height: number): string | null {
     if (!this.snapper) {
       this.snapper = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
       this.snapper.setPixelRatio(1)
@@ -279,7 +282,7 @@ export class LabBench {
     this.snapper.setSize(width, height)
     const scene = makeScene(this.palette)
     const camera = new THREE.PerspectiveCamera(FOV, width / height, 1, 20000)
-    const obj = buildLabItem(this.builder, model, this.options.hubModels)
+    const obj = buildLabItem(this.builder, hubDevice, this.options.hubModels)
     scene.add(obj.group)
     const box = new THREE.Box3().setFromObject(obj.group)
     const center = box.getCenter(new THREE.Vector3())
@@ -348,13 +351,13 @@ export class LabBench {
       this.spots.set(spot, disc)
     }
     this.scene.add(this.table)
-    const models = [...this.entries.values()].map((e) => [e.key, e.model] as const)
+    const models = [...this.entries.values()].map((e) => [e.key, e.hubDevice] as const)
     this.entries.clear()
-    for (const [key, model] of models) this.makeEntry(key, model)
+    for (const [key, hubDevice] of models) this.makeEntry(key, hubDevice)
   }
 
-  private makeEntry(key: string, model: string): Entry {
-    const obj = buildLabItem(this.builder, model, this.options.hubModels)
+  private makeEntry(key: string, hubDevice: string): Entry {
+    const obj = buildLabItem(this.builder, hubDevice, this.options.hubModels, this.options.roles[hubDevice])
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(obj.radius + 6, 3.5, 8, 48),
       new THREE.MeshBasicMaterial({ color: this.builder.color('error') }),
@@ -364,7 +367,7 @@ export class LabBench {
     ring.visible = false
     obj.group.add(ring)
     this.scene.add(obj.group)
-    const entry: Entry = { key, model, obj, ring, base: new THREE.Vector3() }
+    const entry: Entry = { key, hubDevice, obj, ring, base: new THREE.Vector3() }
     this.entries.set(key, entry)
     return entry
   }

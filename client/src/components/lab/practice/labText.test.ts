@@ -6,7 +6,7 @@ import { type LabModel } from './labBench'
 
 const item = (slug: string, name: string, over: Partial<LabItem> = {}): LabItem => ({
   slug, name, kind: 'ingredient', roles: ['substance'], form: 'powder', unit: 'tbsp', measure: null, capacity: null,
-  colourToken: null, model: slug, description: '…', quantity: 1, startsOn: 'shelf', ...over,
+  colourToken: null, hubDevice: slug, description: '…', quantity: 1, startsOn: 'shelf', ...over,
 })
 
 const model = (names: Record<string, string>): LabModel => ({

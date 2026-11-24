@@ -90,7 +90,7 @@ describe.skipIf(!testUrl)('the lab against a test database', () => {
     expect(lab.items.map((i) => i.slug)).toEqual(VOLCANO_RULES.items.map((i) => i.slug))
     expect(lab.items[0]).toEqual({
       slug: 'baking-soda', name: 'Baking soda', kind: 'ingredient', roles: ['substance'], form: 'powder',
-      unit: 'tbsp', measure: 'tablespoon', capacity: null, colourToken: null, model: 'baking-soda',
+      unit: 'tbsp', measure: 'tablespoon', capacity: null, colourToken: null, hubDevice: 'baking-soda',
       description: expect.any(String), quantity: 1, startsOn: 'shelf',
     })
     for (const item of lab.items) expect(item).not.toHaveProperty('needed')
@@ -252,18 +252,14 @@ describe.skipIf(!testUrl)('the lab against a test database', () => {
     expect((await session(cookie)).body.progress.bestSeconds).toBe(100)
   })
 
-  it('AC8: the Practice list has case studies and experiments together; the detail counts learners', async () => {
+  it('AC8: the Practice list has the experiments; the detail counts learners', async () => {
     const cookie = await ready()
-    advance(5)
-    await server.post('/api/practice/hanoi-study-room/start', {}, { cookie })
-    vi.restoreAllMocks()
-    await pool.query(`update experiment_progress set last_opened_at = now() + interval '1 minute'`)
 
     const list = (await server.get('/api/practice', { cookie })).body as PracticeList
-    expect(list.items.map((i) => i.type)).toEqual(['experiment', 'case_study'])
+    expect(list.items.map((i) => i.type)).toEqual(['experiment'])
     const [first] = list.items
     expect(first?.type === 'experiment' && first.experiment.slug).toBe(SLUG)
-    expect(list.counts).toEqual({ all: 2, inProgress: 2, finished: 0 })
+    expect(list.counts).toEqual({ all: 1, inProgress: 1, finished: 0 })
 
     const spy = vi.spyOn(pool, 'query')
     await server.get('/api/practice', { cookie })

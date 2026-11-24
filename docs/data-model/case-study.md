@@ -1,6 +1,8 @@
 # Data model: Case study
 
-Status: **approved 2026-11-21**
+Status: **approved 2026-11-21**. **2026-11-24:** the `device` table is gone (migration `019_drop_device.sql`): a case's
+devices are Device Hub objects. The two cases and the two kits were deleted, with their seeds, while the IoT lab is
+rebuilt; their stories stay in `docs/cases/`.
 
 ## What a case study is
 
@@ -10,15 +12,14 @@ A case study is one real-world story that students solve with IoT devices, for e
 
 ```text
 case_study ──── kit (optional)
-   │  devices[].device ┄┄> device.slug
-   └─ case_study_image
+   │  devices[].device ┄┄> hub_device.slug (IoT shelf)
 ```
 
 - **`case_study`:** the story itself. Since 2026-11-22 (migration `012_content_objects.sql`) its row also holds, as `jsonb`, everything that belongs to it: `translations`, `characters`, `devices` and `practice`. See "`jsonb` columns" below.
-- **`device`:** the catalogue of IoT devices. It is shared, so the same "Temperature sensor" can be used in many cases.
+- **`hub_device`** (IoT shelf): the catalogue of IoT devices, shared with the Device Hub, so the same sensor is described and designed once and used by many cases.
 - **`kit`:** the real hardware kit a case is built with, e.g. CircuitMess Butter Bot (added 2026-11-21).
 
-Solid lines are foreign keys. The dotted line is a slug inside `jsonb` that the content validator (`server/src/content/validate.ts`) checks, not the database. Devices get their own table instead of a text list on the case. That way each device is described once, students can see "every case that uses a soil sensor" later, and the Device Lab can reuse the same catalogue.
+Solid lines are foreign keys. The dotted line is a slug inside `jsonb` that the content validator (`server/src/content/validate.ts`) checks, not the database. Devices come from the Device Hub instead of a text list on the case. That way each device is described and designed once, and students can see "every case that uses a soil sensor" later.
 
 In the tables below, **Source** says where each field came from:
 - **You** means you listed it.
@@ -34,7 +35,7 @@ In the tables below, **Source** says where each field came from:
 | `short_description` | `text`, 1–240 chars | yes | You | One or two sentences for cards and previews |
 | `story_setting`, `story_problem`, `story_stakes`, `real_world_note` | `text` | see below | You (as structured fields) | The full description, split into parts. See "Story fields" |
 | `mission` | `text`, 1–300 chars | yes | Accepted (was `problem_statement`) | One clear sentence of what the student must achieve, e.g. "Turn the heater on when the house drops below 18°C." Used as the goal at the top of the case |
-| *(cover image)* | | yes | Accepted | Stored in `case_study_image` (`role = 'cover'`), see [images.md](images.md) |
+| *(cover image)* | | yes | Accepted | `cover_image`, `cover_image_type`, `cover_image_sha256` on the row, see [images.md](images.md) |
 | `cover_image_alt` | `text` | yes | Accepted | Description of the cover image for screen readers |
 | `location_name` | `text` | yes | Accepted | Where the story happens, e.g. "Oymyakon, Siberia" |
 | `country_code` | `char(2)` | yes | Accepted | ISO 3166 code, e.g. `RU`, `VN`. For a map or flag later |
@@ -54,22 +55,18 @@ In the tables below, **Source** says where each field came from:
 - `difficulty between 1 and 3`, `estimated_minutes > 0`.
 - An index on `(status, sort_order, id)` for listing published cases in order.
 
-## Table `device`
+## Devices from the Device Hub
 
-| Column | Type | Required | Description |
-| ------ | ---- | -------- | ----------- |
-| `id` | `integer`, identity | yes | Primary key |
-| `slug` | `text`, unique | yes | e.g. `temperature-sensor` |
-| `name` | `text`, 1–60 chars | yes | e.g. "Temperature sensor" |
-| `kind` | `text`, enum | yes | `sensor` (measures), `actuator` (acts), `controller` (decides) or `connectivity` (network, gateway) |
-| `short_description` | `text`, 1–160 chars | yes | What it does, in student language, e.g. "Measures how hot or cold the air is." |
-| `icon` | `text` | no | Icon name for the 2D interface |
-| `model_url` | `text` | no | Path to the 3D model (for example `.glb`) for the simulation |
-| `created_at`, `updated_at` | `timestamptz` | yes | |
+`case_study.devices[].device` is the slug of an IoT-shelf `hub_device`. The validator checks it, and the API reads
+from the hub object:
 
-`translations` (`jsonb`, default `{}`): `{ fr?: { name?, short_description? }, vi?: … }`, see [translations.md](translations.md).
+| API field | From |
+| --------- | ---- |
+| `name` | `hub_device.name` (translated) |
+| `shortDescription` | `hub_device.role` (translated) |
+| `kind` | the hub category: `senses`, `input` → `sensor`; `actuators`, `displays` → `actuator`; `brain` → `controller`; `comms` → `connectivity`; `power`, `wiring` → `component` (`hubDeviceKind` in `server/src/db/sql.ts`) |
 
-Accepted 2026-11-21: a shared catalogue plus a link from each case. Since 2026-11-22 the link is the case's `devices` list, not a table.
+The old `device` table (slug, name, kind, short description, icon, model URL, translations) was dropped on 2026-11-24.
 
 ## `jsonb` columns on `case_study` (2026-11-22)
 

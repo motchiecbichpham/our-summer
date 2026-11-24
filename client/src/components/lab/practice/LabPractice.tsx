@@ -753,7 +753,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
       try {
         const { createLabBench } = await import('../../../three')
         if (disposed) return
-        const made = await createLabBench(el, model.items.map((i) => i.model), reducedMotion())
+        const made = await createLabBench(el, model.items, reducedMotion())
         if (disposed) {
           made.dispose()
           return
@@ -763,7 +763,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
         setWebgl('ready')
         const shots: Record<string, string> = {}
         for (const item of model.items) {
-          const url = made.snapshot(item.model, THUMB.width, THUMB.height)
+          const url = made.snapshot(item.hubDevice, THUMB.width, THUMB.height)
           if (url) shots[item.slug] = url
         }
         setThumbs(shots)
@@ -786,7 +786,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
           ? [
               {
                 key: refKey(f.subject),
-                model: itemOf(model, f.subject.item)?.model ?? f.subject.item,
+                hubDevice: itemOf(model, f.subject.item)?.hubDevice ?? f.subject.item,
                 at: 'spot' in f.target ? { spot: f.target.spot } : { on: refKey(f.target) },
               },
             ]

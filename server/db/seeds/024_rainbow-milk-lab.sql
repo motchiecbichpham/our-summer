@@ -5,7 +5,7 @@
 update material m set lab = v.lab
 from (values
   ('whole-milk', $json${
-    "roles": ["substance"], "form": "liquid", "unit": "splash", "colour_token": "--color-3d-milk", "model": "whole-milk",
+    "roles": ["substance"], "form": "liquid", "unit": "splash", "colour_token": "--color-3d-milk", "hub_device": "whole-milk",
     "description": "Milk with all its fat. Drops of colour sit on top of it without mixing.",
     "translations": {
       "fr": {"description": "Du lait avec toute sa matière grasse. Les gouttes de couleur restent à sa surface sans se mélanger."},
@@ -13,7 +13,7 @@ from (values
     }
   }$json$::jsonb),
   ('shallow-plate', $json${
-    "roles": ["container"], "capacity": 14, "model": "plate",
+    "roles": ["container"], "capacity": 14, "hub_device": "shallow-plate",
     "description": "A plate with a low rim. The milk goes in here, in a thin layer.",
     "translations": {
       "fr": {"description": "Une assiette au bord bas. On y verse le lait en une couche fine."},
@@ -21,7 +21,7 @@ from (values
     }
   }$json$::jsonb),
   ('cotton-swab', $json${
-    "roles": ["stirrer"], "model": "cotton-swab",
+    "roles": ["stirrer"], "hub_device": "cotton-swab",
     "description": "A thin stick with cotton at each end. Touch the middle of the milk with it and hold it still.",
     "translations": {
       "fr": {"description": "Un petit bâton avec du coton à chaque bout. Touche le centre du lait avec et ne bouge plus."},

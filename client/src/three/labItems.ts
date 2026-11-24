@@ -1,13 +1,6 @@
-// The lab's 3D models and table spots, outside the three.js chunk, so the page and tests can check items without
-// loading three. `material.lab.model` is either a model built in code (`LAB_BUILT_IN_MODELS`, drawn by
-// `lab/items.ts`) or the slug of a Device Hub device, whose model the bench loads from the hub API.
-import { LAB_BUILT_IN_MODELS, type LabBuiltInModel, type LabSpot } from '../api/types'
-
-export const isBuiltInModel = (key: string): key is LabBuiltInModel =>
-  (LAB_BUILT_IN_MODELS as readonly string[]).includes(key)
-
-/** The hub devices a set of models needs, to load before the bench is built: every model not built in code. */
-export const hubModelsFor = (keys: string[]): string[] => [...new Set(keys.filter((k) => !isBuiltInModel(k)))]
+// The lab's table spots, outside the three.js chunk, so the page and tests can check them without loading three.
+// Every lab item is drawn with its Device Hub object (`material.lab.hub_device`, see `lab/items.ts`).
+import { type LabSpot } from '../api/types'
 
 /** Where each spot is on the table top, in model units (x right, z towards the viewer). */
 export const LAB_SPOT_AT: Record<LabSpot, [x: number, z: number]> = {

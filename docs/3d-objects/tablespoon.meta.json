@@ -1,0 +1,9 @@
+{
+  "slug": "tablespoon",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "A measure: one level spoonful of a powder",
+  "modelledOn": "Baking soda and dry yeast in the volcano and toothpaste",
+  "fr": { "name": "Cuillère à soupe", "role": "Une mesure : une cuillerée rase de poudre", "modelledOn": "Bicarbonate et levure dans le volcan et le dentifrice" },
+  "vi": { "name": "Thìa canh", "role": "Dụng cụ đong: một thìa gạt ngang bột", "modelledOn": "Baking soda và men khô trong núi lửa và kem đánh răng" }
+}

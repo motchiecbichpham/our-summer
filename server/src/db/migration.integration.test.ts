@@ -13,11 +13,8 @@ const fixture = (name: string) => readFile(path.join(fixtures, name), 'utf8')
 const TABLES = [
   'app_user',
   'case_study',
-  'case_study_image',
   'case_study_progress',
-  'device',
   'experiment',
-  'experiment_image',
   'experiment_progress',
   'hub_category',
   'hub_device',
@@ -105,7 +102,11 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('migrating to one table per cont
     expect(await tableNames()).toEqual(TABLES)
     expect(await accountRows()).toEqual(before)
     expect(before[0]?.slug).toBe('hanoi-study-room')
-    expect(await loadContentObjects()).toEqual(JSON.parse(await fixture('content-objects.json')))
+    // The seeds hold no case study since 2026-11-24 (the IoT lab is being rebuilt), so the old database keeps its
+    // migrated case and everything else matches the seeded content.
+    const { caseStudies, ...content } = await loadContentObjects()
+    expect(caseStudies.map((cs) => cs.slug)).toEqual(['hanoi-study-room'])
+    expect({ caseStudies: [], ...content }).toEqual(JSON.parse(await fixture('content-objects.json')))
     migratedSchema = await schema()
   })
 

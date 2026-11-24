@@ -104,7 +104,7 @@ function toItem(row: ItemRow, start: LabFact[], lang: ContentLang): LabItem | nu
     measure: lab.measure ?? null,
     capacity: lab.capacity ?? null,
     colourToken: lab.colour_token ?? null,
-    model: lab.model,
+    hubDevice: lab.hub_device,
     description: localize(lab, lang, MATERIAL_LAB_FIELDS).description,
     quantity: row.link.quantity,
     startsOn: start.some((f) => f.action === 'place' && f.subject.item === row.slug) ? 'table' : 'shelf',
@@ -177,9 +177,8 @@ export async function getLabSession(userId: number, slug: string, lang: ContentL
   const result = await pool.query<SessionRow>(
     `select e.id, e.slug, ${tr('name')} as name, ${tr('short_description')} as short_description,
             ${tr('phenomenon')} as phenomenon, e.estimated_minutes, e.needs_adult,
-            ci.sha256 as cover_sha256, ${tr('cover_image_alt')} as cover_image_alt, e.steps, e.safety, e.practice
+            e.cover_image_sha256 as cover_sha256, ${tr('cover_image_alt')} as cover_image_alt, e.steps, e.safety, e.practice
        from experiment e
-       left join experiment_image ci on ci.experiment_id = e.id and ci.key = 'cover'
       where e.slug = $1 and e.status = 'published'`,
     [slug, lang],
   )

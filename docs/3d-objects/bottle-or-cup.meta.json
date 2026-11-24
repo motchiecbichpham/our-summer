@@ -1,0 +1,9 @@
+{
+  "slug": "bottle-or-cup",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "A clear vessel: you can watch the reaction inside",
+  "modelledOn": "Mini volcano, red cabbage colours, elephant toothpaste",
+  "fr": { "name": "Bouteille ou verre", "role": "Un récipient transparent : on voit la réaction à l'intérieur", "modelledOn": "Mini-volcan, couleurs du chou rouge, dentifrice d'éléphant" },
+  "vi": { "name": "Chai/cốc", "role": "Vật chứa trong suốt: nhìn thấy phản ứng bên trong", "modelledOn": "Núi lửa mini, màu bắp cải tím, kem đánh răng voi" }
+}

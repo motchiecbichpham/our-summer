@@ -1,14 +1,11 @@
-import { MATERIAL_VIEWS } from '../types/experiment.js'
-import { LAB_BUILT_IN_MODELS, LAB_EFFECTS, LAB_FACT_ACTIONS, LAB_SPOTS, type LabFact } from '../types/labPractice.js'
+import { LAB_EFFECTS, LAB_FACT_ACTIONS, LAB_SPOTS, type LabFact } from '../types/labPractice.js'
 import { type Fact, type FactEnd, FACT_ACTIONS, TARGET_ACTIONS } from '../types/simulation.js'
 import { LIMITS, type LimitKey } from './limits.js'
 import {
   CASE_TRANSLATED_FIELDS,
   type CaseStudyObject,
   CHARACTER_FIELDS,
-  DEVICE_FIELDS,
   DEVICE_LINK_FIELDS,
-  type DeviceObject,
   EXPERIMENT_TRANSLATED_FIELDS,
   type ExperimentObject,
   MATERIAL_FIELDS,
@@ -22,6 +19,7 @@ import {
 
 export type Problem = { object: string; path: string; message: string }
 export type Catalog = {
+  /** The Device Hub IoT-shelf slugs: a case device is one of them. */
   deviceSlugs: ReadonlySet<string>
   materialSlugs: ReadonlySet<string>
   /** Each material's lab properties (null: not in the lab). Without it, the lab roles aren't checked. */
@@ -31,7 +29,6 @@ export type Catalog = {
 }
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
-const IMAGE_KEY = new RegExp(`^(cover|material/([a-z0-9]+(?:-[a-z0-9]+)*)/(${MATERIAL_VIEWS.join('|')}))$`)
 
 type Report = (path: string, message: string) => void
 
@@ -182,36 +179,26 @@ export function validateExperiment(e: ExperimentObject, catalog: Catalog): Probl
 
   if (e.practice) checkPractice(report, e, catalog)
 
-  const materials = new Set(e.materials.map((m) => m.material))
-  e.imageKeys.forEach((key, i) => {
-    const match = IMAGE_KEY.exec(key)
-    if (!match) report(`imageKeys[${i}]`, `is not an image key: ${key}`)
-    else if (match[2] && !materials.has(match[2])) report(`imageKeys[${i}]`, `names a material the experiment doesn't use: ${match[2]}`)
-  })
   return problems
 }
-
-export function validateDevice(d: DeviceObject): Problem[] {
-  const { problems, report } = reporter(`device:${d.slug}`)
-  checkTranslations(report, 'translations', d.translations, limitsFor(DEVICE_FIELDS, 'device'))
-  return problems
-}
-
-const BUILT_IN_MODELS: ReadonlySet<string> = new Set(LAB_BUILT_IN_MODELS)
 
 export function validateMaterial(m: MaterialObject, catalog: Pick<Catalog, 'materialLabs' | 'labModels'> = {}): Problem[] {
   const { materialLabs, labModels } = catalog
   const { problems, report } = reporter(`material:${m.slug}`)
   checkTranslations(report, 'translations', m.translations, limitsFor(MATERIAL_FIELDS, 'material'))
+  // Equipment is real kit a learner handles, so it's catalogued on the hub like the ingredients.
+  if (m.kind === 'equipment' && labModels && !labModels.has(m.slug)) {
+    report('kind', `is equipment with no Device Hub model on the lab shelf: ${m.slug}`)
+  }
   if (m.lab) {
     checkText(report, 'lab.description', m.lab.description, 'material_lab.description', false)
     checkTranslations(report, 'lab.translations', m.lab.translations, limitsFor(MATERIAL_LAB_FIELDS, 'material_lab'))
     if (m.lab.measure && materialLabs && !materialLabs.get(m.lab.measure)?.roles.includes('measure')) {
       report('lab.measure', `names no material with the measure role: ${m.lab.measure}`)
     }
-    // A lab substance reuses its Device Hub model, so the hub object comes first.
-    if (labModels && !BUILT_IN_MODELS.has(m.lab.model) && !labModels.has(m.lab.model)) {
-      report('lab.model', `is neither built in nor on the Device Hub lab shelf: ${m.lab.model}`)
+    // Every lab item is drawn with its Device Hub object, so the hub object comes first.
+    if (labModels && !labModels.has(m.lab.hub_device)) {
+      report('lab.hub_device', `is not on the Device Hub lab shelf: ${m.lab.hub_device}`)
     }
   }
   return problems

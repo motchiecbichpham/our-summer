@@ -34,15 +34,20 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the device hub against a test d
     })
   })
 
-  it('lists the 21 lab materials on the lab shelf only', async () => {
+  it('lists the 26 lab items on the lab shelf only', async () => {
     const res = await server.get('/api/device-hub?lang=en&shelf=lab')
     expect(res.status).toBe(200)
     const { categories } = res.body as { categories: HubCategory[] }
-    expect(categories.map((c) => c.slug)).toEqual(['acids-bases', 'crystals', 'liquids', 'indicators', 'living'])
+    expect(categories.map((c) => c.slug)).toEqual(['acids-bases', 'crystals', 'liquids', 'indicators', 'living', 'equipment'])
     const materials = categories.flatMap((c) => c.devices)
-    expect(materials).toHaveLength(21)
+    expect(materials).toHaveLength(27)
     expect(materials.map((m) => m.slug)).toContain('red-cabbage-juice')
     expect(materials.map((m) => m.slug)).toContain('hydrogen-peroxide')
+    expect(materials.map((m) => m.slug)).toContain('bottle-or-cup')
+    expect(materials.map((m) => m.slug)).toContain('tablespoon')
+    expect(materials.map((m) => m.slug)).toContain('tray')
+    expect(materials.map((m) => m.slug)).toContain('shallow-plate')
+    expect(materials.map((m) => m.slug)).toContain('safety-goggles')
     expect(categories[0]?.devices[0]).toEqual({
       slug: 'baking-soda',
       name: 'Baking soda',

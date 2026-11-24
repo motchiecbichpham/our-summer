@@ -6,7 +6,7 @@ import { type DeviceKind } from '../types/caseStudy.js'
 import { type ContentLang } from '../types/lang.js'
 import { type ProgressStatus } from '../types/practice.js'
 import { type Fact, type PracticeSession, type SessionProgress } from '../types/simulation.js'
-import { translated } from './sql.js'
+import { CASE_HUB_DEVICES, hubDeviceKind, translated } from './sql.js'
 import { localize } from './localize.js'
 import { cappedSeconds, clock } from '../practice/tick.js'
 
@@ -96,11 +96,9 @@ export async function getSession(userId: number, slug: string, lang: ContentLang
   if (!progress) return { kind: 'not-started' }
 
   const deviceResult = await pool.query<SessionDeviceRow>(
-    `select d.slug, ${translated('d', '$2', 'name')} as name, d.kind,
-            ${translated('d', '$2', 'short_description')} as short_description, l.link
-       from case_study cs
-       cross join lateral jsonb_array_elements(cs.devices) with ordinality as l(link, position)
-       join device d on d.slug = l.link->>'device'
+    `select d.slug, ${translated('d', '$2', 'name')} as name, ${hubDeviceKind('hc')} as kind,
+            ${translated('d', '$2', 'role')} as short_description, l.link
+       from ${CASE_HUB_DEVICES}
       where cs.id = $1
       order by l.position`,
     [row.id, lang],

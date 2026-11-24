@@ -5,6 +5,12 @@
 alter table material add column if not exists lab jsonb;
 
 alter table material drop constraint if exists material_lab_check;
+-- 2026-11-24: `lab.model` became `lab.hub_device`, always the slug of the Device Hub object the bench draws (the
+-- tools and containers used to be built in code under their own keys).
+update material
+   set lab = (lab - 'model') || jsonb_build_object('hub_device',
+         case lab->>'model' when 'bottle' then 'bottle-or-cup' when 'plate' then 'shallow-plate' else lab->>'model' end)
+ where lab ? 'model';
 -- Each part is wrapped in coalesce(…, false): a missing key gives null, and a check passes on null.
 alter table material add constraint material_lab_check check (
   lab is null or coalesce(
@@ -12,7 +18,7 @@ alter table material add constraint material_lab_check check (
     and jsonb_typeof(lab->'roles') = 'array'
     and jsonb_array_length(lab->'roles') > 0
     and (lab->'roles') <@ '["substance","container","measure","surface","stirrer"]'::jsonb
-    and jsonb_typeof(lab->'model') = 'string'
+    and jsonb_typeof(lab->'hub_device') = 'string'
     and jsonb_typeof(lab->'description') = 'string'
     and char_length(lab->>'description') between 1 and 200
     and (

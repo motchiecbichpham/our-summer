@@ -9,14 +9,14 @@ Status: **published 2026-11-23**, seeded in `server/db/seeds/020_elephant-toothp
 | `topic` | `gases` |
 | `age_group` / `difficulty` | `primary` / 2 |
 | `estimated_minutes` | 20 |
-| cover image | Illustrated SVG `covers/elephant-toothpaste.svg`, seeded as `experiment_image` key `cover` in the same file |
+| cover image | Illustrated SVG `covers/elephant-toothpaste.svg`, seeded into `experiment.cover_image` in the same file |
 | `needs_adult` | true |
 
 ## Materials (in order)
 
 safety-goggles, tray, bottle-or-cup, hydrogen-peroxide (3% only), dish-soap, food-colouring, dry-yeast, water
 
-New materials: `hydrogen-peroxide` (its Device Hub model is designed by the 3d-object agent, pending approval), `dry-yeast`, `safety-goggles` (equipment, no hub model).
+New materials: `hydrogen-peroxide` (its Device Hub model is designed by the 3d-object agent, pending approval), `dry-yeast`, `safety-goggles` (equipment, a Device Hub model on the lab shelf's Equipment category).
 
 ## Virtual lab
 
@@ -34,5 +34,4 @@ Reactions: peroxide + yeast give bubbles; the goal, with dish soap too, is the f
 
 ## Still to do
 
-- Material views (`material/<slug>/<view>` images).
 - Check the bench in the browser (the 3D effect and the new models).

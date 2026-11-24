@@ -13,13 +13,6 @@ export type LabUnit = (typeof LAB_UNITS)[number]
 export const LAB_EFFECTS = ['bubbles', 'foam', 'colour', 'fizz', 'crystals', 'layers', 'swirl'] as const
 export type LabEffect = (typeof LAB_EFFECTS)[number]
 
-/**
- * The lab models built in code (`client/src/three/lab/items.ts`): the tools and containers, which need an inside or a
- * surface. Any other `material.lab.model` is the slug of a Device Hub device, whose model the bench loads.
- */
-export const LAB_BUILT_IN_MODELS = ['bottle', 'tray', 'tablespoon', 'plate', 'cotton-swab'] as const
-export type LabBuiltInModel = (typeof LAB_BUILT_IN_MODELS)[number]
-
 /** The places on the table where an item can be put down. */
 export const LAB_SPOTS = ['table-left', 'table-centre', 'table-right', 'table-back-left', 'table-back-right'] as const
 export type LabSpot = (typeof LAB_SPOTS)[number]
@@ -75,7 +68,8 @@ export type LabItem = {
   measure: string | null
   capacity: number | null
   colourToken: string | null
-  model: string
+  /** The Device Hub object the bench draws this item with. */
+  hubDevice: string
   description: string
   quantity: number
   startsOn: 'shelf' | 'table'

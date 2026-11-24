@@ -1,7 +1,10 @@
 import { Router, type Request, type Response } from "express";
 import { getHubDevice, listHubCategories } from "../db/deviceHub.js";
+import { getHubImage } from "../db/images.js";
 import { LANG_ERROR, parseLang, SLUG } from "./params.js";
+import { sendImage } from "./sendImage.js";
 import { HUB_SHELVES, type HubShelf } from "../types/deviceHub.js";
+import { MATERIAL_VIEWS, type MaterialView } from "../types/experiment.js";
 
 const SHELF_ERROR = `shelf must be one of ${HUB_SHELVES.join(", ")}`;
 
@@ -57,5 +60,29 @@ deviceHubRouter.get("/:slug", async (req: Request, res: Response) => {
   } catch (err) {
     console.error(`GET /api/device-hub/${slug} failed`, err);
     res.status(500).json({ error: "Could not load the device" });
+  }
+});
+
+const isView = (value: string): value is MaterialView =>
+  (MATERIAL_VIEWS as readonly string[]).includes(value);
+
+deviceHubRouter.get("/:slug/images/:view", async (req: Request, res: Response) => {
+  const slug = String(req.params.slug);
+  const view = String(req.params.view);
+  if (!SLUG.test(slug) || !isView(view)) {
+    res.status(404).json({ error: "Image not found" });
+    return;
+  }
+
+  try {
+    const image = await getHubImage(slug, view);
+    if (!image) {
+      res.status(404).json({ error: "Image not found" });
+      return;
+    }
+    sendImage(req, res, image);
+  } catch (err) {
+    console.error(`GET /api/device-hub/${slug}/images/${view} failed`, err);
+    res.status(500).json({ error: "Could not load the image" });
   }
 });

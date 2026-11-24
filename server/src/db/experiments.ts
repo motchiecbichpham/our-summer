@@ -12,11 +12,10 @@ import {
   MATERIAL_VIEWS,
   type MaterialImage,
   type MaterialKind,
-  type MaterialView,
 } from '../types/experiment.js'
 import { type ExperimentMaterialLink, MATERIAL_LINK_FIELDS, TEXT_ITEM_FIELDS, type TextItem } from '../content/shapes.js'
 import { escapeLike, translated } from './sql.js'
-import { experimentCoverUrl, materialImageUrl } from './images.js'
+import { experimentCoverUrl, hubImageUrl } from './images.js'
 import { localize } from './localize.js'
 
 type ExperimentRow = {
@@ -104,11 +103,10 @@ export async function listPublishedExperiments(
   const result = await pool.query<ExperimentRow>(
     `select e.id, e.slug, ${tr(where.lang(), 'name')} as name,
             ${tr(where.lang(), 'short_description')} as short_description,
-            ci.sha256 as cover_sha256, ${tr(where.lang(), 'cover_image_alt')} as cover_image_alt,
+            e.cover_image_sha256 as cover_sha256, ${tr(where.lang(), 'cover_image_alt')} as cover_image_alt,
             e.topic, e.age_group, e.difficulty, e.estimated_minutes,
             jsonb_array_length(e.steps) as step_count
        from ${where.from}
-       left join experiment_image ci on ci.experiment_id = e.id and ci.key = 'cover'
       where ${where.sql}
       order by e.sort_order, e.id
       limit ${limitParam} offset ${offsetParam}`,
@@ -131,10 +129,9 @@ export async function getPublishedExperimentSummaries(
   if (ids.length === 0) return new Map()
   const result = await pool.query<ExperimentRow>(
     `select e.id, e.slug, ${tr('$2', 'name')} as name, ${tr('$2', 'short_description')} as short_description,
-            ci.sha256 as cover_sha256, ${tr('$2', 'cover_image_alt')} as cover_image_alt,
+            e.cover_image_sha256 as cover_sha256, ${tr('$2', 'cover_image_alt')} as cover_image_alt,
             e.topic, e.age_group, e.difficulty, e.estimated_minutes, jsonb_array_length(e.steps) as step_count
        from experiment e
-       left join experiment_image ci on ci.experiment_id = e.id and ci.key = 'cover'
       where e.id = any($1::int[]) and e.status = 'published'`,
     [ids, lang],
   )
@@ -194,8 +191,11 @@ type DetailMaterialRow = {
   name: string
   kind: MaterialKind
   link: ExperimentMaterialLink
-  images: { view: MaterialView; sha256: string }[]
+  model_md5: string | null
 }
+
+const materialImages = (slug: string, modelMd5: string | null): MaterialImage[] =>
+  modelMd5 === null ? [] : MATERIAL_VIEWS.map((view) => ({ view, url: hubImageUrl(slug, view, modelMd5) }))
 
 const positioned = (items: TextItem[], lang: ContentLang) =>
   items.map((item, i) => ({ position: i + 1, text: localize(item, lang, TEXT_ITEM_FIELDS).text }))
@@ -207,13 +207,12 @@ export async function getPublishedExperiment(
 ): Promise<ExperimentDetail | null> {
   const result = await pool.query<ExperimentDetailRow>(
     `select e.id, e.slug, ${tr('$2', 'name')} as name, ${tr('$2', 'short_description')} as short_description,
-            ci.sha256 as cover_sha256, ${tr('$2', 'cover_image_alt')} as cover_image_alt,
+            e.cover_image_sha256 as cover_sha256, ${tr('$2', 'cover_image_alt')} as cover_image_alt,
             e.topic, e.age_group, e.difficulty, e.estimated_minutes,
             ${tr('$2', 'phenomenon')} as phenomenon, e.needs_adult, e.steps, e.safety,
             (select count(*)::int from experiment_progress p where p.experiment_id = e.id) as learner_count,
             (select p.status from experiment_progress p where p.experiment_id = e.id and p.user_id = $3) as my_status
        from experiment e
-       left join experiment_image ci on ci.experiment_id = e.id and ci.key = 'cover'
       where e.slug = $1 and e.status = 'published'`,
     [slug, lang, userId],
   )
@@ -222,20 +221,13 @@ export async function getPublishedExperiment(
 
   const materials = await pool.query<DetailMaterialRow>(
     `select m.slug, ${translated('m', '$2', 'name')} as name, m.kind, l.link,
-            coalesce(
-              (select json_agg(json_build_object('view', v.view, 'sha256', i.sha256)
-                               order by array_position($3::text[], v.view))
-                 from experiment_image i
-                 cross join lateral (select split_part(i.key, '/', 3) as view) v
-                where i.experiment_id = e.id and i.key like 'material/' || m.slug || '/%'),
-              '[]'::json
-            ) as images
+            (select md5(d.model::text) from hub_device d where d.slug = m.slug) as model_md5
        from experiment e
        cross join lateral jsonb_array_elements(e.materials) with ordinality as l(link, position)
        join material m on m.slug = l.link->>'material'
       where e.id = $1
       order by l.position`,
-    [row.id, lang, MATERIAL_VIEWS],
+    [row.id, lang],
   )
 
   return {
@@ -256,9 +248,8 @@ export async function getPublishedExperiment(
         name: m.name,
         kind: m.kind,
         amount: localize(m.link, lang, MATERIAL_LINK_FIELDS).amount,
-        images: m.images.map(
-          (i): MaterialImage => ({ view: i.view, url: materialImageUrl(row.slug, m.slug, i.view, i.sha256) }),
-        ),
+        // Every view is drawn from the hub object's model; a material with no hub object has none.
+        images: materialImages(m.slug, m.model_md5),
       }),
     ),
     steps: positioned(row.steps, lang),

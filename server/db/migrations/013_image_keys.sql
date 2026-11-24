@@ -15,7 +15,7 @@ begin
     end if;
   end loop;
 
-  if to_regclass('public.experiment_material_image') is not null then
+  if to_regclass('public.experiment_material_image') is not null and to_regclass('public.experiment_image') is not null then
     insert into experiment_image (experiment_id, key, content_type, data, created_at, updated_at)
     select i.experiment_id, 'material/' || m.slug || '/' || i.view, i.content_type, i.data, i.created_at, i.updated_at
       from experiment_material_image i

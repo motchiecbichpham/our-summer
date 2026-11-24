@@ -1,0 +1,9 @@
+{
+  "slug": "tray",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "Catches spills: the foam stays off the table",
+  "modelledOn": "Mini volcano and elephant toothpaste, under the bottle",
+  "fr": { "name": "Plateau", "role": "Récupère ce qui déborde : la mousse reste hors de la table", "modelledOn": "Mini-volcan et dentifrice d'éléphant, sous la bouteille" },
+  "vi": { "name": "Khay", "role": "Hứng đồ trào ra: bọt không dính ra bàn", "modelledOn": "Núi lửa mini và kem đánh răng voi, đặt dưới chai" }
+}

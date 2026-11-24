@@ -1,8 +1,7 @@
 import { Router, type Request, type Response } from 'express'
 import { getUser } from '../auth/sessionMiddleware.js'
 import { getPublishedExperiment, listPublishedExperiments } from '../db/experiments.js'
-import { getExperimentCover, getMaterialImage } from '../db/images.js'
-import { MATERIAL_VIEWS, type MaterialView } from '../types/experiment.js'
+import { getExperimentCover } from '../db/images.js'
 import { parseExperimentFilters } from './experimentFilters.js'
 import { LANG_ERROR, parseLang, SLUG } from './params.js'
 import { parsePagination } from './pagination.js'
@@ -71,30 +70,6 @@ experimentsRouter.get('/:slug/images/cover', async (req: Request, res: Response)
     sendImage(req, res, image)
   } catch (err) {
     console.error(`GET /api/experiments/${slug}/images/cover failed`, err)
-    res.status(500).json({ error: 'Could not load the image' })
-  }
-})
-
-const isMaterialView = (value: string): value is MaterialView => (MATERIAL_VIEWS as readonly string[]).includes(value)
-
-experimentsRouter.get('/:slug/materials/:material/images/:view', async (req: Request, res: Response) => {
-  const slug = String(req.params.slug)
-  const material = String(req.params.material)
-  const view = String(req.params.view)
-  if (!SLUG.test(slug) || !SLUG.test(material) || !isMaterialView(view)) {
-    res.status(404).json({ error: 'Image not found' })
-    return
-  }
-
-  try {
-    const image = await getMaterialImage(slug, material, view)
-    if (!image) {
-      res.status(404).json({ error: 'Image not found' })
-      return
-    }
-    sendImage(req, res, image)
-  } catch (err) {
-    console.error(`GET /api/experiments/${slug}/materials/${material}/images/${view} failed`, err)
     res.status(500).json({ error: 'Could not load the image' })
   }
 })

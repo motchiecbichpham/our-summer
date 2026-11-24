@@ -9,7 +9,7 @@ Status: **published 2026-11-23**, seeded in `server/db/seeds/019_red-cabbage-ind
 | `topic` | `colour_change` |
 | `age_group` / `difficulty` | `primary` / 1 |
 | `estimated_minutes` | 20 |
-| cover image | Illustrated SVG `covers/red-cabbage-indicator.svg`, seeded as `experiment_image` key `cover` in the same file |
+| cover image | Illustrated SVG `covers/red-cabbage-indicator.svg`, seeded into `experiment.cover_image` in the same file |
 | `needs_adult` | true |
 
 ## Materials (in order)
@@ -33,5 +33,4 @@ Reactions (`colour`): juice + vinegar and juice + lemon juice turn `--color-3d-a
 
 ## Still to do
 
-- Material views (`material/<slug>/<view>` images).
 - Check the bench in the browser (the 3D effect and the new models).

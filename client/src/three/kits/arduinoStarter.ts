@@ -11,8 +11,7 @@ import { type KitAnchor, type KitDefinition, type KitDevice } from '../types'
  */
 export const ARDUINO_STARTER = 'arduino-starter-kit'
 
-type Marker = { name: string; at: [number, number, number]; dir?: string }
-type Model = HubModel & { markers?: Marker[] }
+type Model = HubModel
 type V3 = [number, number, number]
 
 /** Hub specs are y-down; three.js is y-up. */

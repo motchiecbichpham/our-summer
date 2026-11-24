@@ -1,0 +1,14 @@
+{
+  "slug": "bottle-or-cup",
+  "archetype": "container",
+  "source": "https://en.wikipedia.org/wiki/Measuring_cup",
+  "real_size_mm": [110, 190, 110],
+  "notes": "A clear plastic cup or bottle (about 250 mL) with measuring marks, used as the reaction vessel in the mini volcano, red cabbage indicator and elephant toothpaste experiments. Modelled on the bench cup in the lab view.",
+  "pins": [],
+  "buses": [],
+  "behaviour": [
+    { "marker": "OPENING", "holds": "liquid" },
+    { "marker": "POUR", "pours": "liquid" }
+  ],
+  "subparts": []
+}

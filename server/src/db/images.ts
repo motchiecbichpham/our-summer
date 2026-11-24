@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto'
 import { pool } from '../db.js'
+import { type HubModel, renderHubView, RENDER_VERSION } from '../hub/render.js'
 import { type MaterialView } from '../types/experiment.js'
 
 export type StoredImage = { contentType: string; data: Buffer; sha256: string }
@@ -13,18 +15,21 @@ export const caseStudyCoverUrl = (slug: string, sha256: string | null) =>
 export const experimentCoverUrl = (slug: string, sha256: string | null) =>
   withVersion(`/api/experiments/${slug}/images/cover`, sha256)
 
-export const materialImageUrl = (experimentSlug: string, materialSlug: string, view: MaterialView, sha256: string) =>
-  withVersion(`/api/experiments/${experimentSlug}/materials/${materialSlug}/images/${view}`, sha256)
+/** Version of a hub object's drawings: changes when its model or the renderer changes. `modelMd5` is md5(model::text). */
+export const hubImageVersion = (modelMd5: string) =>
+  createHash('sha256').update(`${RENDER_VERSION}:${modelMd5}`).digest('hex')
+
+export const hubImageUrl = (hubSlug: string, view: MaterialView, modelMd5: string) =>
+  withVersion(`/api/device-hub/${hubSlug}/images/${view}`, hubImageVersion(modelMd5))
 
 const toImage = (row: ImageRow | undefined): StoredImage | null =>
   row ? { contentType: row.content_type, data: row.data, sha256: row.sha256 } : null
 
 export async function getCaseStudyCover(slug: string): Promise<StoredImage | null> {
   const result = await pool.query<ImageRow>(
-    `select i.content_type, i.data, i.sha256
-       from case_study_image i
-       join case_study cs on cs.id = i.case_study_id
-      where cs.slug = $1 and cs.status = 'published' and i.key = 'cover'`,
+    `select cover_image_type as content_type, cover_image as data, cover_image_sha256 as sha256
+       from case_study
+      where slug = $1 and status = 'published' and cover_image is not null`,
     [slug],
   )
   return toImage(result.rows[0])
@@ -32,26 +37,33 @@ export async function getCaseStudyCover(slug: string): Promise<StoredImage | nul
 
 export async function getExperimentCover(slug: string): Promise<StoredImage | null> {
   const result = await pool.query<ImageRow>(
-    `select i.content_type, i.data, i.sha256
-       from experiment_image i
-       join experiment e on e.id = i.experiment_id
-      where e.slug = $1 and e.status = 'published' and i.key = 'cover'`,
+    `select cover_image_type as content_type, cover_image as data, cover_image_sha256 as sha256
+       from experiment
+      where slug = $1 and status = 'published' and cover_image is not null`,
     [slug],
   )
   return toImage(result.rows[0])
 }
 
-export async function getMaterialImage(
-  experimentSlug: string,
-  materialSlug: string,
-  view: MaterialView,
-): Promise<StoredImage | null> {
-  const result = await pool.query<ImageRow>(
-    `select i.content_type, i.data, i.sha256
-       from experiment_image i
-       join experiment e on e.id = i.experiment_id
-      where e.slug = $1 and e.status = 'published' and i.key = 'material/' || $2::text || '/' || $3::text`,
-    [experimentSlug, materialSlug, view],
+// Drawn views by slug and view; an entry is redrawn when the model's version changes. Bounded by the hub's size.
+const drawn = new Map<string, StoredImage>()
+
+/**
+ * One flat view of a Device Hub object, drawn from its 3D model (hub_device.model) on request.
+ * Hub objects are public, like the hub itself.
+ */
+export async function getHubImage(hubSlug: string, view: MaterialView): Promise<StoredImage | null> {
+  const result = await pool.query<{ model: HubModel; model_md5: string }>(
+    `select model, md5(model::text) as model_md5 from hub_device where slug = $1`,
+    [hubSlug],
   )
-  return toImage(result.rows[0])
+  const row = result.rows[0]
+  if (!row) return null
+  const sha256 = hubImageVersion(row.model_md5)
+  const key = `${hubSlug}/${view}`
+  const cached = drawn.get(key)
+  if (cached?.sha256 === sha256) return cached
+  const image = { contentType: 'image/svg+xml', data: Buffer.from(renderHubView(row.model, view)), sha256 }
+  drawn.set(key, image)
+  return image
 }

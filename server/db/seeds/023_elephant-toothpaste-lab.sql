@@ -6,7 +6,7 @@
 update material m set lab = v.lab
 from (values
   ('hydrogen-peroxide', $json${
-    "roles": ["substance"], "form": "liquid", "unit": "splash", "model": "hydrogen-peroxide",
+    "roles": ["substance"], "form": "liquid", "unit": "splash", "hub_device": "hydrogen-peroxide",
     "description": "A 3% solution from the pharmacy. On its own it slowly breaks down into water and oxygen gas.",
     "translations": {
       "fr": {"description": "Une solution à 3 % de la pharmacie. Seule, elle se décompose lentement en eau et en oxygène."},
@@ -14,7 +14,7 @@ from (values
     }
   }$json$::jsonb),
   ('dry-yeast', $json${
-    "roles": ["substance"], "form": "powder", "unit": "tbsp", "measure": "tablespoon", "model": "dry-yeast",
+    "roles": ["substance"], "form": "powder", "unit": "tbsp", "measure": "tablespoon", "hub_device": "dry-yeast",
     "description": "Dry baker's yeast. Here it is a catalyst: it makes hydrogen peroxide break down very fast.",
     "translations": {
       "fr": {"description": "De la levure de boulanger sèche. Ici, c'est un catalyseur : elle fait se décomposer l'eau oxygénée très vite."},

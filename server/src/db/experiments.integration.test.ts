@@ -4,7 +4,12 @@ import { pool } from '../db.js'
 import { startTestServer } from '../test/http.js'
 import { resetTestDatabase } from '../test/resetDb.js'
 import { type Paginated } from '../types/caseStudy.js'
-import { type ExperimentDetail, type ExperimentSummary, type MaterialOption } from '../types/experiment.js'
+import {
+  type ExperimentDetail,
+  type ExperimentSummary,
+  MATERIAL_VIEWS,
+  type MaterialOption,
+} from '../types/experiment.js'
 import { listSqlFiles, runSqlFiles } from './runSqlFiles.js'
 
 const testUrl = process.env.TEST_DATABASE_URL
@@ -269,20 +274,18 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
         myStatus: null,
       })
       expect(body.phenomenon).toMatch(/^The foam "lava" rises/)
-      const frontRight = (material: string) => [
-        {
-          view: 'front-right',
-          url: expect.stringMatching(
-            new RegExp(`^/api/experiments/mini-volcano/materials/${material}/images/front-right\\?v=[0-9a-f]{12}$`),
-          ),
-        },
-      ]
+      // All 6 views, drawn from the Device Hub object's model.
+      const views = (material: string) =>
+        MATERIAL_VIEWS.map((view) => ({
+          view,
+          url: expect.stringMatching(new RegExp(`^/api/device-hub/${material}/images/${view}\\?v=[0-9a-f]{12}$`)),
+        }))
       expect(body.materials).toEqual([
-        { slug: 'bottle-or-cup', name: 'Bottle or cup', kind: 'equipment', amount: null, images: frontRight('bottle-or-cup') },
-        { slug: 'baking-soda', name: 'Baking soda', kind: 'ingredient', amount: '2–3 tablespoons', images: frontRight('baking-soda') },
-        { slug: 'food-colouring', name: 'Food colouring', kind: 'ingredient', amount: 'A few drops', images: frontRight('food-colouring') },
-        { slug: 'dish-soap', name: 'Dish soap', kind: 'ingredient', amount: 'A little', images: frontRight('dish-soap') },
-        { slug: 'vinegar', name: 'Vinegar', kind: 'ingredient', amount: null, images: frontRight('vinegar') },
+        { slug: 'bottle-or-cup', name: 'Bottle or cup', kind: 'equipment', amount: null, images: views('bottle-or-cup') },
+        { slug: 'baking-soda', name: 'Baking soda', kind: 'ingredient', amount: '2–3 tablespoons', images: views('baking-soda') },
+        { slug: 'food-colouring', name: 'Food colouring', kind: 'ingredient', amount: 'A few drops', images: views('food-colouring') },
+        { slug: 'dish-soap', name: 'Dish soap', kind: 'ingredient', amount: 'A little', images: views('dish-soap') },
+        { slug: 'vinegar', name: 'Vinegar', kind: 'ingredient', amount: null, images: views('vinegar') },
       ])
       expect(body.steps.map((s) => s.position)).toEqual([1, 2, 3])
       expect(body.safety).toHaveLength(4)
@@ -357,24 +360,21 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
     const detail = async () => (await server.get(`/api/experiments/${SLUG}`)).body as ExperimentDetail
     const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 
-    it('stores every image once, even after seeding again', async () => {
+    it('stores every cover once, even after seeding again', async () => {
       await seed()
-      const { rows } = await pool.query<{ covers: number; views: number }>(
-        `select (select count(*)::int from experiment_image where key = 'cover') as covers,
-                (select count(*)::int from experiment_image where key like 'material/%') as views`,
+      const { rows } = await pool.query<{ covers: number }>(
+        `select count(*)::int as covers from experiment where cover_image is not null`,
       )
-      expect(rows[0]).toEqual({ covers: 4, views: 20 })
+      expect(rows[0]).toEqual({ covers: 4 })
     })
 
-    it('stores the material views in experiment_image, keyed by material and view', async () => {
-      const { rows } = await pool.query<{ key: string }>(
-        `select i.key from experiment_image i join experiment e on e.id = i.experiment_id
-          where e.slug = $1 and i.key like 'material/%' order by i.key`,
-        [SLUG],
-      )
-      expect(rows.map((r) => r.key)).toEqual(
-        [...VOLCANO_MATERIALS].sort().map((m) => `material/${m}/front-right`),
-      )
+    it('gives every material on the Device Hub its 6 views, front-right first', async () => {
+      const { materials } = await detail()
+      expect(materials.map((m) => m.slug).sort()).toEqual([...VOLCANO_MATERIALS].sort())
+      for (const m of materials) {
+        expect(m.images.map((i) => i.view), m.slug).toEqual([...MATERIAL_VIEWS])
+        for (const i of m.images) expect(i.url).toMatch(new RegExp(`^/api/device-hub/${m.slug}/images/${i.view}\\?v=[0-9a-f]{12}$`))
+      }
     })
 
     it('serves the cover from the database, cached by version', async () => {
@@ -393,34 +393,51 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
       expect(again.status).toBe(304)
     })
 
-    it('serves each material view as SVG, locked down', async () => {
+    it('draws each material view from the hub model as SVG, cached by version and locked down', async () => {
       for (const m of (await detail()).materials) {
-        const res = await server.getBytes(m.images[0]?.url ?? '')
-        expect(res.status, m.slug).toBe(200)
-        expect(res.headers.get('content-type')).toMatch(/^image\/svg\+xml/)
-        expect(res.headers.get('x-content-type-options')).toBe('nosniff')
-        expect(res.headers.get('content-security-policy')).toContain('sandbox')
-        expect(res.bytes.toString('utf8')).toContain('<svg')
+        for (const i of m.images) {
+          const res = await server.getBytes(i.url)
+          expect(res.status, i.url).toBe(200)
+          expect(res.headers.get('content-type')).toMatch(/^image\/svg\+xml/)
+          expect(res.headers.get('cache-control')).toBe('public, max-age=31536000, immutable')
+          expect(res.headers.get('x-content-type-options')).toBe('nosniff')
+          expect(res.headers.get('content-security-policy')).toContain('sandbox')
+          expect(res.bytes.toString('utf8')).toMatch(/^<svg [^>]*>.*<path id="t_/)
+        }
+      }
+    })
+
+    it('changes the view and its URL when the hub model changes', async () => {
+      const url = (await detail()).materials.find((m) => m.slug === 'vinegar')!.images[0]!.url
+      const before = (await server.getBytes(url)).bytes.toString('utf8')
+      const { rows } = await pool.query<{ model: unknown }>(`select model from hub_device where slug = 'vinegar'`)
+      try {
+        await pool.query(
+          `update hub_device set model = jsonb_set(model, '{parts,0,color}', '"red"') where slug = 'vinegar'`,
+        )
+        const next = (await detail()).materials.find((m) => m.slug === 'vinegar')!.images[0]!.url
+        expect(next).not.toBe(url)
+        expect((await server.getBytes(next)).bytes.toString('utf8')).not.toBe(before)
+      } finally {
+        await pool.query(`update hub_device set model = $1 where slug = 'vinegar'`, [rows[0]!.model])
       }
     })
 
     it.each([
       '/api/experiments/no-such-experiment/images/cover',
       '/api/experiments/mini-volcano/images/thumbnail',
-      '/api/experiments/mini-volcano/materials/vinegar/images/top',
-      '/api/experiments/mini-volcano/materials/vinegar/images/sideways',
-      '/api/experiments/mini-volcano/materials/no-such-thing/images/front-right',
+      '/api/experiments/mini-volcano/materials/vinegar/images/front-right',
+      '/api/device-hub/vinegar/images/sideways',
+      '/api/device-hub/no-such-thing/images/front-right',
+      '/api/device-hub/Vinegar/images/front-right',
       '/api/experiments/Mini-Volcano/images/cover',
     ])('returns 404 for %s', async (path) => {
       expect((await server.getBytes(path)).status).toBe(404)
     })
 
-    it('hides the images of a draft', async () => {
+    it('hides the cover of a draft', async () => {
       await asDraft(async () => {
         expect((await server.getBytes(`/api/experiments/${SLUG}/images/cover`)).status).toBe(404)
-        expect(
-          (await server.getBytes(`/api/experiments/${SLUG}/materials/vinegar/images/front-right`)).status,
-        ).toBe(404)
       })
     })
   })

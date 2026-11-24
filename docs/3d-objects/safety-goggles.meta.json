@@ -1,0 +1,9 @@
+{
+  "slug": "safety-goggles",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "Keeps splashes out of your eyes",
+  "modelledOn": "Elephant toothpaste, any splashy experiment",
+  "fr": { "name": "Lunettes de protection", "role": "Protègent tes yeux des éclaboussures", "modelledOn": "Dentifrice d'éléphant, toute expérience qui éclabousse" },
+  "vi": { "name": "Kính bảo hộ", "role": "Giữ cho mắt bạn không bị bắn vào", "modelledOn": "Kem đánh răng voi, mọi thí nghiệm hay văng tung tóe" }
+}

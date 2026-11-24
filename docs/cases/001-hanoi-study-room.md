@@ -1,5 +1,7 @@
 # Case 1: Fresh air for exam summer
 
+> **2026-11-24:** this case was removed from the database and the seeds while the IoT lab is rebuilt. Its devices will be Device Hub objects. The story below is kept for the rebuild.
+
 Status: **approved 2026-11-21**, seeded in `server/db/seeds/001_hanoi-study-room.sql` in EN, FR and VI.
 
 Kit: **CircuitMess Butter Bot** (<https://circuitmess.com/fr-en/bundles/butter-bot>). The story only uses what the kit really has. The kit's Rick and Morty theme is not used: the story, the characters and the robot's name are our own.
@@ -32,7 +34,7 @@ Kit: **CircuitMess Butter Bot** (<https://circuitmess.com/fr-en/bundles/butter-b
 | `domain` | `smart_home` | |
 | `age_group` / `difficulty` | `secondary` / 1 | |
 | `estimated_minutes` | 45 | |
-| cover image | `case_study_image`, seeded by `server/db/seeds/011_hanoi-study-room-images.sql` | |
+| cover image | `case_study.cover_image`, seeded by `server/db/seeds/011_hanoi-study-room-images.sql` | |
 | `cover_image_alt` | Front view of Bơ, Minh's desk robot, built from the Butter Bot kit | |
 
 ### `story_setting` (535 / 1000)
@@ -125,7 +127,7 @@ Seeded by `server/db/seeds/007_hanoi-study-room-simulation.sql`. Anchors live in
 ## Where it lives
 
 - **Seed:** `server/db/seeds/001_hanoi-study-room.sql` adds the kit, the 7 devices, the case, its 3 characters and its device links. `007_hanoi-study-room-simulation.sql` adds the simulation facts above.
-- **Cover image:** stored in `case_study_image` (seed `011_hanoi-study-room-images.sql`), a front view of the robot rendered from our own 3D model (`client/tools/kit-cover.html`, see `client/tools/README.md`). No product photos are used.
+- **Cover image:** stored in `case_study.cover_image` (seed `011_hanoi-study-room-images.sql`), a front view of the robot rendered from our own 3D model (`client/tools/kit-cover.html`, see `client/tools/README.md`). No product photos are used.
 
 ## Decisions (2026-11-21)
 

@@ -7,7 +7,7 @@ import { resetTestDatabase } from '../test/resetDb.js'
 import { type Profile } from '../types/user.js'
 
 const testUrl = process.env.TEST_DATABASE_URL
-const SLUG = 'hanoi-study-room'
+const SLUG = 'mini-volcano'
 const PASSWORD = 'password123'
 
 describe.skipIf(!testUrl)('profile against a test database', () => {
@@ -152,8 +152,8 @@ describe.skipIf(!testUrl)('profile against a test database', () => {
   it('AC6: deleting the account removes the user, sessions and progress', async () => {
     const cookie = await signUp('Minh')
     const lea = await signUp('Lea')
-    expect((await server.post(`/api/practice/${SLUG}/start`, {}, { cookie })).status).toBe(200)
-    expect((await server.post(`/api/practice/${SLUG}/start`, {}, { cookie: lea })).status).toBe(200)
+    expect((await server.post(`/api/lab-practice/${SLUG}/start`, {}, { cookie })).status).toBe(200)
+    expect((await server.post(`/api/lab-practice/${SLUG}/start`, {}, { cookie: lea })).status).toBe(200)
 
     const wrong = await server.post('/api/profile/delete', { password: 'nope-nope' }, { cookie })
     expect(wrong.status).toBe(403)
@@ -167,7 +167,7 @@ describe.skipIf(!testUrl)('profile against a test database', () => {
     expect(users.rows.map((r) => r.email)).toEqual(['lea@example.com'])
     const sessions = await pool.query('select 1 from user_session where user_id = 1')
     expect(sessions.rowCount).toBe(0)
-    const progress = await pool.query<{ user_id: number }>('select user_id from case_study_progress')
+    const progress = await pool.query<{ user_id: number }>('select user_id from experiment_progress')
     expect(progress.rows.map((r) => r.user_id)).toEqual([2])
 
     expect(await me(cookie)).toBeNull()

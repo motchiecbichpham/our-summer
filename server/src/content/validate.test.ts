@@ -1,22 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { type Fact } from '../types/simulation.js'
-import { type CaseStudyObject, type DeviceObject, type ExperimentObject, type MaterialLab, type MaterialObject } from './shapes.js'
+import { type CaseStudyObject, type ExperimentObject, type MaterialLab, type MaterialObject } from './shapes.js'
 import {
   type Catalog,
   type Problem,
   validateCaseStudy,
-  validateDevice,
   validateExperiment,
   validateMaterial,
 } from './validate.js'
 
 const LABS: Record<string, MaterialLab> = {
-  'bottle-or-cup': { roles: ['container'], capacity: 20, model: 'bottle', description: 'A bottle.' },
-  'baking-soda': { roles: ['substance'], form: 'powder', unit: 'tbsp', measure: 'tablespoon', model: 'baking-soda', description: 'A base.' },
-  vinegar: { roles: ['substance'], form: 'liquid', unit: 'splash', model: 'vinegar', description: 'An acid.' },
-  salt: { roles: ['substance'], form: 'powder', unit: 'tbsp', measure: 'tablespoon', model: 'salt', description: 'Salt.' },
-  tablespoon: { roles: ['measure', 'stirrer'], model: 'tablespoon', description: 'A spoon.' },
-  tray: { roles: ['surface'], model: 'tray', description: 'A tray.' },
+  'bottle-or-cup': { roles: ['container'], capacity: 20, hub_device: 'bottle-or-cup', description: 'A bottle.' },
+  'baking-soda': { roles: ['substance'], form: 'powder', unit: 'tbsp', measure: 'tablespoon', hub_device: 'baking-soda', description: 'A base.' },
+  vinegar: { roles: ['substance'], form: 'liquid', unit: 'splash', hub_device: 'vinegar', description: 'An acid.' },
+  salt: { roles: ['substance'], form: 'powder', unit: 'tbsp', measure: 'tablespoon', hub_device: 'salt', description: 'Salt.' },
+  tablespoon: { roles: ['measure', 'stirrer'], hub_device: 'tablespoon', description: 'A spoon.' },
+  tray: { roles: ['surface'], hub_device: 'tray', description: 'A tray.' },
 }
 
 const catalog: Catalog = {
@@ -95,16 +94,11 @@ const validExperiment = (): ExperimentObject => ({
       { effect: 'bubbles', is_goal: true, inputs: [{ material: 'baking-soda', min_units: 2 }, { material: 'vinegar', min_units: 3 }] },
     ],
   },
-  imageKeys: ['cover', 'material/bottle-or-cup/front-right'],
-})
-
-const validDevice = (): DeviceObject => ({
-  slug: 'gas-sensor',
-  translations: { fr: { name: 'Capteur de gaz', short_description: 'Mesure les gaz dans l’air.' } },
 })
 
 const validMaterial = (): MaterialObject => ({
   slug: 'vinegar',
+  kind: 'ingredient',
   translations: { fr: { name: 'Vinaigre' }, vi: { name: 'Giấm' } },
   lab: { ...LABS.vinegar!, translations: { fr: { description: 'Un acide.' } } },
 })
@@ -129,9 +123,6 @@ describe('validate valid objects', () => {
   })
   it('accepts a valid experiment', () => {
     expect(validateExperiment(validExperiment(), catalog)).toEqual([])
-  })
-  it('accepts a valid device', () => {
-    expect(validateDevice(validDevice())).toEqual([])
   })
   it('accepts a valid material', () => {
     expect(validateMaterial(validMaterial())).toEqual([])
@@ -201,9 +192,6 @@ describe('validateExperiment', () => {
   })
   it('reports an empty amount', () => {
     expect(experimentWith((e) => (e.materials[0]!.amount = ''))).toEqual(['materials[0].amount'])
-  })
-  it('reports a material image key for a material the experiment does not use', () => {
-    expect(experimentWith((e) => (e.imageKeys = ['material/salt/top']))).toEqual(['imageKeys[0]'])
   })
   it('reports the same material twice', () => {
     expect(experimentWith((e) => (e.materials[1]!.material = 'bottle-or-cup'))).toEqual(['materials[1].material'])
@@ -278,28 +266,30 @@ describe('validateExperiment: the lab', () => {
   })
 })
 
-describe('validateDevice and validateMaterial', () => {
+describe('validateMaterial', () => {
   it('reports a lab description that is too long, and a measure without the measure role', () => {
     const m = validMaterial()
     m.lab!.description = 'x'.repeat(201)
     m.lab!.measure = 'tray'
     expect(paths(validateMaterial(m, catalog))).toEqual(['lab.description', 'lab.measure'])
   })
-  it('reports a lab model that is neither built in nor on the Device Hub lab shelf', () => {
+  it('reports a lab item whose hub device is not on the Device Hub lab shelf', () => {
     const m = validMaterial()
-    m.lab!.model = 'hydrogen-peroxide'
-    expect(paths(validateMaterial(m, catalog))).toEqual(['lab.model'])
+    m.lab!.hub_device = 'hydrogen-peroxide'
+    expect(paths(validateMaterial(m, catalog))).toEqual(['lab.hub_device'])
   })
-  it('accepts a built-in lab model and a lab-shelf hub model', () => {
+  it('reports equipment that has no model on the Device Hub lab shelf', () => {
+    const m = { ...validMaterial(), slug: 'safety-goggles', kind: 'equipment' as const, lab: null }
+    expect(paths(validateMaterial(m, catalog))).toEqual(['kind'])
+    expect(validateMaterial({ ...m, slug: 'salt' }, catalog)).toEqual([])
+  })
+  it('accepts a lab item drawn with a lab-shelf hub device', () => {
     expect(validateMaterial(validMaterial(), catalog)).toEqual([])
-    const m = validMaterial()
-    m.lab!.model = 'bottle'
-    expect(validateMaterial(m, catalog)).toEqual([])
   })
-  it('reports a device short description that is too long', () => {
-    const d = validDevice()
-    d.translations.fr!.short_description = 'x'.repeat(161)
-    expect(paths(validateDevice(d))).toEqual(['translations.fr.short_description'])
+  it('no longer knows the old built-in models', () => {
+    const m = validMaterial()
+    m.lab!.hub_device = 'bottle'
+    expect(paths(validateMaterial(m, catalog))).toEqual(['lab.hub_device'])
   })
   it('reports a material translation field that is not allowed', () => {
     const m = validMaterial()

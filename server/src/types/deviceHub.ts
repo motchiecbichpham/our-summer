@@ -44,7 +44,10 @@ export type HubModelPart = {
     }
 );
 
-export type HubModel = { parts: HubModelPart[] };
+/** A marker on a model (spec y is down): OPENING is where a container's mouth or a surface's top is. */
+export type HubMarker = { name: string; at: [number, number, number]; dir: string | [number, number, number] };
+
+export type HubModel = { parts: HubModelPart[]; markers?: HubMarker[] };
 
 export const HUB_SHELVES = ["iot", "lab"] as const;
 export type HubShelf = (typeof HUB_SHELVES)[number];

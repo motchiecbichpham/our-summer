@@ -1,0 +1,14 @@
+{
+  "slug": "tablespoon",
+  "archetype": "container",
+  "source": "https://en.wikipedia.org/wiki/Tablespoon",
+  "real_size_mm": [200, 20, 45],
+  "notes": "A kitchen tablespoon (about 15 mL), used as the measure for baking soda and dry yeast in the mini volcano, red cabbage indicator and elephant toothpaste experiments. Modelled on the bench spoon in the lab view.",
+  "pins": [],
+  "buses": [],
+  "behaviour": [
+    { "marker": "OPENING", "holds": "powder" },
+    { "marker": "POUR", "pours": "powder" }
+  ],
+  "subparts": []
+}

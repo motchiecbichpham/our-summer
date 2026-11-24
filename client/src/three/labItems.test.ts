@@ -1,27 +1,42 @@
 import { describe, expect, it } from 'vitest'
-import { BUILT_IN_CODE } from './lab/items'
-import { LAB_SPOT_AT, hubModelsFor, isBuiltInModel } from './labItems'
-import { LAB_BUILT_IN_MODELS, LAB_SPOTS } from '../api/types'
+import { openingHeight } from './lab/items'
+import { LAB_SPOT_AT } from './labItems'
+import { LAB_SPOTS, type HubModel, type LabRole } from '../api/types'
 
-// The seeds are the content: every lab model they name must be one the client can draw.
+// The seeds are the content: every lab item they name must be drawable from a Device Hub object.
 const seeds = import.meta.glob<string>('../../../server/db/seeds/*.sql', { query: '?raw', import: 'default', eager: true })
-const hubSpecs = import.meta.glob('../../../docs/3d-objects/*.mjs')
+const sql = Object.values(seeds)
 
-const seededModels = () =>
-  [...new Set(Object.values(seeds).flatMap((sql) => [...sql.matchAll(/"model":\s*"([a-z0-9-]+)"/g)].map((m) => m[1] as string)))]
+/** Hub models by slug: each seed row names the slug, then holds the model as `$json${"parts":…}$json$`. */
+const hubModels = new Map(
+  sql.flatMap((s) =>
+    [...s.matchAll(/'([a-z0-9-]+)'[^$]*?\$json\$(\{"parts".*?)\$json\$/gs)].map(
+      (m) => [m[1] as string, JSON.parse(m[2] as string) as HubModel] as const,
+    ),
+  ),
+)
 
-describe('lab 3D models', () => {
-  it('builds in code exactly the built-in models', () => {
-    expect([...BUILT_IN_CODE].sort()).toEqual([...LAB_BUILT_IN_MODELS].sort())
+/** Every `material.lab` in the seeds. */
+const labs = sql.flatMap((s) =>
+  [...s.matchAll(/\$json\$(\{\s*"roles".*?)\$json\$/gs)].map(
+    (m) => JSON.parse(m[1] as string) as { roles: LabRole[]; hub_device: string },
+  ),
+)
+
+describe('lab 3D items', () => {
+  it('finds the lab items and the hub models in the seeds', () => {
+    expect(labs.length).toBeGreaterThan(10)
+    expect(hubModels.size).toBeGreaterThanOrEqual(81)
   })
 
-  it('has a model for every lab item in the seeds: built in code, or a Device Hub design', () => {
-    const models = seededModels()
-    expect(models.length).toBeGreaterThan(0)
-    for (const hub of hubModelsFor(models)) {
-      expect(Object.keys(hubSpecs), hub).toContain(`../../../docs/3d-objects/${hub}.mjs`)
+  it('draws every lab item with a Device Hub object', () => {
+    for (const lab of labs) expect(hubModels.has(lab.hub_device), lab.hub_device).toBe(true)
+  })
+
+  it('knows where the mouth of every container and the top of every surface is (OPENING marker)', () => {
+    for (const lab of labs.filter((l) => l.roles.includes('container') || l.roles.includes('surface'))) {
+      expect(openingHeight(hubModels.get(lab.hub_device)!), lab.hub_device).toBeGreaterThan(0)
     }
-    expect(models.filter(isBuiltInModel).length).toBeGreaterThan(0)
   })
 
   it('places every table spot', () => {

@@ -5,7 +5,7 @@ import { type CaseCharacter, CHARACTER_FIELDS, type CaseDeviceLink, DEVICE_LINK_
 import { type ProgressStatus } from '../types/practice.js'
 import { caseStudyCoverUrl } from './images.js'
 import { localize } from './localize.js'
-import { escapeLike, translated } from './sql.js'
+import { CASE_HUB_DEVICES, escapeLike, hubDeviceKind, translated } from './sql.js'
 
 type CaseStudyRow = {
   id: number
@@ -55,7 +55,7 @@ export function buildCaseStudyWhere(filters: CaseStudyFilters) {
       or unaccent(${tr(lang(), 'location_name')}) ilike ${pattern}
       or exists (
         select 1 from jsonb_array_elements(cs.devices) qx
-        join device qd on qd.slug = qx->>'device'
+        join hub_device qd on qd.slug = qx->>'device'
         where unaccent(${translated('qd', lang(), 'name')}) ilike ${pattern}
       )
     )`)
@@ -100,7 +100,6 @@ export async function listPublishedCaseStudies(
     `select ${summaryColumns(where.lang())}
        from ${where.from}
        left join kit k on k.id = cs.kit_id
-       left join case_study_image ci on ci.case_study_id = cs.id and ci.key = 'cover'
       where ${where.sql}
       order by cs.sort_order, cs.id
       limit ${limitParam} offset ${offsetParam}`,
@@ -118,11 +117,9 @@ export async function listPublishedCaseStudies(
 
 async function loadDevicesByCase(ids: number[], lang: ContentLang) {
   const deviceResult = await pool.query<CaseStudyDeviceRow>(
-    `select cs.id as case_study_id, d.slug, ${translated('d', '$2', 'name')} as name, d.kind,
+    `select cs.id as case_study_id, d.slug, ${translated('d', '$2', 'name')} as name, ${hubDeviceKind('hc')} as kind,
             (l.link->>'quantity')::int as quantity
-       from case_study cs
-       cross join lateral jsonb_array_elements(cs.devices) with ordinality as l(link, position)
-       join device d on d.slug = l.link->>'device'
+       from ${CASE_HUB_DEVICES}
       where cs.id = any($1::int[])
       order by cs.id, l.position`,
     [ids, lang],
@@ -161,7 +158,7 @@ function toSummary(row: CaseStudyRow, devices: CaseStudyDevice[]): CaseStudySumm
 
 const summaryColumns = (lang: string) => `cs.id, cs.slug, ${tr(lang, 'name')} as name,
             ${tr(lang, 'short_description')} as short_description,
-            ci.sha256 as cover_sha256, ${tr(lang, 'cover_image_alt')} as cover_image_alt,
+            cs.cover_image_sha256 as cover_sha256, ${tr(lang, 'cover_image_alt')} as cover_image_alt,
             ${tr(lang, 'location_name')} as location_name, cs.country_code, cs.domain, cs.age_group,
             cs.difficulty, cs.estimated_minutes,
             k.slug as kit_slug, k.name as kit_name, k.maker as kit_maker, k.url as kit_url`
@@ -175,7 +172,6 @@ export async function getPublishedSummaries(
     `select ${summaryColumns('$2')}
        from case_study cs
        left join kit k on k.id = cs.kit_id
-       left join case_study_image ci on ci.case_study_id = cs.id and ci.key = 'cover'
       where cs.id = any($1::int[]) and cs.status = 'published'`,
     [ids, lang],
   )
@@ -204,8 +200,6 @@ type DetailDeviceRow = {
   name: string
   kind: DeviceKind
   short_description: string
-  icon: string | null
-  model_url: string | null
   link: CaseDeviceLink
 }
 
@@ -224,7 +218,6 @@ export async function getPublishedCaseStudy(
               where p.case_study_id = cs.id and p.user_id = $3) as my_status
        from case_study cs
        left join kit k on k.id = cs.kit_id
-       left join case_study_image ci on ci.case_study_id = cs.id and ci.key = 'cover'
       where cs.slug = $1 and cs.status = 'published'`,
     [slug, lang, userId],
   )
@@ -232,12 +225,9 @@ export async function getPublishedCaseStudy(
   if (!row) return null
 
   const deviceResult = await pool.query<DetailDeviceRow>(
-    `select d.slug, ${translated('d', '$2', 'name')} as name, d.kind,
-            ${translated('d', '$2', 'short_description')} as short_description,
-            d.icon, d.model_url, l.link
-       from case_study cs
-       cross join lateral jsonb_array_elements(cs.devices) with ordinality as l(link, position)
-       join device d on d.slug = l.link->>'device'
+    `select d.slug, ${translated('d', '$2', 'name')} as name, ${hubDeviceKind('hc')} as kind,
+            ${translated('d', '$2', 'role')} as short_description, l.link
+       from ${CASE_HUB_DEVICES}
       where cs.id = $1
       order by l.position`,
     [row.id, lang],
@@ -276,8 +266,6 @@ export async function getPublishedCaseStudy(
         quantity: link.quantity,
         shortDescription: d.short_description,
         purpose: link.purpose,
-        icon: d.icon,
-        modelUrl: d.model_url,
       }
     }),
     learnerCount: row.learner_count,

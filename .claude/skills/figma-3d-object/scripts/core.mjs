@@ -291,7 +291,7 @@ export function renderView(solids, spec, palette, view) {
   let shadowEl = ''
   if (shadow) {
     const all = solids.flatMap((s) => (s.kind === 'box' ? Object.values(s.frames).map((f) => f.o) : [add(s.center, mul(s.axis, s.halfLen)), add(s.center, mul(s.axis, -s.halfLen))]))
-    const minY = Math.min(...solids.map((s) => s.center[1] - (s.kind === 'box' ? Math.abs(s.half[1] * s.axes[1][1]) + Math.abs(s.half[0] * s.axes[0][1]) + Math.abs(s.half[2] * s.axes[2][1]) : s.radius + Math.abs(s.axis[1]) * s.halfLen)))
+    const minY = Math.min(...solids.map((s) => s.center[1] - (s.kind === 'box' ? Math.abs(s.half[1] * s.axes[1][1]) + Math.abs(s.half[0] * s.axes[0][1]) + Math.abs(s.half[2] * s.axes[2][1]) : s.radius * Math.sqrt(Math.max(0, 1 - s.axis[1] ** 2)) + Math.abs(s.axis[1]) * s.halfLen)))
     const xs = all.map((p) => p[0])
     const zs = all.map((p) => p[2])
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2

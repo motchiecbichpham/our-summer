@@ -30,7 +30,7 @@ const model: LabModel = {
     ...i,
     name: i.slug,
     kind: i.roles.includes('substance') ? 'ingredient' : 'equipment',
-    model: i.slug,
+    hubDevice: i.slug,
     description: '…',
     startsOn: 'shelf',
     ...(UNITS[i.slug] ?? { form: null, unit: null, measure: null }),

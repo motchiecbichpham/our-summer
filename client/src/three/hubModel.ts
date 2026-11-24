@@ -41,6 +41,9 @@ function addPart(b: ModelBuilder, group: THREE.Group, p: HubModelPart) {
   g.add(mesh)
 }
 
+/** The name of the floor shadow group: not part of the object, so leave it out when measuring it. */
+export const FLOOR_SHADOW = 'floor-shadow'
+
 export function buildHubModel(b: ModelBuilder, model: HubModel): THREE.Group {
   const group = new THREE.Group()
   for (const part of model.parts) addPart(b, group, part)
@@ -48,6 +51,7 @@ export function buildHubModel(b: ModelBuilder, model: HubModel): THREE.Group {
   const size = box.getSize(new THREE.Vector3())
   const center = box.getCenter(new THREE.Vector3())
   const shadow = new THREE.Group()
+  shadow.name = FLOOR_SHADOW
   shadow.position.set(center.x, 0, center.z)
   b.floorShadow(shadow, box.min.y - 1, (size.x / 2) * 1.35 + 20, (size.z / 2) * 1.35 + 20)
   group.add(shadow)

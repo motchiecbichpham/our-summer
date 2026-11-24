@@ -1,0 +1,13 @@
+{
+  "slug": "tray",
+  "archetype": "container",
+  "source": "https://en.wikipedia.org/wiki/Tray",
+  "real_size_mm": [330, 18, 240],
+  "notes": "A flat plastic tray with a raised lip, used under the bottle in the mini volcano and elephant toothpaste experiments to catch the overflowing foam. Modelled on the bench tray in the lab view; real trays vary in size.",
+  "pins": [],
+  "buses": [],
+  "behaviour": [
+    { "marker": "OPENING", "holds": "liquid" }
+  ],
+  "subparts": []
+}

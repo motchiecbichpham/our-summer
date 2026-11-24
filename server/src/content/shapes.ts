@@ -1,4 +1,5 @@
 import { TRANSLATION_LANGS } from '../types/lang.js'
+import { type MaterialKind } from '../types/experiment.js'
 import { type LabEffect, type LabFact, type LabFactAction, type LabForm, type LabRole, type LabUnit } from '../types/labPractice.js'
 import { type Fact } from '../types/simulation.js'
 
@@ -19,7 +20,6 @@ export const CHARACTER_FIELDS = ['name', 'role', 'description'] as const
 export const DEVICE_LINK_FIELDS = ['purpose'] as const
 export const MATERIAL_LINK_FIELDS = ['amount'] as const
 export const TEXT_ITEM_FIELDS = ['text'] as const
-export const DEVICE_FIELDS = ['name', 'short_description'] as const
 export const MATERIAL_FIELDS = ['name'] as const
 export const MATERIAL_LAB_FIELDS = ['description'] as const
 
@@ -58,11 +58,10 @@ export type ExperimentObject = {
   steps: TextItem[]
   safety: TextItem[]
   practice: ExperimentPractice
-  imageKeys: string[]
 }
-export type DeviceObject = { slug: string; translations: Translations<(typeof DEVICE_FIELDS)[number]> }
 export type MaterialObject = {
   slug: string
+  kind: MaterialKind
   translations: Translations<(typeof MATERIAL_FIELDS)[number]>
   lab: MaterialLab | null
 }
@@ -76,7 +75,8 @@ export type MaterialLab = {
   measure?: string | null
   capacity?: number | null
   colour_token?: string | null
-  model: string
+  /** The slug of the Device Hub object the bench draws it with (lab shelf). */
+  hub_device: string
   description: string
   translations?: Translations<(typeof MATERIAL_LAB_FIELDS)[number]>
 }

@@ -1,0 +1,9 @@
+{
+  "slug": "shallow-plate",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "A wide, shallow dish: a thin layer of liquid spreads out",
+  "modelledOn": "Rainbow milk, where the colour swirl needs room",
+  "fr": { "name": "Assiette creuse", "role": "Un plat large et peu profond : le liquide s'étale en couche fine", "modelledOn": "Lait arc-en-ciel, où le tourbillon de couleurs a besoin de place" },
+  "vi": { "name": "Đĩa nông", "role": "Đĩa rộng và nông: chất lỏng trải thành lớp mỏng", "modelledOn": "Sữa cầu vồng, nơi vòng xoáy màu cần chỗ để lan ra" }
+}

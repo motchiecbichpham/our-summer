@@ -144,8 +144,6 @@ export type CaseStudyCharacter = {
 export type CaseStudyDetailDevice = CaseStudyDevice & {
   shortDescription: string;
   purpose: string | null;
-  icon: string | null;
-  modelUrl: string | null;
 };
 
 export type CaseStudyDetail = Omit<CaseStudySummary, "devices"> & {
@@ -374,7 +372,10 @@ export type HubModelPart = {
     }
 );
 
-export type HubModel = { parts: HubModelPart[] };
+/** A marker on a model (spec y is down): OPENING is where a container's mouth or a surface's top is. */
+export type HubMarker = { name: string; at: [number, number, number]; dir: string | [number, number, number] };
+
+export type HubModel = { parts: HubModelPart[]; markers?: HubMarker[] };
 
 export const HUB_SHELVES = ["iot", "lab"] as const;
 export type HubShelf = (typeof HUB_SHELVES)[number];
@@ -408,10 +409,6 @@ export type LabUnit = (typeof LAB_UNITS)[number];
 
 export const LAB_EFFECTS = ["bubbles", "foam", "colour", "fizz", "crystals", "layers", "swirl"] as const;
 export type LabEffect = (typeof LAB_EFFECTS)[number];
-
-/** The lab models built in code; any other model is a Device Hub slug. */
-export const LAB_BUILT_IN_MODELS = ["bottle", "tray", "tablespoon", "plate", "cotton-swab"] as const;
-export type LabBuiltInModel = (typeof LAB_BUILT_IN_MODELS)[number];
 
 export const LAB_SPOTS = [
   "table-left",
@@ -458,7 +455,8 @@ export type LabItem = {
   measure: string | null;
   capacity: number | null;
   colourToken: string | null;
-  model: string;
+  /** The Device Hub object the bench draws this item with. */
+  hubDevice: string;
   description: string;
   quantity: number;
   startsOn: "shelf" | "table";

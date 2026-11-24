@@ -4,7 +4,7 @@
 
 - Test: `npm test` (Vitest in `server/` and `client/`). Server integration tests need `TEST_DATABASE_URL` in `server/.env` (database name must end in `_test`; tests drop and recreate its tables) and are skipped without it
 - Database: `npm run db:migrate`, `npm run db:seed`. SQL files live in `server/db/migrations/` and `server/db/seeds/`; every file must be safe to run twice
-- Content: the case studies are the Hanoi study room and the Huế night stairs; the experiments are the mini volcano, red cabbage colour change, elephant toothpaste and rainbow milk (`docs/experiments/`). Never add filler, placeholder or fake cases, experiments, devices or materials, in seeds or anywhere else; tests use the real seeds
+- Content: there are no case studies in the seeds while the IoT lab is rebuilt (the Hanoi study room and Huế night stairs stories stay in `docs/cases/`; a case's devices are IoT-shelf `hub_device` slugs); the experiments are the mini volcano, red cabbage colour change, elephant toothpaste and rainbow milk (`docs/experiments/`). Never add filler, placeholder or fake cases, experiments, devices or materials, in seeds or anywhere else; tests use the real seeds
 - Local Postgres: Docker container `our-summer-db` (`docker start our-summer-db`)
 
 ## Workspaces (MCP servers in `.mcp.json`)
@@ -34,7 +34,7 @@
 - Use parameterized queries via `pool.query<Row>(text, [params])`
 - Interface text: never hard-code it in components. Add the key to `en` in `client/src/i18n/messages.ts`, add the `fr` and `vi` translations (the type and `messages.test.ts` fail if one is missing), and read it with `const { t } = useI18n()`. Case content is stored in English in the main tables, with FR and VI in each object's `translations` map, including list items in `jsonb` (see `docs/data-model/translations.md`); queries take `lang` and fall back to English field by field
 - 3D: three.js code lives only in `client/src/three/` and loads as a lazy chunk via `await import('../three')`. Outside that folder, import its types with `import type { X }`, never `import { type X }`: under `verbatimModuleSyntax` the latter keeps the import and pulls three.js into the main bundle. 3D colours come from the `--color-3d-*` and other CSS tokens
-- Images: every case/experiment image (covers, material SVGs) belongs to its owner and is stored in the database (`case_study_image`, `experiment_image`, keyed by `key`, seeded as base64), served by `/api/.../images/...`. The API returns the URLs; the client renders only those. Never put content images in `client/public/` (see `docs/data-model/images.md`)
+- Images: a cover is stored in its owner's row (`case_study.cover_image`, `experiment.cover_image`), seeded as base64; a Device Hub object's 6 views are not stored but drawn as SVG from `hub_device.model` by `server/src/hub/render.ts` (a port of the 3D pipeline's `core.mjs`; `render.test.ts` keeps them identical, so change both). Served by `/api/.../images/...`. The API returns the URLs; the client renders only those. Never put content images in `client/public/` (see `docs/data-model/images.md`)
 - Styling: plain CSS with BEM-style classes (`block__element`, `block--modifier`, `is-state`); colours and sizes only via tokens in `tokens.css`, never raw hex in components
 
 ## Rules

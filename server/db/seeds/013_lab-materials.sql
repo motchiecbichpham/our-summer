@@ -6,7 +6,8 @@ insert into hub_category (slug, shelf, name, sort_order, translations) values
   ('crystals', 'lab', 'Salts, sugars and starch', 2, $json${"fr":{"name":"Sels, sucres et amidon"},"vi":{"name":"Muối, đường và tinh bột"}}$json$::jsonb),
   ('liquids', 'lab', 'Liquids', 3, $json${"fr":{"name":"Liquides"},"vi":{"name":"Chất lỏng"}}$json$::jsonb),
   ('indicators', 'lab', 'Colours and indicators', 4, $json${"fr":{"name":"Couleurs et indicateurs"},"vi":{"name":"Màu và chất chỉ thị"}}$json$::jsonb),
-  ('living', 'lab', 'Eggs and yeast', 5, $json${"fr":{"name":"Œufs et levure"},"vi":{"name":"Trứng và men"}}$json$::jsonb)
+  ('living', 'lab', 'Eggs and yeast', 5, $json${"fr":{"name":"Œufs et levure"},"vi":{"name":"Trứng và men"}}$json$::jsonb),
+  ('equipment', 'lab', 'Equipment', 6, $json${"fr":{"name":"Matériel"},"vi":{"name":"Dụng cụ"}}$json$::jsonb)
 on conflict (slug) do update set
   shelf = excluded.shelf, name = excluded.name, sort_order = excluded.sort_order, translations = excluded.translations;
 
