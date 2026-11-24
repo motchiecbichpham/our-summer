@@ -2,8 +2,8 @@
   "slug": "hydrogen-peroxide",
   "shelf": "lab",
   "category": "liquids",
-  "role": "Splits into water and oxygen when yeast speeds it up",
+  "role": "An oxidiser: yeast splits it into water and oxygen gas",
   "modelledOn": "Elephant toothpaste, catalyst tests",
-  "fr": { "name": "Eau oxygénée 3 %", "role": "Se scinde en eau et en oxygène quand la levure l'accélère", "modelledOn": "Dentifrice d'éléphant, tests de catalyseur" },
-  "vi": { "name": "Oxy già 3%", "role": "Phân hủy thành nước và khí oxy khi men làm nó nhanh hơn", "modelledOn": "Kem đánh răng voi, thử chất xúc tác" }
+  "fr": { "name": "Eau oxygénée à 3 %", "role": "Un oxydant : la levure la scinde en eau et en oxygène", "modelledOn": "Dentifrice d'éléphant, tests de catalyseur" },
+  "vi": { "name": "Oxy già 3%", "role": "Chất oxy hóa: men phân hủy nó thành nước và khí oxy", "modelledOn": "Kem đánh răng voi, thử chất xúc tác" }
 }

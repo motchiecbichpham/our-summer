@@ -23,6 +23,7 @@ const catalog: Catalog = {
   deviceSlugs: new Set(['gas-sensor', 'robot-controller', 'speaker', 'led-module']),
   materialSlugs: new Set(['bottle-or-cup', 'baking-soda', 'vinegar', 'salt', 'tablespoon', 'tray']),
   materialLabs: new Map(Object.entries(LABS)),
+  labModels: new Set(['baking-soda', 'vinegar', 'salt']),
 }
 
 const insertGas: Fact = {
@@ -282,7 +283,18 @@ describe('validateDevice and validateMaterial', () => {
     const m = validMaterial()
     m.lab!.description = 'x'.repeat(201)
     m.lab!.measure = 'tray'
-    expect(paths(validateMaterial(m, catalog.materialLabs))).toEqual(['lab.description', 'lab.measure'])
+    expect(paths(validateMaterial(m, catalog))).toEqual(['lab.description', 'lab.measure'])
+  })
+  it('reports a lab model that is neither built in nor on the Device Hub lab shelf', () => {
+    const m = validMaterial()
+    m.lab!.model = 'hydrogen-peroxide'
+    expect(paths(validateMaterial(m, catalog))).toEqual(['lab.model'])
+  })
+  it('accepts a built-in lab model and a lab-shelf hub model', () => {
+    expect(validateMaterial(validMaterial(), catalog)).toEqual([])
+    const m = validMaterial()
+    m.lab!.model = 'bottle'
+    expect(validateMaterial(m, catalog)).toEqual([])
   })
   it('reports a device short description that is too long', () => {
     const d = validDevice()

@@ -34,14 +34,15 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the device hub against a test d
     })
   })
 
-  it('lists the 20 lab materials on the lab shelf only', async () => {
+  it('lists the 21 lab materials on the lab shelf only', async () => {
     const res = await server.get('/api/device-hub?lang=en&shelf=lab')
     expect(res.status).toBe(200)
     const { categories } = res.body as { categories: HubCategory[] }
     expect(categories.map((c) => c.slug)).toEqual(['acids-bases', 'crystals', 'liquids', 'indicators', 'living'])
     const materials = categories.flatMap((c) => c.devices)
-    expect(materials).toHaveLength(20)
+    expect(materials).toHaveLength(21)
     expect(materials.map((m) => m.slug)).toContain('red-cabbage-juice')
+    expect(materials.map((m) => m.slug)).toContain('hydrogen-peroxide')
     expect(categories[0]?.devices[0]).toEqual({
       slug: 'baking-soda',
       name: 'Baking soda',

@@ -1,5 +1,5 @@
 import { MATERIAL_VIEWS } from '../types/experiment.js'
-import { LAB_EFFECTS, LAB_FACT_ACTIONS, LAB_SPOTS, type LabFact } from '../types/labPractice.js'
+import { LAB_BUILT_IN_MODELS, LAB_EFFECTS, LAB_FACT_ACTIONS, LAB_SPOTS, type LabFact } from '../types/labPractice.js'
 import { type Fact, type FactEnd, FACT_ACTIONS, TARGET_ACTIONS } from '../types/simulation.js'
 import { LIMITS, type LimitKey } from './limits.js'
 import {
@@ -26,6 +26,8 @@ export type Catalog = {
   materialSlugs: ReadonlySet<string>
   /** Each material's lab properties (null: not in the lab). Without it, the lab roles aren't checked. */
   materialLabs?: ReadonlyMap<string, MaterialLab | null>
+  /** The Device Hub lab-shelf slugs. Without it, material lab models aren't checked. */
+  labModels?: ReadonlySet<string>
 }
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
@@ -195,7 +197,10 @@ export function validateDevice(d: DeviceObject): Problem[] {
   return problems
 }
 
-export function validateMaterial(m: MaterialObject, materialLabs?: ReadonlyMap<string, MaterialLab | null>): Problem[] {
+const BUILT_IN_MODELS: ReadonlySet<string> = new Set(LAB_BUILT_IN_MODELS)
+
+export function validateMaterial(m: MaterialObject, catalog: Pick<Catalog, 'materialLabs' | 'labModels'> = {}): Problem[] {
+  const { materialLabs, labModels } = catalog
   const { problems, report } = reporter(`material:${m.slug}`)
   checkTranslations(report, 'translations', m.translations, limitsFor(MATERIAL_FIELDS, 'material'))
   if (m.lab) {
@@ -203,6 +208,10 @@ export function validateMaterial(m: MaterialObject, materialLabs?: ReadonlyMap<s
     checkTranslations(report, 'lab.translations', m.lab.translations, limitsFor(MATERIAL_LAB_FIELDS, 'material_lab'))
     if (m.lab.measure && materialLabs && !materialLabs.get(m.lab.measure)?.roles.includes('measure')) {
       report('lab.measure', `names no material with the measure role: ${m.lab.measure}`)
+    }
+    // A lab substance reuses its Device Hub model, so the hub object comes first.
+    if (labModels && !BUILT_IN_MODELS.has(m.lab.model) && !labModels.has(m.lab.model)) {
+      report('lab.model', `is neither built in nor on the Device Hub lab shelf: ${m.lab.model}`)
     }
   }
   return problems

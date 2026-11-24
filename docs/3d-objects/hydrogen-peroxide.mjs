@@ -26,7 +26,7 @@ for (const face of ['left', 'right']) {
 label(body, 'left', 6, 104, 30, 8, '250 ML', 5, 'ink-2')
 // Bottom: moulded ring, code, seams.
 disc(body, 'bottom', 13, 6, 40, 'line-strong', 1)
-label(body, 'bottom', 0, 30, 66, 8, 'GLASS BROWN', 5, 'ink-2')
+label(body, 'bottom', 0, 30, 66, 8, 'PLASTIC', 5, 'ink-2')
 rect(body, 'bottom', 0, 40, 66, 2, 'line-strong', 1, false)
 
 box('shoulder-1', 0, -126, 0, 54, 12, 34, 'rust')

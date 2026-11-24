@@ -23,12 +23,17 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('seeded content objects', () => 
       deviceSlugs: new Set(content.devices.map((d) => d.slug)),
       materialSlugs: new Set(content.materials.map((m) => m.slug)),
       materialLabs: new Map(content.materials.map((m) => [m.slug, m.lab])),
+      labModels: new Set(
+        (await pool.query<{ slug: string }>(
+          `select d.slug from hub_device d join hub_category c on c.id = d.category_id where c.shelf = 'lab'`,
+        )).rows.map((r) => r.slug),
+      ),
     }
     expect([
       ...content.caseStudies.flatMap((cs) => validateCaseStudy(cs, catalog)),
       ...content.experiments.flatMap((e) => validateExperiment(e, catalog)),
       ...content.devices.flatMap(validateDevice),
-      ...content.materials.flatMap((m) => validateMaterial(m, catalog.materialLabs)),
+      ...content.materials.flatMap((m) => validateMaterial(m, catalog)),
     ]).toEqual([])
   })
 
