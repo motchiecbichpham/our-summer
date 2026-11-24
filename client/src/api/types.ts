@@ -492,6 +492,7 @@ export type LabSession = {
   goal: LabGoal[];
   reactions: LabReaction[];
   progress: LabProgress;
+  coachEnabled: boolean;
 };
 
 export type LabRuleItem = Pick<LabItem, "slug" | "roles" | "capacity" | "colourToken" | "quantity">;

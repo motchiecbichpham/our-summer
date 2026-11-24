@@ -109,6 +109,8 @@ export type LabSession = {
   goal: LabGoal[]
   reactions: LabReaction[]
   progress: LabProgress
+  /** The student's coach setting (Pin), shared with the case missions. */
+  coachEnabled: boolean
 }
 
 /** What the bench rules need to know about the items (a subset of `LabItem`). */

@@ -7,6 +7,8 @@ import { onBeforeSignOut } from '../../../auth/beforeSignOut'
 import { useAuth } from '../../../auth/useSession'
 import { useI18n, type MessageKey } from '../../../i18n'
 import type { BenchView, CameraView, LabBench } from '../../../three/lab/LabBench'
+import { CoachCorner } from '../../coach/CoachCorner'
+import { useLabCoach } from '../../coach/useLabCoach'
 import { FeedbackBox, type FeedbackView } from '../../simulation/FeedbackBox'
 import { RestartScreen } from '../../simulation/RestartScreen'
 import { useActiveTimer } from '../../simulation/useActiveTimer'
@@ -180,8 +182,11 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
   const [thumbs, setThumbs] = useState<Record<string, string>>({})
 
   const [sync] = useState(() => new BenchSync(NO_HANDLERS, initialProgress.benchVersion))
+  const mainRef = useRef<HTMLDivElement>(null)
   const workRef = useRef<HTMLDivElement>(null)
   const benchElRef = useRef<HTMLDivElement>(null)
+  /** The item last touched: what "Help me" is about when nothing is open. */
+  const lastItemRef = useRef<string | null>(null)
   const hoverTimer = useRef<number | undefined>(undefined)
   const pressRef = useRef<Press | null>(null)
   const suppressClick = useRef(false)
@@ -210,6 +215,19 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
   )
   const running = phase === 'playing'
   const { timer, seconds, refresh: refreshTime } = useActiveTimer(running, sendTime)
+
+  // Pin, the case coach, on the bench (docs/specs/experiment-practice.md, "Pin, the coach, in the lab").
+  const getBench = useCallback(() => benchRef.current, [])
+  const coach = useLabCoach({
+    slug,
+    attempt: progress.attempt,
+    model,
+    tx,
+    stepCount: session.steps.length,
+    initialEnabled: session.coachEnabled,
+    playing: running,
+    getBench,
+  })
 
   const openedWith = initialProgress.activeSeconds
   useLayoutEffect(() => {
@@ -324,9 +342,13 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
       const before = benchRef.current
       const outcome = apply(model, before, intent)
       if (outcome.kind === 'ignored') return 'ignored'
+      lastItemRef.current =
+        intent.kind === 'add' ? intent.substance : intent.kind === 'place' || intent.kind === 'put_back' ? intent.item.item : intent.container.item
       if (outcome.kind === 'warning') {
-        setFeedback({ tone: 'warn', text: tx.warning(outcome.warning) })
+        const notice = { tone: 'warn' as const, text: tx.warning(outcome.warning) }
+        setFeedback(notice)
         benchApiRef.current?.flash(outcome.flash)
+        coach.outcome(before, outcome, notice)
         return 'warning'
       }
       const container = intent.kind === 'add' || intent.kind === 'stir' || intent.kind === 'empty' ? intent.container : null
@@ -336,11 +358,14 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
       else if ((intent.kind === 'place' || intent.kind === 'put_back') && hasRole(model, intent.item.item, 'container')) {
         setSelected(intent.kind === 'place' ? refKey(intent.item) : null)
       }
-      if (outcome.error) {
-        setFeedback({ tone: 'error', text: tx.error(outcome.error) })
-        setMistakes((m) => m + 1)
-      } else if (outcome.fixed) setFeedback({ tone: 'ok', text: t('labPractice.fixed') })
-      else setFeedback(null)
+      const notice: FeedbackView = outcome.error
+        ? { tone: 'error', text: tx.error(outcome.error) }
+        : outcome.fixed
+          ? { tone: 'ok', text: t('labPractice.fixed') }
+          : null
+      setFeedback(notice)
+      if (outcome.error) setMistakes((m) => m + 1)
+      coach.outcome(outcome.bench, outcome, notice)
       if (intent.kind === 'empty') setReactionText(null)
       if (intent.kind === 'stir') benchApiRef.current?.stir(refKey(intent.container))
       if (container && intent.kind !== 'empty') playReaction(container, reactionBefore, outcome.bench)
@@ -353,7 +378,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
       void sync.save()
       return 'applied'
     },
-    [model, tx, t, setBench, playReaction, sync, timer, setHand],
+    [model, tx, t, setBench, playReaction, sync, timer, setHand, coach],
   )
 
   /** Adds one unit of a substance to a container, and keeps the substance in hand. */
@@ -409,9 +434,11 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
       if (phaseRef.current !== 'playing') return
       setTooltip(null)
       setHand(null)
+      lastItemRef.current = ref.item
+      coach.activity()
       setMenu({ ref, at: clampX(at), up, mode: { kind: 'menu' } })
     },
-    [setHand],
+    [setHand, coach],
   )
 
   const shelfRef = (slug: string): LabRef =>
@@ -522,7 +549,9 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
       if (source.kind === 'shelf' && hasRole(model, source.slug, 'substance')) {
         if (over === SHELF) return
         if (isSpot(over) || !hasRole(model, parseRef(over).item, 'container')) {
-          setFeedback({ tone: 'warn', text: t('labWarn.into_container') })
+          const notice = { tone: 'warn' as const, text: t('labWarn.into_container') }
+          setFeedback(notice)
+          coach.say(notice)
           return
         }
         const container = parseRef(over)
@@ -554,7 +583,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
       }
       perform({ kind: 'place', item: ref, target: toPlaceTarget(over) })
     },
-    [model, perform, addOne, t],
+    [model, perform, addOne, t, coach],
   )
 
   const benchClick = useCallback(
@@ -588,6 +617,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
           return
         }
         p.dragging = true
+        coach.setGesture(true)
         setTooltip(null)
         closeMenu()
         setHand(null)
@@ -622,7 +652,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
       }
       p.over = over
     },
-    [model, pickAt, fromClient, dragTargets, closeMenu, setHand, stopPour, addOne],
+    [model, pickAt, fromClient, dragTargets, closeMenu, setHand, stopPour, addOne, coach],
   )
 
   const handleUp = useCallback(
@@ -640,6 +670,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
       setGlow([])
       setHighlight(null)
       if (p.dragging) {
+        coach.setGesture(false)
         // A drag released over its own tile also fires a click there; skip that one click only.
         if (p.source.kind === 'shelf') {
           suppressClick.current = true
@@ -652,7 +683,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
       }
       if (p.source.kind === 'bench') benchClick(p.source.key, e.clientX, e.clientY)
     },
-    [listeners, drop, pickAt, benchClick],
+    [listeners, drop, pickAt, benchClick, coach],
   )
 
   useLayoutEffect(() => {
@@ -672,6 +703,8 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
 
   const startPress = (source: Press['source'], e: { clientX: number; clientY: number; pointerId: number }) => {
     if (phaseRef.current !== 'playing') return
+    coach.activity()
+    lastItemRef.current = source.kind === 'shelf' ? source.slug : parseRef(source.key).item
     pressRef.current = { source, x: e.clientX, y: e.clientY, id: e.pointerId, dragging: false, over: null, pour: null }
     window.addEventListener('pointermove', listeners.move)
     window.addEventListener('pointerup', listeners.up)
@@ -789,8 +822,18 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
 
   // --- Keyboard ---
 
+  const askHelp = () => coach.ask(menu?.ref.item ?? hand ?? lastItemRef.current)
+  const askHelpRef = useRef(askHelp)
+  useLayoutEffect(() => {
+    askHelpRef.current = askHelp
+  })
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === '?' && phaseRef.current === 'playing' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+        askHelpRef.current()
+        return
+      }
       if (e.key !== 'Escape') return
       if (menuRef.current) closeMenu()
       setHand(null)
@@ -805,6 +848,42 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
     const id = window.setTimeout(() => setToast(null), TOAST_MS)
     return () => window.clearTimeout(id)
   }, [toast])
+
+  const screenOfKey = useCallback(
+    (key: string): Point | null => {
+      const at = benchApi?.screenOf(key)
+      const el = benchElRef.current?.getBoundingClientRect()
+      return at && el ? { x: at.x + el.left, y: at.y + el.top } : null
+    },
+    [benchApi],
+  )
+
+  // What Pin points at glows on the bench for a moment.
+  const focusKey = coach.message?.focusKey ?? null
+  useEffect(() => {
+    if (!focusKey || menuRef.current) return
+    setHighlight(focusKey)
+    const id = window.setTimeout(() => {
+      if (!menuRef.current && !pressRef.current) setHighlight(null)
+    }, 3000)
+    return () => window.clearTimeout(id)
+  }, [focusKey])
+
+  // Below 1024px Pin sits just above where the bench ends (the feedback line and, on phones, the shelf).
+  useLayoutEffect(() => {
+    const main = mainRef.current
+    const benchEl = benchElRef.current
+    if (!main || !benchEl) return
+    const place = () => {
+      const gap = main.getBoundingClientRect().bottom - benchEl.getBoundingClientRect().bottom
+      main.style.setProperty('--coach-board-bottom', `${Math.max(0, Math.round(gap))}px`)
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(main)
+    observer.observe(benchEl)
+    return () => observer.disconnect()
+  }, [])
 
   const restart = async () => {
     setRestartPending(true)
@@ -832,7 +911,8 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
 
   const ticked = tickedSteps(model, bench, session.steps.length)
   const problems = problemCount(model, bench)
-  const nudge = mistakes >= 3 && problems > 0
+  // With Pin on, Pin says it (rule `stuck_errors`); the old pulse comes back when the coach is off or hidden.
+  const nudge = coach.mode !== 'on' && mistakes >= 3 && problems > 0
 
   const containers = placedWith(model, bench, 'container')
   const shown = containers.find((c) => refKey(c) === selected) ?? containers[0] ?? null
@@ -985,6 +1065,8 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
         nudgeSteps={nudge}
         onSteps={() => setStepsOpen(true)}
         onSafety={() => setSafetyOpen(true)}
+        coachEnabled={coach.enabled}
+        onToggleCoach={() => void coach.setEnabled(!coach.enabled)}
         onReset={
           phase === 'playing' || phase === 'done'
             ? () => {
@@ -997,7 +1079,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
             : null
         }
       />
-      <div className="mission__main lab__main">
+      <div className={`mission__main lab__main ${coach.mode === 'off' ? '' : 'has-coach'}`.trim()} ref={mainRef}>
         <div className="mission__work lab__work" ref={workRef}>
           <Shelf tiles={tiles} thumbs={thumbs} hand={hand} onPress={shelfPress} onOpen={openFromShelf} onHover={shelfHover} />
           <div
@@ -1040,7 +1122,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
             />
           </div>
           <FeedbackBox
-            feedback={offline ? { tone: 'warn', text: t('labPractice.offline') } : feedback}
+            feedback={offline ? { tone: 'warn', text: t('labPractice.offline') } : coach.mode === 'off' ? feedback : null}
             hint={hand ? t('labPractice.inHandHint') : webgl === 'none' && reactionText ? reactionText : t('labPractice.hint')}
           />
 
@@ -1101,6 +1183,13 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
           {nudge && <p className="steps-panel__nudge">{t('labPractice.stuck')}</p>}
           {steps}
         </aside>
+        <CoachCorner
+          coach={coach}
+          screenOf={screenOfKey}
+          dimmed={!!menu || !!tooltip}
+          asleep={phase !== 'playing' || stepsOpen || safetyOpen}
+          onHelp={askHelp}
+        />
         {phase === 'explain' && (
           <div className="lab__what">
             <WhatHappenedCard phenomenon={session.experiment.phenomenon} onNext={() => setPhase('done')} />

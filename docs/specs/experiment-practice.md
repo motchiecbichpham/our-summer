@@ -28,7 +28,7 @@ When the reaction succeeds with nothing red, the experiment is **Finished** in P
 - **The list of substances and tools per experiment.** Provided later (see "Substances and tools (to be provided)"). The mini volcano rows below are provisional.
 - **Real chemistry simulation.** Reactions are rules written per experiment (which inputs, in which amounts, give which effect), not a chemistry engine.
 - **Heat, fire, sharp tools and anything an adult must do.** The virtual lab only offers what a child can do safely at home. Experiments with `needs_adult` may still have a virtual lab, but the dangerous step is shown as "An adult does this" and played automatically.
-- **Pin, the coach.** The [coach spec](practice-coach.md) is for case missions. Bringing Pin to the lab is a later spec; until then the feedback box shows the messages.
+- **Pin's words from the language model in the lab.** Pin is in the lab (see "Pin, the coach, in the lab"), but speaks only its templates there; the server rewording (`POST /api/practice/:slug/coach`) is for case missions.
 - **A quiz** after the reaction. The "What happened?" card only explains. Questions can come later.
 - **Teacher views, leaderboards, history of attempts** (only the current attempt and the best time are kept, as for cases).
 - **Real 3D model files** (`.glb`) and **sound effects.**
@@ -177,8 +177,8 @@ Same two kinds as the case simulation, with the same colours, callouts, red outl
 - **Safety warnings come from the experiment.** The built-in rules are the ones above. "Put it on the tray first" applies only when the experiment has a `surface` in its goal (see "Data model"): every add into a container that should stand on it is refused until it does.
 - **The red stays** for every wrong container, and the steps column counts them: "1 problem", "No problems".
 - **Errors are only shown for what the student did.** `start` items are never red.
-- After **3 errors**, the **Steps** panel (or button on small screens) pulses once with "Stuck? Follow the steps one by one." It stops once the student fixes everything.
-- The feedback box shows the latest message (`role="status"`), as in the case simulation.
+- After **3 errors**, the **Steps** panel (or button on small screens) pulses once with "Stuck? Follow the steps one by one." It stops once the student fixes everything. With Pin on, Pin says it instead (rule `stuck_errors`), as the case coach replaces the Guide pulse.
+- With Pin on, the latest warning, error or "Fixed!" shows in Pin's bubble. With Pin off, the feedback box shows it (`role="status"`), as in the case simulation.
 
 ## Reactions
 
@@ -326,6 +326,24 @@ Reactions:
 
 The tray and the bottle on it aren't steps of the recipe on the detail page, but they come from its first safety note. They are part of step 1 here. Whether to add a step "Put the bottle on a tray" to the recipe is a decision below.
 
+## Pin, the coach, in the lab
+
+The same Pin as in case missions ([coach spec](practice-coach.md)), so both practices feel the same: same corner (bottom right, over the steps column; the column keeps room to scroll above it), same figure, bubble, **Help me** button and **?** key, **–** to hide, and the same **🤖 Coach** toggle in the lab bar (the student's one `coach_enabled` setting). The quiet rules are shared code (`CoachGate` in `coach.ts`): gaps, per-rule gap, caps, no speaking during a drag, idle hints at 90 s and 180 s.
+
+What reads the bench is the lab's own (`LabCoachBrain`, `labCoach.ts`):
+
+| Rule | When | Says |
+| ---- | ---- | ---- |
+| `asked` | **Help me** or **?** | If a container has something wrong: how to fix it. Otherwise a hint about the first goal row not done (about the item in hand or last touched, if one is missing), in step order. Asking again about the same row climbs a level: 1 points to the step, 2 names the item, 3 gives the full move (where it goes, the amount) |
+| `first_mistake` | The first error of the attempt | "Mistakes are normal in a lab!" |
+| `repeat_mistake` | The same error (kind, item, container) a second time | Check the order and the amount |
+| `stuck_errors` | Every 3 errors | A level-1 hint; from the second time, points to the steps list |
+| `wrong_order` | The same warning 3 times in a row | Do what the note says first |
+| `idle` | No action for 90 s, then 180 s | Hints at level 1, then 2 |
+| `milestone`, `fixed_streak` | Halfway through 4 or more steps with no problem; nothing wrong after 2 or more problems; 3 fixes in a row | The case coach's cheers |
+
+Pin points at, and the bench highlights for 3 s, the container a hint is about. All words are templates (`coach.lab.*` and the case cheers, in `messages.ts`), chosen in `labCoachText.ts`. The session response gains `coachEnabled`.
+
 ## Data model
 
 Following [one table per content object](../superpowers/specs/2026-11-22-content-as-objects-design.md), the lab lives in `jsonb` on its owners, not in tables of its own. The shapes are in [docs/data-model/experiment.md](../data-model/experiment.md).
@@ -426,7 +444,8 @@ As the case `start` and `finish` (one upsert each), on `experiment_progress`. `f
   "progress": {
     "status": "in_progress", "attempt": 1, "bench": null, "benchVersion": 0,
     "activeSeconds": 252, "mistakes": 1, "bestSeconds": null, "attemptFinishedAt": null
-  }
+  },
+  "coachEnabled": true
 }
 ```
 
@@ -473,7 +492,7 @@ Each item gains `"type": "case_study" | "experiment"`, with `caseStudy` or `expe
 | File | What it is |
 | ---- | ---------- |
 | `client/src/pages/LabPracticePage.tsx` | Loads the session; the lab, or the placeholder without goal rows |
-| `client/src/components/lab/practice/LabBar.tsx` | Exit, name, progress, timer, Steps (small screens), Safety |
+| `client/src/components/lab/practice/LabBar.tsx` | Exit, name, progress, timer, Steps (small screens), Safety, Coach toggle |
 | `client/src/components/lab/practice/StepsPanel.tsx` | Aim for this, steps with ticks, container contents, problem count |
 | `client/src/components/lab/practice/Shelf.tsx` | Shelf tiles |
 | `client/src/components/lab/practice/ItemTooltip.tsx` | Tooltips for shelf and table |
@@ -484,6 +503,7 @@ Each item gains `"type": "case_study" | "experiment"`, with `caseStudy` or `expe
 | `client/src/components/lab/practice/labText.ts` | Names, amounts with units, places, and the message for each warning, error and reaction |
 | `client/src/components/lab/practice/LabPractice.tsx`, `benchSync.ts` | The page's state, gestures and saves; the save queue (`BoardSync` without mistakes) |
 | `client/src/components/lab/practice/LabDialog.tsx` | The Safety dialog, and Steps on small screens |
+| `client/src/components/coach/labCoach.ts`, `labCoachText.ts`, `useLabCoach.ts` | Pin in the lab: the brain, its words, and the hook on the shared `useCoachCore`; `CoachCorner` is reused as is |
 | `client/src/components/simulation/FeedbackBox.tsx`, `RestartScreen.tsx` (gains a `body`), `activeTimer.ts`, `useActiveTimer.ts` | Reused where they are |
 | `client/src/three/lab/LabBench.ts`, `items.ts`, `effects.ts`, `client/src/three/labItems.ts` | 3D (see "3D") |
 | `client/src/api/labPractice.ts` | `startLab`, `fetchLabSession`, `sendLabTick` (`keepalive`), `saveBench`, `restartLab` |
@@ -557,4 +577,4 @@ The draft left these open; the build settled them as follows (2026-11-23).
 6. **Steps shown openly** beside the bench: **built as proposed**.
 7. **The tray:** **built as proposed** (part of step 1 in the lab only; the recipe is unchanged).
 8. **Practice tab:** **built as proposed** (one list).
-9. **Pin, the coach, in the lab:** **later spec, as proposed**.
+9. **Pin, the coach, in the lab:** **built 2026-11-24**, reusing the case coach (see "Pin, the coach, in the lab").

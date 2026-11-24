@@ -45,7 +45,7 @@ export function templateKey(model: SimModel, d: Decision): MessageKey {
   }
 }
 
-export function templatePose(d: Decision): CoachPose {
+export function templatePose(d: Pick<Decision, 'kind' | 'rule' | 'level'>): CoachPose {
   if (d.kind === 'warn') return 'shake'
   if (d.kind === 'cheer') return 'hop'
   if (d.rule === 'first_mistake') return 'nod'

@@ -26,7 +26,7 @@ The coach is a helper, not an answer key: it never says more than the student ne
 - **Voice** (text-to-speech) and sound effects. The bubble is text only.
 - **The student talking to the coach.** No free-text input, no chat. The student can only ask "Help me" (a button) and dismiss or hide the coach.
 - **The guide page.** The coach can point to the **Guide** button, but the guide page keeps its own spec.
-- **Coaching outside the mission page** (detail page, Practice tab).
+- **Coaching outside the mission page** (detail page, Practice tab). The lab bench has Pin too, with its own rules on the same quiet rules and voice: see [Pin, the coach, in the lab](experiment-practice.md#pin-the-coach-in-the-lab).
 - **Hints and the score.** Hints change nothing in the time, mistakes or best time, and the completion dialog doesn't show them. No teacher views of hints.
 - **Learning from the student over many missions** (a long-term student model). The coach only knows the current attempt.
 - **A real 3D model file** (`.glb`) for the coach. It is built from primitives, like the kit parts.

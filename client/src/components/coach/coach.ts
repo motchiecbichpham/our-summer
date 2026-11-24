@@ -61,14 +61,67 @@ export function predictError(model: SimModel, board: Fact[], intent: Intent | nu
 
 const subjectKey = (f: Fact) => partKey(f.subject)
 
-export class CoachBrain {
-  private readonly model: SimModel
+/**
+ * When the coach may speak (the "quiet" rules of docs/specs/practice-coach.md), shared by the case board
+ * (`CoachBrain`) and the lab bench (`LabCoachBrain`): mode, gesture, gaps, per-rule gap, caps, and idle stages.
+ */
+export class CoachGate {
   mode: CoachMode = 'on'
-  private gesture = false
+  protected gesture = false
   private lastSpokeAt: number | null = null
   private lastByRule = new Map<CoachRule, number>()
   private unasked = 0
   private cheers = 0
+  private lastActivityAt: number
+  private idleStage = 0
+
+  constructor(now: number) {
+    this.lastActivityAt = now
+  }
+
+  activity(now: number) {
+    this.lastActivityAt = now
+    this.idleStage = 0
+  }
+
+  setGesture(on: boolean) {
+    this.gesture = on
+  }
+
+  /** Whether an unasked message may be said now; if so it is counted and noted. */
+  protected allow(rule: CoachRule, kind: CoachKind, now: number): boolean {
+    if (this.mode !== 'on') return false
+    const hover = rule === 'hover_wrong'
+    if (this.gesture && !hover) return false
+    if (this.lastSpokeAt !== null && now - this.lastSpokeAt < (hover ? QUIET.hoverGapMs : QUIET.gapMs)) return false
+    const sameRule = this.lastByRule.get(rule)
+    if (sameRule !== undefined && now - sameRule < QUIET.ruleGapMs) return false
+    if (this.unasked >= QUIET.maxUnasked) return false
+    if (kind === 'cheer' && this.cheers >= QUIET.maxCheers) return false
+    this.unasked++
+    if (kind === 'cheer') this.cheers++
+    this.note(rule, now)
+    return true
+  }
+
+  protected note(rule: CoachRule, now: number) {
+    this.lastSpokeAt = now
+    this.lastByRule.set(rule, now)
+  }
+
+  /** The idle hint level due now (1, then 2), or null. Call `idleSpoken` once it was said. */
+  protected idleDue(now: number): HintLevel | null {
+    if (this.gesture || this.idleStage >= 2) return null
+    return now - this.lastActivityAt >= QUIET.idleMs * (this.idleStage + 1) ? ((this.idleStage + 1) as HintLevel) : null
+  }
+
+  protected idleSpoken() {
+    this.idleStage++
+  }
+}
+
+export class CoachBrain extends CoachGate {
+  private readonly model: SimModel
   private hadMistake = false
   private halfwayCheered = false
   private mistakesByKey = new Map<string, number>()
@@ -81,18 +134,11 @@ export class CoachBrain {
   private hints = new Map<number, HintLevel>()
   private hoverWarned = new Set<string>()
   private aim: { wrong: Fact | null; part: string; since: number } | null = null
-  private lastActivityAt: number
-  private idleStage = 0
   private stuckCount = 0
 
   constructor(model: SimModel, now: number) {
+    super(now)
     this.model = model
-    this.lastActivityAt = now
-  }
-
-  activity(now: number) {
-    this.lastActivityAt = now
-    this.idleStage = 0
   }
 
   outcome(board: Fact[], _intent: Intent, outcome: Outcome, now: number): Decision | null {
@@ -189,8 +235,8 @@ export class CoachBrain {
     if (!same) this.aim = { part, wrong, since: now }
   }
 
-  setGesture(on: boolean) {
-    this.gesture = on
+  override setGesture(on: boolean) {
+    super.setGesture(on)
     if (!on) this.aim = null
   }
 
@@ -209,15 +255,11 @@ export class CoachBrain {
         return decision
       }
     }
-    if (this.gesture) return null
-    const idle = now - this.lastActivityAt
-    if (this.idleStage < 2 && idle >= QUIET.idleMs * (this.idleStage + 1)) {
-      const level = (this.idleStage + 1) as HintLevel
-      const decision = this.speak(this.decide('idle', board, null, { level }), now)
-      if (decision) this.idleStage++
-      return decision
-    }
-    return null
+    const level = this.idleDue(now)
+    if (level === null) return null
+    const decision = this.speak(this.decide('idle', board, null, { level }), now)
+    if (decision) this.idleSpoken()
+    return decision
   }
 
   ask(board: Fact[], focusDevice: string | null, now: number): Decision {
@@ -268,24 +310,18 @@ export class CoachBrain {
   }
 
   private speak(decision: Decision, now: number): Decision | null {
-    if (this.mode !== 'on') return null
-    const hover = decision.rule === 'hover_wrong'
-    if (this.gesture && !hover) return null
-    if (this.lastSpokeAt !== null && now - this.lastSpokeAt < (hover ? QUIET.hoverGapMs : QUIET.gapMs)) return null
-    const sameRule = this.lastByRule.get(decision.rule)
-    if (sameRule !== undefined && now - sameRule < QUIET.ruleGapMs) return null
-    if (this.unasked >= QUIET.maxUnasked) return null
-    if (decision.kind === 'cheer' && this.cheers >= QUIET.maxCheers) return null
     if (decision.kind === 'guide' && decision.goalIndex === null && decision.rule !== 'first_mistake') return null
-    this.unasked++
-    if (decision.kind === 'cheer') this.cheers++
-    this.record(decision, now)
+    if (!this.allow(decision.rule, decision.kind, now)) return null
+    this.hint(decision)
     return decision
   }
 
   private record(decision: Decision, now: number) {
-    this.lastSpokeAt = now
-    this.lastByRule.set(decision.rule, now)
+    this.note(decision.rule, now)
+    this.hint(decision)
+  }
+
+  private hint(decision: Decision) {
     if (decision.goalIndex !== null && decision.kind === 'guide' && decision.rule !== 'first_mistake') {
       const before = this.hints.get(decision.goalIndex) ?? 0
       this.hints.set(decision.goalIndex, Math.max(before, decision.level) as HintLevel)

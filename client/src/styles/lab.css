@@ -18,7 +18,8 @@
 .lab-bar__steps-wrap { display: none; }
 .lab-bar__steps.is-nudging { animation: guide-pulse 1.4s var(--ease-in-out) 1; }
 .lab-bar__safety,
-.lab-bar__reset { flex: none; }
+.lab-bar__reset,
+.lab-bar__coach { flex: none; }
 
 /* Shelf */
 .shelf {
@@ -230,6 +231,9 @@
 .steps-panel__reaction { font-size: var(--text-sm); color: var(--color-muted); }
 .steps-panel__problems { font-size: var(--text-sm); }
 
+/* Pin sits at the bottom of the steps column (coach.css): leave room to scroll the problem count above it. */
+.lab__main.has-coach .steps-panel-column { padding-bottom: 280px; }
+
 /* What happened? (over the steps column; a dialog on small screens) */
 .lab__main { position: relative; }
 .lab__what {
@@ -288,6 +292,7 @@
   .shelf__tile { width: 92px; }
   .lab-bar__safety,
   .lab-bar__reset,
+  .lab-bar__coach,
   .lab-bar__steps { padding: 0 9px; }
 }
 

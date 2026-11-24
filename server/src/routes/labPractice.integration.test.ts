@@ -84,6 +84,7 @@ describe.skipIf(!testUrl)('the lab against a test database', () => {
     const lab = res.body
     expect(lab.experiment).toMatchObject({ slug: SLUG, name: 'Mini volcano', estimatedMinutes: 15, needsAdult: false })
     expect(lab.experiment.coverImage.url).toMatch(/^\/api\/experiments\/mini-volcano\/images\/cover/)
+    expect(lab.coachEnabled).toBe(true)
     expect(lab.steps).toHaveLength(3)
     expect(lab.safety).toHaveLength(4)
     expect(lab.items.map((i) => i.slug)).toEqual(VOLCANO_RULES.items.map((i) => i.slug))

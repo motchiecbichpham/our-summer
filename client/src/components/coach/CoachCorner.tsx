@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n'
 import type { CoachFigure } from '../../three/CoachFigure'
 import { CoachBubble } from './CoachBubble'
-import { type Coach } from './useCoach'
+import { type CoachCore } from './useCoach'
 
 type Point = { x: number; y: number }
 
 type CoachCornerProps = {
-  coach: Coach
+  coach: CoachCore
   screenOf: (key: string) => Point | null
   dimmed: boolean
   asleep: boolean

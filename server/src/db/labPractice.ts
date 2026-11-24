@@ -186,8 +186,10 @@ export async function getLabSession(userId: number, slug: string, lang: ContentL
   const row = result.rows[0]
   if (!row) return { kind: 'not-found' }
 
-  const progress = await pool.query<ProgressRow>(
-    `select ${PROGRESS_COLUMNS} from experiment_progress p where p.user_id = $1 and p.experiment_id = $2`,
+  const progress = await pool.query<ProgressRow & { coach_enabled: boolean }>(
+    `select ${PROGRESS_COLUMNS}, u.coach_enabled
+       from experiment_progress p join app_user u on u.id = p.user_id
+      where p.user_id = $1 and p.experiment_id = $2`,
     [userId, row.id],
   )
   const progressRow = progress.rows[0]
@@ -216,6 +218,7 @@ export async function getLabSession(userId: number, slug: string, lang: ContentL
       goal: rules.goal,
       reactions: rules.reactions,
       progress: toProgress(progressRow),
+      coachEnabled: progressRow.coach_enabled,
     },
   }
 }

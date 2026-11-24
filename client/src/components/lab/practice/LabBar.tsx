@@ -11,11 +11,14 @@ type LabBarProps = {
   nudgeSteps: boolean
   onSteps: () => void
   onSafety: () => void
+  /** Pin, the coach: the same setting as in the case missions. */
+  coachEnabled: boolean
+  onToggleCoach: () => void
   /** Shown while there is a bench to reset; opens the "Start again?" screen. */
   onReset: (() => void) | null
 }
 
-/** Exit, name, step progress, timer, Steps (small screens) and Safety. */
+/** Exit, name, step progress, timer, Steps (small screens), Safety and the coach toggle. */
 export function LabBar(props: LabBarProps) {
   const { t } = useI18n()
   const { ticked, total, seconds } = props
@@ -74,6 +77,16 @@ export function LabBar(props: LabBarProps) {
       <button type="button" className="btn btn--ghost lab-bar__safety" onClick={props.onSafety}>
         <span aria-hidden="true">⚠</span> <span className="mission-bar__long">{t('labPractice.safety')}</span>
         <span className="visually-hidden mission-bar__short-label">{t('labPractice.safety')}</span>
+      </button>
+      <button
+        type="button"
+        className="btn btn--ghost mission-bar__coach lab-bar__coach"
+        aria-pressed={props.coachEnabled}
+        aria-label={props.coachEnabled ? t('coach.settingOn') : t('coach.settingOff')}
+        title={props.coachEnabled ? t('coach.settingOn') : t('coach.settingOff')}
+        onClick={props.onToggleCoach}
+      >
+        <span aria-hidden="true">🤖</span> <span className="mission-bar__long">{t('coach.setting')}</span>
       </button>
     </div>
   )
