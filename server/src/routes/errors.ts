@@ -15,6 +15,10 @@ export function errorHandler(err: unknown, req: Request, res: Response, next: Ne
     res.status(400).json({ error: 'Invalid JSON' })
     return
   }
+  if (typeof err === 'object' && err !== null && (err as { type?: unknown }).type === 'entity.too.large') {
+    res.status(413).json({ error: 'Request body is too large' })
+    return
+  }
   console.error(`${req.method} ${req.originalUrl} failed`, err)
   if (res.headersSent) {
     next(err)

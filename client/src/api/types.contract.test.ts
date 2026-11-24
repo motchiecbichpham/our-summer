@@ -2,6 +2,7 @@
 // shapes exactly. The type checks run in `tsc -b` (part of `npm test` and `npm run build`). When you add a type
 // or constant on either side, add a line here.
 import { describe, expect, expectTypeOf, it } from 'vitest'
+import type * as SAdmin from '../../../server/src/types/admin'
 import type * as SCase from '../../../server/src/types/caseStudy'
 import type * as SLang from '../../../server/src/types/lang'
 import type * as SCoach from '../../../server/src/types/coach'
@@ -96,6 +97,20 @@ describe('client API types', () => {
     expectTypeOf<C.Profile>().toEqualTypeOf<SUser.Profile>()
     expectTypeOf<C.ProfileErrorField>().toEqualTypeOf<SUser.ProfileErrorField>()
     expectTypeOf<C.ProfileErrorBody>().toEqualTypeOf<SUser.ProfileErrorBody>()
+    expectTypeOf<C.JsonValue>().toEqualTypeOf<SAdmin.JsonValue>()
+    expectTypeOf<C.JsonObject>().toEqualTypeOf<SAdmin.JsonObject>()
+    expectTypeOf<C.ContentStatus>().toEqualTypeOf<SAdmin.ContentStatus>()
+    expectTypeOf<C.AdminContentSummary>().toEqualTypeOf<SAdmin.AdminContentSummary>()
+    expectTypeOf<C.AdminCoverImageType>().toEqualTypeOf<SAdmin.AdminCoverImageType>()
+    expectTypeOf<C.AdminCoverUpload>().toEqualTypeOf<SAdmin.AdminCoverUpload>()
+    expectTypeOf<C.AdminCaseStudyFields>().toEqualTypeOf<SAdmin.AdminCaseStudyFields>()
+    expectTypeOf<C.AdminExperimentFields>().toEqualTypeOf<SAdmin.AdminExperimentFields>()
+    expectTypeOf<C.AdminCaseStudy>().toEqualTypeOf<SAdmin.AdminCaseStudy>()
+    expectTypeOf<C.AdminExperiment>().toEqualTypeOf<SAdmin.AdminExperiment>()
+    expectTypeOf<C.AdminCaseStudyInput>().toEqualTypeOf<SAdmin.AdminCaseStudyInput>()
+    expectTypeOf<C.AdminExperimentInput>().toEqualTypeOf<SAdmin.AdminExperimentInput>()
+    expectTypeOf<C.AdminProblem>().toEqualTypeOf<SAdmin.AdminProblem>()
+    expectTypeOf<C.AdminErrorBody>().toEqualTypeOf<SAdmin.AdminErrorBody>()
   })
 
   it('have the same constants as the server', () => {

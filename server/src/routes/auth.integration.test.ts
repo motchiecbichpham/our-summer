@@ -56,7 +56,9 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
   it('AC1: sign-up returns the user, an HttpOnly Lax cookie, and stores a scrypt hash', async () => {
     const res = await signUp()
     expect(res.status).toBe(201)
-    expect(res.body).toEqual({ user: { id: 1, nickname: 'Minh', email: 'minh@example.com', preferredLang: 'vi' } })
+    expect(res.body).toEqual({
+      user: { id: 1, nickname: 'Minh', email: 'minh@example.com', preferredLang: 'vi', isAdmin: false },
+    })
     expect(JSON.stringify(res.body)).not.toMatch(/password|hash/i)
     expect(res.headers.get('cache-control')).toBe('no-store')
 

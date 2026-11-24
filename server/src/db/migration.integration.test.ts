@@ -100,7 +100,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('migrating to one table per cont
     await seed()
 
     expect(await tableNames()).toEqual(TABLES)
-    expect(await accountRows()).toEqual(before)
+    // An account keeps every column; 020_admin.sql adds is_admin, off for an existing learner.
+    expect(await accountRows()).toEqual(
+      before.map((row) => ({ ...row, user: { ...(row.user as object), is_admin: false } })),
+    )
     expect(before[0]?.slug).toBe('hanoi-study-room')
     // The seeds hold no case study since 2026-11-24 (the IoT lab is being rebuilt), so the old database keeps its
     // migrated case and everything else matches the seeded content.

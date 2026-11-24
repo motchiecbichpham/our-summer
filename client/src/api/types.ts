@@ -165,6 +165,8 @@ export type PublicUser = {
   nickname: string;
   email: string;
   preferredLang: ContentLang;
+  /** May create, edit and delete case studies and experiments (/api/admin). */
+  isAdmin: boolean;
 };
 
 export type AuthErrorField = "nickname" | "email" | "password";
@@ -496,3 +498,77 @@ export type LabSession = {
 export type LabRuleItem = Pick<LabItem, "slug" | "roles" | "capacity" | "colourToken" | "quantity">;
 
 export type LabRules = { items: LabRuleItem[]; start: LabFact[]; goal: LabGoal[]; reactions: LabReaction[] };
+
+// Admin (/api/admin): mirrors server/src/types/admin.ts.
+export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+export type JsonObject = { [key: string]: JsonValue };
+
+export type ContentStatus = "draft" | "published";
+
+export type AdminContentSummary = {
+  slug: string;
+  name: string;
+  status: ContentStatus;
+  updatedAt: string;
+};
+
+export type AdminCoverImageType = "image/jpeg" | "image/png" | "image/webp" | "image/svg+xml";
+
+export type AdminCoverUpload = { type: AdminCoverImageType; data: string };
+
+export type AdminCaseStudyFields = {
+  slug: string;
+  status: ContentStatus;
+  sortOrder: number;
+  name: string;
+  shortDescription: string;
+  storySetting: string;
+  storyProblem: string;
+  storyStakes: string;
+  realWorldNote: string | null;
+  mission: string;
+  coverImageAlt: string;
+  locationName: string;
+  countryCode: string;
+  domain: CaseDomain;
+  ageGroup: AgeGroup;
+  difficulty: number;
+  estimatedMinutes: number;
+  kitSlug: string | null;
+  outputImageUrl: string | null;
+  outputImageAlt: string | null;
+  translations: JsonObject;
+  characters: JsonValue[];
+  devices: JsonValue[];
+  practice: JsonObject;
+};
+
+export type AdminExperimentFields = {
+  slug: string;
+  status: ContentStatus;
+  sortOrder: number;
+  name: string;
+  shortDescription: string;
+  phenomenon: string;
+  coverImageAlt: string;
+  topic: ExperimentTopic;
+  ageGroup: AgeGroup;
+  difficulty: number;
+  estimatedMinutes: number;
+  needsAdult: boolean;
+  translations: JsonObject;
+  materials: JsonValue[];
+  steps: JsonValue[];
+  safety: JsonValue[];
+  practice: JsonObject;
+};
+
+export type AdminCaseStudy = AdminCaseStudyFields & { coverImageUrl: string | null; updatedAt: string };
+export type AdminExperiment = AdminExperimentFields & { coverImageUrl: string | null; updatedAt: string };
+
+export type AdminCaseStudyInput = AdminCaseStudyFields & { cover?: AdminCoverUpload | null };
+export type AdminExperimentInput = AdminExperimentFields & { cover?: AdminCoverUpload | null };
+
+export type AdminProblem = { object: string; path: string; message: string };
+
+export type AdminErrorBody = { error: string; field?: string; problems?: AdminProblem[] };

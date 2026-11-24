@@ -8,6 +8,7 @@ const minh: Profile = {
   nickname: 'Minh',
   email: 'minh@example.com',
   preferredLang: 'vi',
+  isAdmin: false,
   createdAt: '2026-11-21T08:00:00.000Z',
 }
 

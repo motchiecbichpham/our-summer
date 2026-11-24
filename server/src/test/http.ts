@@ -52,6 +52,8 @@ export async function startTestServer(configure?: (app: Express) => void) {
     getBytes,
     post: (path: string, body: unknown, options?: RequestOptions) => send('POST', path, body, options),
     patch: (path: string, body: unknown, options?: RequestOptions) => send('PATCH', path, body, options),
+    put: (path: string, body: unknown, options?: RequestOptions) => send('PUT', path, body, options),
+    delete: (path: string, options?: RequestOptions) => send('DELETE', path, undefined, options),
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   }
 }

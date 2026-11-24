@@ -2,15 +2,16 @@ import { pool } from '../db.js'
 import { type ContentLang } from '../types/lang.js'
 import { type Profile, type PublicUser } from '../types/user.js'
 
-type UserRow = { id: number; nickname: string; email: string; preferred_lang: ContentLang }
+export type UserRow = { id: number; nickname: string; email: string; preferred_lang: ContentLang; is_admin: boolean }
 
-const PUBLIC_COLUMNS = 'id, nickname, email, preferred_lang'
+export const PUBLIC_COLUMNS = 'id, nickname, email, preferred_lang, is_admin'
 
 export const toPublicUser = (row: UserRow): PublicUser => ({
   id: row.id,
   nickname: row.nickname,
   email: row.email,
   preferredLang: row.preferred_lang,
+  isAdmin: row.is_admin,
 })
 
 export type NewUser = { nickname: string; email: string; passwordHash: string; lang: ContentLang }

@@ -1,7 +1,8 @@
 import cookieParser from 'cookie-parser'
 import express, { type Express, type Request, type Response } from 'express'
-import { loadUser } from './auth/sessionMiddleware.js'
+import { loadUser, requireAdmin } from './auth/sessionMiddleware.js'
 import { pool } from './db.js'
+import { ADMIN_BODY_LIMIT, adminRouter } from './routes/admin.js'
 import { authRouter } from './routes/auth.js'
 import { caseStudiesRouter } from './routes/caseStudies.js'
 import { deviceHubRouter } from './routes/deviceHub.js'
@@ -20,9 +21,11 @@ export function createApp(extraRoutes?: (app: Express) => void) {
     const hops = Number(process.env.TRUST_PROXY)
     app.set('trust proxy', Number.isInteger(hops) ? hops : process.env.TRUST_PROXY)
   }
-  app.use(express.json())
   app.use(cookieParser())
   app.use('/api', loadUser)
+  // Admin saves carry a cover image, so they get a larger body, read only once the admin is known.
+  app.use('/api/admin', requireAdmin, express.json({ limit: ADMIN_BODY_LIMIT }))
+  app.use(express.json())
 
   app.get('/api/health', async (_req: Request, res: Response) => {
     try {
@@ -34,6 +37,7 @@ export function createApp(extraRoutes?: (app: Express) => void) {
     }
   })
 
+  app.use('/api/admin', adminRouter)
   app.use('/api/auth', authRouter)
   app.use('/api/case-studies', caseStudiesRouter)
   app.use('/api/device-hub', deviceHubRouter)

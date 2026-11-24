@@ -5,6 +5,8 @@ export type PublicUser = {
   nickname: string
   email: string
   preferredLang: ContentLang
+  /** May create, edit and delete case studies and experiments (/api/admin). */
+  isAdmin: boolean
 }
 
 export type AuthErrorField = 'nickname' | 'email' | 'password'

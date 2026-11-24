@@ -33,3 +33,16 @@ export function requireUser(_req: Request, res: Response, next: NextFunction) {
   }
   next()
 }
+
+export function requireAdmin(_req: Request, res: Response, next: NextFunction) {
+  const user = getUser(res)
+  if (!user) {
+    res.status(401).json({ error: 'Sign in required' })
+    return
+  }
+  if (!user.isAdmin) {
+    res.status(403).json({ error: 'Admins only' })
+    return
+  }
+  next()
+}
