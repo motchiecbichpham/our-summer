@@ -14,8 +14,12 @@
 
 | | |
 |---|---|
-| ![Lab bench](docs/images/readme/lab-bench.jpg) | ![Device view](docs/images/readme/device.jpg) |
-| **Lab bench** with the shelf, steps and Pin | **Device view:** spin or jump to any side |
+| ![The lab bench for the mini volcano, with the shelf, the steps and Pin the coach](docs/images/readme/lab-bench.jpg) | ![The elephant toothpaste experiment page](docs/images/readme/experiment.jpg) |
+| **Lab bench:** the shelf, the goal, the steps and Pin | **Experiment page:** what you need and safety notes |
+| ![The Device Hub grid of IoT components](docs/images/readme/device-hub.jpg) | ![An Arduino Uno shown in 3D with view controls](docs/images/readme/device.jpg) |
+| **Device Hub:** 54 electronic parts in 3D | **Device view:** spin or jump to any side |
+| ![The Achievements page with levels and the toy box](docs/images/readme/achievements.jpg) | ![The Device Hub in dark mode](docs/images/readme/device-hub-dark.jpg) |
+| **Achievements:** stars, levels and the toy box | **Dark mode** |
 
 ## The 3d-object agent
 
