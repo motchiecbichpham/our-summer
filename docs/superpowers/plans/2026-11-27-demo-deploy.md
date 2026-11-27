@@ -76,7 +76,7 @@ services:
     name: our-summer
     runtime: node
     plan: free
-    region: singapore
+    region: frankfurt
     buildCommand: npm run render-build
     startCommand: npm run start:server
     healthCheckPath: /api/health
@@ -90,7 +90,7 @@ services:
       - { key: ANTHROPIC_API_KEY, sync: false }
 ```
 
-(`region: singapore` is closest to a Vietnam-based client; change if the client is elsewhere.) Render applies `NODE_ENV=production` at build time too, which makes npm skip devDependencies, and `tsc`/`vite` are dev deps. So `render-build` must be `npm ci --include=dev --prefix client && npm ci --include=dev --prefix server && npm run build`, not `install:all`.
+(`region: frankfurt` matches the Neon database in `eu-central-1` and is close to a France-based client.) Render applies `NODE_ENV=production` at build time too, which makes npm skip devDependencies, and `tsc`/`vite` are dev deps. So `render-build` must be `npm ci --include=dev --prefix client && npm ci --include=dev --prefix server && npm run build`, not `install:all`.
 
 - [ ] **Step 1:** `npm run render-build` → client `dist/` and `server/dist/` built, exit 0.
 - [ ] **Step 2:** `cd server && NODE_ENV=production CLIENT_DIST=../client/dist node dist/index.js` with the local DB → `Server listening on :3001`.
@@ -99,7 +99,7 @@ services:
 
 ### Task 3: Provision the Neon database (manual)
 
-- [ ] **Step 1:** Create a Neon free project, region `aws-ap-southeast-1` (Singapore), Postgres 17. Copy the **pooled** connection string (`...-pooler...?sslmode=require`).
+- [ ] **Step 1:** Create a Neon free project, region `aws-eu-central-1` (Frankfurt), Postgres 17. Copy the **pooled** connection string (`...-pooler...?sslmode=require`).
 - [ ] **Step 2:** From the laptop: `DATABASE_URL='<neon url>' npm run db:migrate` → each file logs `ran migrations/...`, ends without error (the `unaccent` extension in `002_unaccent.sql` is supported on Neon).
 - [ ] **Step 3:** `DATABASE_URL='<neon url>' npm run db:seed`, then run it a second time → both succeed.
 - [ ] **Step 4:** `psql '<neon url>' -c "select count(*) from experiment; select count(*) from hub_device;"` → 4 experiments, and the same `hub_device` count as the local DB after both seed runs.

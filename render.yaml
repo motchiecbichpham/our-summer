@@ -4,7 +4,7 @@ services:
     name: our-summer
     runtime: node
     plan: free
-    region: singapore
+    region: frankfurt
     buildCommand: npm run render-build
     startCommand: npm run start:server
     healthCheckPath: /api/health
