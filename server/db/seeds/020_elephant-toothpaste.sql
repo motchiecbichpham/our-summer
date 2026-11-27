@@ -8,7 +8,7 @@ on conflict (slug) do update set name = excluded.name, translations = excluded.t
 
 insert into experiment (
   slug, name, short_description, phenomenon, cover_image_alt,
-  topic, age_group, difficulty, estimated_minutes, status, sort_order, needs_adult,
+  topic, age_group, difficulty, estimated_minutes, status, needs_adult,
   translations, materials, steps, safety
 ) values (
   'elephant-toothpaste',
@@ -16,7 +16,7 @@ insert into experiment (
   'Pour yeast into hydrogen peroxide and soap, and a huge warm column of foam shoots out of the bottle.',
   'A thick column of foam pushes out of the bottle, and the bottle feels warm. Hydrogen peroxide slowly breaks down into water and oxygen gas. The yeast is a catalyst: it makes this happen very fast. The dish soap traps the oxygen in foam. The reaction gives off heat, so the foam is warm.',
   'A tall column of coloured foam rising out of a plastic bottle on a tray',
-  'gases', 'primary', 2, 20, 'published', 30, true,
+  'gases', 'primary', 2, 20, 'published', true,
   $json${
     "fr": {
       "name": "Dentifrice d'éléphant",
@@ -63,7 +63,6 @@ on conflict (slug) do update set
   age_group = excluded.age_group,
   difficulty = excluded.difficulty,
   estimated_minutes = excluded.estimated_minutes,
-  sort_order = excluded.sort_order,
   needs_adult = excluded.needs_adult,
   translations = excluded.translations,
   materials = excluded.materials,

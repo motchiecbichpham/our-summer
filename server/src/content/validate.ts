@@ -1,3 +1,4 @@
+import { MATERIAL_UNITS } from '../types/experiment.js'
 import { LAB_EFFECTS, LAB_FACT_ACTIONS, LAB_SPOTS, type LabFact } from '../types/labPractice.js'
 import { type Fact, type FactEnd, FACT_ACTIONS, TARGET_ACTIONS } from '../types/simulation.js'
 import { LIMITS, type LimitKey } from './limits.js'
@@ -16,6 +17,9 @@ import {
   TEXT_ITEM_FIELDS,
   TRANSLATION_LANGS,
 } from './shapes.js'
+
+/** The most of one material an experiment lists, in its unit. */
+export const MATERIAL_QUANTITY_MAX = 1000
 
 export type Problem = { object: string; path: string; message: string }
 export type Catalog = {
@@ -166,6 +170,15 @@ export function validateExperiment(e: ExperimentObject, catalog: Catalog): Probl
   e.materials.forEach((m, i) => {
     const at = `materials[${i}]`
     checkText(report, `${at}.amount`, m.amount, 'material_link.amount', true)
+    const quantity = m.quantity ?? null
+    const unit = m.unit ?? null
+    if ((quantity === null) !== (unit === null)) report(at, 'needs both a quantity and a unit, or neither')
+    if (quantity !== null && (typeof quantity !== 'number' || !(quantity > 0) || quantity > MATERIAL_QUANTITY_MAX)) {
+      report(`${at}.quantity`, `must be more than 0 and at most ${MATERIAL_QUANTITY_MAX}`)
+    }
+    if (unit !== null && !(MATERIAL_UNITS as readonly string[]).includes(unit)) {
+      report(`${at}.unit`, `must be one of ${MATERIAL_UNITS.join(', ')}`)
+    }
     checkTranslations(report, `${at}.translations`, m.translations, limitsFor(MATERIAL_LINK_FIELDS, 'material_link'))
   })
 

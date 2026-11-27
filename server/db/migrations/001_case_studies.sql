@@ -30,7 +30,7 @@ create table if not exists case_study (
   updated_at timestamptz not null default now()
 );
 
-create index if not exists case_study_listing_idx on case_study (status, sort_order, id);
+create index if not exists case_study_listing_idx on case_study (status, created_at, id);
 
 drop trigger if exists case_study_set_updated_at on case_study;
 create trigger case_study_set_updated_at before update on case_study

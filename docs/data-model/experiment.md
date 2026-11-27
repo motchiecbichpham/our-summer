@@ -14,7 +14,7 @@ experiment
   | Column | Shape |
   | ------ | ----- |
   | `translations` | `{ "fr": { name, short_description, phenomenon, cover_image_alt }, "vi": { … } }`, every field optional |
-  | `materials` | `[{ material: "<material slug>", amount, translations: { fr: { amount } } }]`, in display order. The slug must exist in `material` and appear once. `amount` is free text, 1–60 or `null` |
+  | `materials` | `[{ material: "<material slug>", quantity, unit, amount, translations: { fr: { amount } } }]`, in display order. The slug must exist in `material` and appear once; the admin picks it from the Device Hub lab shelf, and saving makes the `material` row from the hub object when there is none. `quantity` (above 0, at most 1000) and `unit` (`piece`, `cup`, `tbsp`, `tsp`, `drop`, `squirt`, `splash`, `pinch`, `ml`, `g`) are both set or both `null`; the client words them in the reader's language ("2 tablespoons"). `amount` is a free note, 1–60 or `null`, shown after the quantity |
   | `steps` | `[{ text, translations: { fr: { text } } }]`, text 1–300. In the API, `position` is the index + 1 |
   | `safety` | Same shape as `steps`, text 1–200. Added by the [experiment detail spec](../specs/experiment-detail.md#data-model) |
 

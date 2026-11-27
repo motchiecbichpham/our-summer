@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { useSearchParams } from "react-router";
-import { fetchHubCategories, fetchHubDevice } from "../api/deviceHub";
-import { type HubCategory, type HubDeviceDetail } from "../api/types";
-import { HubStage } from "../components/hub/HubStage";
+import { Link, useSearchParams } from "react-router";
+import { fetchHubCategories } from "../api/deviceHub";
+import { type HubCategory, type HubDevice } from "../api/types";
 import { PageShell } from "../components/layout";
-import { Icon } from "../components/ui";
+import { LIST_PAGE_SIZE } from "../components/lists/usePagedList";
+import { Icon, Pagination } from "../components/ui";
 import { useI18n, type MessageKey } from "../i18n";
+import { parsePageParam } from "../lib/pagination";
+import { type FromListState } from "./CaseStudyPage";
 
 const hubTabs = ["iot", "lab"] as const;
 type HubTab = (typeof hubTabs)[number];
@@ -18,11 +20,7 @@ type TabText = Record<
   | "error"
   | "empty"
   | "one"
-  | "other"
-  | "categories"
-  | "first"
-  | "second"
-  | "itemError",
+  | "other",
   MessageKey
 >;
 const tabText: Record<HubTab, TabText> = {
@@ -34,10 +32,6 @@ const tabText: Record<HubTab, TabText> = {
     empty: "hub.empty",
     one: "hub.count_one",
     other: "hub.count_other",
-    categories: "hub.categories",
-    first: "hub.role",
-    second: "hub.modelledOn",
-    itemError: "hub.deviceError",
   },
   lab: {
     heading: "hub.labHeading",
@@ -47,25 +41,18 @@ const tabText: Record<HubTab, TabText> = {
     empty: "hub.labEmpty",
     one: "hub.labCount_one",
     other: "hub.labCount_other",
-    categories: "hub.labCategories",
-    first: "hub.labProperty",
-    second: "hub.labGoodFor",
-    itemError: "hub.labItemError",
   },
 };
 
 type Loaded =
-  { status: "error" } | { status: "loaded"; categories: HubCategory[] };
+  | { status: "error" }
+  | { status: "loaded"; categories: HubCategory[] };
 
 export function DeviceHubPage() {
   const { t, lang } = useI18n();
   const [params, setParams] = useSearchParams();
   const [attempt, setAttempt] = useState(0);
   const [lists, setLists] = useState<Record<string, Loaded>>({});
-  const [details, setDetails] = useState<
-    Record<string, HubDeviceDetail | "failed">
-  >({});
-  const drawerRef = useRef<HTMLElement>(null);
   const tabRefs = useRef<Partial<Record<HubTab, HTMLButtonElement | null>>>({});
   const tab: HubTab = params.get("tab") === "lab" ? "lab" : "iot";
   const text = tabText[tab];
@@ -90,41 +77,22 @@ export function DeviceHubPage() {
   }, [lang, tab, listKey]);
 
   const categories = list?.status === "loaded" ? list.categories : [];
-  const devices = categories.flatMap((c) => c.devices);
-  const wanted = params.get("device");
-  const selected = devices.find((d) => d.slug === wanted) ?? devices[0] ?? null;
-  const activeCategory = selected
-    ? (categories.find((c) => c.devices.includes(selected)) ?? null)
-    : null;
-  const selectedSlug = selected?.slug ?? null;
-  const detailKey = selectedSlug ? `${lang}:${selectedSlug}` : null;
-  const detail = detailKey ? details[detailKey] : undefined;
-  const needsDetail = detailKey !== null && detail === undefined;
+  const categoryParam = params.get("category");
+  const activeCategory =
+    categories.find((c) => c.slug === categoryParam) ?? null;
+  const filtered: HubDevice[] = activeCategory
+    ? activeCategory.devices
+    : categories.flatMap((c) => c.devices);
 
-  useEffect(() => {
-    if (!needsDetail || !selectedSlug || !detailKey) return;
-    const controller = new AbortController();
-    fetchHubDevice(selectedSlug, lang, controller.signal)
-      .then((device) =>
-        setDetails((prev) => ({ ...prev, [detailKey]: device })),
-      )
-      .catch((err: unknown) => {
-        if (controller.signal.aborted) return;
-        console.error(err);
-        setDetails((prev) => ({ ...prev, [detailKey]: "failed" }));
-      });
-    return () => controller.abort();
-  }, [needsDetail, selectedSlug, detailKey, lang]);
-
-  const loaded = list?.status === "loaded";
-  const activeCategorySlug = activeCategory?.slug ?? null;
-  useEffect(() => {
-    const drawer = drawerRef.current;
-    const active = drawer?.querySelector<HTMLElement>(".hub__item.is-active");
-    if (!drawer || !active || drawer.scrollHeight <= drawer.clientHeight)
-      return;
-    drawer.scrollTop = active.offsetTop - 80;
-  }, [loaded, tab, activeCategorySlug]);
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / LIST_PAGE_SIZE));
+  const rawPage = parsePageParam(params.get("page"));
+  const page =
+    rawPage === null ? 1 : Math.min(Math.max(1, rawPage), totalPages);
+  const pageDevices = filtered.slice(
+    (page - 1) * LIST_PAGE_SIZE,
+    page * LIST_PAGE_SIZE,
+  );
 
   const updateParams = (changes: Record<string, string | null>) => {
     setParams(
@@ -140,16 +108,53 @@ export function DeviceHubPage() {
     );
   };
 
-  const select = (slug: string) => updateParams({ device: slug });
+  // Drop a stale page or category from the URL once the list is loaded.
+  useEffect(() => {
+    if (list?.status !== "loaded") return;
+    const pageInUrl = params.get("page");
+    const fixes: Record<string, string | null> = {};
+    if (categoryParam && !activeCategory) fixes.category = null;
+    if (pageInUrl !== null) {
+      if (page <= 1) fixes.page = null;
+      else if (pageInUrl !== String(page)) fixes.page = String(page);
+    }
+    // Drop leftover device selection from the old detail layout.
+    if (params.get("device") !== null) fixes.device = null;
+    if (Object.keys(fixes).length === 0) return;
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        for (const [key, value] of Object.entries(fixes)) {
+          if (value === null) next.delete(key);
+          else next.set(key, value);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  }, [
+    list?.status,
+    categoryParam,
+    activeCategory,
+    page,
+    params,
+    setParams,
+  ]);
 
   const selectCategory = (slug: string) => {
-    const first = categories.find((c) => c.slug === slug)?.devices[0];
-    if (first) select(first.slug);
+    updateParams({
+      category: slug === "" ? null : slug,
+      page: null,
+    });
   };
 
   const selectTab = (next: HubTab) => {
-    if (next !== tab)
-      updateParams({ tab: next === "iot" ? null : next, device: null });
+    if (next === tab) return;
+    updateParams({
+      tab: next === "iot" ? null : next,
+      category: null,
+      page: null,
+    });
   };
 
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -167,10 +172,16 @@ export function DeviceHubPage() {
     tabRefs.current[nextTab]?.focus();
   };
 
+  const hrefFor = (nextPage: number) => {
+    const next = new URLSearchParams(params);
+    if (nextPage <= 1) next.delete("page");
+    else next.set("page", String(nextPage));
+    const query = next.toString();
+    return query ? `/device-hub?${query}` : "/device-hub";
+  };
+
   const countKey =
-    new Intl.PluralRules(lang).select(devices.length) === "one"
-      ? text.one
-      : text.other;
+    new Intl.PluralRules(lang).select(total) === "one" ? text.one : text.other;
 
   return (
     <PageShell activeNavId="hub">
@@ -182,35 +193,64 @@ export function DeviceHubPage() {
               {t(text.intro)}
               {list?.status === "loaded" && (
                 <span className="hub-head__count">
-                  {t(countKey, { count: devices.length })}
+                  {t(countKey, { count: total })}
                 </span>
               )}
             </p>
           </header>
 
-          <div className="hub-tabs" role="tablist" aria-label={t("hub.tabs")}>
-            {hubTabs.map((key) => {
-              const isActive = key === tab;
-              return (
-                <button
-                  key={key}
-                  ref={(el) => {
-                    tabRefs.current[key] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`hub-tab-${key}`}
-                  aria-selected={isActive}
-                  aria-controls="hub-panel"
-                  tabIndex={isActive ? 0 : -1}
-                  className={`hub-tabs__tab ${isActive ? "is-active" : ""}`.trim()}
-                  onClick={() => selectTab(key)}
-                  onKeyDown={onTabKeyDown}
-                >
-                  {t(tabLabels[key])}
-                </button>
-              );
-            })}
+          <div className="hub-bar">
+            <div className="hub-tabs" role="tablist" aria-label={t("hub.tabs")}>
+              {hubTabs.map((key) => {
+                const isActive = key === tab;
+                return (
+                  <button
+                    key={key}
+                    ref={(el) => {
+                      tabRefs.current[key] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`hub-tab-${key}`}
+                    aria-selected={isActive}
+                    aria-controls="hub-panel"
+                    tabIndex={isActive ? 0 : -1}
+                    className={`hub-tabs__tab ${isActive ? "is-active" : ""}`.trim()}
+                    onClick={() => selectTab(key)}
+                    onKeyDown={onTabKeyDown}
+                  >
+                    {t(tabLabels[key])}
+                  </button>
+                );
+              })}
+            </div>
+
+            {list?.status === "loaded" && categories.length > 0 && (
+              <div className="hub__picker">
+                <div className="hub__select">
+                  <select
+                    id="hub-category"
+                    className="control hub__select-input"
+                    aria-label={t("hub.category")}
+                    value={activeCategory?.slug ?? ""}
+                    onChange={(e) => selectCategory(e.target.value)}
+                  >
+                    <option value="">
+                      {t("hub.allCategories")} (
+                      {categories.flatMap((c) => c.devices).length})
+                    </option>
+                    {categories.map((category) => (
+                      <option key={category.slug} value={category.slug}>
+                        {category.name} ({category.devices.length})
+                      </option>
+                    ))}
+                  </select>
+                  <span className="hub__select-chev" aria-hidden="true">
+                    <Icon name="chevronDown" size={14} stroke={2.2} />
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
 
           <div
@@ -243,87 +283,52 @@ export function DeviceHubPage() {
                 </button>
               </div>
             )}
-            {list?.status === "loaded" && devices.length === 0 && (
+            {list?.status === "loaded" && total === 0 && (
               <p className="hub-status">{t(text.empty)}</p>
             )}
 
-            {selected && (
-              <div className="hub">
-                <div className="hub__side">
-                  <div className="hub__picker">
-                    <label className="hub__picker-label" htmlFor="hub-category">
-                      {t("hub.category")}
-                    </label>
-                    <div className="hub__select">
-                      <select
-                        id="hub-category"
-                        className="control hub__select-input"
-                        value={activeCategory?.slug ?? ""}
-                        onChange={(e) => selectCategory(e.target.value)}
-                      >
-                        {categories.map((category) => (
-                          <option key={category.slug} value={category.slug}>
-                            {category.name} ({category.devices.length})
-                          </option>
-                        ))}
-                      </select>
-                      <span className="hub__select-chev" aria-hidden="true">
-                        <Icon name="chevronDown" size={14} stroke={2.2} />
-                      </span>
-                    </div>
-                  </div>
+            {list?.status === "loaded" && total > 0 && (
+              <>
+                <ul className="hub-grid" aria-label={t("hub.itemList")}>
+                  {pageDevices.map((device) => (
+                    <li key={device.slug}>
+                      <article className="hub-card">
+                        <div className="hub-card__img">
+                          <img
+                            src={device.imageUrl}
+                            alt=""
+                            loading="lazy"
+                          />
+                        </div>
+                        <h2 className="hub-card__name">
+                          <Link
+                            className="hub-card__link"
+                            to={`/device-hub/${device.slug}`}
+                            state={
+                              {
+                                listSearch: params.toString()
+                                  ? `?${params.toString()}`
+                                  : "",
+                              } satisfies FromListState
+                            }
+                          >
+                            {device.name}
+                          </Link>
+                        </h2>
+                        <p className="hub-card__role">{device.role}</p>
+                      </article>
+                    </li>
+                  ))}
+                </ul>
 
-                  <nav
-                    ref={drawerRef}
-                    className="hub__drawer"
-                    aria-label={activeCategory?.name ?? t(text.categories)}
-                  >
-                    <ul className="hub__list">
-                      {(activeCategory?.devices ?? []).map((device) => {
-                        const active = device.slug === selected.slug;
-                        return (
-                          <li key={device.slug}>
-                            <button
-                              type="button"
-                              className={`hub__item ${active ? "is-active" : ""}`.trim()}
-                              aria-current={active ? "true" : undefined}
-                              onClick={() => select(device.slug)}
-                            >
-                              <span className="hub__item-name">
-                                {device.name}
-                              </span>
-                              <span className="hub__item-role">
-                                {device.role}
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </nav>
-                </div>
-
-                <div className="hub__main">
-                  <HubStage
-                    device={detail && detail !== "failed" ? detail : null}
-                    name={selected.name}
-                    failed={detail === "failed"}
-                    errorText={t(text.itemError)}
-                  />
-                  <article className="device-spec">
-                    <div className="device-spec__title">
-                      <span className="eyebrow">{activeCategory?.name}</span>
-                      <h2 className="device-spec__name">{selected.name}</h2>
-                    </div>
-                    <dl className="device-spec__list">
-                      <dt>{t(text.first)}</dt>
-                      <dd>{selected.role}</dd>
-                      <dt>{t(text.second)}</dt>
-                      <dd>{selected.modelledOn}</dd>
-                    </dl>
-                  </article>
-                </div>
-              </div>
+                <Pagination
+                  page={page}
+                  totalPages={totalPages}
+                  total={total}
+                  pageSize={LIST_PAGE_SIZE}
+                  hrefFor={hrefFor}
+                />
+              </>
             )}
           </div>
         </div>

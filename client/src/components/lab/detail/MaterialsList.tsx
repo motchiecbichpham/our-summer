@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { type ExperimentDetailMaterial, type MaterialKind, type MaterialView } from '../../../api/types'
 import { useI18n, type MessageKey } from '../../../i18n'
-import { materialKinds, splitMaterials } from '../labDisplay'
+import { amountText, materialKinds, splitMaterials } from '../labDisplay'
 
 const columns: { kind: MaterialKind; titleKey: MessageKey }[] = [
   { kind: 'ingredient', titleKey: 'experiment.ingredients' },
@@ -47,20 +47,23 @@ export function MaterialsList({ materials }: { materials: ExperimentDetailMateri
 }
 
 function MaterialRow({ material: m }: { material: ExperimentDetailMaterial }) {
+  const { t, lang } = useI18n()
   const mark = materialKinds[m.kind]
+  const amount = amountText(m, t, lang)
   return (
     <li className="experiment__material">
       <span className={`experiment__material-mark pill--${mark.tone}`} aria-hidden="true">
         {mark.symbol}
       </span>
       <span className="experiment__material-name">{m.name}</span>
-      {m.amount && <span className="experiment__material-amount">{m.amount}</span>}
+      {amount && <span className="experiment__material-amount">{amount}</span>}
     </li>
   )
 }
 
 function MaterialCard({ material: m }: { material: ExperimentDetailMaterial }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const amount = amountText(m, t, lang)
   const [view] = useState<MaterialView>(m.images[0].view)
   const image = m.images.find((i) => i.view === view) ?? m.images[0]
   const current = materialViews.find((v) => v.id === image.view) ?? materialViews[0]
@@ -78,7 +81,7 @@ function MaterialCard({ material: m }: { material: ExperimentDetailMaterial }) {
       </div>
       <div className="material-card__meta">
         <span className="material-card__name">{m.name}</span>
-        {m.amount && <span className="material-card__amount">{m.amount}</span>}
+        {amount && <span className="material-card__amount">{amount}</span>}
       </div>
       {/* <div className="material-card__views" role="group" aria-label={t('material.views', { name: m.name })}>
         {m.images.map((i) => materialViews.find((v) => v.id === i.view) ?? materialViews[0]).map((v, n) => (

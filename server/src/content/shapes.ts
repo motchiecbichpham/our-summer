@@ -1,5 +1,5 @@
 import { TRANSLATION_LANGS } from '../types/lang.js'
-import { type MaterialKind } from '../types/experiment.js'
+import { type MaterialKind, type MaterialUnit } from '../types/experiment.js'
 import { type LabEffect, type LabFact, type LabFactAction, type LabForm, type LabRole, type LabUnit } from '../types/labPractice.js'
 import { type Fact } from '../types/simulation.js'
 
@@ -39,6 +39,10 @@ export type CaseDeviceLink = {
 export type CasePractice = { start: Fact[]; goal: Fact[] }
 export type ExperimentMaterialLink = {
   material: string
+  /** How many `unit`s; both set or both missing (older rows have only `amount`). */
+  quantity?: number | null
+  unit?: MaterialUnit | null
+  /** A free note on the amount ("from ¼ cabbage soaked in hot water"). */
   amount: string | null
   translations?: Translations<(typeof MATERIAL_LINK_FIELDS)[number]>
 }

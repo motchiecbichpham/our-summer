@@ -104,7 +104,14 @@ export type MaterialView = (typeof MATERIAL_VIEWS)[number];
 
 export type MaterialImage = { view: MaterialView; url: string };
 
+/** The units an experiment's material list counts in (`experiment.materials[].unit`). */
+export const MATERIAL_UNITS = ['piece', 'cup', 'tbsp', 'tsp', 'drop', 'squirt', 'splash', 'pinch', 'ml', 'g'] as const;
+export type MaterialUnit = (typeof MATERIAL_UNITS)[number];
+
+/** How much of a material: `quantity` of `unit` (both or neither), and `amount`, a free note ("from ¼ cabbage"). */
 export type ExperimentDetailMaterial = ExperimentMaterial & {
+  quantity: number | null;
+  unit: MaterialUnit | null;
   amount: string | null;
   images: MaterialImage[];
 };
@@ -387,6 +394,8 @@ export type HubDevice = {
   name: string;
   role: string;
   modelledOn: string;
+  /** Front-right SVG of the object, drawn from its model. */
+  imageUrl: string;
 };
 
 export type HubCategory = {
@@ -505,6 +514,32 @@ export type JsonObject = { [key: string]: JsonValue };
 
 export type ContentStatus = "draft" | "published";
 
+/** FR and VI text of an object's fields, by stored (snake_case) field name. English is in the object itself. */
+export type AdminTranslations = { fr?: Record<string, string>; vi?: Record<string, string> };
+
+export type AdminCharacter = {
+  name: string;
+  role: string;
+  description: string | null;
+  avatar_url: string | null;
+  translations?: AdminTranslations;
+};
+
+/** A case device: a Device Hub object on the IoT shelf, how many, and what it does in the build. */
+export type AdminDeviceLink = { device: string; quantity: number; purpose: string | null; translations?: AdminTranslations };
+
+/** An experiment material: a Device Hub object on the lab shelf, `quantity` of `unit` (both or neither), a free note. */
+export type AdminMaterialLink = {
+  material: string;
+  quantity: number | null;
+  unit: MaterialUnit | null;
+  amount: string | null;
+  translations?: AdminTranslations;
+};
+
+/** A step or a safety rule. */
+export type AdminTextItem = { text: string; translations?: AdminTranslations };
+
 export type AdminContentSummary = {
   slug: string;
   name: string;
@@ -519,7 +554,6 @@ export type AdminCoverUpload = { type: AdminCoverImageType; data: string };
 export type AdminCaseStudyFields = {
   slug: string;
   status: ContentStatus;
-  sortOrder: number;
   name: string;
   shortDescription: string;
   storySetting: string;
@@ -537,16 +571,15 @@ export type AdminCaseStudyFields = {
   kitSlug: string | null;
   outputImageUrl: string | null;
   outputImageAlt: string | null;
-  translations: JsonObject;
-  characters: JsonValue[];
-  devices: JsonValue[];
+  translations: AdminTranslations;
+  characters: AdminCharacter[];
+  devices: AdminDeviceLink[];
   practice: JsonObject;
 };
 
 export type AdminExperimentFields = {
   slug: string;
   status: ContentStatus;
-  sortOrder: number;
   name: string;
   shortDescription: string;
   phenomenon: string;
@@ -556,18 +589,19 @@ export type AdminExperimentFields = {
   difficulty: number;
   estimatedMinutes: number;
   needsAdult: boolean;
-  translations: JsonObject;
-  materials: JsonValue[];
-  steps: JsonValue[];
-  safety: JsonValue[];
+  translations: AdminTranslations;
+  materials: AdminMaterialLink[];
+  steps: AdminTextItem[];
+  safety: AdminTextItem[];
   practice: JsonObject;
 };
 
 export type AdminCaseStudy = AdminCaseStudyFields & { coverImageUrl: string | null; updatedAt: string };
 export type AdminExperiment = AdminExperimentFields & { coverImageUrl: string | null; updatedAt: string };
 
-export type AdminCaseStudyInput = AdminCaseStudyFields & { cover?: AdminCoverUpload | null };
-export type AdminExperimentInput = AdminExperimentFields & { cover?: AdminCoverUpload | null };
+/** A create or an update: no slug (a create makes it from the name, an update keeps it). */
+export type AdminCaseStudyInput = Omit<AdminCaseStudyFields, 'slug'> & { cover?: AdminCoverUpload | null };
+export type AdminExperimentInput = Omit<AdminExperimentFields, 'slug'> & { cover?: AdminCoverUpload | null };
 
 export type AdminProblem = { object: string; path: string; message: string };
 

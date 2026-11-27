@@ -57,6 +57,8 @@ export type HubDevice = {
   name: string;
   role: string;
   modelledOn: string;
+  /** Front-right SVG of the object, drawn from its model. */
+  imageUrl: string;
 };
 
 export type HubCategory = {

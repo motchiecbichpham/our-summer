@@ -108,7 +108,7 @@ export async function listPublishedExperiments(
             jsonb_array_length(e.steps) as step_count
        from ${where.from}
       where ${where.sql}
-      order by e.sort_order, e.id
+      order by e.created_at, e.id
       limit ${limitParam} offset ${offsetParam}`,
     where.params,
   )
@@ -247,6 +247,8 @@ export async function getPublishedExperiment(
         slug: m.slug,
         name: m.name,
         kind: m.kind,
+        quantity: m.link.quantity ?? null,
+        unit: m.link.unit ?? null,
         amount: localize(m.link, lang, MATERIAL_LINK_FIELDS).amount,
         // Every view is drawn from the hub object's model; a material with no hub object has none.
         images: materialImages(m.slug, m.model_md5),

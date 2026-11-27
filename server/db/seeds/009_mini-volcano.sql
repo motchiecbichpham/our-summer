@@ -8,7 +8,7 @@ on conflict (slug) do update set translations = excluded.translations;
 
 insert into experiment (
   slug, name, short_description, phenomenon, cover_image_alt,
-  topic, age_group, difficulty, estimated_minutes, status, sort_order,
+  topic, age_group, difficulty, estimated_minutes, status,
   translations, materials, steps
 ) values (
   'mini-volcano',
@@ -16,7 +16,7 @@ insert into experiment (
   'Mix baking soda and vinegar in a bottle and watch coloured foam "lava" pour out.',
   'The foam "lava" rises and pours out. The vinegar reacts with the baking soda and makes carbon dioxide (CO2) gas, which forms bubbles. The dish soap traps the gas in lots of foam, so it rises and overflows like a volcano.',
   'A bottle overflowing with coloured foam on a tray',
-  'acid_base', 'primary', 1, 15, 'published', 10,
+  'acid_base', 'primary', 1, 15, 'published',
   $json${
     "fr": {
       "name": "Mini volcan",

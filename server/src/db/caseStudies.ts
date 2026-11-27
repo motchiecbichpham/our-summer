@@ -101,7 +101,7 @@ export async function listPublishedCaseStudies(
        from ${where.from}
        left join kit k on k.id = cs.kit_id
       where ${where.sql}
-      order by cs.sort_order, cs.id
+      order by cs.created_at, cs.id
       limit ${limitParam} offset ${offsetParam}`,
     where.params,
   )

@@ -16,7 +16,7 @@ create table if not exists experiment (
   updated_at timestamptz not null default now()
 );
 
-create index if not exists experiment_listing_idx on experiment (status, sort_order, id);
+create index if not exists experiment_listing_idx on experiment (status, created_at, id);
 
 create table if not exists material (
   id integer generated always as identity primary key,

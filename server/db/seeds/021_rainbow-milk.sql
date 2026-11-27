@@ -7,7 +7,7 @@ on conflict (slug) do update set name = excluded.name, translations = excluded.t
 
 insert into experiment (
   slug, name, short_description, phenomenon, cover_image_alt,
-  topic, age_group, difficulty, estimated_minutes, status, sort_order, needs_adult,
+  topic, age_group, difficulty, estimated_minutes, status, needs_adult,
   translations, materials, steps, safety
 ) values (
   'rainbow-milk',
@@ -15,7 +15,7 @@ insert into experiment (
   'Drop food colouring on milk, touch it with a soapy cotton swab, and watch the colours swirl away.',
   'The colours rush away from the swab and keep swirling. The surface of milk is pulled tight like a thin skin (surface tension). Soap breaks that skin where it touches, so the surface pulls away and carries the colours with it. The soap also grabs the fat in the milk, which keeps the colours moving.',
   'Swirls of red, yellow, green and blue food colouring on a plate of milk',
-  'mixtures', 'primary', 1, 10, 'published', 40, false,
+  'mixtures', 'primary', 1, 10, 'published', false,
   $json${
     "fr": {
       "name": "Lait arc-en-ciel",
@@ -58,7 +58,6 @@ on conflict (slug) do update set
   age_group = excluded.age_group,
   difficulty = excluded.difficulty,
   estimated_minutes = excluded.estimated_minutes,
-  sort_order = excluded.sort_order,
   needs_adult = excluded.needs_adult,
   translations = excluded.translations,
   materials = excluded.materials,

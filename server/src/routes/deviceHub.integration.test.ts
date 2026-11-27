@@ -26,12 +26,15 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the device hub against a test d
     const { categories } = res.body as { categories: HubCategory[] }
     expect(categories.map((c) => c.slug)).toEqual(['brain', 'senses', 'input', 'actuators', 'displays', 'comms', 'power', 'wiring'])
     expect(categories.flatMap((c) => c.devices)).toHaveLength(54)
-    expect(categories[0]?.devices[0]).toEqual({
+    expect(categories[0]?.devices[0]).toMatchObject({
       slug: 'arduino-uno',
       name: 'Arduino Uno',
       role: 'Basic controller, easiest to learn',
       modelledOn: 'Arduino Uno R3',
     })
+    expect(categories[0]?.devices[0]?.imageUrl).toMatch(
+      /^\/api\/device-hub\/arduino-uno\/images\/front-right\?v=[0-9a-f]{12}$/,
+    )
   })
 
   it('lists the 26 lab items on the lab shelf only', async () => {
@@ -48,12 +51,15 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the device hub against a test d
     expect(materials.map((m) => m.slug)).toContain('tray')
     expect(materials.map((m) => m.slug)).toContain('shallow-plate')
     expect(materials.map((m) => m.slug)).toContain('safety-goggles')
-    expect(categories[0]?.devices[0]).toEqual({
+    expect(categories[0]?.devices[0]).toMatchObject({
       slug: 'baking-soda',
       name: 'Baking soda',
       role: 'A base: fizzes with acids, releasing CO₂',
       modelledOn: 'Volcano, balloon inflation, pH tests',
     })
+    expect(categories[0]?.devices[0]?.imageUrl).toMatch(
+      /^\/api\/device-hub\/baking-soda\/images\/front-right\?v=[0-9a-f]{12}$/,
+    )
     const iot = (await server.get('/api/device-hub?lang=en&shelf=iot')).body as { categories: HubCategory[] }
     expect(iot.categories.flatMap((c) => c.devices).some((d) => d.slug === 'baking-soda')).toBe(false)
   })

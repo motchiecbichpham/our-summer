@@ -3,6 +3,7 @@
 import { type CaseStudyObject, type ExperimentObject } from '../content/shapes.js'
 import { type Problem, validateCaseStudy, validateExperiment } from '../content/validate.js'
 import {
+  addMaterialsFromHub,
   type CoverChange,
   findKitId,
   getAdminCaseStudy,
@@ -14,6 +15,7 @@ import {
   updateExperiment,
 } from '../db/admin.js'
 import { isUniqueViolation } from '../db/users.js'
+import { uniqueSlug } from './slug.js'
 import {
   type AdminCaseStudy,
   type AdminCaseStudyInput,
@@ -55,7 +57,7 @@ async function write(run: () => Promise<boolean>): Promise<SaveFailure | null> {
   try {
     return (await run()) ? null : { ok: false, status: 404, error: 'Not found' }
   } catch (err) {
-    if (isUniqueViolation(err)) return { ok: false, status: 409, error: 'That slug is taken', field: 'slug' }
+    if (isUniqueViolation(err)) return { ok: false, status: 409, error: 'Another record was just saved with the same name. Save again.' }
     const { code, constraint, column } = pgError(err)
     if (code === PG_CHECK_VIOLATION) {
       return { ok: false, status: 400, error: `Breaks the database rule ${String(constraint)}` }
@@ -79,7 +81,8 @@ export async function saveCaseStudy(
   input: AdminCaseStudyInput,
   currentSlug: string | null,
 ): Promise<SaveResult<AdminCaseStudy>> {
-  const { cover, ...fields } = input
+  const { cover, ...rest } = input
+  const fields = { ...rest, slug: currentSlug ?? (await uniqueSlug('case_study', rest.name)) }
   const catalog = await loadCatalog()
   const object = `case_study:${fields.slug}`
   const problems = checkContent(object, () =>
@@ -119,8 +122,14 @@ export async function saveExperiment(
   input: AdminExperimentInput,
   currentSlug: string | null,
 ): Promise<SaveResult<AdminExperiment>> {
-  const { cover, ...fields } = input
-  const catalog = await loadCatalog()
+  const { cover, ...rest } = input
+  const fields = { ...rest, slug: currentSlug ?? (await uniqueSlug('experiment', rest.name)) }
+  const known = await loadCatalog()
+  // A lab-shelf hub object that no experiment listed yet gets its material row when this one is saved.
+  const fromHub = [...new Set(fields.materials.map((m) => m.material))].filter(
+    (slug) => !known.materialSlugs.has(slug) && known.labModels.has(slug),
+  )
+  const catalog = { ...known, materialSlugs: new Set([...known.materialSlugs, ...fromHub]) }
   const object = `experiment:${fields.slug}`
   const problems = checkContent(object, () =>
     validateExperiment(
@@ -138,6 +147,7 @@ export async function saveExperiment(
   if (problems.length > 0) return invalid(problems)
 
   const failure = await write(async () => {
+    await addMaterialsFromHub(fromHub)
     if (currentSlug === null) {
       await insertExperiment(fields, toCover(cover))
       return true

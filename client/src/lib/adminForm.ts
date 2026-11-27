@@ -1,166 +1,393 @@
-// The admin editor's form model: which fields each content kind has, and the conversion between a stored record
-// and the strings the inputs hold. Lists in `jsonb` are edited as JSON text (see docs/data-model/).
+// The admin editor's form model: a structured draft of a case study or an experiment, and the conversion between it
+// and the admin API's stored shape (docs/data-model/). Every text that has FR and VI is held as { en, fr, vi };
+// English goes in the record, FR and VI in its `translations`. Only the practice set-up is still JSON.
 import { type AdminInput, type AdminKind, type AdminRecord } from '../api/admin'
+import {
+  type AdminCaseStudy,
+  type AdminExperiment,
+  type AdminTranslations,
+  type JsonObject,
+  type MaterialUnit,
+} from '../api/types'
 import { type MessageKey } from '../i18n'
 
-export type FieldKind = 'text' | 'textarea' | 'number' | 'select' | 'checkbox' | 'json'
+export const EDIT_LANGS = ['en', 'fr', 'vi'] as const
+export type EditLang = (typeof EDIT_LANGS)[number]
+export type Texts = Record<EditLang, string>
 
-export type FieldSpec = {
-  name: string
-  kind: FieldKind
-  /** For a select: the stored values and the message key of each one's label. */
-  options?: readonly { value: string; label: MessageKey }[]
-  /** An empty text field is stored as null. */
-  optional?: boolean
-  /** For a json field: the stored value must be a list (otherwise an object). */
-  list?: boolean
+export const noTexts = (): Texts => ({ en: '', fr: '', vi: '' })
+
+/** One field's text in each language: English from the record, FR and VI from its translations. */
+const textsOf = (en: string | null | undefined, translations: AdminTranslations | undefined, column: string): Texts => ({
+  en: en ?? '',
+  fr: translations?.fr?.[column] ?? '',
+  vi: translations?.vi?.[column] ?? '',
+})
+
+/** The FR and VI texts of `fields` (column name → texts), empty ones left out. */
+function translationsOf(fields: Record<string, Texts>): AdminTranslations {
+  const out: AdminTranslations = {}
+  for (const lang of ['fr', 'vi'] as const) {
+    const kept = Object.fromEntries(
+      Object.entries(fields)
+        .map(([column, texts]) => [column, texts[lang].trim()] as const)
+        .filter(([, text]) => text !== ''),
+    )
+    if (Object.keys(kept).length > 0) out[lang] = kept
+  }
+  return out
 }
 
-const STATUS = [
-  { value: 'draft', label: 'admin.status.draft' },
-  { value: 'published', label: 'admin.status.published' },
-] as const
-const AGE_GROUPS = [
-  { value: 'primary', label: 'ageGroup.primary' },
-  { value: 'secondary', label: 'ageGroup.secondary' },
-  { value: 'high_school', label: 'ageGroup.high_school' },
-] as const
-const DIFFICULTIES = [
-  { value: '1', label: 'difficulty.1' },
-  { value: '2', label: 'difficulty.2' },
-  { value: '3', label: 'difficulty.3' },
-] as const
-const DOMAINS = [
-  { value: 'smart_home', label: 'domain.smart_home' },
-  { value: 'smart_city', label: 'domain.smart_city' },
-  { value: 'smart_farm', label: 'domain.smart_farm' },
-  { value: 'health', label: 'domain.health' },
-  { value: 'environment', label: 'domain.environment' },
-] as const
-const TOPICS = [
-  { value: 'acid_base', label: 'topic.acid_base' },
-  { value: 'gases', label: 'topic.gases' },
-  { value: 'colour_change', label: 'topic.colour_change' },
-  { value: 'mixtures', label: 'topic.mixtures' },
-  { value: 'crystals', label: 'topic.crystals' },
-] as const
-
-const COMMON_HEAD: FieldSpec[] = [
-  { name: 'slug', kind: 'text' },
-  { name: 'status', kind: 'select', options: STATUS },
-  { name: 'sortOrder', kind: 'number' },
-  { name: 'name', kind: 'text' },
-  { name: 'shortDescription', kind: 'textarea' },
-]
-
-export const FIELDS: Record<AdminKind, FieldSpec[]> = {
-  'case-studies': [
-    ...COMMON_HEAD,
-    { name: 'storySetting', kind: 'textarea' },
-    { name: 'storyProblem', kind: 'textarea' },
-    { name: 'storyStakes', kind: 'textarea' },
-    { name: 'realWorldNote', kind: 'textarea', optional: true },
-    { name: 'mission', kind: 'textarea' },
-    { name: 'coverImageAlt', kind: 'text' },
-    { name: 'locationName', kind: 'text' },
-    { name: 'countryCode', kind: 'text' },
-    { name: 'domain', kind: 'select', options: DOMAINS },
-    { name: 'ageGroup', kind: 'select', options: AGE_GROUPS },
-    { name: 'difficulty', kind: 'select', options: DIFFICULTIES },
-    { name: 'estimatedMinutes', kind: 'number' },
-    { name: 'kitSlug', kind: 'text', optional: true },
-    { name: 'outputImageUrl', kind: 'text', optional: true },
-    { name: 'outputImageAlt', kind: 'text', optional: true },
-    { name: 'translations', kind: 'json' },
-    { name: 'characters', kind: 'json', list: true },
-    { name: 'devices', kind: 'json', list: true },
-    { name: 'practice', kind: 'json' },
-  ],
-  experiments: [
-    ...COMMON_HEAD,
-    { name: 'phenomenon', kind: 'textarea' },
-    { name: 'coverImageAlt', kind: 'text' },
-    { name: 'topic', kind: 'select', options: TOPICS },
-    { name: 'ageGroup', kind: 'select', options: AGE_GROUPS },
-    { name: 'difficulty', kind: 'select', options: DIFFICULTIES },
-    { name: 'estimatedMinutes', kind: 'number' },
-    { name: 'needsAdult', kind: 'checkbox' },
-    { name: 'translations', kind: 'json' },
-    { name: 'materials', kind: 'json', list: true },
-    { name: 'steps', kind: 'json', list: true },
-    { name: 'safety', kind: 'json', list: true },
-    { name: 'practice', kind: 'json' },
-  ],
+const withTranslations = <T extends object>(item: T, fields: Record<string, Texts>) => {
+  const translations = translationsOf(fields)
+  return Object.keys(translations).length > 0 ? { ...item, translations } : item
 }
 
-/** The inputs' values, by field name. */
-export type Draft = Record<string, string | boolean>
+const orNull = (text: string) => (text.trim() === '' ? null : text.trim())
 
-/** A new record's starting values: the stored defaults, with the text left for the admin to write. */
-const EMPTY: Record<AdminKind, Record<string, unknown>> = {
+let nextKey = 0
+/** A key for a list row, so React keeps each row's inputs when rows move. */
+export const rowKey = () => `row-${++nextKey}`
+
+export const SELECTS = {
+  status: [
+    { value: 'draft', label: 'admin.status.draft' },
+    { value: 'published', label: 'admin.status.published' },
+  ],
+  ageGroup: [
+    { value: 'primary', label: 'ageGroup.primary' },
+    { value: 'secondary', label: 'ageGroup.secondary' },
+    { value: 'high_school', label: 'ageGroup.high_school' },
+  ],
+  difficulty: [
+    { value: '1', label: 'difficulty.1' },
+    { value: '2', label: 'difficulty.2' },
+    { value: '3', label: 'difficulty.3' },
+  ],
+  domain: [
+    { value: 'smart_home', label: 'domain.smart_home' },
+    { value: 'smart_city', label: 'domain.smart_city' },
+    { value: 'smart_farm', label: 'domain.smart_farm' },
+    { value: 'health', label: 'domain.health' },
+    { value: 'environment', label: 'domain.environment' },
+  ],
+  topic: [
+    { value: 'acid_base', label: 'topic.acid_base' },
+    { value: 'gases', label: 'topic.gases' },
+    { value: 'colour_change', label: 'topic.colour_change' },
+    { value: 'mixtures', label: 'topic.mixtures' },
+    { value: 'crystals', label: 'topic.crystals' },
+  ],
+} as const satisfies Record<string, readonly { value: string; label: MessageKey }[]>
+
+export type MaterialRow = { key: string; material: string; quantity: string; unit: MaterialUnit | ''; amount: Texts }
+export type DeviceRow = { key: string; device: string; quantity: string; purpose: Texts }
+export type TextRow = { key: string; text: Texts }
+export type CharacterRow = { key: string; name: Texts; role: Texts; description: Texts; avatarUrl: string | null }
+
+type CommonDraft = {
+  status: 'draft' | 'published'
+  name: Texts
+  shortDescription: Texts
+  coverImageAlt: Texts
+  ageGroup: string
+  difficulty: string
+  estimatedMinutes: string
+  /** The practice set-up, as JSON text. */
+  practice: string
+}
+
+export type CaseDraft = CommonDraft & {
+  kind: 'case-studies'
+  storySetting: Texts
+  storyProblem: Texts
+  storyStakes: Texts
+  realWorldNote: Texts
+  mission: Texts
+  locationName: Texts
+  outputImageAlt: Texts
+  countryCode: string
+  domain: string
+  kitSlug: string
+  outputImageUrl: string
+  characters: CharacterRow[]
+  devices: DeviceRow[]
+}
+
+export type ExperimentDraft = CommonDraft & {
+  kind: 'experiments'
+  phenomenon: Texts
+  topic: string
+  needsAdult: boolean
+  materials: MaterialRow[]
+  steps: TextRow[]
+  safety: TextRow[]
+}
+
+export type Draft = CaseDraft | ExperimentDraft
+export type DraftOf<K extends AdminKind> = K extends 'case-studies' ? CaseDraft : ExperimentDraft
+
+/** The translated text fields at the top of each kind: draft key → stored column. */
+export const TOP_TEXTS = {
   'case-studies': {
-    status: 'draft', sortOrder: 0, domain: 'smart_home', ageGroup: 'primary', difficulty: 1,
-    translations: {}, characters: [], devices: [], practice: { start: [], goal: [] },
+    name: 'name',
+    shortDescription: 'short_description',
+    storySetting: 'story_setting',
+    storyProblem: 'story_problem',
+    storyStakes: 'story_stakes',
+    realWorldNote: 'real_world_note',
+    mission: 'mission',
+    locationName: 'location_name',
+    coverImageAlt: 'cover_image_alt',
+    outputImageAlt: 'output_image_alt',
   },
   experiments: {
-    status: 'draft', sortOrder: 0, topic: 'acid_base', ageGroup: 'primary', difficulty: 1, needsAdult: false,
-    translations: {}, materials: [], steps: [], safety: [], practice: { items: [], start: [], goal: [], reactions: [] },
+    name: 'name',
+    shortDescription: 'short_description',
+    phenomenon: 'phenomenon',
+    coverImageAlt: 'cover_image_alt',
   },
-}
+} as const
 
-function draftOf(kind: AdminKind, values: Record<string, unknown>): Draft {
-  return Object.fromEntries(
-    FIELDS[kind].map((f) => {
-      const value = values[f.name]
-      if (f.kind === 'checkbox') return [f.name, value === true]
-      if (f.kind === 'json') return [f.name, JSON.stringify(value ?? (f.list ? [] : {}), null, 2)]
-      return [f.name, value === null || value === undefined ? '' : String(value)]
-    }),
-  )
-}
+const json = (value: unknown) => JSON.stringify(value, null, 2)
 
-export const emptyDraft = (kind: AdminKind): Draft => draftOf(kind, EMPTY[kind])
+export const textRow = (text: Texts = noTexts()): TextRow => ({ key: rowKey(), text })
 
-export const recordDraft = <K extends AdminKind>(kind: K, record: AdminRecord<K>): Draft =>
-  draftOf(kind, record as unknown as Record<string, unknown>)
-
-export type DraftResult<K extends AdminKind> =
-  | { ok: true; input: AdminInput<K> }
-  | { ok: false; field: string; error: MessageKey }
-
-/** The request body for a draft; a field that can't be read (a number, JSON) is named with the problem. */
-export function draftInput<K extends AdminKind>(kind: K, draft: Draft): DraftResult<K> {
-  const input: Record<string, unknown> = {}
-  for (const f of FIELDS[kind]) {
-    const value = draft[f.name]
-    if (f.kind === 'checkbox') {
-      input[f.name] = value === true
-      continue
-    }
-    const text = typeof value === 'string' ? value : ''
-    if (f.kind === 'json') {
-      let parsed: unknown
-      try {
-        parsed = JSON.parse(text)
-      } catch {
-        return { ok: false, field: f.name, error: 'admin.error.json' }
-      }
-      const isList = Array.isArray(parsed)
-      const isObject = typeof parsed === 'object' && parsed !== null && !isList
-      if (f.list ? !isList : !isObject) {
-        return { ok: false, field: f.name, error: f.list ? 'admin.error.jsonList' : 'admin.error.jsonObject' }
-      }
-      input[f.name] = parsed
-    } else if (f.kind === 'number' || f.name === 'difficulty') {
-      const n = Number(text)
-      if (text.trim() === '' || !Number.isInteger(n)) return { ok: false, field: f.name, error: 'admin.error.number' }
-      input[f.name] = n
-    } else {
-      input[f.name] = f.optional && text.trim() === '' ? null : text
-    }
+export function caseDraft(record: AdminCaseStudy): CaseDraft {
+  const tr = record.translations
+  return {
+    kind: 'case-studies',
+    status: record.status,
+    name: textsOf(record.name, tr, 'name'),
+    shortDescription: textsOf(record.shortDescription, tr, 'short_description'),
+    storySetting: textsOf(record.storySetting, tr, 'story_setting'),
+    storyProblem: textsOf(record.storyProblem, tr, 'story_problem'),
+    storyStakes: textsOf(record.storyStakes, tr, 'story_stakes'),
+    realWorldNote: textsOf(record.realWorldNote, tr, 'real_world_note'),
+    mission: textsOf(record.mission, tr, 'mission'),
+    locationName: textsOf(record.locationName, tr, 'location_name'),
+    coverImageAlt: textsOf(record.coverImageAlt, tr, 'cover_image_alt'),
+    outputImageAlt: textsOf(record.outputImageAlt, tr, 'output_image_alt'),
+    countryCode: record.countryCode,
+    domain: record.domain,
+    ageGroup: record.ageGroup,
+    difficulty: String(record.difficulty),
+    estimatedMinutes: String(record.estimatedMinutes),
+    kitSlug: record.kitSlug ?? '',
+    outputImageUrl: record.outputImageUrl ?? '',
+    characters: record.characters.map((c) => ({
+      key: rowKey(),
+      name: textsOf(c.name, c.translations, 'name'),
+      role: textsOf(c.role, c.translations, 'role'),
+      description: textsOf(c.description, c.translations, 'description'),
+      avatarUrl: c.avatar_url,
+    })),
+    devices: record.devices.map((d) => ({
+      key: rowKey(),
+      device: d.device,
+      quantity: String(d.quantity),
+      purpose: textsOf(d.purpose, d.translations, 'purpose'),
+    })),
+    practice: json(record.practice),
   }
-  return { ok: true, input: input as AdminInput<K> }
 }
 
-/** The message key of a field's label (`admin.field.<name>`); adminForm.test.ts checks each one exists. */
-export const fieldLabel = (name: string) => `admin.field.${name}` as MessageKey
+export function experimentDraft(record: AdminExperiment): ExperimentDraft {
+  const tr = record.translations
+  const rows = (items: AdminExperiment['steps']) => items.map((s) => textRow(textsOf(s.text, s.translations, 'text')))
+  return {
+    kind: 'experiments',
+    status: record.status,
+    name: textsOf(record.name, tr, 'name'),
+    shortDescription: textsOf(record.shortDescription, tr, 'short_description'),
+    phenomenon: textsOf(record.phenomenon, tr, 'phenomenon'),
+    coverImageAlt: textsOf(record.coverImageAlt, tr, 'cover_image_alt'),
+    topic: record.topic,
+    ageGroup: record.ageGroup,
+    difficulty: String(record.difficulty),
+    estimatedMinutes: String(record.estimatedMinutes),
+    needsAdult: record.needsAdult,
+    materials: record.materials.map((m) => ({
+      key: rowKey(),
+      material: m.material,
+      quantity: m.quantity === null ? '' : String(m.quantity),
+      unit: m.unit ?? '',
+      amount: textsOf(m.amount, m.translations, 'amount'),
+    })),
+    steps: rows(record.steps),
+    safety: rows(record.safety),
+    practice: json(record.practice),
+  }
+}
+
+export const recordDraft = <K extends AdminKind>(kind: K, record: AdminRecord<K>): DraftOf<K> =>
+  (kind === 'case-studies'
+    ? caseDraft(record as AdminCaseStudy)
+    : experimentDraft(record as AdminExperiment)) as DraftOf<K>
+
+const COMMON_EMPTY = {
+  status: 'draft' as const,
+  name: noTexts(),
+  shortDescription: noTexts(),
+  coverImageAlt: noTexts(),
+  ageGroup: 'primary',
+  difficulty: '1',
+  estimatedMinutes: '',
+}
+
+/** A new record's starting values: the stored defaults, with the text left for the admin to write. */
+export function emptyDraft<K extends AdminKind>(kind: K): DraftOf<K> {
+  if (kind === 'case-studies') {
+    const draft: CaseDraft = {
+      ...COMMON_EMPTY,
+      kind: 'case-studies',
+      storySetting: noTexts(),
+      storyProblem: noTexts(),
+      storyStakes: noTexts(),
+      realWorldNote: noTexts(),
+      mission: noTexts(),
+      locationName: noTexts(),
+      outputImageAlt: noTexts(),
+      countryCode: '',
+      domain: 'smart_home',
+      kitSlug: '',
+      outputImageUrl: '',
+      characters: [],
+      devices: [],
+      practice: json({ start: [], goal: [] }),
+    }
+    return draft as DraftOf<K>
+  }
+  const draft: ExperimentDraft = {
+    ...COMMON_EMPTY,
+    kind: 'experiments',
+    phenomenon: noTexts(),
+    topic: 'acid_base',
+    needsAdult: false,
+    materials: [],
+    steps: [textRow()],
+    safety: [],
+    practice: json({ items: [], start: [], goal: [], reactions: [] }),
+  }
+  return draft as DraftOf<K>
+}
+
+export type DraftError = { field: string; error: MessageKey }
+export type DraftResult<K extends AdminKind> = { ok: true; input: AdminInput<K> } | ({ ok: false } & DraftError)
+
+class DraftProblem extends Error {
+  readonly problem: DraftError
+  constructor(problem: DraftError) {
+    super(problem.field)
+    this.problem = problem
+  }
+}
+
+/** The FR and VI of a kind's top-level texts, by stored column. */
+const topTranslations = (top: Record<string, string>, draft: object) =>
+  translationsOf(
+    Object.fromEntries(Object.entries(top).map(([key, column]) => [column, (draft as Record<string, Texts>)[key]])),
+  )
+
+const wholeNumber = (field: string, text: string): number => {
+  const n = Number(text)
+  if (text.trim() === '' || !Number.isInteger(n)) throw new DraftProblem({ field, error: 'admin.error.number' })
+  return n
+}
+
+const practiceOf = (text: string): JsonObject => {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    throw new DraftProblem({ field: 'practice', error: 'admin.error.json' })
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new DraftProblem({ field: 'practice', error: 'admin.error.jsonObject' })
+  }
+  return parsed as JsonObject
+}
+
+function caseInput(d: CaseDraft): AdminInput<'case-studies'> {
+  const top = TOP_TEXTS['case-studies']
+  return {
+    status: d.status,
+    name: d.name.en,
+    shortDescription: d.shortDescription.en,
+    storySetting: d.storySetting.en,
+    storyProblem: d.storyProblem.en,
+    storyStakes: d.storyStakes.en,
+    realWorldNote: orNull(d.realWorldNote.en),
+    mission: d.mission.en,
+    coverImageAlt: d.coverImageAlt.en,
+    locationName: d.locationName.en,
+    countryCode: d.countryCode.trim(),
+    domain: d.domain as AdminCaseStudy['domain'],
+    ageGroup: d.ageGroup as AdminCaseStudy['ageGroup'],
+    difficulty: wholeNumber('difficulty', d.difficulty),
+    estimatedMinutes: wholeNumber('estimatedMinutes', d.estimatedMinutes),
+    kitSlug: orNull(d.kitSlug),
+    outputImageUrl: orNull(d.outputImageUrl),
+    outputImageAlt: orNull(d.outputImageAlt.en),
+    translations: topTranslations(top, d),
+    characters: d.characters.map((c) =>
+      withTranslations(
+        { name: c.name.en, role: c.role.en, description: orNull(c.description.en), avatar_url: c.avatarUrl },
+        { name: c.name, role: c.role, description: c.description },
+      ),
+    ),
+    devices: d.devices.map((row, i) =>
+      withTranslations(
+        { device: row.device, quantity: wholeNumber(`devices[${i}].quantity`, row.quantity), purpose: orNull(row.purpose.en) },
+        { purpose: row.purpose },
+      ),
+    ),
+    practice: practiceOf(d.practice),
+  }
+}
+
+function experimentInput(d: ExperimentDraft): AdminInput<'experiments'> {
+  const top = TOP_TEXTS.experiments
+  const items = (rows: TextRow[]) => rows.map((r) => withTranslations({ text: r.text.en }, { text: r.text }))
+  return {
+    status: d.status,
+    name: d.name.en,
+    shortDescription: d.shortDescription.en,
+    phenomenon: d.phenomenon.en,
+    coverImageAlt: d.coverImageAlt.en,
+    topic: d.topic as AdminExperiment['topic'],
+    ageGroup: d.ageGroup as AdminExperiment['ageGroup'],
+    difficulty: wholeNumber('difficulty', d.difficulty),
+    estimatedMinutes: wholeNumber('estimatedMinutes', d.estimatedMinutes),
+    needsAdult: d.needsAdult,
+    translations: topTranslations(top, d),
+    materials: d.materials.map((m, i) => {
+      const text = m.quantity.trim().replace(',', '.')
+      const quantity = text === '' ? null : Number(text)
+      if (quantity !== null && !(quantity > 0)) {
+        throw new DraftProblem({ field: `materials[${i}].quantity`, error: 'admin.error.quantity' })
+      }
+      if ((quantity === null) !== (m.unit === '')) {
+        throw new DraftProblem({ field: `materials[${i}].quantity`, error: 'admin.error.quantityUnit' })
+      }
+      return withTranslations(
+        { material: m.material, quantity, unit: m.unit === '' ? null : m.unit, amount: orNull(m.amount.en) },
+        { amount: m.amount },
+      )
+    }),
+    steps: items(d.steps),
+    safety: items(d.safety),
+    practice: practiceOf(d.practice),
+  }
+}
+
+/** The request body for a draft; a field that can't be read (a number, a quantity, the practice JSON) is named. */
+export function draftInput<D extends Draft>(draft: D): DraftResult<D['kind']> {
+  try {
+    const input = draft.kind === 'case-studies' ? caseInput(draft) : experimentInput(draft)
+    return { ok: true, input: input as AdminInput<D['kind']> }
+  } catch (err) {
+    if (err instanceof DraftProblem) return { ok: false, ...err.problem }
+    throw err
+  }
+}

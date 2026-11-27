@@ -19,7 +19,6 @@ type Column<F> = { key: keyof F & string; column: string; json?: true }
 const CASE_COLUMNS: Column<AdminCaseStudyFields>[] = [
   { key: 'slug', column: 'slug' },
   { key: 'status', column: 'status' },
-  { key: 'sortOrder', column: 'sort_order' },
   { key: 'name', column: 'name' },
   { key: 'shortDescription', column: 'short_description' },
   { key: 'storySetting', column: 'story_setting' },
@@ -45,7 +44,6 @@ const CASE_COLUMNS: Column<AdminCaseStudyFields>[] = [
 const EXPERIMENT_COLUMNS: Column<AdminExperimentFields>[] = [
   { key: 'slug', column: 'slug' },
   { key: 'status', column: 'status' },
-  { key: 'sortOrder', column: 'sort_order' },
   { key: 'name', column: 'name' },
   { key: 'shortDescription', column: 'short_description' },
   { key: 'phenomenon', column: 'phenomenon' },
@@ -83,7 +81,7 @@ const selectList = (columns: Column<unknown>[]) =>
 
 export async function listAdminContent(table: AdminTable): Promise<AdminContentSummary[]> {
   const { rows } = await pool.query<{ slug: string; name: string; status: ContentStatus; updated_at: Date }>(
-    `select slug, name, status, updated_at from ${table} order by sort_order, id`,
+    `select slug, name, status, updated_at from ${table} order by created_at, id`,
   )
   return rows.map((r) => ({ slug: r.slug, name: r.name, status: r.status, updatedAt: r.updated_at.toISOString() }))
 }
@@ -104,7 +102,11 @@ export async function getAdminExperiment(slug: string): Promise<AdminExperiment 
     `select ${selectList(EXPERIMENT_COLUMNS as Column<unknown>[])} from experiment t where t.slug = $1`,
     [slug],
   )
-  return rows[0] ? fromRow('experiment', EXPERIMENT_COLUMNS, rows[0]) : null
+  if (!rows[0]) return null
+  const record = fromRow('experiment', EXPERIMENT_COLUMNS, rows[0])
+  // Older rows list a material with only a free `amount`: read them in the full shape.
+  const materials = record.materials.map((m) => ({ ...m, quantity: m.quantity ?? null, unit: m.unit ?? null }))
+  return { ...record, materials }
 }
 
 /** A cover to store: bytes and type, or null to remove it. Left out (undefined): keep the stored one. */
@@ -194,4 +196,28 @@ export async function loadCatalog() {
     materialSlugs: new Set(materials.rows.map((m) => m.slug)),
     materialLabs: new Map(materials.rows.map((m) => [m.slug, m.lab])),
   }
+}
+
+/**
+ * Makes the `material` rows for Device Hub objects on the lab shelf that an experiment lists but that no experiment
+ * listed before: name, FR/VI name and kind (the Equipment category is equipment) come from the hub object. Existing
+ * rows are left as they are.
+ */
+export async function addMaterialsFromHub(slugs: readonly string[]): Promise<void> {
+  if (slugs.length === 0) return
+  await pool.query(
+    `insert into material (slug, name, kind, translations)
+     select d.slug, d.name,
+            case when c.slug = 'equipment' then 'equipment' else 'ingredient' end,
+            coalesce(
+              (select jsonb_object_agg(t.lang, jsonb_build_object('name', t.texts->>'name'))
+                 from jsonb_each(d.translations) as t(lang, texts)
+                where t.lang in ('fr', 'vi') and jsonb_typeof(t.texts->'name') = 'string'),
+              '{}'::jsonb)
+       from hub_device d
+       join hub_category c on c.id = d.category_id and c.shelf = 'lab'
+      where d.slug = any($1::text[])
+     on conflict (slug) do nothing`,
+    [slugs],
+  )
 }

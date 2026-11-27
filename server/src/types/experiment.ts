@@ -40,7 +40,17 @@ export type MaterialView = (typeof MATERIAL_VIEWS)[number]
 
 export type MaterialImage = { view: MaterialView; url: string }
 
-export type ExperimentDetailMaterial = ExperimentMaterial & { amount: string | null; images: MaterialImage[] }
+/** The units an experiment's material list counts in (`experiment.materials[].unit`). */
+export const MATERIAL_UNITS = ['piece', 'cup', 'tbsp', 'tsp', 'drop', 'squirt', 'splash', 'pinch', 'ml', 'g'] as const
+export type MaterialUnit = (typeof MATERIAL_UNITS)[number]
+
+/** How much of a material: `quantity` of `unit` (both or neither), and `amount`, a free note ("from ¼ cabbage"). */
+export type ExperimentDetailMaterial = ExperimentMaterial & {
+  quantity: number | null
+  unit: MaterialUnit | null
+  amount: string | null
+  images: MaterialImage[]
+}
 
 export type ExperimentStep = { position: number; text: string }
 

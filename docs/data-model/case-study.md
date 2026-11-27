@@ -44,7 +44,6 @@ In the tables below, **Source** says where each field came from:
 | `difficulty` | `smallint`, 1–3 | yes | Accepted | 1 = beginner, 2 = intermediate, 3 = advanced, within that age group |
 | `estimated_minutes` | `smallint`, > 0 | yes | Accepted | Roughly how long the whole case takes |
 | `status` | `text`, enum | yes | Accepted | `draft` or `published`. Students only see published cases |
-| `sort_order` | `integer`, default 0 | yes | Accepted | Controls the order in lists |
 | `created_at` | `timestamptz`, default now | yes | Accepted | Set when the row is created |
 | `updated_at` | `timestamptz`, default now | yes | Accepted | Updated on every change |
 
@@ -53,7 +52,7 @@ In the tables below, **Source** says where each field came from:
 - `slug` is unique.
 - Each enum column has a check constraint that only allows the listed values.
 - `difficulty between 1 and 3`, `estimated_minutes > 0`.
-- An index on `(status, sort_order, id)` for listing published cases in order.
+- An index on `(status, created_at, id)` for listing published cases in the order they were created.
 
 ## Devices from the Device Hub
 

@@ -62,10 +62,9 @@ Experiments get their own tables instead of reusing `case_study`: they have no s
 | `difficulty` | `smallint`, 1–3 | yes | Same meaning as case studies |
 | `estimated_minutes` | `smallint`, > 0 | yes | |
 | `status` | `text`, enum | yes | `draft` or `published` |
-| `sort_order` | `integer`, default 0 | yes | |
 | `created_at`, `updated_at` | `timestamptz` | yes | `updated_at` trigger as for `case_study` |
 
-Check constraints for every enum and range, and an index on `(status, sort_order, id)`.
+Check constraints for every enum and range, and an index on `(status, created_at, id)` (lists are oldest first; `sort_order` was dropped in migration 021).
 
 ### Table `material`
 

@@ -14,7 +14,7 @@ import type * as SSim from '../../../server/src/types/simulation'
 import type * as SUser from '../../../server/src/types/user'
 import { COACH_RULES as server_COACH_RULES, RULE_KIND as server_RULE_KIND, COACH_POSES as server_COACH_POSES } from '../../../server/src/types/coach'
 import { HUB_SHELVES as server_HUB_SHELVES } from '../../../server/src/types/deviceHub'
-import { MATERIAL_VIEWS as server_MATERIAL_VIEWS } from '../../../server/src/types/experiment'
+import { MATERIAL_UNITS as server_MATERIAL_UNITS, MATERIAL_VIEWS as server_MATERIAL_VIEWS } from '../../../server/src/types/experiment'
 import * as serverLab from '../../../server/src/types/labPractice'
 import { PRACTICE_ACTIONS as server_PRACTICE_ACTIONS, FACT_ACTIONS as server_FACT_ACTIONS } from '../../../server/src/types/simulation'
 import * as C from './types'
@@ -100,6 +100,12 @@ describe('client API types', () => {
     expectTypeOf<C.JsonValue>().toEqualTypeOf<SAdmin.JsonValue>()
     expectTypeOf<C.JsonObject>().toEqualTypeOf<SAdmin.JsonObject>()
     expectTypeOf<C.ContentStatus>().toEqualTypeOf<SAdmin.ContentStatus>()
+    expectTypeOf<C.MaterialUnit>().toEqualTypeOf<SExp.MaterialUnit>()
+    expectTypeOf<C.AdminTranslations>().toEqualTypeOf<SAdmin.AdminTranslations>()
+    expectTypeOf<C.AdminCharacter>().toEqualTypeOf<SAdmin.AdminCharacter>()
+    expectTypeOf<C.AdminDeviceLink>().toEqualTypeOf<SAdmin.AdminDeviceLink>()
+    expectTypeOf<C.AdminMaterialLink>().toEqualTypeOf<SAdmin.AdminMaterialLink>()
+    expectTypeOf<C.AdminTextItem>().toEqualTypeOf<SAdmin.AdminTextItem>()
     expectTypeOf<C.AdminContentSummary>().toEqualTypeOf<SAdmin.AdminContentSummary>()
     expectTypeOf<C.AdminCoverImageType>().toEqualTypeOf<SAdmin.AdminCoverImageType>()
     expectTypeOf<C.AdminCoverUpload>().toEqualTypeOf<SAdmin.AdminCoverUpload>()
@@ -122,6 +128,8 @@ describe('client API types', () => {
     expectTypeOf(C.COACH_POSES).toEqualTypeOf(server_COACH_POSES)
     expect(C.HUB_SHELVES).toEqual(server_HUB_SHELVES)
     expectTypeOf(C.HUB_SHELVES).toEqualTypeOf(server_HUB_SHELVES)
+    expect(C.MATERIAL_UNITS).toEqual(server_MATERIAL_UNITS)
+    expectTypeOf(C.MATERIAL_UNITS).toEqualTypeOf(server_MATERIAL_UNITS)
     expect(C.MATERIAL_VIEWS).toEqual(server_MATERIAL_VIEWS)
     expectTypeOf(C.MATERIAL_VIEWS).toEqualTypeOf(server_MATERIAL_VIEWS)
     expect(C.PRACTICE_ACTIONS).toEqual(server_PRACTICE_ACTIONS)

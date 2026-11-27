@@ -29,7 +29,7 @@ describe.skipIf(!testUrl)('admin CRUD against a test database', () => {
     return { cookie: cookieFrom(res.setCookies), user: (res.body as { user: { isAdmin: boolean } }).user }
   }
   const inputOf = (record: AdminExperiment): AdminExperimentInput => {
-    const { coverImageUrl: _url, updatedAt: _at, ...fields } = record
+    const { coverImageUrl: _url, updatedAt: _at, slug: _slug, ...fields } = record
     return fields
   }
   const getExperiment = async (slug: string) => {
@@ -101,7 +101,7 @@ describe.skipIf(!testUrl)('admin CRUD against a test database', () => {
     await server.put('/api/admin/experiments/mini-volcano', inputOf(volcano), { cookie: admin })
   })
 
-  it('refuses bad input, broken content rules and a taken slug, and changes nothing', async () => {
+  it('refuses bad input and broken content rules, keeps the slug, and changes nothing', async () => {
     const volcano = await getExperiment('mini-volcano')
     const put = (body: unknown) => server.put('/api/admin/experiments/mini-volcano', body, { cookie: admin })
 
@@ -118,11 +118,12 @@ describe.skipIf(!testUrl)('admin CRUD against a test database', () => {
       expect.objectContaining({ path: `materials[${volcano.materials.length}].material` }),
     ])
 
-    const taken = await put({ ...inputOf(volcano), slug: 'rainbow-milk' })
-    expect(taken.status).toBe(409)
-    expect((taken.body as AdminErrorBody).field).toBe('slug')
+    // The slug isn't input: an update keeps it, whatever the body says.
+    const renamed = await put({ ...inputOf(volcano), slug: 'rainbow-milk' })
+    expect(renamed.status).toBe(200)
+    expect((renamed.body as AdminExperiment).slug).toBe('mini-volcano')
 
-    expect(await getExperiment('mini-volcano')).toEqual(volcano)
+    expect({ ...(await getExperiment('mini-volcano')), updatedAt: '' }).toEqual({ ...volcano, updatedAt: '' })
   })
 
   it('deletes an experiment and creates it again, cover included', async () => {
@@ -154,9 +155,7 @@ describe.skipIf(!testUrl)('admin CRUD against a test database', () => {
     const res = await server.post(
       '/api/admin/case-studies',
       {
-        slug: 'unsaved',
         status: 'draft',
-        sortOrder: 0,
         name: 'x',
         shortDescription: 'x',
         storySetting: 'x',
@@ -184,5 +183,63 @@ describe.skipIf(!testUrl)('admin CRUD against a test database', () => {
     expect(res.status).toBe(400)
     expect((res.body as AdminErrorBody).problems?.[0]?.path).toBe('devices[0].device')
     expect((await server.get('/api/admin/case-studies', { cookie: admin })).body).toEqual({ items: [] })
+  })
+
+  it('makes a new record\'s slug from its name, unique in its table', async () => {
+    const milk = await getExperiment('rainbow-milk')
+    const create = (name: string) => server.post('/api/admin/experiments', { ...inputOf(milk), name, status: 'draft' }, { cookie: admin })
+
+    const again = await create('Rainbow milk')
+    expect(again.status).toBe(201)
+    expect((again.body as AdminExperiment).slug).toBe('rainbow-milk-2')
+    const vi = await create('Sữa cầu vồng!')
+    expect((vi.body as AdminExperiment).slug).toBe('sua-cau-vong')
+
+    for (const slug of ['rainbow-milk-2', 'sua-cau-vong']) {
+      expect((await server.delete(`/api/admin/experiments/${slug}`, { cookie: admin })).status).toBe(204)
+    }
+  })
+
+  it('lists a lab-shelf hub object as a material, with its quantity and unit, making its material row', async () => {
+    const before = await pool.query('select 1 from material where slug = $1', ['sugar'])
+    expect(before.rowCount).toBe(0)
+    const milk = await getExperiment('rainbow-milk')
+    const res = await server.put(
+      '/api/admin/experiments/rainbow-milk',
+      {
+        ...inputOf(milk),
+        materials: [
+          ...milk.materials,
+          { material: 'sugar', quantity: 2, unit: 'tbsp', amount: null, translations: { fr: { amount: ' ' } } },
+        ],
+      },
+      { cookie: admin },
+    )
+    expect(res.status).toBe(200)
+    // Empty translations are left out.
+    expect((res.body as AdminExperiment).materials.at(-1)).toEqual({ material: 'sugar', quantity: 2, unit: 'tbsp', amount: null })
+
+    const sugar = await pool.query<{ name: string; kind: string; translations: unknown }>(
+      'select name, kind, translations from material where slug = $1',
+      ['sugar'],
+    )
+    expect(sugar.rows[0]).toMatchObject({ name: 'Sugar', kind: 'ingredient', translations: { fr: { name: 'Sucre' } } })
+
+    const detail = (await server.get('/api/experiments/rainbow-milk?lang=fr')).body as ExperimentDetail
+    expect(detail.materials.at(-1)).toMatchObject({ slug: 'sugar', name: 'Sucre', quantity: 2, unit: 'tbsp', amount: null })
+  })
+
+  it('refuses a quantity without a unit, and a material that is on no hub shelf', async () => {
+    const milk = await getExperiment('rainbow-milk')
+    const put = (materials: unknown[]) =>
+      server.put('/api/admin/experiments/rainbow-milk', { ...inputOf(milk), materials }, { cookie: admin })
+
+    const noUnit = await put([{ material: 'water', quantity: 2, unit: null, amount: null }])
+    expect(noUnit.status).toBe(400)
+    expect((noUnit.body as AdminErrorBody).field).toBe('materials[0].quantity')
+
+    const unknown = await put([{ material: 'not-on-the-hub', quantity: null, unit: null, amount: null }])
+    expect(unknown.status).toBe(400)
+    expect((unknown.body as AdminErrorBody).problems?.[0]?.path).toBe('materials[0].material')
   })
 })

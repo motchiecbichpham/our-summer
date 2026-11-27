@@ -9,9 +9,11 @@ type CaseStudyCardProps = {
   caseStudy: CaseStudySummary
   badge?: ReactNode
   footer?: ReactNode
+  /** Admin edit and delete controls, over the cover. */
+  actions?: ReactNode
 }
 
-export function CaseStudyCard({ caseStudy, badge, footer }: CaseStudyCardProps) {
+export function CaseStudyCard({ caseStudy, badge, footer, actions }: CaseStudyCardProps) {
   const { t } = useI18n()
   const location = useLocation()
   const [coverFailed, setCoverFailed] = useState(false)
@@ -42,6 +44,7 @@ export function CaseStudyCard({ caseStudy, badge, footer }: CaseStudyCardProps) 
         </span>
         {badge && <span className="case-card__badge">{badge}</span>}
       </div>
+      {actions && <div className="case-card__actions">{actions}</div>}
 
       <div className="case-card__body">
         <p className="case-card__meta">

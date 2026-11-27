@@ -217,7 +217,7 @@ The device catalogue for the Device filter, and later the Device Lab.
 3. `?q=100%25` (the text "100%") matches only the literal "100%", not every case.
 4. `?difficulty=1,2` returns cases of either level. `?age=secondary&difficulty=1` returns only cases that are both.
 5. `?device=water-pump,relay` returns cases that use either device. An unknown slug returns `200` with `items: []`.
-6. `total` and `totalPages` count only matching cases, and pages stay ordered by `sort_order` then `id`.
+6. `total` and `totalPages` count only matching cases, and pages stay ordered by `created_at` then `id`.
 7. Each of these returns `400` with an `error` message:
    - `q` over 100 characters
    - `age=adult`

@@ -86,7 +86,7 @@ This feature creates the whole approved model, so later features don't need anot
 **Rules**
 
 - Only `status = 'published'` cases are returned or counted.
-- Order: `sort_order` ascending, then `id` ascending, so pages stay stable.
+- Order: `created_at` ascending (oldest first), then `id`, so pages stay stable. (`sort_order` was dropped in migration 021.)
 - `devices` are ordered by `case_study_device.position`. A case with no devices has `devices: []`.
 - A page past the end returns `200` with `items: []` and the real `total` and `totalPages`.
 - No published cases returns `items: []`, `total: 0`, `totalPages: 0`.
@@ -226,7 +226,7 @@ All styles go in the existing CSS files and use only tokens. Add new tokens for 
 
 1. On an empty database, `npm run db:migrate` then `npm run db:seed` create the 4 tables with every constraint from the data model and add the 2 real cases with their characters and devices. Running both commands again changes nothing and doesn't fail.
 2. Inserting a row that breaks a rule fails: a bad `status`, `difficulty` 4, a `name` over 80 characters, a duplicate `slug`, or a quantity of 0.
-3. After `npm run db:seed`, `GET /api/case-studies` returns the published cases ordered by `sort_order` then `id`, in the response shape above, with correct totals.
+3. After `npm run db:seed`, `GET /api/case-studies` returns the published cases ordered by `created_at` then `id`, in the response shape above, with correct totals.
 4. A case set to draft never appears in `items` or in `total`.
 5. Each item's devices follow `position` and include `quantity`. A case without devices returns `devices: []`.
 6. `?pageSize` changes the page size. `?page=99` returns `200` with `items: []` and correct totals.

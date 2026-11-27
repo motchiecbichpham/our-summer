@@ -6,6 +6,7 @@ import {
   CaseStudyCardSkeleton,
   CaseStudyToolbar,
 } from "../components/cases";
+import { useAdminListControls } from "../components/admin/AdminContentControls";
 import { PageShell } from "../components/layout";
 import { AccountDeletedNotice } from "../components/profile/AccountDeletedNotice";
 import { ListResults, type ListResultsTexts } from "../components/lists/ListResults";
@@ -38,6 +39,7 @@ export function HomePage() {
   const { t, lang } = useI18n();
   const { scrollRef, headingRef, ...list } = usePagedList("/case-studies", caseStudyQueryCodec, fetchPage);
   const [devices, setDevices] = useState<DeviceOption[] | null>(null);
+  const admin = useAdminListControls("case-studies", list.retry);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -54,7 +56,7 @@ export function HomePage() {
       <main className="home-body" ref={scrollRef}>
         <AccountDeletedNotice />
         <div className="page-container">
-          <header className="page-head">
+          <header className={`page-head ${admin ? "page-head--admin" : ""}`.trim()}>
             <h1
               className="title page-head__title"
               ref={headingRef}
@@ -62,6 +64,7 @@ export function HomePage() {
             >
               {t("cases.heading")}
             </h1>
+            {admin?.newButton}
           </header>
 
           <CaseStudyToolbar
@@ -76,7 +79,7 @@ export function HomePage() {
             state={list.state}
             texts={texts}
             skeleton={<CaseStudyCardSkeleton />}
-            renderItem={(item) => <CaseStudyCard caseStudy={item} />}
+            renderItem={(item) => <CaseStudyCard caseStudy={item} actions={admin?.actionsFor(item)} />}
             itemKey={(item) => item.id}
             hrefFor={list.hrefFor}
             goTo={list.goTo}

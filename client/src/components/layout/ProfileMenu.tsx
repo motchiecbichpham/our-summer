@@ -69,13 +69,6 @@ export function ProfileMenu({ user }: { user: PublicUser }) {
                 {t('profile.myProfile')}
               </Link>
             </li>
-            {user.isAdmin && (
-              <li role="none">
-                <Link role="menuitem" className="profile-menu__item" to="/admin" onClick={() => setOpen(false)}>
-                  {t('profile.admin')}
-                </Link>
-              </li>
-            )}
             <li role="none">
               <button type="button" role="menuitem" className="profile-menu__item" onClick={onSignOut}>
                 {t('profile.signOut')}

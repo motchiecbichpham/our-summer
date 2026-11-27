@@ -281,11 +281,11 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
           url: expect.stringMatching(new RegExp(`^/api/device-hub/${material}/images/${view}\\?v=[0-9a-f]{12}$`)),
         }))
       expect(body.materials).toEqual([
-        { slug: 'bottle-or-cup', name: 'Bottle or cup', kind: 'equipment', amount: null, images: views('bottle-or-cup') },
-        { slug: 'baking-soda', name: 'Baking soda', kind: 'ingredient', amount: '2–3 tablespoons', images: views('baking-soda') },
-        { slug: 'food-colouring', name: 'Food colouring', kind: 'ingredient', amount: 'A few drops', images: views('food-colouring') },
-        { slug: 'dish-soap', name: 'Dish soap', kind: 'ingredient', amount: 'A little', images: views('dish-soap') },
-        { slug: 'vinegar', name: 'Vinegar', kind: 'ingredient', amount: null, images: views('vinegar') },
+        { slug: 'bottle-or-cup', name: 'Bottle or cup', kind: 'equipment', quantity: null, unit: null, amount: null, images: views('bottle-or-cup') },
+        { slug: 'baking-soda', name: 'Baking soda', kind: 'ingredient', quantity: null, unit: null, amount: '2–3 tablespoons', images: views('baking-soda') },
+        { slug: 'food-colouring', name: 'Food colouring', kind: 'ingredient', quantity: null, unit: null, amount: 'A few drops', images: views('food-colouring') },
+        { slug: 'dish-soap', name: 'Dish soap', kind: 'ingredient', quantity: null, unit: null, amount: 'A little', images: views('dish-soap') },
+        { slug: 'vinegar', name: 'Vinegar', kind: 'ingredient', quantity: null, unit: null, amount: null, images: views('vinegar') },
       ])
       expect(body.steps.map((s) => s.position)).toEqual([1, 2, 3])
       expect(body.safety).toHaveLength(4)

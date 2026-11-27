@@ -7,7 +7,7 @@ on conflict (slug) do update set name = excluded.name, translations = excluded.t
 
 insert into experiment (
   slug, name, short_description, phenomenon, cover_image_alt,
-  topic, age_group, difficulty, estimated_minutes, status, sort_order, needs_adult,
+  topic, age_group, difficulty, estimated_minutes, status, needs_adult,
   translations, materials, steps, safety
 ) values (
   'red-cabbage-indicator',
@@ -15,7 +15,7 @@ insert into experiment (
   'Purple red cabbage juice turns pink, blue or green: find out which kitchen liquids are acids and which are bases.',
   'The purple juice changes colour in each cup. Red cabbage contains a pigment (anthocyanin) that changes colour with pH. In an acid like vinegar or lemon juice it turns pink or red; in plain water it stays purple; in a base like baking soda it turns blue or green.',
   'A row of clear cups of cabbage juice, from pink to purple to green',
-  'colour_change', 'primary', 1, 20, 'published', 20, true,
+  'colour_change', 'primary', 1, 20, 'published', true,
   $json${
     "fr": {
       "name": "Le chou rouge change de couleur",
@@ -60,7 +60,6 @@ on conflict (slug) do update set
   age_group = excluded.age_group,
   difficulty = excluded.difficulty,
   estimated_minutes = excluded.estimated_minutes,
-  sort_order = excluded.sort_order,
   needs_adult = excluded.needs_adult,
   translations = excluded.translations,
   materials = excluded.materials,
