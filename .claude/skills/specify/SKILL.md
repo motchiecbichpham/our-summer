@@ -123,7 +123,6 @@ Ready means no `[NEEDS CLARIFICATION]` remains, or the user explicitly deferred 
 
 After approval:
 
-- Write the full approved spec to `spec.local.md` at the project root (overwrite if it exists). Write nothing before approval.
-- Run `git check-ignore spec.local.md`. If it is not ignored, tell the user and suggest adding `*.local.md` to `.git/info/exclude`. Do not change git config or ignore files yourself.
+- Write the full approved spec to `docs/specs` at the project root (overwrite if it exists). Write nothing before approval.
 
 Do not invoke other skills. Report the file path and status. **STOP.**
