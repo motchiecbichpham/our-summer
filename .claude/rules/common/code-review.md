@@ -50,13 +50,12 @@ Before marking code complete:
 
 ## Review Severity Levels
 
-| Level | Meaning | Action |
-|-------|---------|--------|
-| CRITICAL | Security vulnerability or data loss risk | **BLOCK** - Must fix before merge |
-| HIGH | Bug or significant quality issue | **WARN** - Should fix before merge |
-| MEDIUM | Maintainability concern, including an unexplained source file over the soft 800-line ceiling | **INFO** - Consider fixing |
-| LOW | Style or minor suggestion | **NOTE** - Optional |
-
+| Level    | Meaning                                                                                      | Action                             |
+| -------- | -------------------------------------------------------------------------------------------- | ---------------------------------- |
+| CRITICAL | Security vulnerability or data loss risk                                                     | **BLOCK** - Must fix before merge  |
+| HIGH     | Bug or significant quality issue                                                             | **WARN** - Should fix before merge |
+| MEDIUM   | Maintainability concern, including an unexplained source file over the soft 800-line ceiling | **INFO** - Consider fixing         |
+| LOW      | Style or minor suggestion                                                                    | **NOTE** - Optional                |
 
 ## Review Workflow
 
@@ -108,5 +107,3 @@ This rule works with:
 
 - [testing.md](testing.md) - Test coverage requirements
 - [security.md](security.md) - Security checklist
-- [git-workflow.md](git-workflow.md) - Commit standards
-- [agents.md](agents.md) - Agent delegation
