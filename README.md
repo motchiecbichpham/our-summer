@@ -43,30 +43,28 @@
 - **Lean main bundle:** all three.js code lives in one folder that is only loaded when a 3D view opens.
 - **Spec-first workflow:** each feature has a written spec in [`docs/specs/`](docs/specs/) (goals, anti-goals, decisions) before it is built.
 
-## Run it locally
+## The 3d-object agent
 
-1. Install PostgreSQL and create a database: `createdb our_summer`
-2. `cp server/.env.example server/.env` and set `DATABASE_URL`
-3. `npm run install:all`
-4. `npm run db:migrate && npm run db:seed`
-5. Start the API (port 3001) with `npm run dev:server` and the client (port 5173) with `npm run dev:client`
+![The 3d-object agent workflow: name a real part, read its real pinout, build and render it in 3D, review it, approve the preview, add it to the Device Hub](docs/images/readme/3d-object-agent.jpg)
 
-Run the tests with `npm test`. Server integration tests need `TEST_DATABASE_URL` set in `server/.env`, pointing to a database whose name ends in `_test`.
+New Device Hub objects are designed by a Claude agent (`.claude/agents/3d-object.md`) built on the `figma-3d-object` skill. You name a real part, such as "DHT22 temperature sensor" or "baking soda", and the agent designs it. A person still approves every object before it reaches students.
 
-## Build
+### How it works
 
-- `npm run build` type-checks and builds the client and the server
-- `npm run start:server` runs the compiled server from `server/dist`
+1. **Simulation first.** For an IoT part, the agent finds the datasheet and writes `<slug>.sim.json` before modelling anything. It lists the pins in the order printed on the board, the voltages, and what the part does (lights, buttons, sensors), and it cites its source. Any fact it can't confirm is flagged `unverified` instead of guessed.
+2. **Model and render.** It writes a 3D spec (`<slug>.mjs`) that matches the sim file. It uses the Hub's toy-scale style and the `--color-3d-*` design tokens. It then renders the six views as SVG. Pins, LEDs and buttons are separate parts with markers, so the simulator can wire them and make them light up or react to a press. The back and the bottom get as much detail as the front, because students turn every object 360°.
+3. **Self-check.** It reviews every view against a checklist and compares the marker positions with a photo of the real board. It writes the catalogue entry (name, role, what it's modelled on) in English, French and Vietnamese, then dry-runs the seed to catch problems early.
+4. **Your call.** It stops and shows the preview, the markers and every assumption it made. **Reject** with feedback and it reworks the design in the same session, remembering earlier rounds, then asks again. Nothing is saved until you press **Approve**.
+5. **On the shelf.** After approval it generates an idempotent seed (`014_hub-<slug>.sql`), inserts the row into `hub_device` on the right shelf, updates the shelf-count test and runs the tests. It leaves the changes uncommitted for you to review.
 
-## Deploy
+It runs from two places: a Claude Code chat, or the Device Hub page itself, where an admin fills in a short form and watches the design arrive live (Claude Agent SDK, progress over Server-Sent Events). In the app, the agent runs behind a tool guard: it can write only to its design folder and a scratch folder, and it can't touch the database, the seeds or git. The backend inserts the row only when the admin confirms.
 
-| Environment | Branch | Render service | Database |
-|---|---|---|---|
-| Production | `master` | `our-summer` | Neon branch `main` |
-| Staging | `develop` | `our-summer-staging` | Neon branch `staging` |
+### Why it helps
 
-Both services are defined in `render.yaml` and redeploy automatically on push. The workflow: feature branches open PRs into `develop`, changes are checked on staging, then `develop` is merged into `master` to release. Hotfixes branch from `master` and are merged back into `develop` too.
+- **One person can grow the catalogue.** Adding a part means reviewing a design instead of modelling it by hand, and every part comes out in the same style as the rest of the Hub.
+- **The simulator can trust the data.** Pinouts come from real datasheets, and the geometry is built to match them, so a wire plugged into "GND" in 3D really is on the GND pin.
+- **No filler.** The agent refuses vague or made-up requests ("which soil sensor, capacitive or resistive?") and never invents a part, a pinout or a category to fill a gap.
+- **Three languages from the start.** Each object arrives with natural French and Vietnamese text, not a word-for-word translation.
+- **A human stays in charge.** The approval gate is enforced in the workflow and in the backend, not only described in a prompt.
 
-Each environment has its own `DATABASE_URL` (set in Render, never in git). Run migrations and seeds against the matching database: `DATABASE_URL='<staging url>' npm run db:migrate && DATABASE_URL='<staging url>' npm run db:seed`.
-
-One free Render web service per environment serves both the API and the built client. Steps, limits and the Cloudflare tunnel fallback are in [docs/superpowers/plans/2026-11-27-demo-deploy.md](docs/superpowers/plans/2026-11-27-demo-deploy.md).
+Details: the agent definition in [`.claude/agents/3d-object.md`](.claude/agents/3d-object.md) and the in-app design in [`docs/superpowers/specs/2026-11-27-hub-agent-design-design.md`](docs/superpowers/specs/2026-11-27-hub-agent-design-design.md).
