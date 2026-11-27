@@ -606,3 +606,69 @@ export type AdminExperimentInput = Omit<AdminExperimentFields, 'slug'> & { cover
 export type AdminProblem = { object: string; path: string; message: string };
 
 export type AdminErrorBody = { error: string; field?: string; problems?: AdminProblem[] };
+
+// Device Hub drafts (/api/admin/hub-drafts), mirrors server/src/types/hubDraft.ts.
+export const HUB_DRAFT_SHELVES = ['iot', 'lab'] as const satisfies readonly HubShelf[];
+export type HubDraftShelf = (typeof HUB_DRAFT_SHELVES)[number];
+
+export const HUB_DRAFT_STATUSES = ['designing', 'ready', 'failed', 'confirmed', 'discarded'] as const;
+export type HubDraftStatus = (typeof HUB_DRAFT_STATUSES)[number];
+
+/** Why a draft failed: the agent declined the request (the admin can answer it), or the run itself broke. */
+export type HubDraftFailure = 'agent' | 'run';
+
+export const HUB_DRAFT_STEPS = ['researching', 'modelling', 'rendering', 'checking'] as const;
+export type HubDraftStep = (typeof HUB_DRAFT_STEPS)[number];
+
+export type HubDraftAssumption = { text: string; unverified: boolean };
+
+export type HubDraftRound = { comment: string; at: string };
+
+export type HubDraftSim = { archetype: string; pins: string[]; behaviour: string[]; source: string | null };
+
+type HubDraftTexts = { name: string; role: string; modelled_on: string };
+
+export type HubDraftModel = HubModel & { sim?: { [key: string]: unknown } };
+
+export type HubDraftResult = {
+  slug: string;
+  shelf: HubDraftShelf;
+  category: string;
+  name: string;
+  role: string;
+  modelledOn: string;
+  model: HubDraftModel;
+  translations: { fr: HubDraftTexts; vi: HubDraftTexts };
+  assumptions: HubDraftAssumption[];
+  sim: HubDraftSim | null;
+};
+
+export type HubDraft = {
+  id: string;
+  shelf: HubDraftShelf;
+  name: string;
+  description: string;
+  status: HubDraftStatus;
+  failure: HubDraftFailure | null;
+  slug: string | null;
+  result: HubDraftResult | null;
+  /** Shown when failed; on a confirmed draft, the seed file that could not be written. */
+  error: string | null;
+  rounds: HubDraftRound[];
+  images: MaterialImage[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type HubDraftSummary = Pick<HubDraft, 'id' | 'shelf' | 'name' | 'status' | 'updatedAt'>;
+
+export type HubDraftEvent =
+  | { type: 'snapshot'; draft: HubDraft }
+  | { type: 'progress'; step: HubDraftStep; detail: string }
+  | { type: 'ready'; draft: HubDraft }
+  | { type: 'failed'; draft: HubDraft };
+
+export type HubDraftCreateInput = { shelf: HubDraftShelf; name: string; description: string };
+
+export type HubDraftConfirmed = { slug: string; seedError: string | null };
+

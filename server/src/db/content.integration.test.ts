@@ -1,6 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { validateCaseStudy, validateExperiment, validateMaterial, type Catalog } from '../content/validate.js'
+import {
+  validateCaseStudy,
+  validateExperiment,
+  validateHubDevice,
+  validateMaterial,
+  type Catalog,
+} from '../content/validate.js'
 import { pool } from '../db.js'
+import { type HubShelf } from '../types/deviceHub.js'
 import { resetTestDatabase } from '../test/resetDb.js'
 import { loadContentObjects } from './contentObjects.js'
 import { listSqlFiles, runSqlFiles } from './runSqlFiles.js'
@@ -8,13 +15,16 @@ import { listSqlFiles, runSqlFiles } from './runSqlFiles.js'
 const seed = async () => runSqlFiles(pool, await listSqlFiles('seed'))
 
 /** The Device Hub slugs on one shelf: IoT objects are case devices, lab objects are lab items. */
-const hubSlugs = async (shelf: 'iot' | 'lab') =>
+const hubSlugs = async (shelf: HubShelf) =>
   new Set(
     (await pool.query<{ slug: string }>(
       `select d.slug from hub_device d join hub_category c on c.id = d.category_id where c.shelf = $1`,
       [shelf],
     )).rows.map((r) => r.slug),
   )
+
+const categorySlugs = async (shelf: HubShelf) =>
+  new Set((await pool.query<{ slug: string }>(`select slug from hub_category where shelf = $1`, [shelf])).rows.map((r) => r.slug))
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)('seeded content objects', () => {
   beforeAll(async () => {
@@ -39,6 +49,27 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('seeded content objects', () => 
       ...content.experiments.flatMap((e) => validateExperiment(e, catalog)),
       ...content.materials.flatMap((m) => validateMaterial(m, catalog)),
     ]).toEqual([])
+  })
+
+  it('every seeded Device Hub object passes the rule Confirm runs on a new one', async () => {
+    const { rows } = await pool.query<{
+      slug: string
+      shelf: HubShelf
+      category: string
+      name: string
+      role: string
+      modelled_on: string
+      model: { parts: unknown; markers?: unknown }
+      translations: Record<string, Record<string, unknown>>
+    }>(
+      `select d.slug, c.shelf, c.slug as category, d.name, d.role, d.modelled_on, d.model, d.translations
+         from hub_device d join hub_category c on c.id = d.category_id`,
+    )
+    const shelves = { iot: await categorySlugs('iot'), lab: await categorySlugs('lab') }
+    expect(rows.length).toBeGreaterThan(0)
+    expect(
+      rows.flatMap((r) => validateHubDevice({ ...r, modelledOn: r.modelled_on }, shelves[r.shelf])),
+    ).toEqual([])
   })
 
   it('holds the mini volcano lab: every shelf item has lab properties, and one goal reaction', async () => {

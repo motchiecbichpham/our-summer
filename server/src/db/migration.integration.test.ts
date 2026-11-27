@@ -18,6 +18,7 @@ const TABLES = [
   'experiment_progress',
   'hub_category',
   'hub_device',
+  'hub_device_draft',
   'kit',
   'material',
   'user_session',

@@ -1,0 +1,9 @@
+{
+  "slug": "dilute-hydrochloric-acid",
+  "shelf": "lab",
+  "category": "acids-bases",
+  "role": "Strong acid, diluted to 1 M: fizzes fast with chalk and baking soda",
+  "modelledOn": "Acid vs. carbonate tests, comparing strong and weak acids",
+  "fr": { "name": "Acide chlorhydrique dilué (1 M)", "role": "Acide fort, dilué à 1 M : pétille vite avec la craie et le bicarbonate", "modelledOn": "Tests acide-carbonate, comparer acides forts et faibles" },
+  "vi": { "name": "Axit clohidric loãng (1 M)", "role": "Axit mạnh pha loãng 1 M: sủi bọt mạnh với phấn và baking soda", "modelledOn": "Thử axit với cacbonat, so sánh axit mạnh và axit yếu" }
+}

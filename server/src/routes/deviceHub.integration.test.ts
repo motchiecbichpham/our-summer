@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { pool } from '../db.js'
@@ -5,6 +6,30 @@ import { listSqlFiles, runSqlFiles } from '../db/runSqlFiles.js'
 import { startTestServer } from '../test/http.js'
 import { resetTestDatabase } from '../test/resetDb.js'
 import { type HubCategory, type HubDeviceDetail } from '../types/deviceHub.js'
+
+/**
+ * The hub_device slugs the seed files hold, by category: the catalogue rows of 012/013 and one per 014_hub-<slug>.sql
+ * (which Confirm on a Hub draft adds), so the shelf counts follow the seeds instead of a number to bump by hand.
+ */
+async function seededHubDevices(): Promise<Map<string, string>> {
+  const devices = new Map<string, string>()
+  for (const file of await listSqlFiles('seed')) {
+    const sql = await readFile(file, 'utf8')
+    if (/^01[23]_/.test(path.basename(file))) {
+      const rows = sql.slice(sql.indexOf('insert into hub_device'))
+      for (const m of rows.matchAll(/^\s*\('([a-z0-9-]+)', '([a-z0-9-]+)', \d+,/gm)) devices.set(m[1]!, m[2]!)
+    }
+    const own = sql.match(/^insert into hub_device[\s\S]*?select '([a-z0-9-]+)',[\s\S]*?where c\.slug = '([a-z0-9-]+)'/m)
+    if (own) devices.set(own[1]!, own[2]!)
+  }
+  return devices
+}
+
+async function seededShelfCount(shelf: 'iot' | 'lab'): Promise<number> {
+  const { rows } = await pool.query<{ slug: string }>(`select slug from hub_category where shelf = $1`, [shelf])
+  const categories = new Set(rows.map((r) => r.slug))
+  return [...(await seededHubDevices()).values()].filter((category) => categories.has(category)).length
+}
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)('the device hub against a test database', () => {
   let server: Awaited<ReturnType<typeof startTestServer>>
@@ -25,7 +50,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the device hub against a test d
     expect(res.status).toBe(200)
     const { categories } = res.body as { categories: HubCategory[] }
     expect(categories.map((c) => c.slug)).toEqual(['brain', 'senses', 'input', 'actuators', 'displays', 'comms', 'power', 'wiring'])
-    expect(categories.flatMap((c) => c.devices)).toHaveLength(54)
+    const iotCount = await seededShelfCount('iot')
+    expect(iotCount).toBeGreaterThanOrEqual(54)
+    expect(categories.flatMap((c) => c.devices)).toHaveLength(iotCount)
     expect(categories[0]?.devices[0]).toMatchObject({
       slug: 'arduino-uno',
       name: 'Arduino Uno',
@@ -37,13 +64,15 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the device hub against a test d
     )
   })
 
-  it('lists the 26 lab items on the lab shelf only', async () => {
+  it('lists the seeded lab items on the lab shelf only', async () => {
     const res = await server.get('/api/device-hub?lang=en&shelf=lab')
     expect(res.status).toBe(200)
     const { categories } = res.body as { categories: HubCategory[] }
     expect(categories.map((c) => c.slug)).toEqual(['acids-bases', 'crystals', 'liquids', 'indicators', 'living', 'equipment'])
     const materials = categories.flatMap((c) => c.devices)
-    expect(materials).toHaveLength(27)
+    const labCount = await seededShelfCount('lab')
+    expect(labCount).toBeGreaterThanOrEqual(27)
+    expect(materials).toHaveLength(labCount)
     expect(materials.map((m) => m.slug)).toContain('red-cabbage-juice')
     expect(materials.map((m) => m.slug)).toContain('hydrogen-peroxide')
     expect(materials.map((m) => m.slug)).toContain('bottle-or-cup')

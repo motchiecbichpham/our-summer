@@ -320,3 +320,47 @@ function checkPractice(report: Report, e: ExperimentObject, catalog: Catalog) {
     }
   })
 }
+
+/** A Device Hub row as Confirm inserts it (server/src/hubAgent/), checked before it reaches hub_device. */
+export type HubDeviceObject = {
+  slug: string
+  category: string
+  name: string
+  role: string
+  modelledOn: string
+  model: { parts?: unknown; markers?: unknown }
+  translations: Partial<Record<string, Partial<Record<string, unknown>>>>
+}
+
+/** hub_device's text limits (014_device_hub.sql), in every language. */
+const HUB_TEXT_LIMITS = { name: 60, role: 120, modelled_on: 120 } as const
+
+/** `categories`: the hub_category slugs on the object's shelf. */
+export function validateHubDevice(d: HubDeviceObject, categories: ReadonlySet<string>): Problem[] {
+  const { problems, report } = reporter(`hub_device:${d.slug}`)
+  if (!SLUG.test(d.slug)) report('slug', 'must be lowercase words joined by hyphens')
+  if (!categories.has(d.category)) report('category', `is not a category on this shelf: ${d.category}`)
+  const checkLength = (path: string, value: unknown, max: number, required: boolean) => {
+    if (value === undefined && !required) return
+    if (typeof value !== 'string') return report(path, 'must be a string')
+    const length = [...value].length
+    if (value.trim() === '' || length > max) report(path, `must be 1 to ${max} characters long`)
+  }
+  checkLength('name', d.name, HUB_TEXT_LIMITS.name, true)
+  checkLength('role', d.role, HUB_TEXT_LIMITS.role, true)
+  checkLength('modelled_on', d.modelledOn, HUB_TEXT_LIMITS.modelled_on, true)
+  for (const lang of Object.keys(d.translations)) {
+    if (!(TRANSLATION_LANGS as readonly string[]).includes(lang)) report(`translations.${lang}`, 'is not a translation language')
+  }
+  for (const lang of TRANSLATION_LANGS) {
+    const texts = d.translations[lang]
+    if (!isObject(texts)) {
+      report(`translations.${lang}`, 'is required')
+      continue
+    }
+    for (const [field, max] of Object.entries(HUB_TEXT_LIMITS)) checkLength(`translations.${lang}.${field}`, texts[field], max, true)
+  }
+  if (!Array.isArray(d.model.parts) || d.model.parts.length === 0) report('model.parts', 'must list at least one part')
+  if (d.model.markers !== undefined && !Array.isArray(d.model.markers)) report('model.markers', 'must be a list')
+  return problems
+}

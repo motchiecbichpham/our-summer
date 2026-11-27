@@ -48,6 +48,8 @@ export async function startTestServer(configure?: (app: Express) => void) {
   }
 
   return {
+    /** The absolute URL of a path, for requests the helpers don't cover (a streamed response). */
+    url: (path: string) => `http://127.0.0.1:${port}${path}`,
     get: (path: string, options?: RequestOptions) => send('GET', path, undefined, options),
     getBytes,
     post: (path: string, body: unknown, options?: RequestOptions) => send('POST', path, body, options),

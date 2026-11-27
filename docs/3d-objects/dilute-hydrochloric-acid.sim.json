@@ -1,0 +1,14 @@
+{
+  "slug": "dilute-hydrochloric-acid",
+  "archetype": "substance",
+  "source": "https://science.cleapss.org.uk/Resource/SSS020-Hydrochloric-acid.pdf",
+  "real_size_mm": [70, 170, 70],
+  "notes": "Dilute hydrochloric acid (HCl in water) at 1 M (about 3.6%), the standard school bench reagent. CLEAPSS Student Safety Sheet 20: below 2.7 M it is currently not classified as hazardous, but it may still harm eyes or skin, so wear eye protection. Reacts with carbonates (chalk, baking soda) to give CO2, and with metals such as magnesium to give hydrogen. Bottle size is a typical 250 mL lab reagent bottle (unverified).",
+  "pins": [],
+  "buses": [],
+  "behaviour": [
+    { "marker": "OPENING", "holds": "liquid" },
+    { "marker": "LID", "moves": "unscrews" }
+  ],
+  "subparts": []
+}

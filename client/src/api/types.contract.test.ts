@@ -7,6 +7,7 @@ import type * as SCase from '../../../server/src/types/caseStudy'
 import type * as SLang from '../../../server/src/types/lang'
 import type * as SCoach from '../../../server/src/types/coach'
 import type * as SHub from '../../../server/src/types/deviceHub'
+import type * as SHubDraft from '../../../server/src/types/hubDraft'
 import type * as SLab from '../../../server/src/types/labPractice'
 import type * as SExp from '../../../server/src/types/experiment'
 import type * as SPractice from '../../../server/src/types/practice'
@@ -14,6 +15,11 @@ import type * as SSim from '../../../server/src/types/simulation'
 import type * as SUser from '../../../server/src/types/user'
 import { COACH_RULES as server_COACH_RULES, RULE_KIND as server_RULE_KIND, COACH_POSES as server_COACH_POSES } from '../../../server/src/types/coach'
 import { HUB_SHELVES as server_HUB_SHELVES } from '../../../server/src/types/deviceHub'
+import {
+  HUB_DRAFT_SHELVES as server_HUB_DRAFT_SHELVES,
+  HUB_DRAFT_STATUSES as server_HUB_DRAFT_STATUSES,
+  HUB_DRAFT_STEPS as server_HUB_DRAFT_STEPS,
+} from '../../../server/src/types/hubDraft'
 import { MATERIAL_UNITS as server_MATERIAL_UNITS, MATERIAL_VIEWS as server_MATERIAL_VIEWS } from '../../../server/src/types/experiment'
 import * as serverLab from '../../../server/src/types/labPractice'
 import { PRACTICE_ACTIONS as server_PRACTICE_ACTIONS, FACT_ACTIONS as server_FACT_ACTIONS } from '../../../server/src/types/simulation'
@@ -49,6 +55,20 @@ describe('client API types', () => {
     expectTypeOf<C.HubDevice>().toEqualTypeOf<SHub.HubDevice>()
     expectTypeOf<C.HubCategory>().toEqualTypeOf<SHub.HubCategory>()
     expectTypeOf<C.HubDeviceDetail>().toEqualTypeOf<SHub.HubDeviceDetail>()
+    expectTypeOf<C.HubDraftStatus>().toEqualTypeOf<SHubDraft.HubDraftStatus>()
+    expectTypeOf<C.HubDraftFailure>().toEqualTypeOf<SHubDraft.HubDraftFailure>()
+    expectTypeOf<C.HubDraftStep>().toEqualTypeOf<SHubDraft.HubDraftStep>()
+    expectTypeOf<C.HubDraftAssumption>().toEqualTypeOf<SHubDraft.HubDraftAssumption>()
+    expectTypeOf<C.HubDraftRound>().toEqualTypeOf<SHubDraft.HubDraftRound>()
+    expectTypeOf<C.HubDraftSim>().toEqualTypeOf<SHubDraft.HubDraftSim>()
+    expectTypeOf<C.HubDraftModel>().toEqualTypeOf<SHubDraft.HubDraftModel>()
+    expectTypeOf<C.HubDraftResult>().toEqualTypeOf<SHubDraft.HubDraftResult>()
+    expectTypeOf<C.HubDraft>().toEqualTypeOf<SHubDraft.HubDraft>()
+    expectTypeOf<C.HubDraftSummary>().toEqualTypeOf<SHubDraft.HubDraftSummary>()
+    expectTypeOf<C.HubDraftEvent>().toEqualTypeOf<SHubDraft.HubDraftEvent>()
+    expectTypeOf<C.HubDraftCreateInput>().toEqualTypeOf<SHubDraft.HubDraftCreateInput>()
+    expectTypeOf<C.HubDraftConfirmed>().toEqualTypeOf<SHubDraft.HubDraftConfirmed>()
+    expectTypeOf<C.HubDraftShelf>().toEqualTypeOf<SHubDraft.HubDraftShelf>()
     expectTypeOf<C.MaterialKind>().toEqualTypeOf<SExp.MaterialKind>()
     expectTypeOf<C.ExperimentTopic>().toEqualTypeOf<SExp.ExperimentTopic>()
     expectTypeOf<C.ExperimentMaterial>().toEqualTypeOf<SExp.ExperimentMaterial>()
@@ -127,6 +147,12 @@ describe('client API types', () => {
     expect(C.COACH_POSES).toEqual(server_COACH_POSES)
     expectTypeOf(C.COACH_POSES).toEqualTypeOf(server_COACH_POSES)
     expect(C.HUB_SHELVES).toEqual(server_HUB_SHELVES)
+    expect(C.HUB_DRAFT_SHELVES).toEqual(server_HUB_DRAFT_SHELVES)
+    expectTypeOf(C.HUB_DRAFT_SHELVES).toEqualTypeOf(server_HUB_DRAFT_SHELVES)
+    expect(C.HUB_DRAFT_STATUSES).toEqual(server_HUB_DRAFT_STATUSES)
+    expectTypeOf(C.HUB_DRAFT_STATUSES).toEqualTypeOf(server_HUB_DRAFT_STATUSES)
+    expect(C.HUB_DRAFT_STEPS).toEqual(server_HUB_DRAFT_STEPS)
+    expectTypeOf(C.HUB_DRAFT_STEPS).toEqualTypeOf(server_HUB_DRAFT_STEPS)
     expectTypeOf(C.HUB_SHELVES).toEqualTypeOf(server_HUB_SHELVES)
     expect(C.MATERIAL_UNITS).toEqual(server_MATERIAL_UNITS)
     expectTypeOf(C.MATERIAL_UNITS).toEqualTypeOf(server_MATERIAL_UNITS)

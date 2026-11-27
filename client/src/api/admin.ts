@@ -23,7 +23,8 @@ export class AdminError extends Error {
 
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 
-async function request<T>(method: Method, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+/** A request to `/api/admin/<path>`: JSON in and out, and an AdminError with the server's message on failure. */
+export async function request<T>(method: Method, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   const sendsBody = method === 'POST' || method === 'PUT'
   let res: Response
   try {

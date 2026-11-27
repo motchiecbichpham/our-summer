@@ -1,4 +1,4 @@
-// /api/admin: CRUD for case studies and experiments, drafts included. app.ts runs requireAdmin before this router
+// /api/admin: CRUD for case studies and experiments, drafts included, and the Device Hub design drafts (hub-drafts). app.ts runs requireAdmin before this router
 // (and before the body is read); it's run again here so the router is safe wherever it's mounted.
 import { Router, type NextFunction, type Request, type Response } from 'express'
 import { saveCaseStudy, saveExperiment, type SaveResult } from '../admin/content.js'
@@ -13,6 +13,7 @@ import {
 } from '../db/admin.js'
 import { type AdminContentSummary, type AdminErrorBody } from '../types/admin.js'
 import { type AdminInputResult, parseCaseStudyInput, parseExperimentInput } from './adminInput.js'
+import { hubDraftsRouter } from './hubDrafts.js'
 import { SLUG } from './params.js'
 import { sendImage } from './sendImage.js'
 
@@ -116,3 +117,5 @@ contentRoutes({
   parse: parseExperimentInput,
   save: saveExperiment,
 })
+
+adminRouter.use('/hub-drafts', hubDraftsRouter)

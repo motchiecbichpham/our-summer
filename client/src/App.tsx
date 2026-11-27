@@ -6,6 +6,7 @@ import { CaseStudyPage } from "./pages/CaseStudyPage";
 import { DesignPreview } from "./pages/DesignPreview";
 import { DetailedDevicePage } from "./pages/DetailedDevicePage";
 import { DeviceHubPage } from "./pages/DeviceHubPage";
+import { HubDraftPage } from "./pages/HubDraftPage";
 import { ExperimentPage } from "./pages/ExperimentPage";
 import { GuidePage } from "./pages/GuidePage";
 import { HomePage } from "./pages/HomePage";
@@ -47,6 +48,7 @@ export default function App() {
         element={<LabPracticePage />}
       />
       <Route path="/device-hub" element={<DeviceHubPage />} />
+      <Route path="/device-hub/drafts/:id" element={<HubDraftPage />} />
       <Route path="/device-hub/:slug" element={<DetailedDevicePage />} />
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/sign-in" element={<SignInPage />} />

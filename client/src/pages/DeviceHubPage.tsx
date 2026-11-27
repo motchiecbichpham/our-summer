@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { fetchHubCategories } from "../api/deviceHub";
-import { type HubCategory, type HubDevice } from "../api/types";
+import { listHubDrafts } from "../api/hubDrafts";
+import {
+  type HubCategory,
+  type HubDevice,
+  type HubDraftSummary,
+} from "../api/types";
+import { useIsAdmin } from "../components/admin/AdminContentControls";
+import { HubDraftDialog } from "../components/hub/HubDraftDialog";
+import { HubDraftsList } from "../components/hub/HubDraftsList";
+import { draftPath } from "../lib/hubDraft";
 import { PageShell } from "../components/layout";
 import { LIST_PAGE_SIZE } from "../components/lists/usePagedList";
 import { Icon, Pagination } from "../components/ui";
@@ -58,6 +67,22 @@ export function DeviceHubPage() {
   const text = tabText[tab];
   const listKey = `${tab}:${lang}:${attempt}`;
   const list: Loaded | undefined = lists[listKey];
+  const isAdmin = useIsAdmin();
+  const navigate = useNavigate();
+  const [creating, setCreating] = useState(false);
+  const [drafts, setDrafts] = useState<HubDraftSummary[]>([]);
+
+  // Admins see their open Device Hub drafts above the tabs.
+  useEffect(() => {
+    if (!isAdmin) return;
+    const controller = new AbortController();
+    listHubDrafts(controller.signal)
+      .then(setDrafts)
+      .catch((err: unknown) => {
+        if (!controller.signal.aborted) console.error(err);
+      });
+    return () => controller.abort();
+  }, [isAdmin]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -199,30 +224,46 @@ export function DeviceHubPage() {
             </p>
           </header>
 
+          {isAdmin && <HubDraftsList items={drafts} />}
+
           <div className="hub-bar">
-            <div className="hub-tabs" role="tablist" aria-label={t("hub.tabs")}>
-              {hubTabs.map((key) => {
-                const isActive = key === tab;
-                return (
-                  <button
-                    key={key}
-                    ref={(el) => {
-                      tabRefs.current[key] = el;
-                    }}
-                    type="button"
-                    role="tab"
-                    id={`hub-tab-${key}`}
-                    aria-selected={isActive}
-                    aria-controls="hub-panel"
-                    tabIndex={isActive ? 0 : -1}
-                    className={`hub-tabs__tab ${isActive ? "is-active" : ""}`.trim()}
-                    onClick={() => selectTab(key)}
-                    onKeyDown={onTabKeyDown}
-                  >
-                    {t(tabLabels[key])}
-                  </button>
-                );
-              })}
+            <div className="hub-bar__start">
+              <div className="hub-tabs" role="tablist" aria-label={t("hub.tabs")}>
+                {hubTabs.map((key) => {
+                  const isActive = key === tab;
+                  return (
+                    <button
+                      key={key}
+                      ref={(el) => {
+                        tabRefs.current[key] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      id={`hub-tab-${key}`}
+                      aria-selected={isActive}
+                      aria-controls="hub-panel"
+                      tabIndex={isActive ? 0 : -1}
+                      className={`hub-tabs__tab ${isActive ? "is-active" : ""}`.trim()}
+                      onClick={() => selectTab(key)}
+                      onKeyDown={onTabKeyDown}
+                    >
+                      {t(tabLabels[key])}
+                    </button>
+                  );
+                })}
+              </div>
+              {isAdmin && (
+                <button
+                  type="button"
+                  className="btn btn--pop btn--small admin-new"
+                  onClick={() => setCreating(true)}
+                  aria-haspopup="dialog"
+                  title={t("hubDraft.createLabel")}
+                >
+                  <Icon name="plus" size={14} />
+                  {t("hubDraft.create")}
+                </button>
+              )}
             </div>
 
             {list?.status === "loaded" && categories.length > 0 && (
@@ -333,6 +374,13 @@ export function DeviceHubPage() {
           </div>
         </div>
       </main>
+      {creating && (
+        <HubDraftDialog
+          shelf={tab}
+          onClose={() => setCreating(false)}
+          onCreated={(id) => navigate(draftPath(id))}
+        />
+      )}
     </PageShell>
   );
 }
