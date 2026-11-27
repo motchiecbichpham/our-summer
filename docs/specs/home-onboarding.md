@@ -1,6 +1,6 @@
 # Feature spec: Home page (age-based onboarding and first activity)
 
-Status: **approved 2026-11-27**, built 2026-11-27. Activation query: [home-onboarding-activation.sql](home-onboarding-activation.sql). The calls made while writing are listed under "Calls made while writing (check these)".
+Status: **approved 2026-11-27**, built 2026-11-27. The calls made while writing are listed under "Calls made while writing (check these)".
 
 Builds on:
 - [Home page spec](home-page.md): the header, side bar and `MainNav`. (That spec's `HomePage.tsx` is today the case study list at `/case-studies`. The page in this spec is a new one.)
@@ -207,10 +207,10 @@ All interface text is in `messages.ts` with `fr` and `vi`. If the lists already 
 
 ## Measuring activation
 
-There is no analytics, so activation is read from the database. For example, the share of students who started any item within a day of signing up:
+There is no analytics, so activation is read from the database: the share of students (admins excluded) who signed up in the last 30 days and started any case study or experiment within a day of signing up. It counts any started item, not only the suggested one; close enough while Home shows one suggestion. Run it by hand with psql; the app doesn't use it.
 
 ```sql
-select count(*) filter (where started) * 1.0 / count(*) as activation_rate
+select count(*) filter (where started) * 1.0 / nullif(count(*), 0) as activation_rate
 from (
   select u.id, exists (
     select 1 from experiment_progress p where p.user_id = u.id and p.started_at < u.created_at + interval '1 day'
@@ -219,10 +219,9 @@ from (
   ) as started
   from app_user u
   where u.created_at > now() - interval '30 days'
+    and not u.is_admin
 ) t;
 ```
-
-This counts any started item, not only the suggested one. That's close enough while Home shows one suggestion. Put the query in `docs/` next to this spec, not in app code.
 
 ## Tests
 
