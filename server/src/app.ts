@@ -1,10 +1,12 @@
 import cookieParser from 'cookie-parser'
+import path from 'node:path'
 import express, { type Express, type Request, type Response } from 'express'
 import { loadUser, requireAdmin } from './auth/sessionMiddleware.js'
 import { pool } from './db.js'
 import { ADMIN_BODY_LIMIT, adminRouter } from './routes/admin.js'
 import { authRouter } from './routes/auth.js'
 import { caseStudiesRouter } from './routes/caseStudies.js'
+import { serveClient } from './routes/client.js'
 import { deviceHubRouter } from './routes/deviceHub.js'
 import { apiNotFound, errorHandler } from './routes/errors.js'
 import { devicesRouter } from './routes/devices.js'
@@ -55,6 +57,8 @@ export function createApp(extraRoutes?: (app: Express) => void) {
   extraRoutes?.(app)
 
   app.use('/api', apiNotFound)
+  // In production the server also serves the built client (one origin); in dev the Vite proxy does.
+  if (process.env.CLIENT_DIST) app.use(serveClient(path.resolve(process.env.CLIENT_DIST)))
   app.use(errorHandler)
 
   return app
