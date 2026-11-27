@@ -1,14 +1,38 @@
-# Render blueprint for the client demo (free plan). See docs/superpowers/plans/2026-11-27-demo-deploy.md
+# Render blueprint (free plan). See docs/superpowers/plans/2026-11-27-demo-deploy.md
+# Two services from one repo: production deploys `master`, staging deploys `develop`.
+# Each has its own DATABASE_URL (separate Neon branches), so staging never touches production data.
 services:
   - type: web
     name: our-summer
     runtime: node
     plan: free
     region: frankfurt
+    branch: master
+    autoDeploy: true
     buildCommand: npm run render-build
     startCommand: npm run start:server
     healthCheckPath: /api/health
     envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: CLIENT_DIST, value: ../client/dist }
+      - { key: NODE_VERSION, value: "22" }
+      - { key: DATABASE_URL, sync: false }
+      - { key: COACH_LLM_PROVIDER, value: anthropic }
+      - { key: ANTHROPIC_API_KEY, sync: false }
+
+  - type: web
+    name: our-summer-staging
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: develop
+    autoDeploy: true
+    buildCommand: npm run render-build
+    startCommand: npm run start:server
+    healthCheckPath: /api/health
+    envVars:
+      # production here means the built app on HTTPS (secure cookies), not the production data
       - { key: NODE_ENV, value: production }
       - { key: TRUST_PROXY, value: "1" }
       - { key: CLIENT_DIST, value: ../client/dist }
