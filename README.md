@@ -1,6 +1,6 @@
 # Our Summer
 
-**Hands-on science and tech for students aged 11–15, in the browser.** Students run kitchen chemistry on a virtual 3D lab bench, explore real electronic parts in 3D, and get help from an AI coach. In English, French and Vietnamese.
+**Hands-on science and tech for students, in the browser.** Students run kitchen chemistry on a virtual 3D lab bench, explore real electronic parts in 3D, and get help from an AI coach. In English, French and Vietnamese.
 
 ![The Chemistry Lab: a grid of kitchen experiments with search and filters](docs/images/readme/lab-list.jpg)
 
