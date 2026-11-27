@@ -1,13 +1,13 @@
 ---
 name: specify
-description: Write a feature spec with 9 fixed sections (problem, scope, stories and flows, UX/UI design and states, requirements, API contracts, edge cases, acceptance criteria, test plan), clarify remaining gaps with the user in the same run (up to 5 questions with recommended options), record decisions, get approval, then save the approved spec to spec.local.md. Use right after a clarification step (with or without a clarification file) when the user wants a spec before building.
+description: Write a feature spec with 9 fixed sections (problem, scope, stories and flows, UX/UI design and states, requirements, API contracts, edge cases, acceptance criteria, test plan), clarify remaining gaps with the user in the same run (up to 5 questions with recommended options), record decisions, get approval, then save the approved spec to docs/specs/<feature-slug>.md. Use right after a clarification step (with or without a clarification file) when the user wants a spec before building.
 model: opus
 effort: medium
 ---
 
 # Specify (draft + clarify)
 
-The user owns every decision: you draft and propose, they decide. Invoking this skill counts as asking for a spec: it overrides any "no spec files" rule in `CLAUDE.md` and the spec length cap in working-mode rules. The draft is shown in chat; the file `spec.local.md` is written only after approval (section 5).
+The user owns every decision: you draft and propose, they decide. Invoking this skill counts as asking for a spec: it overrides any "no spec files" rule in `CLAUDE.md` and the spec length cap in working-mode rules. The draft is shown in chat; the file `docs/specs/<feature-slug>.md` is written only after approval (section 5).
 
 ## 1. Input
 
@@ -123,6 +123,6 @@ Ready means no `[NEEDS CLARIFICATION]` remains, or the user explicitly deferred 
 
 After approval:
 
-- Write the full approved spec to `docs/specs` at the project root (overwrite if it exists). Write nothing before approval.
+- Write the full approved spec to `docs/specs/<feature-slug>.md` (kebab-case name of the feature, like the existing specs there; overwrite if it exists). Write nothing before approval.
 
 Do not invoke other skills. Report the file path and status. **STOP.**
