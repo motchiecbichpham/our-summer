@@ -9,7 +9,7 @@ import { resetTestDatabase } from '../test/resetDb.js'
 
 const testUrl = process.env.TEST_DATABASE_URL
 
-const minh = { nickname: 'Minh', email: 'minh@example.com', password: 'password123', lang: 'vi' }
+const minh = { nickname: 'Minh', email: 'minh@example.com', password: 'password123', lang: 'vi', ageGroup: 'secondary' }
 
 const sessionCookie = (setCookies: string[]) => {
   const header = setCookies.find((c) => c.startsWith('os_session='))
@@ -57,7 +57,15 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
     const res = await signUp()
     expect(res.status).toBe(201)
     expect(res.body).toEqual({
-      user: { id: 1, nickname: 'Minh', email: 'minh@example.com', preferredLang: 'vi', isAdmin: false },
+      user: {
+        id: 1,
+        nickname: 'Minh',
+        email: 'minh@example.com',
+        preferredLang: 'vi',
+        isAdmin: false,
+        ageGroup: 'secondary',
+        tourDoneAt: null,
+      },
     })
     expect(JSON.stringify(res.body)).not.toMatch(/password|hash/i)
     expect(res.headers.get('cache-control')).toBe('no-store')
@@ -79,6 +87,21 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
     const sessions = await pool.query<{ token_hash: Buffer }>('select token_hash from user_session')
     expect(sessions.rows).toHaveLength(1)
     expect(sessions.rows[0].token_hash.equals(hashToken(tokenOf(cookie)))).toBe(true)
+  })
+
+  it('sign-up needs an age range, stores it, and /me returns it', async () => {
+    for (const ageGroup of [undefined, 'adult']) {
+      const res = await signUp({ ...minh, ageGroup })
+      expect(res.status).toBe(400)
+      expect(res.body).toEqual({ error: 'choose an age range', field: 'ageGroup' })
+    }
+    expect((await pool.query('select count(*)::int as n from app_user')).rows[0].n).toBe(0)
+
+    const res = await signUp({ ...minh, ageGroup: 'high_school' })
+    expect(res.status).toBe(201)
+    const { rows } = await pool.query<{ age_group: string }>('select age_group from app_user')
+    expect(rows[0].age_group).toBe('high_school')
+    expect((await me(sessionCookie(res.setCookies)!)).user).toMatchObject({ ageGroup: 'high_school' })
   })
 
   it('AC1: the cookie is Secure when NODE_ENV=production', async () => {
@@ -116,7 +139,7 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
   })
 
   it('AC3: a missing lang stores en', async () => {
-    const res = await signUp({ nickname: 'Lea', email: 'lea@example.com', password: 'password123' })
+    const res = await signUp({ nickname: 'Lea', email: 'lea@example.com', password: 'password123', ageGroup: 'primary' })
     expect(res.body).toMatchObject({ user: { preferredLang: 'en' } })
   })
 

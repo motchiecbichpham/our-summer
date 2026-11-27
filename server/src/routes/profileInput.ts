@@ -1,10 +1,13 @@
 import { type ContentLang } from '../types/lang.js'
 import { type ProfileErrorField } from '../types/user.js'
+import { type ProfileChanges } from '../db/users.js'
 import {
+  AGE_GROUP_ERROR,
   EMAIL_ERROR,
   field,
   NICKNAME_ERROR,
   normaliseEmail,
+  parseAgeGroup,
   parseNickname,
   PASSWORD_ERROR,
   PASSWORD_MAX,
@@ -16,7 +19,7 @@ const LANGS: readonly ContentLang[] = ['en', 'fr', 'vi']
 
 export type ProfileInputResult<T> = { ok: true; value: T } | { ok: false; field?: ProfileErrorField; error: string }
 
-export type ProfileUpdate = { nickname?: string; lang?: ContentLang }
+export type ProfileUpdate = ProfileChanges
 export type EmailChange = { email: string; currentPassword: string }
 export type PasswordChange = { currentPassword: string; newPassword: string }
 
@@ -41,8 +44,13 @@ export function parseProfileUpdate(body: unknown): ProfileInputResult<ProfileUpd
     }
     value.lang = lang as ContentLang
   }
-  if (value.nickname === undefined && value.lang === undefined) {
-    return { ok: false, error: 'Send a nickname or a lang' }
+  if (present(body, 'ageGroup')) {
+    const ageGroup = parseAgeGroup(field(body, 'ageGroup'))
+    if (!ageGroup) return { ok: false, field: 'ageGroup', error: AGE_GROUP_ERROR }
+    value.ageGroup = ageGroup
+  }
+  if (value.nickname === undefined && value.lang === undefined && value.ageGroup === undefined) {
+    return { ok: false, error: 'Send a nickname, a lang or an ageGroup' }
   }
   return { ok: true, value }
 }

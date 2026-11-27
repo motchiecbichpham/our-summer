@@ -4,11 +4,12 @@ import {
   findPasswordHash,
   findProfile,
   isUniqueViolation,
+  markTourDone,
   updateEmail,
-  updateNicknameAndLang,
+  updateProfileFields,
+  type ProfileChanges,
   updatePasswordHash,
 } from '../db/users.js'
-import { type ContentLang } from '../types/lang.js'
 import { type Profile, type ProfileErrorField, type PublicUser } from '../types/user.js'
 import { hashPassword, verifyPassword } from './passwords.js'
 import { clear, hit, retryAfter } from './rateLimit.js'
@@ -56,9 +57,13 @@ export async function getProfile(user: PublicUser): Promise<ProfileResult<Profil
 
 export async function updateProfile(
   user: PublicUser,
-  changes: { nickname?: string; lang?: ContentLang },
+  changes: ProfileChanges,
 ): Promise<ProfileResult<Profile>> {
-  return found(await updateNicknameAndLang(user.id, changes))
+  return found(await updateProfileFields(user.id, changes))
+}
+
+export async function finishTour(user: PublicUser): Promise<ProfileResult<Profile>> {
+  return found(await markTourDone(user.id))
 }
 
 export async function changeEmail(

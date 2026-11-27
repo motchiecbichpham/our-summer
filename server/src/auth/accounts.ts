@@ -1,12 +1,13 @@
 import { deleteExpiredSessions, deleteSession, findUserBySessionHash, insertSession } from '../db/sessions.js'
 import { findUserForSignIn, insertUser, isUniqueViolation, touchLastSignIn } from '../db/users.js'
+import { type AgeGroup } from '../types/caseStudy.js'
 import { type ContentLang } from '../types/lang.js'
 import { type AuthErrorField, type PublicUser } from '../types/user.js'
 import { hashPassword, verifyAgainstDummy, verifyPassword } from './passwords.js'
 import { clear, hit, retryAfter } from './rateLimit.js'
 import { hashToken, newToken, SESSION_MS } from './sessionTokens.js'
 
-export type SignUpInput = { nickname: string; email: string; password: string; lang: ContentLang }
+export type SignUpInput = { nickname: string; email: string; password: string; lang: ContentLang; ageGroup: AgeGroup }
 export type SignInInput = { email: string; password: string }
 
 export type AccountFailure = {
@@ -38,7 +39,13 @@ export async function signUp(input: SignUpInput, ip: string): Promise<AccountRes
   const passwordHash = await hashPassword(input.password)
   let user: PublicUser
   try {
-    user = await insertUser({ nickname: input.nickname, email: input.email, passwordHash, lang: input.lang })
+    user = await insertUser({
+      nickname: input.nickname,
+      email: input.email,
+      passwordHash,
+      lang: input.lang,
+      ageGroup: input.ageGroup,
+    })
   } catch (err) {
     if (isUniqueViolation(err)) {
       return { ok: false, status: 409, error: 'Email already registered', field: 'email' }

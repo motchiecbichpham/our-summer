@@ -1,0 +1,260 @@
+/* Home: the welcome view, the age question and the one suggestion (docs/specs/home-onboarding.md, "Page").
+   Tokens only, so light and dark both follow tokens.css. */
+
+.start-page {
+  display: grid;
+  gap: 16px;
+  max-width: 880px;
+}
+
+.start-page__greeting {
+  margin: 0;
+}
+
+.start-page__lead {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--color-ink-2);
+}
+
+.start-page__links {
+  margin: 8px 0 0;
+  font-size: var(--text-base);
+  color: var(--color-muted);
+}
+
+.start-page__links a,
+.start-welcome__sign-in a {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+/* --- The suggestion card --- */
+
+.start-suggestion {
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 16px;
+}
+
+.start-suggestion--no-cover {
+  grid-template-columns: 1fr;
+}
+
+.start-suggestion__cover {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-stage);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+
+.start-suggestion__cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.start-suggestion__body {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.start-suggestion__kind {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.start-suggestion__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.start-suggestion__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.start-suggestion__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-green-3);
+}
+
+.start-suggestion__dot--2 {
+  background: var(--color-3d-gold);
+}
+
+.start-suggestion__dot--3 {
+  background: var(--color-rust);
+}
+
+.start-suggestion__stars {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.start-suggestion__note {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  background: var(--color-sand);
+  border-radius: var(--radius-sm);
+}
+
+.start-suggestion__action {
+  margin-top: 6px;
+  text-decoration: none;
+}
+
+.start-suggestion--skeleton .start-suggestion__body {
+  width: 100%;
+}
+
+/* --- The age question (accounts made before sign-up asked it) --- */
+
+.start-age {
+  display: grid;
+  gap: 10px;
+}
+
+.start-age__question {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.start-age__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.start-age__choice {
+  min-width: 88px;
+}
+
+/* --- The welcome view (signed out) --- */
+
+.start-welcome {
+  display: grid;
+  gap: 12px;
+  padding: 24px 0;
+}
+
+.start-welcome__title {
+  margin: 0;
+}
+
+.start-welcome__body {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--color-ink-2);
+}
+
+.start-welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.start-welcome__actions .btn {
+  text-decoration: none;
+}
+
+/* --- The age field on the create-account form: segmented buttons over radios --- */
+
+.signin__age {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.signin__age-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--color-bg-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.signin__age.is-invalid .signin__age-choices {
+  border-color: var(--color-danger);
+}
+
+.signin__age-choice {
+  position: relative;
+  display: grid;
+  cursor: pointer;
+}
+
+.signin__age-choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.signin__age-choice span {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  font-weight: 700;
+  color: var(--color-muted);
+  border: 1.3px solid transparent;
+  border-radius: var(--radius-sm);
+  transition: background 120ms var(--ease-out), color 120ms var(--ease-out);
+}
+
+.signin__age-choice input:checked + span {
+  background: var(--color-raised);
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-press);
+}
+
+.signin__age-choice input:focus-visible + span {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .start-suggestion {
+    grid-template-columns: 1fr;
+  }
+
+  .start-suggestion__body {
+    justify-items: stretch;
+  }
+
+  .start-suggestion__action {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signin__age-choice span {
+    transition: none;
+  }
+}

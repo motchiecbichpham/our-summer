@@ -1,6 +1,4 @@
 import { Navigate, Route, Routes, useSearchParams } from "react-router";
-import { HomeRedirect } from "./auth/RequireSession";
-import { PageShell } from "./components/layout";
 import { AdminEditPage } from "./pages/AdminEditPage";
 import { CaseStudyPage } from "./pages/CaseStudyPage";
 import { DesignPreview } from "./pages/DesignPreview";
@@ -17,6 +15,7 @@ import { PracticePage } from "./pages/PracticePage";
 import { AchievementsPage } from "./pages/AchievementsPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { SignInPage } from "./pages/SignInPage";
+import { StartPage } from "./pages/StartPage";
 
 export default function App() {
   const [searchParams] = useSearchParams();
@@ -25,14 +24,7 @@ export default function App() {
 
   return (
     <Routes>
-      <Route
-        path="/"
-        element={
-          <HomeRedirect
-            loading={<PageShell activeNavId="cases">{null}</PageShell>}
-          />
-        }
-      />
+      <Route path="/" element={<StartPage />} />
       <Route path="/case-studies" element={<HomePage />} />
       <Route path="/practice" element={<PracticeListPage />} />
       <Route path="/case-studies/new" element={<AdminEditPage kind="case-studies" />} />
@@ -54,7 +46,7 @@ export default function App() {
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/achievements" element={<AchievementsPage />} />
       <Route path="/sign-in" element={<SignInPage />} />
-      <Route path="*" element={<Navigate to="/case-studies" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

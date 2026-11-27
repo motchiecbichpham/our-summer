@@ -6,6 +6,7 @@ import type * as SAdmin from '../../../server/src/types/admin'
 import type * as SCase from '../../../server/src/types/caseStudy'
 import type * as SLang from '../../../server/src/types/lang'
 import type * as SCoach from '../../../server/src/types/coach'
+import type * as SHome from '../../../server/src/types/home'
 import type * as SHub from '../../../server/src/types/deviceHub'
 import type * as SHubDraft from '../../../server/src/types/hubDraft'
 import type * as SLab from '../../../server/src/types/labPractice'
@@ -118,6 +119,8 @@ describe('client API types', () => {
     expectTypeOf<C.LabRuleItem>().toEqualTypeOf<SLab.LabRuleItem>()
     expectTypeOf<C.LabRules>().toEqualTypeOf<SLab.LabRules>()
     expectTypeOf<C.PublicUser>().toEqualTypeOf<SUser.PublicUser>()
+    expectTypeOf<C.HomeSuggestion>().toEqualTypeOf<SHome.HomeSuggestion>()
+    expectTypeOf<C.HomeResponse>().toEqualTypeOf<SHome.HomeResponse>()
     expectTypeOf<C.AuthErrorField>().toEqualTypeOf<SUser.AuthErrorField>()
     expectTypeOf<C.AuthErrorBody>().toEqualTypeOf<SUser.AuthErrorBody>()
     expectTypeOf<C.Profile>().toEqualTypeOf<SUser.Profile>()

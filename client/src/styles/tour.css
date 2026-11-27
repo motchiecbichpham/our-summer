@@ -1,0 +1,104 @@
+/* The Home product tour: a spotlight over one element and a bubble next to it (docs/specs/product-tour.md).
+   Tokens only, so light and dark follow tokens.css. */
+
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  /* Catches clicks: the page under the tour can't be used, and clicking the dimmed area does nothing. */
+}
+
+.tour__spotlight {
+  position: fixed;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 100vmax var(--backdrop);
+  outline: 2px solid var(--color-raised);
+  pointer-events: none;
+  transition:
+    top 200ms var(--ease-out),
+    left 200ms var(--ease-out),
+    width 200ms var(--ease-out),
+    height 200ms var(--ease-out);
+}
+
+.tour__bubble {
+  position: fixed;
+  display: grid;
+  gap: 10px;
+  width: min(340px, calc(100vw - 24px));
+  padding: 14px 16px;
+  background: var(--color-raised);
+  border: 1.3px solid var(--color-ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-menu);
+}
+
+.tour__bubble.is-measuring {
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+
+.tour__arrow {
+  position: absolute;
+  left: calc(var(--arrow-left, 50%) - 7px);
+  width: 14px;
+  height: 14px;
+  background: var(--color-raised);
+  border: 1.3px solid var(--color-ink);
+  transform: rotate(45deg);
+}
+
+.tour__bubble--below .tour__arrow {
+  top: -8px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.tour__bubble--above .tour__arrow {
+  bottom: -8px;
+  border-top: 0;
+  border-left: 0;
+}
+
+.tour__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tour__title {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.tour__count {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.tour__body {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+
+.tour__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tour__skip {
+  margin-right: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour__spotlight {
+    transition: none;
+  }
+}

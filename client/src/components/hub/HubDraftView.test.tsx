@@ -97,7 +97,7 @@ describe('HubDraftView', () => {
 
 describe('HubDraftDialog', () => {
   const session: SessionContextValue = {
-    session: { status: 'signed-in', user: { id: 1, nickname: 'Admin', email: 'admin@example.com', preferredLang: 'en', isAdmin: true } },
+    session: { status: 'signed-in', user: { id: 1, nickname: 'Admin', email: 'admin@example.com', preferredLang: 'en', isAdmin: true, ageGroup: null, tourDoneAt: null } },
     actions: {} as SessionContextValue['actions'],
   }
   const dialog = (shelf: 'iot' | 'lab') =>

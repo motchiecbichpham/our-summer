@@ -29,6 +29,7 @@ The page is for 11–15 year olds. It stays short and calm: two cards and a smal
 | Field | Required | Editable | Rules | Who sees it |
 | ----- | -------- | -------- | ----- | ----------- |
 | Nickname | yes | yes | Same as sign-up: trimmed, 1–40 characters, no control characters | Only the student |
+| Age range | no (null for accounts made before [home onboarding](home-onboarding.md)) | yes, without the current password | `primary`, `secondary` or `high_school` (`app_user.age_group`), shown as "Primary (6–10)" etc.; "Not set" when null | Only the student |
 | Email | yes | yes, needs the current password | Same as sign-up: trimmed, lower-cased, ≤ 254, `^[^\s@]+@[^\s@]+\.[^\s@]+$`, unique | Only the student |
 | Password | yes | yes, needs the current password | Same as sign-up: 8–128 characters, not trimmed. Shown only as "••••••••" | Nobody, stored as a hash |
 | Interface language | yes | yes | `en`, `fr` or `vi` (`app_user.preferred_lang`) | Only the student |
@@ -88,6 +89,7 @@ The page is for 11–15 year olds. It stays short and calm: two cards and a smal
 | Row | Edit form | On save |
 | --- | --------- | ------- |
 | Nickname | Text field (pre-filled), **Save**, **Cancel** | `PATCH /api/profile`. The header updates at once |
+| Age range | Three radio buttons (6–10, 11–15, 16–18 with the school name), **Save**, **Cancel** | `PATCH /api/profile { ageGroup }`. Home follows the new range |
 | Email | New email, current password, **Save**, **Cancel** | `POST /api/profile/email` |
 | Password | Current password, new password (with show/hide, as on sign-in), **Save**, **Cancel** | `POST /api/profile/password`. Message: "Password changed. You've been signed out on your other devices." |
 | Language | Three radio buttons (English, Français, Tiếng Việt, each in its own language), **Save**, **Cancel** | `PATCH /api/profile`, then the interface switches |

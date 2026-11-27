@@ -17,9 +17,3 @@ export function RequireSession({ loading, children }: RequireSessionProps) {
   }
   return children
 }
-
-export function HomeRedirect({ loading }: { loading: ReactNode }) {
-  const session = useSession()
-  if (session.status === 'loading') return loading
-  return <Navigate to={session.status === 'signed-in' ? '/practice' : '/case-studies'} replace />
-}

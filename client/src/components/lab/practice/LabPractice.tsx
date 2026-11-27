@@ -276,9 +276,11 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
         timer.sync(result.progress.activeSeconds)
         refreshTime()
         setOffline(false)
+        // The finishing move usually set `finishShown` already (the bench is done locally), so the stars are kept
+        // whenever the save brings them, not only when this save is what shows the finish.
+        if (result.stars) setStars(result.stars)
         if (result.done && !finishShown.current) {
           finishShown.current = true
-          if (result.stars) setStars(result.stars)
           setPhase((p) => (p === 'playing' ? 'finishing' : p))
         } else if (!result.done) {
           setPhase((p) => (p === 'finishing' ? 'playing' : p))

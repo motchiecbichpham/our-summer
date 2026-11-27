@@ -1,4 +1,4 @@
-import { type AuthErrorField, type ContentLang, type PublicUser } from './types';
+import { type AgeGroup, type AuthErrorField, type ContentLang, type PublicUser } from './types';
 
 export class AuthError extends Error {
   readonly status: number
@@ -12,7 +12,7 @@ export class AuthError extends Error {
   }
 }
 
-const FIELDS: readonly AuthErrorField[] = ['nickname', 'email', 'password']
+const FIELDS: readonly AuthErrorField[] = ['nickname', 'email', 'password', 'ageGroup']
 
 async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   let res: Response
@@ -45,7 +45,7 @@ async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown, 
   return json as T
 }
 
-export type SignUpValues = { nickname: string; email: string; password: string; lang: ContentLang }
+export type SignUpValues = { nickname: string; email: string; password: string; lang: ContentLang; ageGroup: AgeGroup }
 export type SignInValues = { email: string; password: string }
 
 export const fetchMe = async (signal?: AbortSignal) =>

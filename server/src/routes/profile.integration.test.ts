@@ -19,7 +19,7 @@ describe.skipIf(!testUrl)('profile against a test database', () => {
     return header.split(';')[0]
   }
   const signUp = async (nickname: string, email = `${nickname.toLowerCase()}@example.com`) => {
-    const res = await server.post('/api/auth/sign-up', { nickname, email, password: PASSWORD, lang: 'vi' })
+    const res = await server.post('/api/auth/sign-up', { nickname, email, password: PASSWORD, lang: 'vi', ageGroup: 'secondary' })
     expect(res.status).toBe(201)
     return cookieFrom(res.setCookies)
   }
@@ -90,6 +90,40 @@ describe.skipIf(!testUrl)('profile against a test database', () => {
     const res = await server.patch('/api/profile', body, { cookie })
     expect(res.status).toBe(400)
     expect((res.body as { field?: string }).field).toBe(field)
+  })
+
+  it('PATCH sets and changes the age range, without the current password', async () => {
+    const cookie = await signUp('Minh')
+    await pool.query('update app_user set age_group = null')
+    expect(profileOf((await server.get('/api/profile', { cookie })).body).ageGroup).toBeNull()
+
+    const set = await server.patch('/api/profile', { ageGroup: 'primary' }, { cookie })
+    expect(set.status).toBe(200)
+    expect(profileOf(set.body)).toMatchObject({ ageGroup: 'primary', nickname: 'Minh', preferredLang: 'vi' })
+
+    const changed = await server.patch('/api/profile', { ageGroup: 'high_school' }, { cookie })
+    expect(profileOf(changed.body).ageGroup).toBe('high_school')
+    expect(await me(cookie)).toMatchObject({ ageGroup: 'high_school' })
+
+    const bad = await server.patch('/api/profile', { ageGroup: 'adult' }, { cookie })
+    expect(bad.status).toBe(400)
+    expect(bad.body).toMatchObject({ field: 'ageGroup' })
+  })
+
+  it('POST /tour marks the tour done once, keeping the first time', async () => {
+    expect((await server.post('/api/profile/tour', {})).status).toBe(401)
+    const cookie = await signUp('Minh')
+    expect(await me(cookie)).toMatchObject({ tourDoneAt: null })
+    expect((await server.post('/api/profile/tour', 'x', { cookie, contentType: 'text/plain' })).status).toBe(415)
+
+    const first = await server.post('/api/profile/tour', {}, { cookie })
+    expect(first.status).toBe(200)
+    const doneAt = profileOf(first.body).tourDoneAt
+    expect(new Date(doneAt!).getTime()).toBeGreaterThan(Date.now() - 60_000)
+    expect(await me(cookie)).toMatchObject({ tourDoneAt: doneAt })
+
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(profileOf((await server.post('/api/profile/tour', {}, { cookie })).body).tourDoneAt).toBe(doneAt)
   })
 
   it('AC4: changing the email checks the password and uniqueness', async () => {

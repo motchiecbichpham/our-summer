@@ -30,6 +30,7 @@ describe.skipIf(!testUrl)('Summer Stars against a test database', () => {
       nickname,
       email: `${nickname.toLowerCase()}@example.com`,
       password: 'password123',
+      ageGroup: 'secondary',
     })
     const header = res.setCookies.find((c) => c.startsWith('os_session='))
     if (!header) throw new Error('No session cookie')

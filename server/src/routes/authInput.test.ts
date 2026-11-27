@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { parseSignIn, parseSignUp } from './authInput.js'
 
-const valid = { nickname: 'Minh', email: 'minh@example.com', password: 'password123', lang: 'vi' }
+const valid = { nickname: 'Minh', email: 'minh@example.com', password: 'password123', lang: 'vi', ageGroup: 'primary' }
 
 describe('parseSignUp', () => {
   it('accepts a valid body, trimming the nickname and normalising the email', () => {
     expect(parseSignUp({ ...valid, nickname: '  Minh ', email: ' MINH@Example.com ' })).toEqual({
       ok: true,
-      value: { nickname: 'Minh', email: 'minh@example.com', password: 'password123', lang: 'vi' },
+      value: { nickname: 'Minh', email: 'minh@example.com', password: 'password123', lang: 'vi', ageGroup: 'primary' },
     })
   })
 
@@ -28,6 +28,10 @@ describe('parseSignUp', () => {
     [{ password: 'x'.repeat(7) }, 'password'],
     [{ password: 'x'.repeat(129) }, 'password'],
     [{ password: 12345678 }, 'password'],
+    [{ ageGroup: undefined }, 'ageGroup'],
+    [{ ageGroup: '' }, 'ageGroup'],
+    [{ ageGroup: 'adult' }, 'ageGroup'],
+    [{ ageGroup: 12 }, 'ageGroup'],
   ])('rejects %o with field %s', (change, expected) => {
     const result = parseSignUp({ ...valid, ...change })
     expect(result.ok).toBe(false)

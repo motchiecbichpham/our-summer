@@ -6,6 +6,7 @@ describe('parseProfileUpdate', () => {
     expect(parseProfileUpdate({ nickname: '  Minh ' })).toEqual({ ok: true, value: { nickname: 'Minh' } })
     expect(parseProfileUpdate({ lang: 'fr' })).toEqual({ ok: true, value: { lang: 'fr' } })
     expect(parseProfileUpdate({ nickname: 'An', lang: 'vi' })).toEqual({ ok: true, value: { nickname: 'An', lang: 'vi' } })
+    expect(parseProfileUpdate({ ageGroup: 'high_school' })).toEqual({ ok: true, value: { ageGroup: 'high_school' } })
   })
 
   it('rejects an empty body without a field', () => {
@@ -26,6 +27,8 @@ describe('parseProfileUpdate', () => {
     [{ lang: '' }, 'lang'],
     [{ lang: null }, 'lang'],
     [{ nickname: 'Minh', lang: 'xx' }, 'lang'],
+    [{ ageGroup: 'adult' }, 'ageGroup'],
+    [{ ageGroup: null }, 'ageGroup'],
   ])('rejects %o with field %s', (body, field) => {
     expect(parseProfileUpdate(body)).toMatchObject({ ok: false, field })
   })

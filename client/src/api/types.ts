@@ -174,9 +174,13 @@ export type PublicUser = {
   preferredLang: ContentLang;
   /** May create, edit and delete case studies and experiments (/api/admin). */
   isAdmin: boolean;
+  /** Asked at sign-up; null for accounts made before it (docs/specs/home-onboarding.md). */
+  ageGroup: AgeGroup | null;
+  /** When the Home product tour was first finished or skipped (ISO), or null (docs/specs/product-tour.md). */
+  tourDoneAt: string | null;
 };
 
-export type AuthErrorField = "nickname" | "email" | "password";
+export type AuthErrorField = "nickname" | "email" | "password" | "ageGroup";
 
 export type AuthErrorBody = { error: string; field?: AuthErrorField };
 
@@ -715,4 +719,27 @@ export type StarResult = {
   totalAfter: number;
   levelBefore: number;
   levelAfter: number;
+};
+
+/** The one item Home suggests (docs/specs/home-onboarding.md, "GET /api/home"). */
+export type HomeSuggestion = {
+  kind: "case-study" | "experiment";
+  slug: string;
+  /** In the asked language, English fallback field by field. */
+  title: string;
+  coverImageUrl: string | null;
+  difficulty: 1 | 2 | 3;
+  estimatedMinutes: number;
+  /** Experiments only; false for case studies. */
+  needsAdult: boolean;
+  /** The item's own range, so the page can say it's for younger students. */
+  ageGroup: AgeGroup;
+  matchesAgeGroup: boolean;
+  status: "not_started" | "in_progress" | "finished";
+};
+
+export type HomeResponse = {
+  ageGroup: AgeGroup | null;
+  /** Null only when the student has no age range or nothing is published. */
+  suggestion: HomeSuggestion | null;
 };

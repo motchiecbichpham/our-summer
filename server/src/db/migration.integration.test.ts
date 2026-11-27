@@ -103,9 +103,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('migrating to one table per cont
     await seed()
 
     expect(await tableNames()).toEqual(TABLES)
-    // An account keeps every column; 020_admin.sql adds is_admin, off for an existing learner.
+    // An account keeps every column; 020_admin.sql adds is_admin, off for an existing learner, and
+    // 024_user_age_group.sql adds age_group and 025_user_tour_done.sql adds tour_done_at, both unset for an account made before them.
     expect(await accountRows()).toEqual(
-      before.map((row) => ({ ...row, user: { ...(row.user as object), is_admin: false } })),
+      before.map((row) => ({ ...row, user: { ...(row.user as object), is_admin: false, age_group: null, tour_done_at: null } })),
     )
     expect(before[0]?.slug).toBe('hanoi-study-room')
     // The seeds hold no case study since 2026-11-24 (the IoT lab is being rebuilt), so the old database keeps its

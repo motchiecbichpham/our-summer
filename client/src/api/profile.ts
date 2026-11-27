@@ -1,4 +1,4 @@
-import { type Profile, type ProfileErrorField } from './types'
+import { type AgeGroup, type Profile, type ProfileErrorField } from './types'
 
 export class ProfileError extends Error {
   readonly status: number
@@ -12,7 +12,7 @@ export class ProfileError extends Error {
   }
 }
 
-const FIELDS: readonly ProfileErrorField[] = ['nickname', 'email', 'password', 'currentPassword', 'lang']
+const FIELDS: readonly ProfileErrorField[] = ['nickname', 'email', 'password', 'currentPassword', 'lang', 'ageGroup']
 
 async function request<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   let res: Response
@@ -49,8 +49,11 @@ type ProfileBody = { profile: Profile }
 
 export const getProfile = async (signal?: AbortSignal) => (await request<ProfileBody>('GET', '', undefined, signal)).profile
 
-export const updateProfile = async (changes: { nickname?: string; lang?: Profile['preferredLang'] }) =>
+export const updateProfile = async (changes: { nickname?: string; lang?: Profile['preferredLang']; ageGroup?: AgeGroup }) =>
   (await request<ProfileBody>('PATCH', '', changes)).profile
+
+/** The product tour ended (finished or skipped); the first time is kept. */
+export const markTourDone = async () => (await request<ProfileBody>('POST', '/tour', {})).profile
 
 export const changeEmail = async (values: { email: string; currentPassword: string }) =>
   (await request<ProfileBody>('POST', '/email', values)).profile

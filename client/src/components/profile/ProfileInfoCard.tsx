@@ -1,14 +1,15 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { changeEmail, changePassword, updateProfile } from '../../api/profile'
-import { type Profile, type ProfileErrorField } from '../../api/types'
+import { type AgeGroup, type Profile, type ProfileErrorField } from '../../api/types'
 import { languages, useI18n, type LangCode, type MessageKey } from '../../i18n'
+import { AGE_GROUPS, ageLongLabel } from '../../lib/ageGroups'
 import { emailError, nicknameError, passwordError } from '../../lib/signInForm'
 import { Button, Card, Icon } from '../ui'
 import { profileErrorView } from './profileDisplay'
 
-export type RowId = 'nickname' | 'email' | 'password' | 'language'
+export type RowId = 'nickname' | 'ageGroup' | 'email' | 'password' | 'language'
 
-const ROWS: readonly RowId[] = ['nickname', 'email', 'password', 'language']
+const ROWS: readonly RowId[] = ['nickname', 'ageGroup', 'email', 'password', 'language']
 const STATUS_MS = 4000
 const LONG_STATUS_MS = 7000
 
@@ -59,6 +60,11 @@ export function ProfileInfoCard({ profile, onChange, onSignedOut }: ProfileInfoC
 
   const views: Record<RowId, { label: MessageKey; value: ReactNode; action: MessageKey }> = {
     nickname: { label: 'profile.nickname', value: profile.nickname, action: 'profile.edit' },
+    ageGroup: {
+      label: 'profile.ageGroup',
+      value: profile.ageGroup ? ageLongLabel(t, profile.ageGroup) : t('profile.notSet'),
+      action: 'profile.edit',
+    },
     email: { label: 'profile.email', value: profile.email, action: 'profile.edit' },
     password: { label: 'profile.password', value: <span aria-hidden="true">••••••••</span>, action: 'profile.change' },
     language: { label: 'profile.language', value: <span lang={profile.preferredLang}>{languageName}</span>, action: 'profile.edit' },
@@ -84,6 +90,16 @@ export function ProfileInfoCard({ profile, onChange, onSignedOut }: ProfileInfoC
             ]}
             submit={async ({ nickname }) => {
               saved(row, await updateProfile({ nickname: nickname.trim() }))
+            }}
+          />
+        )
+      case 'ageGroup':
+        return (
+          <AgeForm
+            {...common}
+            current={profile.ageGroup}
+            submit={async (ageGroup) => {
+              saved(row, await updateProfile({ ageGroup }))
             }}
           />
         )
@@ -441,6 +457,59 @@ function LanguageForm({
           </label>
         ))}
       </fieldset>
+      <FormActions pending={pending} formError={formError} onCancel={onCancel} />
+    </form>
+  )
+}
+
+function AgeForm({
+  current,
+  submit,
+  onCancel,
+  onSignedOut,
+}: FormCommon & { current: AgeGroup | null; submit: (ageGroup: AgeGroup) => Promise<void> }) {
+  const { t } = useI18n()
+  const name = useId()
+  const [choice, setChoice] = useState<AgeGroup | null>(current)
+  const [missing, setMissing] = useState(false)
+  const fieldsetRef = useRef<HTMLFieldSetElement>(null)
+  const { pending, formError, run } = useSubmit(onSignedOut)
+
+  useEffect(() => {
+    const fieldset = fieldsetRef.current
+    ;(fieldset?.querySelector<HTMLInputElement>('input:checked') ?? fieldset?.querySelector('input'))?.focus()
+  }, [])
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    if (!choice) {
+      setMissing(true)
+      return
+    }
+    void run(() => submit(choice), () => false)
+  }
+
+  return (
+    <form className="profile-form" noValidate onSubmit={onSubmit} onKeyDown={onEscape(onCancel, pending)} aria-busy={pending}>
+      <fieldset ref={fieldsetRef} className="profile-form__langs">
+        <legend className="visually-hidden">{t('profile.ageGroup')}</legend>
+        {AGE_GROUPS.map((ageGroup) => (
+          <label key={ageGroup} className="profile-form__lang">
+            <input
+              type="radio"
+              name={name}
+              value={ageGroup}
+              checked={choice === ageGroup}
+              onChange={() => {
+                setChoice(ageGroup)
+                setMissing(false)
+              }}
+            />
+            {ageLongLabel(t, ageGroup)}
+          </label>
+        ))}
+      </fieldset>
+      {missing && <p className="field__error">{t('signin.errAge')}</p>}
       <FormActions pending={pending} formError={formError} onCancel={onCancel} />
     </form>
   )

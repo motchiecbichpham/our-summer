@@ -3,6 +3,7 @@ import {
   changeEmail,
   changePassword,
   deleteAccount,
+  finishTour,
   getProfile,
   updateProfile,
   type ProfileResult,
@@ -78,6 +79,14 @@ profileRouter.patch(
     const input = parseProfileUpdate(req.body)
     if (!input.ok) return badInput(res, input)
     sendProfile(res, await updateProfile(currentUser(res), input.value))
+  }),
+)
+
+// The product tour ended (finished or skipped): docs/specs/product-tour.md, "Remembering it's done".
+profileRouter.post(
+  '/tour',
+  handle('POST /api/profile/tour', async (_req, res) => {
+    sendProfile(res, await finishTour(currentUser(res)))
   }),
 )
 

@@ -58,6 +58,8 @@ export function ProfileMenu({ user }: { user: PublicUser }) {
         className={`control profile-menu__btn ${open ? 'is-open' : ''}`.trim()}
         aria-haspopup="menu"
         aria-expanded={open}
+        data-tour="achievements"
+        data-tour-variant="menu"
         aria-label={`${t('profile.menu')}: ${user.nickname}`}
         onClick={() => setOpen(!open)}
       >
@@ -84,6 +86,11 @@ export function ProfileMenu({ user }: { user: PublicUser }) {
             <li role="none">
               <Link role="menuitem" className="profile-menu__item" to="/profile" onClick={() => setOpen(false)} autoFocus>
                 {t('profile.myProfile')}
+              </Link>
+            </li>
+            <li role="none">
+              <Link role="menuitem" className="profile-menu__item" to="/?tour=1" onClick={() => setOpen(false)}>
+                {t('tour.take')}
               </Link>
             </li>
             <li role="none">

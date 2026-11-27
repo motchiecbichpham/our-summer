@@ -63,7 +63,7 @@ describe.skipIf(!testUrl)('admin CRUD against a test database', () => {
     expect((await server.delete('/api/admin/experiments/mini-volcano')).status).toBe(401)
 
     const res = await server.post('/api/auth/sign-up', {
-      nickname: 'Minh', email: 'minh@example.com', password: 'password123', lang: 'vi',
+      nickname: 'Minh', email: 'minh@example.com', password: 'password123', lang: 'vi', ageGroup: 'secondary',
     })
     const learner = cookieFrom(res.setCookies)
     expect((res.body as { user: { isAdmin: boolean } }).user.isAdmin).toBe(false)

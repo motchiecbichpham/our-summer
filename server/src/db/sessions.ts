@@ -12,7 +12,7 @@ export async function insertSession(tokenHash: Buffer, userId: number, expiresAt
 
 export async function findUserBySessionHash(tokenHash: Buffer): Promise<PublicUser | null> {
   const { rows } = await pool.query<UserRow>(
-    `select u.id, u.nickname, u.email, u.preferred_lang, u.is_admin
+    `select u.id, u.nickname, u.email, u.preferred_lang, u.is_admin, u.age_group, u.tour_done_at
      from user_session s join app_user u on u.id = s.user_id
      where s.token_hash = $1 and s.expires_at > now()`,
     [tokenHash],

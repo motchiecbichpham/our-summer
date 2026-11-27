@@ -9,6 +9,8 @@ const minh: Profile = {
   email: 'minh@example.com',
   preferredLang: 'vi',
   isAdmin: false,
+  ageGroup: 'secondary',
+  tourDoneAt: null,
   createdAt: '2026-11-21T08:00:00.000Z',
 }
 
@@ -56,13 +58,24 @@ describe('InfoRow', () => {
 })
 
 describe('ProfileInfoCard', () => {
-  it('lists the four fields, masks the password and says the info is private', () => {
+  it('lists the five fields, masks the password and says the info is private', () => {
     const html = renderToStaticMarkup(<ProfileInfoCard profile={minh} onChange={() => {}} onSignedOut={() => {}} />)
     expect(html).toContain('Only you can see this.')
     expect(html).toContain('minh@example.com')
     expect(html).toContain('••••••••')
     expect(html).toContain('<span lang="vi">Tiếng Việt</span>')
     expect(html).not.toContain('<form')
-    expect(html.match(/class="btn btn--ghost btn--small profile-info__action"/g)).toHaveLength(4)
+    expect(html.match(/class="btn btn--ghost btn--small profile-info__action"/g)).toHaveLength(5)
+  })
+
+  it('shows the age range between the nickname and the email, or Not set', () => {
+    const html = renderToStaticMarkup(<ProfileInfoCard profile={minh} onChange={() => {}} onSignedOut={() => {}} />)
+    expect(html).toContain('<span class="profile-info__value">Secondary (11–15)</span>')
+    const order = ['profile-row-nickname', 'profile-row-ageGroup', 'profile-row-email'].map((id) => html.indexOf(`id="${id}"`))
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    const unset = renderToStaticMarkup(
+      <ProfileInfoCard profile={{ ...minh, ageGroup: null }} onChange={() => {}} onSignedOut={() => {}} />,
+    )
+    expect(unset).toContain('<span class="profile-info__value">Not set</span>')
   })
 })

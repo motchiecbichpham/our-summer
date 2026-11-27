@@ -15,6 +15,8 @@
 @import './styles/hub.css';
 @import './styles/admin.css';
 @import './styles/stars.css';
+@import './styles/start.css';
+@import './styles/tour.css';
 
 *,
 ::before,

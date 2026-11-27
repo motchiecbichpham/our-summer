@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { validateSignIn } from './signInForm'
 
-const valid = { nickname: 'Minh', email: 'minh@example.com', password: '12345678' }
+const valid = { nickname: 'Minh', email: 'minh@example.com', password: '12345678', ageGroup: 'secondary' as const }
 
 describe('validateSignIn', () => {
   it('accepts valid values', () => {
@@ -30,5 +30,10 @@ describe('validateSignIn', () => {
     expect(validateSignIn('sign-up', { ...valid, nickname: 'x'.repeat(41) })).toEqual({
       nickname: 'signin.errNicknameLong',
     })
+  })
+
+  it('needs an age range to create an account, not to sign in', () => {
+    expect(validateSignIn('sign-up', { ...valid, ageGroup: '' })).toEqual({ ageGroup: 'signin.errAge' })
+    expect(validateSignIn('sign-in', { ...valid, ageGroup: '' })).toEqual({})
   })
 })

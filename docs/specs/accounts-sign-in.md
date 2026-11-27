@@ -273,7 +273,7 @@ The layout and tabs stay as in the [case study detail spec](case-study-detail.md
 
 - **Name becomes Nickname.** Label "Nickname", `autocomplete="nickname"`, hint "This is what others see. Don't use your full name." Max 40 characters (`signin.errNameLong` becomes "Use 40 characters or fewer."). The form value can stay `name` internally or be renamed `nickname`; the API field is `nickname`.
 - **Password:** add the 128 maximum to `validateSignIn` with its own message ("Use 128 characters or fewer.").
-- **Privacy notice** under the Create account button, in small text: "We only keep your nickname, your email and your password, scrambled so no one can read it. If you're under 15, ask a parent before creating an account."
+- **Privacy notice** under the Create account button, in small text: "We only keep your nickname, your email, your age range (not your birthday) and your password, scrambled so no one can read it. If you're under 15, ask a parent before creating an account."
 - **Submitting:**
   - The button is disabled and reads "Signing in…" / "Creating your account…" while waiting. A second Enter does nothing.
   - **Success:** the session updates, then `navigate(safeNext(next, '/'), { replace: true })`.

@@ -9,6 +9,7 @@ import { deviceHubRouter } from './routes/deviceHub.js'
 import { apiNotFound, errorHandler } from './routes/errors.js'
 import { devicesRouter } from './routes/devices.js'
 import { experimentsRouter } from './routes/experiments.js'
+import { homeRouter } from './routes/home.js'
 import { labPracticeRouter } from './routes/labPractice.js'
 import { materialsRouter } from './routes/materials.js'
 import { practiceRouter } from './routes/practice.js'
@@ -44,6 +45,7 @@ export function createApp(extraRoutes?: (app: Express) => void) {
   app.use('/api/device-hub', deviceHubRouter)
   app.use('/api/devices', devicesRouter)
   app.use('/api/experiments', experimentsRouter)
+  app.use('/api/home', homeRouter)
   app.use('/api/lab-practice', labPracticeRouter)
   app.use('/api/materials', materialsRouter)
   app.use('/api/practice', practiceRouter)

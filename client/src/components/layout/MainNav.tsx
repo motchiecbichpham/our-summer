@@ -23,7 +23,13 @@ export function MainNav({ items = mainNavItems, activeId, className = '' }: Main
           </>
         )
         return item.to ? (
-          <Link key={item.id} to={item.to} className={classes} aria-current={active ? 'page' : undefined}>
+          <Link
+            key={item.id}
+            to={item.to}
+            className={classes}
+            aria-current={active ? 'page' : undefined}
+            data-tour={item.tour}
+          >
             {content}
           </Link>
         ) : (

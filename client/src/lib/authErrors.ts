@@ -10,6 +10,7 @@ const FIELD_MESSAGES: Record<AuthErrorField, MessageKey> = {
   nickname: 'signin.errNickname',
   email: 'signin.errEmail',
   password: 'signin.errPassword',
+  ageGroup: 'signin.errAge',
 }
 
 export function authErrorView(err: unknown): AuthErrorView {

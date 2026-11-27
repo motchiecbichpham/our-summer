@@ -334,9 +334,9 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
         timer.sync(result.progress.activeSeconds)
         refreshTime()
         setOffline(false)
+        if (result.stars) setStars(result.stars)
         if (result.done && !finishShown.current) {
           finishShown.current = true
-          if (result.stars) setStars(result.stars)
           window.setTimeout(() => setPhase('done'), reducedMotion() ? 0 : 1800)
         } else if (!result.done) {
           setPhase((p) => (p === 'finishing' ? 'playing' : p))

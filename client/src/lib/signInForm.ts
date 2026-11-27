@@ -1,7 +1,9 @@
+import { type AgeGroup } from '../api/types'
 import { type MessageKey } from '../i18n'
 
 export type SignInMode = 'sign-in' | 'sign-up'
-export type SignInValues = { nickname: string; email: string; password: string }
+/** `ageGroup` is '' until the student picks one (sign-up only). */
+export type SignInValues = { nickname: string; email: string; password: string; ageGroup: AgeGroup | '' }
 export type SignInErrors = Partial<Record<keyof SignInValues, MessageKey>>
 
 export const PASSWORD_MIN = 8
@@ -27,7 +29,10 @@ export function passwordError(value: string): MessageKey | undefined {
 
 export function validateSignIn(mode: SignInMode, values: SignInValues): SignInErrors {
   const errors: SignInErrors = {}
-  if (mode === 'sign-up') errors.nickname = nicknameError(values.nickname)
+  if (mode === 'sign-up') {
+    errors.nickname = nicknameError(values.nickname)
+    if (!values.ageGroup) errors.ageGroup = 'signin.errAge'
+  }
   errors.email = emailError(values.email)
   errors.password = passwordError(values.password)
   for (const key of Object.keys(errors) as (keyof SignInValues)[]) if (!errors[key]) delete errors[key]

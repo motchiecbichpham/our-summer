@@ -71,6 +71,7 @@ const FIELD_MESSAGES: Record<ProfileErrorField, MessageKey> = {
   password: 'signin.errPassword',
   currentPassword: 'profile.errCurrentRequired',
   lang: 'profile.errServer',
+  ageGroup: 'signin.errAge',
 }
 
 export function profileErrorView(err: unknown): ProfileErrorView {

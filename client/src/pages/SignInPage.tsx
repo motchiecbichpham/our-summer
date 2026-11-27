@@ -4,11 +4,12 @@ import { useAuth, useSession } from '../auth/useSession'
 import { PageShell } from '../components/layout'
 import { Button, Callout, Icon } from '../components/ui'
 import { useI18n, type MessageKey } from '../i18n'
+import { AGE_GROUPS, ageButtonKeys } from '../lib/ageGroups'
 import { authErrorView } from '../lib/authErrors'
 import { caseSlugFromPracticePath, experimentPath, experimentSlugFromPracticePath, safeNext } from '../lib/safeNext'
 import { validateSignIn, type SignInErrors, type SignInMode, type SignInValues } from '../lib/signInForm'
 
-const FIELDS: (keyof SignInValues)[] = ['nickname', 'email', 'password']
+const FIELDS: (keyof SignInValues)[] = ['nickname', 'ageGroup', 'email', 'password']
 
 export function SignInPage() {
   const { t, lang } = useI18n()
@@ -24,9 +25,9 @@ export function SignInPage() {
     ? { to: `/case-studies/${caseSlug}`, label: t('signin.backToCase') }
     : experimentSlug
       ? { to: experimentPath(experimentSlug), label: t('signin.backToExperiment') }
-      : { to: '/', label: t('detail.back') }
+      : { to: '/case-studies', label: t('detail.back') }
 
-  const [values, setValues] = useState<SignInValues>({ nickname: '', email: '', password: '' })
+  const [values, setValues] = useState<SignInValues>({ nickname: '', email: '', password: '', ageGroup: '' })
   const [errors, setErrors] = useState<SignInErrors>({})
   const [serverErrors, setServerErrors] = useState<SignInErrors>({})
   const [notice, setNotice] = useState<MessageKey | null>(null)
@@ -36,6 +37,8 @@ export function SignInPage() {
   const [showPassword, setShowPassword] = useState(false)
   const refs = {
     nickname: useRef<HTMLInputElement>(null),
+    /** The first age button, focused when no range is chosen. */
+    ageGroup: useRef<HTMLInputElement>(null),
     email: useRef<HTMLInputElement>(null),
     password: useRef<HTMLInputElement>(null),
   }
@@ -77,8 +80,14 @@ export function SignInPage() {
     pendingRef.current = true
     setPending(true)
     try {
-      if (mode === 'sign-up') {
-        await auth.signUp({ nickname: values.nickname.trim(), email: values.email.trim(), password: values.password, lang })
+      if (mode === 'sign-up' && values.ageGroup) {
+        await auth.signUp({
+          nickname: values.nickname.trim(),
+          email: values.email.trim(),
+          password: values.password,
+          lang,
+          ageGroup: values.ageGroup,
+        })
       } else {
         await auth.signIn({ email: values.email.trim(), password: values.password })
       }
@@ -101,7 +110,41 @@ export function SignInPage() {
     }
   }
 
-  const field = (name: keyof SignInValues, label: string, type: string, autoComplete: string, hint?: string) => {
+  const ageField = () => {
+    const errorId = 'signin-ageGroup-error'
+    const error = errors.ageGroup ?? serverErrors.ageGroup
+    return (
+      <fieldset
+        className={`field signin__age ${error ? 'is-invalid' : ''}`.trim()}
+        aria-describedby={error ? errorId : undefined}
+      >
+        <legend className="field__label">{t('signin.age')}</legend>
+        <div className="signin__age-choices">
+          {AGE_GROUPS.map((ageGroup, i) => (
+            <label key={ageGroup} className="signin__age-choice">
+              <input
+                ref={i === 0 ? refs.ageGroup : undefined}
+                type="radio"
+                name="ageGroup"
+                value={ageGroup}
+                checked={values.ageGroup === ageGroup}
+                onChange={() => update('ageGroup', ageGroup)}
+                aria-invalid={!!error}
+              />
+              <span>{t(ageButtonKeys[ageGroup])}</span>
+            </label>
+          ))}
+        </div>
+        {error && (
+          <p id={errorId} className="field__error">
+            {t(error)}
+          </p>
+        )}
+      </fieldset>
+    )
+  }
+
+  const field = (name: Exclude<keyof SignInValues, 'ageGroup'>, label: string, type: string, autoComplete: string, hint?: string) => {
     const errorId = `signin-${name}-error`
     const hintId = hint ? `signin-${name}-hint` : undefined
     const error = errors[name] ?? serverErrors[name]
@@ -201,6 +244,7 @@ export function SignInPage() {
               <form className="signin__form" noValidate onSubmit={submit} aria-busy={pending}>
                 {mode === 'sign-up' &&
                   field('nickname', t('signin.nickname'), 'text', 'nickname', t('signin.nicknameHint'))}
+                {mode === 'sign-up' && ageField()}
                 {field('email', t('signin.email'), 'email', 'email')}
                 {field(
                   'password',

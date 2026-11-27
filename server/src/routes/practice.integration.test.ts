@@ -17,6 +17,7 @@ describe.skipIf(!testUrl)('practice against a test database', () => {
       nickname,
       email: `${nickname.toLowerCase()}@example.com`,
       password: 'password123',
+      ageGroup: 'secondary',
     })
     expect(res.status).toBe(201)
     const header = res.setCookies.find((c) => c.startsWith('os_session='))
