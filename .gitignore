@@ -3,3 +3,6 @@ dist
 .env
 .DS_Store
 *.log
+
+# Database migrations and seeds are kept locally, not in git
+server/db/
