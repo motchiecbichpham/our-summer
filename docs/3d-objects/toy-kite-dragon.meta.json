@@ -1,0 +1,9 @@
+{
+  "slug": "toy-kite-dragon",
+  "shelf": "toy",
+  "category": "toy-box",
+  "role": "Level 7 badge",
+  "modelledOn": "A diamond kite shaped like a dragon's head, with a ribbon tail",
+  "fr": { "name": "Cerf-volant dragon", "role": "Badge niveau 7", "modelledOn": "Un cerf-volant en losange à tête de dragon, avec une queue de rubans" },
+  "vi": { "name": "Diều rồng", "role": "Huy hiệu cấp 7", "modelledOn": "Một con diều hình thoi có đầu rồng và đuôi ruy băng" }
+}

@@ -1,0 +1,9 @@
+{
+  "slug": "toy-rubber-duck-captain",
+  "shelf": "toy",
+  "category": "toy-box",
+  "role": "Level 3 badge",
+  "modelledOn": "A yellow rubber duck in a paper sailor's hat, saluting",
+  "fr": { "name": "Canard Capitaine", "role": "Badge niveau 3", "modelledOn": "Un canard en caoutchouc jaune, coiffé d'un chapeau de marin en papier, qui salue" },
+  "vi": { "name": "Vịt Thuyền Trưởng", "role": "Huy hiệu cấp 3", "modelledOn": "Một chú vịt cao su vàng đội mũ thủy thủ bằng giấy, đang chào" }
+}

@@ -1,0 +1,9 @@
+{
+  "slug": "toy-spinning-top",
+  "shelf": "toy",
+  "category": "toy-box",
+  "role": "Level 2 badge",
+  "modelledOn": "A striped wooden top, tilted mid-spin",
+  "fr": { "name": "Toupie", "role": "Badge niveau 2", "modelledOn": "Une toupie en bois rayée, penchée en pleine rotation" },
+  "vi": { "name": "Con quay", "role": "Huy hiệu cấp 2", "modelledOn": "Một con quay gỗ sọc màu, nghiêng khi đang quay" }
+}

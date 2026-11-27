@@ -5,6 +5,7 @@ import { benchErrors, benchProblem, isDone, labFactKey } from '../lab/check.js'
 import { cappedSeconds, clock } from '../practice/tick.js'
 import { type MaterialKind } from '../types/experiment.js'
 import { type ContentLang } from '../types/lang.js'
+import { type StarResult } from '../types/stars.js'
 import {
   type LabFact,
   type LabItem,
@@ -15,6 +16,7 @@ import {
 import { type ProgressInfo, type ProgressStatus } from '../types/practice.js'
 import { experimentCoverUrl } from './images.js'
 import { localize } from './localize.js'
+import { insertAwards } from './stars.js'
 import { translated } from './sql.js'
 
 type ProgressRow = {
@@ -27,10 +29,11 @@ type ProgressRow = {
   mistakes: number
   best_seconds: number | null
   attempt_finished_at: Date | null
+  finished_at: Date | null
 }
 
 const PROGRESS_COLUMNS = `p.status, p.attempt, p.bench, p.bench_version, p.active_seconds, p.last_tick_at,
-  p.mistakes, p.best_seconds, p.attempt_finished_at`
+  p.mistakes, p.best_seconds, p.attempt_finished_at, p.finished_at`
 
 const toProgress = (row: ProgressRow): LabProgress => ({
   status: row.status,
@@ -281,7 +284,7 @@ export async function addLabTime(userId: number, slug: string, seconds: number):
 export type BenchInput = { benchVersion: number; bench: LabFact[]; seconds: number }
 
 export type SaveBenchResult =
-  | { kind: 'ok'; progress: LabProgress; done: boolean }
+  | { kind: 'ok'; progress: LabProgress; done: boolean; stars?: StarResult }
   | { kind: 'conflict'; progress: LabProgress }
   | { kind: 'invalid'; error: string }
   | { kind: 'not-found' }
@@ -293,7 +296,12 @@ export function newMistakes(before: LabFact[], bench: LabFact[], rules: Pick<Lab
   return benchErrors(bench, rules).filter((e) => !had.has(labFactKey(e.fact))).length
 }
 
-export async function saveBench(userId: number, slug: string, input: BenchInput): Promise<SaveBenchResult> {
+export async function saveBench(
+  userId: number,
+  slug: string,
+  input: BenchInput,
+  lang: ContentLang = 'en',
+): Promise<SaveBenchResult> {
   return withProgress<SaveBenchResult>(userId, slug, async (db, experimentId, row) => {
     if (row.attempt_finished_at) return { kind: 'ok', progress: toProgress(row), done: true }
     if (row.bench_version !== input.benchVersion) return { kind: 'conflict', progress: toProgress(row) }
@@ -323,7 +331,23 @@ export async function saveBench(userId: number, slug: string, input: BenchInput)
         returning ${PROGRESS_COLUMNS}`,
       [userId, experimentId, JSON.stringify(input.bench), seconds, now, mistakes, done],
     )
-    return { kind: 'ok', progress: toProgress(updated.rows[0] as ProgressRow), done }
+    const progress = updated.rows[0] as ProgressRow
+    if (!done) return { kind: 'ok', progress: toProgress(progress), done }
+    // This save finished the attempt: award its stars in the same transaction (docs/specs/achievements.md).
+    const stars = await insertAwards(
+      db,
+      userId,
+      {
+        kind: 'experiment',
+        slug,
+        firstFinish: row.finished_at === null,
+        mistakes: progress.mistakes,
+        seconds: progress.active_seconds,
+        previousBest: row.best_seconds,
+      },
+      lang,
+    )
+    return { kind: 'ok', progress: toProgress(progress), done, stars }
   })
 }
 

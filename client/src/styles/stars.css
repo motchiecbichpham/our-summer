@@ -1,0 +1,527 @@
+/* Summer Stars: the completion dialog block and the Achievements page (docs/specs/achievements.md). Tokens only.
+   Confetti and the toy pop are plain CSS and DOM: no three.js, no canvas. */
+
+/* --- Shared: the bar and the toy image --- */
+
+.star-bar {
+  position: relative;
+  height: 10px;
+  overflow: hidden;
+  background: var(--color-line-soft);
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+}
+
+.star-bar__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-3d-gold);
+  border-radius: inherit;
+  transform: scaleX(var(--fill, 0));
+  transform-origin: left center;
+}
+
+.toy-image {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--color-object-stage);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.toy-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.toy-image.is-locked img {
+  filter: var(--badge-locked-filter);
+}
+
+/* --- The completion dialog block --- */
+
+.stars-celebration {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 4px;
+  padding: 12px 14px;
+  background: var(--color-sheet);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.stars-celebration.is-reduced {
+  animation: stars-fade 200ms var(--ease-out);
+}
+
+.stars-celebration__total {
+  font-size: var(--text-md);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.stars-celebration__star,
+.star-current__star {
+  color: var(--color-3d-gold);
+}
+
+.stars-celebration__awards {
+  display: grid;
+  gap: 2px;
+  padding-left: 22px;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.stars-celebration__award {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.stars-celebration__award.is-shown {
+  opacity: 1;
+  transform: none;
+}
+
+.stars-celebration__dots {
+  flex: 1;
+  border-bottom: 1px dotted var(--color-line-strong);
+}
+
+.stars-celebration__calm {
+  color: var(--color-muted);
+}
+
+.stars-celebration__level {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: start;
+  gap: 12px;
+}
+
+.stars-celebration__box {
+  position: relative;
+}
+
+.stars-celebration__box .toy-image {
+  width: 64px;
+}
+
+.stars-celebration__box.is-popped .toy-image {
+  animation: toy-pop 520ms var(--ease-out);
+}
+
+.stars-celebration__info {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.stars-celebration__name {
+  font-weight: 700;
+}
+
+.stars-celebration__levelup {
+  font-weight: 800;
+  color: var(--color-ink);
+}
+
+.stars-celebration__tagline,
+.stars-celebration__bar-text,
+.stars-celebration__awake {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.stars-celebration__link {
+  justify-self: start;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+/* Confetti: a short burst from the toy's box, colours from the 3D palette. */
+.confetti {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  pointer-events: none;
+}
+
+.confetti__bit {
+  position: absolute;
+  width: 6px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--confetti-1);
+  opacity: 0;
+  --angle: calc(var(--i) / var(--n) * 360deg);
+  animation: confetti-burst 900ms var(--ease-out) forwards;
+}
+
+.confetti__bit:nth-child(4n + 2) {
+  background: var(--confetti-2);
+}
+
+.confetti__bit:nth-child(4n + 3) {
+  background: var(--confetti-3);
+}
+
+.confetti__bit:nth-child(4n + 4) {
+  background: var(--confetti-4);
+}
+
+@keyframes confetti-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateY(0) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-58px) rotate(220deg);
+  }
+}
+
+@keyframes toy-pop {
+  0% {
+    transform: scale(0.3) translateY(12px);
+  }
+  60% {
+    transform: scale(1.12) translateY(-4px);
+  }
+  80% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes stars-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* --- The Achievements page --- */
+
+.achievements-page {
+  display: grid;
+  gap: 22px;
+}
+
+.star-current {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  align-items: center;
+  gap: 22px;
+  padding: 18px 20px;
+}
+
+.star-current__toy {
+  width: 168px;
+  height: 168px;
+}
+
+.star-current__body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.star-current__name {
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.star-current__tagline,
+.star-current__bar-text,
+.star-current__to-go,
+.star-current__awake {
+  color: var(--color-muted);
+}
+
+.star-current__total {
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.star-current .star-bar {
+  max-width: 420px;
+}
+
+.star-current--skeleton .skeleton--title,
+.star-current--skeleton .skeleton--line {
+  max-width: 320px;
+}
+
+.toy-shelf {
+  display: grid;
+  gap: 10px;
+}
+
+.toy-shelf__grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+}
+
+.toy-shelf__slot {
+  position: relative;
+  min-width: 0;
+}
+
+.toy-shelf__skeleton {
+  aspect-ratio: 3 / 4;
+}
+
+.toy-shelf__badge {
+  display: grid;
+  gap: 8px;
+  height: 100%;
+  padding: 10px;
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+.toy-shelf__badge.is-next {
+  border-color: var(--color-line-strong);
+  box-shadow:
+    var(--shadow-card),
+    0 0 0 3px var(--badge-next-glow);
+}
+
+.toy-shelf__button {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.toy-shelf__button:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.toy-shelf__name {
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+.toy-shelf__level {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.toy-shelf__check {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  background: var(--color-green);
+  color: var(--color-success-ink);
+  border-radius: 50%;
+  font-size: var(--text-xs);
+  font-weight: 800;
+}
+
+.toy-shelf__progress {
+  display: grid;
+  gap: 4px;
+  align-self: end;
+}
+
+.toy-shelf__progress .star-bar {
+  height: 7px;
+}
+
+.toy-shelf__to-go {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.toy-popover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: 50%;
+  display: grid;
+  gap: 6px;
+  width: 220px;
+  padding: 12px;
+  background: var(--color-card);
+  border: var(--border-ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-menu);
+  transform: translateX(-50%);
+}
+
+.toy-popover__image {
+  width: 120px;
+  justify-self: center;
+}
+
+.toy-popover__name {
+  font-weight: 800;
+}
+
+.toy-popover__tagline,
+.toy-popover__needed {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.toy-popover__close {
+  justify-self: end;
+}
+
+.achievements-page__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.star-rules__list,
+.star-recent__list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+
+.star-rules__row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 8px;
+}
+
+.star-rules__stars,
+.star-recent__stars {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.star-rules__note {
+  margin-top: 10px;
+  color: var(--color-muted);
+}
+
+.star-recent__row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.star-recent__what {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.star-recent__what a {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.star-recent__removed,
+.star-recent__when {
+  color: var(--color-muted);
+}
+
+.star-recent__when {
+  font-size: var(--text-sm);
+}
+
+.star-recent__empty {
+  display: grid;
+  gap: 8px;
+}
+
+.star-recent__cta {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.profile-menu__stars {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+@media (max-width: 1199px) {
+  .toy-shelf__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .star-current {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .star-current__toy {
+    width: 128px;
+    height: 128px;
+  }
+
+  .toy-shelf__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .achievements-page__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The popover stays inside the screen on the right-hand column. */
+  .toy-shelf__slot:nth-child(2n) .toy-popover {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+
+  .toy-shelf__slot:nth-child(2n + 1) .toy-popover {
+    left: 0;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stars-celebration__award,
+  .stars-celebration__box.is-popped .toy-image {
+    transition: none;
+    animation: none;
+  }
+
+  .confetti {
+    display: none;
+  }
+}

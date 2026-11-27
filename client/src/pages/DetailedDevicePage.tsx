@@ -30,6 +30,12 @@ const shelfText: Record<
     second: "hub.labGoodFor",
     itemError: "hub.labItemError",
   },
+  // Toys are achievement badges: their role and modelled-on read like a device's.
+  toy: {
+    first: "hub.role",
+    second: "hub.modelledOn",
+    itemError: "hub.deviceError",
+  },
 };
 
 export function DetailedDevicePage() {

@@ -14,6 +14,7 @@ import { LabPage } from "./pages/LabPage";
 import { LabPracticePage } from "./pages/LabPracticePage";
 import { PracticeListPage } from "./pages/PracticeListPage";
 import { PracticePage } from "./pages/PracticePage";
+import { AchievementsPage } from "./pages/AchievementsPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { SignInPage } from "./pages/SignInPage";
 
@@ -51,6 +52,7 @@ export default function App() {
       <Route path="/device-hub/drafts/:id" element={<HubDraftPage />} />
       <Route path="/device-hub/:slug" element={<DetailedDevicePage />} />
       <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/achievements" element={<AchievementsPage />} />
       <Route path="/sign-in" element={<SignInPage />} />
       <Route path="*" element={<Navigate to="/case-studies" replace />} />
     </Routes>

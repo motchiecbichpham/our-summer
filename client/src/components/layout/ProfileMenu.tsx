@@ -1,14 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { getStars } from '../../api/stars'
 import { type PublicUser } from '../../api/types'
 import { useAuth } from '../../auth/useSession'
 import { useI18n } from '../../i18n'
 import { Icon } from '../ui'
 
 export function ProfileMenu({ user }: { user: PublicUser }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const { signOut } = useAuth()
   const [open, setOpen] = useState(false)
+  // "Level 3 · 430 ★": loaded when the menu opens, not on every page (docs/specs/achievements.md).
+  const [stars, setStars] = useState<{ level: number; total: number } | null>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const controller = new AbortController()
+    getStars(lang, controller.signal)
+      .then((summary) => setStars({ level: summary.level, total: summary.total }))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [open, lang])
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
@@ -62,6 +74,11 @@ export function ProfileMenu({ user }: { user: PublicUser }) {
           <div className="profile-menu__who">
             <p className="profile-menu__nickname">{t('profile.signedInAs', { nickname: user.nickname })}</p>
             <p className="profile-menu__email">{user.email}</p>
+            {stars && (
+              <Link className="profile-menu__stars" to="/achievements" onClick={() => setOpen(false)}>
+                {t('stars.menuLine', { level: stars.level, n: stars.total })}
+              </Link>
+            )}
           </div>
           <ul role="menu" aria-label={t('profile.menu')}>
             <li role="none">

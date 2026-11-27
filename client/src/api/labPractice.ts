@@ -1,6 +1,6 @@
 import { NotFoundError } from './caseStudies'
 import { SignInRequiredError } from './practice'
-import { type ContentLang, type LabFact, type LabProgress, type LabSession, type ProgressInfo } from './types'
+import { type ContentLang, type LabFact, type LabProgress, type LabSession, type ProgressInfo, type StarResult } from './types'
 
 export class BenchConflictError extends Error {
   readonly progress: LabProgress
@@ -43,8 +43,13 @@ export async function sendLabTick(slug: string, seconds: number): Promise<{ acti
 
 export type BenchSave = { benchVersion: number; bench: LabFact[]; seconds: number }
 
-export async function saveBench(slug: string, body: BenchSave): Promise<{ progress: LabProgress; done: boolean }> {
-  return readJson(await post(`${base(slug)}/session/bench`, body, { keepalive: true }))
+/** `stars` comes only with the save that finished the attempt; `lang` is the language of its titles. */
+export async function saveBench(
+  slug: string,
+  body: BenchSave,
+  lang: ContentLang = 'en',
+): Promise<{ progress: LabProgress; done: boolean; stars?: StarResult }> {
+  return readJson(await post(`${base(slug)}/session/bench?${new URLSearchParams({ lang })}`, body, { keepalive: true }))
 }
 
 export async function restartLab(slug: string): Promise<{ progress: LabProgress }> {

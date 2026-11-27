@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { useNavigate } from 'react-router'
 import { fetchLabSession, restartLab, saveBench, sendLabTick } from '../../../api/labPractice'
 import { SignInRequiredError } from '../../../api/practice'
-import { type LabFact, type LabProgress, type LabRef, type LabSession } from '../../../api/types'
+import { type LabFact, type LabProgress, type LabRef, type LabSession, type StarResult } from '../../../api/types'
 import { onBeforeSignOut } from '../../../auth/beforeSignOut'
 import { useAuth } from '../../../auth/useSession'
 import { useI18n, type MessageKey } from '../../../i18n'
@@ -121,6 +121,8 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
 
   const initialProgress = session.progress
   const [progress, setProgress] = useState<LabProgress>(initialProgress)
+  // The stars of the save that finished this attempt; only that save has them, so a reload shows none.
+  const [stars, setStars] = useState<StarResult | null>(null)
   const [bench, setBenchState] = useState<LabFact[]>(() => initialBench(model, initialProgress.bench))
   const benchRef = useRef(bench)
   const setBench = useCallback((next: LabFact[]) => {
@@ -266,7 +268,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
   const finishShown = useRef(false)
   useLayoutEffect(() => {
     sync.setHandlers({
-      save: (body) => saveBench(slug, body),
+      save: (body) => saveBench(slug, body, lang),
       getBench: () => benchRef.current,
       onSaved: (result) => {
         setProgress(result.progress)
@@ -276,6 +278,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
         setOffline(false)
         if (result.done && !finishShown.current) {
           finishShown.current = true
+          if (result.stars) setStars(result.stars)
           setPhase((p) => (p === 'playing' ? 'finishing' : p))
         } else if (!result.done) {
           setPhase((p) => (p === 'finishing' ? 'playing' : p))
@@ -291,7 +294,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
         else setOffline(true)
       },
     })
-  }, [sync, slug, timer, refreshTime, applyServer, t, onSignInLost])
+  }, [sync, slug, lang, timer, refreshTime, applyServer, t, onSignInLost])
 
   useEffect(() => {
     if (!offline) return
@@ -891,6 +894,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
       await sync.settled()
       const { progress: fresh } = await restartLab(slug)
       finishShown.current = false
+      setStars(null)
       shownOnLoad.current = true
       for (const c of placedWith(model, benchRef.current, 'container')) benchApiRef.current?.clearEffects(refKey(c))
       applyServer(fresh)
@@ -1210,6 +1214,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
           mistakes={progress.mistakes}
           bestSeconds={progress.bestSeconds}
           attempt={progress.attempt}
+          stars={stars}
           onAgain={() => {
             setRestartFrom('done')
             setPhase('restart')

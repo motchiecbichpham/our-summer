@@ -1,0 +1,9 @@
+{
+  "slug": "toy-tin-robot",
+  "shelf": "toy",
+  "category": "toy-box",
+  "role": "Level 5 badge",
+  "modelledOn": "A boxy tin robot with a chest dial and spring antennas",
+  "fr": { "name": "Robot en fer-blanc", "role": "Badge niveau 5", "modelledOn": "Un robot en fer-blanc à cadran sur la poitrine et antennes à ressort" },
+  "vi": { "name": "Robot thiếc", "role": "Huy hiệu cấp 5", "modelledOn": "Một chú robot thiếc hình hộp có mặt đồng hồ trước ngực và râu lò xo" }
+}

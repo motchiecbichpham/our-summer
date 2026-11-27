@@ -64,6 +64,19 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the device hub against a test d
     )
   })
 
+  it('serves the toy box on the hidden toy shelf, and keeps toys off the other shelves', async () => {
+    const res = await server.get('/api/device-hub?lang=en&shelf=toy')
+    expect(res.status).toBe(200)
+    const { categories } = res.body as { categories: HubCategory[] }
+    expect(categories.map((c) => c.slug)).toEqual(['toy-box'])
+    expect(categories[0]?.devices.map((d) => d.slug)).toEqual(expect.arrayContaining(['toy-wind-up-mouse', 'toy-rocket-astronaut']))
+    expect(categories[0]?.devices).toHaveLength(8)
+    for (const shelf of ['iot', 'lab']) {
+      const other = (await server.get(`/api/device-hub?lang=en&shelf=${shelf}`)).body as { categories: HubCategory[] }
+      expect(other.categories.flatMap((c) => c.devices).some((d) => d.slug.startsWith('toy-'))).toBe(false)
+    }
+  })
+
   it('lists the seeded lab items on the lab shelf only', async () => {
     const res = await server.get('/api/device-hub?lang=en&shelf=lab')
     expect(res.status).toBe(200)

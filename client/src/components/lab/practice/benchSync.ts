@@ -1,10 +1,10 @@
 import { BenchConflictError, type BenchSave } from '../../../api/labPractice'
-import { type LabFact, type LabProgress } from '../../../api/types'
+import { type LabFact, type LabProgress, type StarResult } from '../../../api/types'
 
 /** The server takes at most 3600 s in one save; anything above waits for the next. */
 export const MAX_SECONDS_PER_SAVE = 3600
 
-export type BenchSaveResult = { progress: LabProgress; done: boolean }
+export type BenchSaveResult = { progress: LabProgress; done: boolean; stars?: StarResult }
 
 export type BenchSyncHandlers = {
   /** Sends one save. Throws `BenchConflictError` on a 409 with the server's progress. */

@@ -1,6 +1,6 @@
 import { NotFoundError } from './caseStudies'
 import { SignInRequiredError } from './practice'
-import { type ContentLang, type Fact, type PracticeSession, type SessionProgress } from './types'
+import { type ContentLang, type Fact, type PracticeSession, type SessionProgress, type StarResult } from './types'
 
 export class BoardConflictError extends Error {
   readonly progress: SessionProgress
@@ -39,8 +39,13 @@ export async function sendTick(slug: string, seconds: number): Promise<{ activeS
 
 export type BoardSave = { boardVersion: number; board: Fact[]; seconds: number; mistakes: number }
 
-export async function saveBoard(slug: string, body: BoardSave): Promise<{ progress: SessionProgress; done: boolean }> {
-  return readJson(await post(`${base(slug)}/board`, body, { keepalive: true }))
+/** `stars` comes only with the save that finished the attempt; `lang` is the language of its titles. */
+export async function saveBoard(
+  slug: string,
+  body: BoardSave,
+  lang: ContentLang = 'en',
+): Promise<{ progress: SessionProgress; done: boolean; stars?: StarResult }> {
+  return readJson(await post(`${base(slug)}/board?${new URLSearchParams({ lang })}`, body, { keepalive: true }))
 }
 
 export async function restartAttempt(slug: string): Promise<{ progress: SessionProgress }> {

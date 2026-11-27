@@ -21,6 +21,8 @@ const TABLES = [
   'hub_device_draft',
   'kit',
   'material',
+  'star_award',
+  'star_level',
   'user_session',
 ]
 

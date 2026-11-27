@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useNavigate } from 'react-router'
 import { SignInRequiredError } from '../../api/practice'
 import { fetchSession, restartAttempt, saveBoard, sendTick } from '../../api/simulation'
-import { type Fact, type PracticeSession, type SessionProgress } from '../../api/types'
+import { type Fact, type PracticeSession, type SessionProgress, type StarResult } from '../../api/types'
 import { onBeforeSignOut } from '../../auth/beforeSignOut'
 import { useAuth } from '../../auth/useSession'
 import { useI18n } from '../../i18n'
@@ -176,6 +176,8 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
 
   const initialProgress = session.progress
   const [progress, setProgress] = useState<SessionProgress>(initialProgress)
+  // The stars of the save that finished this attempt; only that save has them, so a reload shows none.
+  const [stars, setStars] = useState<StarResult | null>(null)
   const [board, setBoardState] = useState<Fact[]>(() => initialBoard(model, initialProgress.board))
   const [mistakes, setMistakes] = useState(initialProgress.mistakes)
   const [phase, setPhase] = useState<Phase>(() =>
@@ -324,7 +326,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
   const finishShown = useRef(false)
   useLayoutEffect(() => {
     sync.setHandlers({
-      save: (body) => saveBoard(slug, body),
+      save: (body) => saveBoard(slug, body, lang),
       getBoard: () => boardRef.current,
       onSaved: (result, unsentMistakes) => {
         setProgress(result.progress)
@@ -334,6 +336,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
         setOffline(false)
         if (result.done && !finishShown.current) {
           finishShown.current = true
+          if (result.stars) setStars(result.stars)
           window.setTimeout(() => setPhase('done'), reducedMotion() ? 0 : 1800)
         } else if (!result.done) {
           setPhase((p) => (p === 'finishing' ? 'playing' : p))
@@ -349,7 +352,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
         else setOffline(true)
       },
     })
-  }, [sync, slug, timer, refreshTime, applyServer, t, onSignInLost])
+  }, [sync, slug, lang, timer, refreshTime, applyServer, t, onSignInLost])
 
   useEffect(() => {
     if (!offline) return
@@ -894,6 +897,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
       await sync.settled()
       const { progress: fresh } = await restartAttempt(slug)
       finishShown.current = false
+      setStars(null)
       applyServer(fresh)
       setFeedback(null)
       setGuideOpened(false)
@@ -1095,6 +1099,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
           mistakes={progress.mistakes}
           bestSeconds={progress.bestSeconds}
           attempt={progress.attempt}
+          stars={stars}
           onAgain={() => setPhase('restart')}
         />
       )}

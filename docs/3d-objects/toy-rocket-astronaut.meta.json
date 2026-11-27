@@ -1,0 +1,9 @@
+{
+  "slug": "toy-rocket-astronaut",
+  "shelf": "toy",
+  "category": "toy-box",
+  "role": "Level 8 badge",
+  "modelledOn": "A tin rocket with a round window and a waving astronaut",
+  "fr": { "name": "Astronaute en fusée", "role": "Badge niveau 8", "modelledOn": "Une fusée en fer-blanc à hublot, avec un astronaute qui salue" },
+  "vi": { "name": "Phi hành gia và tên lửa", "role": "Huy hiệu cấp 8", "modelledOn": "Một tên lửa thiếc có cửa sổ tròn và phi hành gia đang vẫy tay" }
+}

@@ -1,0 +1,9 @@
+{
+  "slug": "toy-jack-in-the-box",
+  "shelf": "toy",
+  "category": "toy-box",
+  "role": "Level 6 badge",
+  "modelledOn": "A cube box with a crank, a smiling jack on a spring",
+  "fr": { "name": "Diable à ressort", "role": "Badge niveau 6", "modelledOn": "Une boîte cubique à manivelle, un petit bonhomme souriant sur son ressort" },
+  "vi": { "name": "Hộp lò xo bật hình nhân", "role": "Huy hiệu cấp 6", "modelledOn": "Một chiếc hộp vuông có tay quay, chú hề cười tươi bật ra trên lò xo" }
+}

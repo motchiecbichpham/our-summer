@@ -386,7 +386,8 @@ export type HubMarker = { name: string; at: [number, number, number]; dir: strin
 
 export type HubModel = { parts: HubModelPart[]; markers?: HubMarker[] };
 
-export const HUB_SHELVES = ["iot", "lab"] as const;
+/** `toy` holds the achievement badges: the API serves it, the Device Hub page shows no tab for it. */
+export const HUB_SHELVES = ["iot", "lab", "toy"] as const;
 export type HubShelf = (typeof HUB_SHELVES)[number];
 
 export type HubDevice = {
@@ -672,3 +673,46 @@ export type HubDraftCreateInput = { shelf: HubDraftShelf; name: string; descript
 
 export type HubDraftConfirmed = { slug: string; seedError: string | null };
 
+// --- Summer Stars (server/src/types/stars.ts, docs/specs/achievements.md) ---
+
+export type StarLevel = {
+  level: number;
+  minStars: number;
+  /** The toy's hub_device name, in the request's language. */
+  name: string;
+  tagline: string;
+  /** The toy's front-right view: /api/device-hub/:slug/images/front-right. */
+  imageUrl: string;
+};
+
+export type StarAwardKind = 'first' | 'clean' | 'faster';
+
+export type StarAward = {
+  kind: StarAwardKind;
+  stars: number;
+  contentKind: 'case' | 'experiment';
+  contentSlug: string;
+  /** null when the content was removed (or is no longer published). */
+  contentTitle: string | null;
+  awardedAt: string;
+};
+
+export type StarSummary = {
+  total: number;
+  /** The current level, 1 to 8. */
+  level: number;
+  /** All 8 levels, in order. */
+  levels: StarLevel[];
+  /** Newest first, at most 10. */
+  recent: StarAward[];
+};
+
+/** Returned with the save that finished an attempt. */
+export type StarResult = {
+  /** This attempt's new awards; may be empty. */
+  awards: StarAward[];
+  totalBefore: number;
+  totalAfter: number;
+  levelBefore: number;
+  levelAfter: number;
+};

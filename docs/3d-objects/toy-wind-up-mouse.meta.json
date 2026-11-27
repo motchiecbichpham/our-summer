@@ -1,0 +1,9 @@
+{
+  "slug": "toy-wind-up-mouse",
+  "shelf": "toy",
+  "category": "toy-box",
+  "role": "Level 1 badge",
+  "modelledOn": "A tin wind-up mouse on wheels",
+  "fr": { "name": "Souris mécanique", "role": "Badge niveau 1", "modelledOn": "Une souris en fer-blanc à clé, sur roues" },
+  "vi": { "name": "Chuột lên dây cót", "role": "Huy hiệu cấp 1", "modelledOn": "Một chú chuột thiếc có chìa khóa, chạy bằng bánh xe" }
+}

@@ -87,6 +87,17 @@
   --color-control-line-hover: #8f8478;
   --color-control-hint: #8f887e;
 
+  /* Achievements (docs/specs/achievements.md): locked toys are the same art as a grey silhouette,
+     brightness(0) then lifted to this grey; confetti uses the 3D palette, so it follows the theme. */
+  --badge-locked-tone: 0.72;
+  --badge-locked-opacity: 0.5;
+  --badge-locked-filter: brightness(0) invert(var(--badge-locked-tone)) opacity(var(--badge-locked-opacity));
+  --badge-next-glow: var(--color-3d-glow);
+  --confetti-1: var(--color-3d-gold);
+  --confetti-2: var(--color-3d-lava);
+  --confetti-3: var(--color-3d-base);
+  --confetti-4: var(--color-3d-glass);
+
   --radius-sm: 8px;
   --radius: 12px;
   --radius-lg: 14px;
@@ -171,6 +182,8 @@
   --highlight: #fff0dc08;
   --glass: #2e2923eb;
   --glow: #fff0dc05;
+  --badge-locked-tone: 0.42;
+  --badge-locked-opacity: 0.7;
   --highlighter: #689240a3;
   --shadow-chip: 0 1px 0 #00000025;
   --shadow-topbar: 0 1px 0 #fff0dc09, 0 8px 18px -16px #000000cf;
@@ -246,6 +259,8 @@
     --highlight: #fff0dc08;
     --glass: #2e2923eb;
     --glow: #fff0dc05;
+    --badge-locked-tone: 0.42;
+    --badge-locked-opacity: 0.7;
     --highlighter: #689240a3;
     --shadow-chip: 0 1px 0 #00000025;
     --shadow-topbar: 0 1px 0 #fff0dc09, 0 8px 18px -16px #000000cf;

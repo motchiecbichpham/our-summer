@@ -364,3 +364,43 @@ export function validateHubDevice(d: HubDeviceObject, categories: ReadonlySet<st
   if (d.model.markers !== undefined && !Array.isArray(d.model.markers)) report('model.markers', 'must be a list')
   return problems
 }
+
+/** A star_level row with its toy's shelf, as the validator checks it (docs/specs/achievements.md, "Levels"). */
+export type StarLevelObject = {
+  level: number
+  minStars: number
+  toySlug: string
+  toyShelf: string
+  tagline: string
+  translations: Partial<Record<string, Partial<Record<string, unknown>>>>
+}
+
+export const STAR_LEVEL_COUNT = 8
+const TAGLINE_MAX = 80
+
+/** Levels 1–8 all present, level 1 at 0 stars, thresholds strictly increasing, each toy on the toy shelf. */
+export function validateStarLevels(levels: readonly StarLevelObject[]): Problem[] {
+  const { problems, report } = reporter('star_level')
+  const sorted = [...levels].sort((a, b) => a.level - b.level)
+  for (let n = 1; n <= STAR_LEVEL_COUNT; n++) {
+    if (!sorted.some((l) => l.level === n)) report(`level ${n}`, 'is missing')
+  }
+  const first = sorted.find((l) => l.level === 1)
+  if (first && first.minStars !== 0) report('level 1.min_stars', 'must be 0')
+  sorted.forEach((l, i) => {
+    const at = `level ${l.level}`
+    const previous = sorted[i - 1]
+    if (previous && l.minStars <= previous.minStars) {
+      report(`${at}.min_stars`, `must be more than level ${previous.level}'s ${previous.minStars}`)
+    }
+    if (l.toyShelf !== 'toy') report(`${at}.hub_device`, `is not on the toy shelf: ${l.toySlug}`)
+    const lengthOk = (value: unknown) => typeof value === 'string' && value.trim() !== '' && [...value].length <= TAGLINE_MAX
+    if (!lengthOk(l.tagline)) report(`${at}.tagline`, `must be 1 to ${TAGLINE_MAX} characters long`)
+    for (const lang of TRANSLATION_LANGS) {
+      if (!lengthOk(l.translations[lang]?.tagline)) {
+        report(`${at}.translations.${lang}.tagline`, `must be 1 to ${TAGLINE_MAX} characters long`)
+      }
+    }
+  })
+  return problems
+}

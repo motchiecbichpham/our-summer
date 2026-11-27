@@ -49,7 +49,8 @@ export type HubMarker = { name: string; at: [number, number, number]; dir: strin
 
 export type HubModel = { parts: HubModelPart[]; markers?: HubMarker[] };
 
-export const HUB_SHELVES = ["iot", "lab"] as const;
+/** `toy` holds the achievement badges: the API serves it, the Device Hub page shows no tab for it. */
+export const HUB_SHELVES = ["iot", "lab", "toy"] as const;
 export type HubShelf = (typeof HUB_SHELVES)[number];
 
 export type HubDevice = {

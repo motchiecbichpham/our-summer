@@ -116,8 +116,14 @@ labPracticeRouter.post('/:slug/session/bench', async (req: Request, res: Respons
   if (!slug) return
   const bench = readBody(res, parseBench(req.body))
   if (bench === null) return
-  const result = await saveBench(student(res).id, slug, bench)
-  if (result.kind === 'ok') res.json({ progress: result.progress, done: result.done })
+  // `lang` only sets the language of the star award titles; English by default.
+  const lang = readLang(req, res)
+  if (!lang) return
+  const result = await saveBench(student(res).id, slug, bench, lang)
+  if (result.kind === 'ok') {
+    // `stars` only comes with the save that finished the attempt (docs/specs/achievements.md).
+    res.json({ progress: result.progress, done: result.done, ...(result.stars ? { stars: result.stars } : {}) })
+  }
   else sendFailure(res, result)
 })
 

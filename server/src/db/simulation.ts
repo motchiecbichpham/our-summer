@@ -4,10 +4,12 @@ import { type CaseDeviceLink, type CasePractice, DEVICE_LINK_FIELDS } from '../c
 import { errorFacts, isDone } from '../simulation/check.js'
 import { type DeviceKind } from '../types/caseStudy.js'
 import { type ContentLang } from '../types/lang.js'
+import { type StarResult } from '../types/stars.js'
 import { type ProgressStatus } from '../types/practice.js'
 import { type Fact, type PracticeSession, type SessionProgress } from '../types/simulation.js'
 import { CASE_HUB_DEVICES, hubDeviceKind, translated } from './sql.js'
 import { localize } from './localize.js'
+import { insertAwards } from './stars.js'
 import { cappedSeconds, clock } from '../practice/tick.js'
 
 export { cappedSeconds, clock, TICK_SLACK_SECONDS } from '../practice/tick.js'
@@ -22,10 +24,11 @@ type ProgressRow = {
   mistakes: number
   best_seconds: number | null
   attempt_finished_at: Date | null
+  finished_at: Date | null
 }
 
 const PROGRESS_COLUMNS = `p.status, p.attempt, p.board, p.board_version, p.active_seconds, p.last_tick_at,
-  p.mistakes, p.best_seconds, p.attempt_finished_at`
+  p.mistakes, p.best_seconds, p.attempt_finished_at, p.finished_at`
 
 const toProgress = (row: ProgressRow): SessionProgress => ({
   status: row.status,
@@ -197,13 +200,18 @@ export async function addTime(userId: number, slug: string, seconds: number): Pr
 export type BoardInput = { boardVersion: number; board: Fact[]; seconds: number; mistakes: number }
 
 export type SaveBoardResult =
-  | { kind: 'ok'; progress: SessionProgress; done: boolean }
+  | { kind: 'ok'; progress: SessionProgress; done: boolean; stars?: StarResult }
   | { kind: 'conflict'; progress: SessionProgress }
   | { kind: 'invalid'; error: string }
   | { kind: 'not-found' }
   | { kind: 'not-started' }
 
-export async function saveBoard(userId: number, slug: string, input: BoardInput): Promise<SaveBoardResult> {
+export async function saveBoard(
+  userId: number,
+  slug: string,
+  input: BoardInput,
+  lang: ContentLang = 'en',
+): Promise<SaveBoardResult> {
   return withProgress<SaveBoardResult>(userId, slug, async (db, caseStudyId, row) => {
     if (row.attempt_finished_at) return { kind: 'ok', progress: toProgress(row), done: true }
     if (row.board_version !== input.boardVersion) return { kind: 'conflict', progress: toProgress(row) }
@@ -251,7 +259,23 @@ export async function saveBoard(userId: number, slug: string, input: BoardInput)
         returning ${PROGRESS_COLUMNS}`,
       [userId, caseStudyId, JSON.stringify(input.board), seconds, now, input.mistakes, done],
     )
-    return { kind: 'ok', progress: toProgress(updated.rows[0] as ProgressRow), done }
+    const progress = updated.rows[0] as ProgressRow
+    if (!done) return { kind: 'ok', progress: toProgress(progress), done }
+    // This save finished the attempt: award its stars in the same transaction (docs/specs/achievements.md).
+    const stars = await insertAwards(
+      db,
+      userId,
+      {
+        kind: 'case',
+        slug,
+        firstFinish: row.finished_at === null,
+        mistakes: progress.mistakes,
+        seconds: progress.active_seconds,
+        previousBest: row.best_seconds,
+      },
+      lang,
+    )
+    return { kind: 'ok', progress: toProgress(progress), done, stars }
   })
 }
 

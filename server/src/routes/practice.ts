@@ -122,8 +122,14 @@ practiceRouter.post('/:slug/session/board', async (req: Request, res: Response) 
   if (!slug) return
   const board = readBody(res, parseBoard(req.body))
   if (board === null) return
-  const result = await saveBoard(student(res).id, slug, board)
-  if (result.kind === 'ok') res.json({ progress: result.progress, done: result.done })
+  // `lang` only sets the language of the star award titles; English by default.
+  const lang = readLang(req, res)
+  if (!lang) return
+  const result = await saveBoard(student(res).id, slug, board, lang)
+  if (result.kind === 'ok') {
+    // `stars` only comes with the save that finished the attempt (docs/specs/achievements.md).
+    res.json({ progress: result.progress, done: result.done, ...(result.stars ? { stars: result.stars } : {}) })
+  }
   else sendFailure(res, result)
 })
 

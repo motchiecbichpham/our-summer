@@ -12,6 +12,7 @@ import type * as SLab from '../../../server/src/types/labPractice'
 import type * as SExp from '../../../server/src/types/experiment'
 import type * as SPractice from '../../../server/src/types/practice'
 import type * as SSim from '../../../server/src/types/simulation'
+import type * as SStars from '../../../server/src/types/stars'
 import type * as SUser from '../../../server/src/types/user'
 import { COACH_RULES as server_COACH_RULES, RULE_KIND as server_RULE_KIND, COACH_POSES as server_COACH_POSES } from '../../../server/src/types/coach'
 import { HUB_SHELVES as server_HUB_SHELVES } from '../../../server/src/types/deviceHub'
@@ -69,6 +70,11 @@ describe('client API types', () => {
     expectTypeOf<C.HubDraftCreateInput>().toEqualTypeOf<SHubDraft.HubDraftCreateInput>()
     expectTypeOf<C.HubDraftConfirmed>().toEqualTypeOf<SHubDraft.HubDraftConfirmed>()
     expectTypeOf<C.HubDraftShelf>().toEqualTypeOf<SHubDraft.HubDraftShelf>()
+    expectTypeOf<C.StarLevel>().toEqualTypeOf<SStars.StarLevel>()
+    expectTypeOf<C.StarAwardKind>().toEqualTypeOf<SStars.StarAwardKind>()
+    expectTypeOf<C.StarAward>().toEqualTypeOf<SStars.StarAward>()
+    expectTypeOf<C.StarSummary>().toEqualTypeOf<SStars.StarSummary>()
+    expectTypeOf<C.StarResult>().toEqualTypeOf<SStars.StarResult>()
     expectTypeOf<C.MaterialKind>().toEqualTypeOf<SExp.MaterialKind>()
     expectTypeOf<C.ExperimentTopic>().toEqualTypeOf<SExp.ExperimentTopic>()
     expectTypeOf<C.ExperimentMaterial>().toEqualTypeOf<SExp.ExperimentMaterial>()

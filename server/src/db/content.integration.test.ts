@@ -4,6 +4,7 @@ import {
   validateExperiment,
   validateHubDevice,
   validateMaterial,
+  validateStarLevels,
   type Catalog,
 } from '../content/validate.js'
 import { pool } from '../db.js'
@@ -65,11 +66,40 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('seeded content objects', () => 
       `select d.slug, c.shelf, c.slug as category, d.name, d.role, d.modelled_on, d.model, d.translations
          from hub_device d join hub_category c on c.id = d.category_id`,
     )
-    const shelves = { iot: await categorySlugs('iot'), lab: await categorySlugs('lab') }
+    const shelves = { iot: await categorySlugs('iot'), lab: await categorySlugs('lab'), toy: await categorySlugs('toy') }
     expect(rows.length).toBeGreaterThan(0)
     expect(
       rows.flatMap((r) => validateHubDevice({ ...r, modelledOn: r.modelled_on }, shelves[r.shelf])),
     ).toEqual([])
+  })
+
+  it('holds the 8 star levels, each with its toy on the toy shelf', async () => {
+    const { rows } = await pool.query<{
+      level: number
+      min_stars: number
+      slug: string
+      shelf: string
+      tagline: string
+      translations: Record<string, Record<string, unknown>>
+    }>(
+      `select l.level, l.min_stars, d.slug, c.shelf, l.tagline, l.translations
+         from star_level l join hub_device d on d.id = l.hub_device_id join hub_category c on c.id = d.category_id`,
+    )
+    expect(rows.map((r) => r.min_stars).sort((a, b) => a - b)).toEqual([0, 100, 250, 400, 600, 850, 1200, 1600])
+    expect(
+      validateStarLevels(
+        rows.map((r) => ({ level: r.level, minStars: r.min_stars, toySlug: r.slug, toyShelf: r.shelf, tagline: r.tagline, translations: r.translations })),
+      ),
+    ).toEqual([])
+  })
+
+  it('never uses a toy as a lab item or a case device', async () => {
+    const toys = await hubSlugs('toy')
+    const { experiments, materials, caseStudies } = await loadContentObjects()
+    expect(toys.size).toBe(8)
+    expect(materials.filter((m) => m.lab && toys.has(m.lab.hub_device)).map((m) => m.slug)).toEqual([])
+    expect(caseStudies.flatMap((cs) => cs.devices.filter((d) => toys.has(d.device)))).toEqual([])
+    expect(experiments.length).toBeGreaterThan(0)
   })
 
   it('holds the mini volcano lab: every shelf item has lab properties, and one goal reaction', async () => {

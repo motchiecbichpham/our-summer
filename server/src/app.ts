@@ -13,6 +13,7 @@ import { labPracticeRouter } from './routes/labPractice.js'
 import { materialsRouter } from './routes/materials.js'
 import { practiceRouter } from './routes/practice.js'
 import { profileRouter } from './routes/profile.js'
+import { starsRouter } from './routes/stars.js'
 
 /** `extraRoutes` lets tests mount routes before the final 404 and error handlers. */
 export function createApp(extraRoutes?: (app: Express) => void) {
@@ -46,6 +47,7 @@ export function createApp(extraRoutes?: (app: Express) => void) {
   app.use('/api/lab-practice', labPracticeRouter)
   app.use('/api/materials', materialsRouter)
   app.use('/api/practice', practiceRouter)
+  app.use('/api/stars', starsRouter)
   app.use('/api/profile', profileRouter)
 
   extraRoutes?.(app)
