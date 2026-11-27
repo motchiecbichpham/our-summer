@@ -1039,3 +1039,114 @@ a.nav__item {
     white-space: normal;
   }
 }
+
+/* Toasts: notifications in the bottom-right corner (ToastProvider, useToast) */
+.notifications {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: min(300px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.notification {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  padding: 8px 8px 9px 10px;
+  color: var(--color-ink);
+  background: var(--color-raised);
+  border: var(--border-ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-menu);
+  pointer-events: auto;
+  animation: notification-in 180ms ease-out;
+}
+
+.notification--error {
+  background: var(--color-red-tile);
+}
+
+.notification__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  border-radius: 50%;
+}
+
+.notification--success .notification__icon {
+  color: var(--color-success-ink);
+  background: var(--color-check);
+}
+
+.notification--error .notification__icon {
+  color: var(--color-red-ink);
+  background: var(--color-red-icon);
+}
+
+.notification__body {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.notification__title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.notification__detail {
+  margin: 3px 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.notification--error .notification__detail {
+  color: var(--color-danger);
+}
+
+.notification__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--color-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.notification__close:hover,
+.notification__close:focus-visible {
+  color: var(--color-ink);
+  background: var(--color-line-soft);
+}
+
+@keyframes notification-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification {
+    animation: none;
+  }
+}

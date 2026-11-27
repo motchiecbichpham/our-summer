@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { AdminError, deleteAdminRecord, type AdminKind } from '../../api/admin'
 import { useAuth, useSession } from '../../auth/useSession'
-import { useI18n } from '../../i18n'
+import { useI18n, type MessageKey } from '../../i18n'
 import { adminEditPath, adminNewPath } from '../../lib/adminPaths'
-import { Icon } from '../ui'
+import { Icon, useToast } from '../ui'
 
 /** True when the signed-in user is an admin: the list pages then show the New, edit and delete controls. */
 export function useIsAdmin(): boolean {
@@ -25,6 +25,46 @@ export function useOnAuthLost() {
     },
     [refresh],
   )
+}
+
+export type AdminAction = 'create' | 'save' | 'delete'
+
+const DONE: Record<AdminAction, MessageKey> = {
+  create: 'admin.toast.created',
+  save: 'admin.toast.saved',
+  delete: 'admin.toast.deleted',
+}
+const FAILED: Record<AdminAction, MessageKey> = {
+  create: 'admin.toast.createFailed',
+  save: 'admin.toast.saveFailed',
+  delete: 'admin.toast.deleteFailed',
+}
+
+/**
+ * Bottom-right notifications for a create, a save or a delete: `done` on success, `failed` with the error on failure.
+ * `reason` is a message, or an error: the server's message, or the generic one when the request never reached it.
+ */
+export function useAdminToast(kind: AdminKind) {
+  const { t } = useI18n()
+  const notify = useToast()
+  return useMemo(() => {
+    const label = (name: string) => name.trim() || t(kind === 'case-studies' ? 'admin.newCase' : 'admin.newExperiment')
+    return {
+      done: (action: AdminAction, name: string) =>
+        notify({ tone: 'success', title: t(DONE[action], { name: label(name) }) }),
+      failed: (action: AdminAction, name: string, reason: unknown) =>
+        notify({
+          tone: 'error',
+          title: t(FAILED[action], { name: label(name) }),
+          detail:
+            typeof reason === 'string'
+              ? reason
+              : reason instanceof AdminError && reason.status !== 0
+                ? reason.message
+                : t('admin.error.generic'),
+        }),
+    }
+  }, [kind, notify, t])
 }
 
 /** The New link over a list page, for admins: opens the editor page. */
@@ -51,7 +91,7 @@ export function AdminCardActions({ kind, slug, name, onDeleted }: AdminCardActio
   const onAuthLost = useOnAuthLost()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const toast = useAdminToast(kind)
 
   useEffect(() => {
     if (!confirming) return
@@ -63,18 +103,16 @@ export function AdminCardActions({ kind, slug, name, onDeleted }: AdminCardActio
     if (busy) return
     if (!confirming) {
       setConfirming(true)
-      setFailed(false)
       return
     }
     setBusy(true)
     try {
       await deleteAdminRecord(kind, slug)
+      toast.done('delete', name)
       onDeleted()
     } catch (err) {
-      if (!onAuthLost(err)) {
-        console.error(err)
-        setFailed(true)
-      }
+      toast.failed('delete', name, err)
+      if (!onAuthLost(err)) console.error(err)
       setBusy(false)
       setConfirming(false)
     }
@@ -104,11 +142,6 @@ export function AdminCardActions({ kind, slug, name, onDeleted }: AdminCardActio
         <Icon name="trash" size={15} />
         {confirming && <span className="admin-card-actions__confirm">{t('admin.confirmDeleteShort')}</span>}
       </button>
-      {failed && (
-        <span role="alert" className="admin-card-actions__error">
-          {t('admin.error.generic')}
-        </span>
-      )}
     </div>
   )
 }

@@ -58,6 +58,7 @@ Always use tokens (`var(--color-…)`) instead of hex values, so the theme can c
 | `Pill` | Tags and chapter labels | `kind`: `tag` or `label`. `tone`: sand, green, mint, violet, blue, amber, red, ink |
 | `StatChip` | Live readings over the stage (sensor values, device state) | `status`: `neutral`, `ok` (green bar), `warn` (rust bar). The value animates in when it changes |
 | `Callout` | Story and teaching notes | `tone`: `tip` (green), `insight` (violet, real-world facts), `warn` (red, common mistakes), `plain` |
+| `Toast` | Short notifications in the bottom-right corner, such as an admin create, save or delete succeeding or failing | `useToast()({ tone, title, detail? })`. `tone`: `success` (green tick, 4 s) or `error` (red, 8 s, read out as an alert). `ToastProvider` in `main.tsx` holds them; at most 4 show, each with a close button, in a stack at most 300px wide. Classes are `notification*` (`.toast` is the simulation's centred message) |
 | `Checklist` | Lesson goals and takeaways | items with `done`. Done items get a green tick and turn dark |
 | `Timeline` | Steps in a lesson | `steps`, `current`, `onSelect`. Done steps are filled in, the current step is green |
 | `LessonList` | Sidebar course tree | chapters → lessons, with active and done states |

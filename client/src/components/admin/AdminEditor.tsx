@@ -24,6 +24,7 @@ import {
   TOP_TEXTS,
 } from '../../lib/adminForm'
 import { Button, Callout, Icon, Pill } from '../ui'
+import { useAdminToast } from './AdminContentControls'
 import { CheckField, InputField, SelectField, TextsField } from './fields'
 import { useHubItems } from './HubPicker'
 import { CharactersEditor, DevicesEditor, MaterialsEditor, TextListEditor } from './lists'
@@ -70,7 +71,7 @@ export function AdminEditor({ kind, slug, backHref, onSaved, onDeleted, onAuthLo
   const [failure, setFailure] = useState<Failure | null>(null)
   const [busy, setBusy] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [saved, setSaved] = useState(false)
+  const toast = useAdminToast(kind)
   const hub = useHubItems(kind === 'case-studies' ? 'iot' : 'lab')
 
   useEffect(() => {
@@ -88,12 +89,6 @@ export function AdminEditor({ kind, slug, backHref, onSaved, onDeleted, onAuthLo
       })
     return () => controller.abort()
   }, [kind, slug, onAuthLost])
-
-  useEffect(() => {
-    if (!saved) return
-    const timer = setTimeout(() => setSaved(false), 4000)
-    return () => clearTimeout(timer)
-  }, [saved])
 
   const titleKey: MessageKey = slug === null ? (kind === 'case-studies' ? 'admin.newCase' : 'admin.newExperiment') : 'admin.editing'
 
@@ -115,7 +110,6 @@ export function AdminEditor({ kind, slug, backHref, onSaved, onDeleted, onAuthLo
 
   const update = (patch: Partial<CaseDraft> | Partial<ExperimentDraft>) => {
     setDraft((d) => (d ? ({ ...d, ...patch } as DraftOf<AdminKind>) : d))
-    setSaved(false)
   }
 
   const fail = (err: unknown) => {
@@ -158,9 +152,11 @@ export function AdminEditor({ kind, slug, backHref, onSaved, onDeleted, onAuthLo
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (busy) return
+    const action = slug === null ? 'create' : 'save'
     const parsed = draftInput(draft)
     if (!parsed.ok) {
       setFailure({ message: t(parsed.error), field: parsed.field, problems: [] })
+      toast.failed(action, draft.name.en, t(parsed.error))
       return
     }
     const input =
@@ -172,9 +168,10 @@ export function AdminEditor({ kind, slug, backHref, onSaved, onDeleted, onAuthLo
       setDraft(recordDraft(kind, record))
       setCoverUrl(record.coverImageUrl)
       setCover({ kind: 'keep' })
-      setSaved(true)
+      toast.done(action, record.name)
       onSaved(record.slug)
     } catch (err) {
+      toast.failed(action, draft.name.en, err)
       fail(err)
     } finally {
       setBusy(false)
@@ -190,8 +187,10 @@ export function AdminEditor({ kind, slug, backHref, onSaved, onDeleted, onAuthLo
     setBusy(true)
     try {
       await deleteAdminRecord(kind, slug)
+      toast.done('delete', draft.name.en)
       onDeleted()
     } catch (err) {
+      toast.failed('delete', draft.name.en, err)
       fail(err)
       setBusy(false)
       setConfirmDelete(false)
@@ -391,11 +390,6 @@ export function AdminEditor({ kind, slug, backHref, onSaved, onDeleted, onAuthLo
             <Link className="btn btn--ghost" to={backHref}>
               {t('admin.cancel')}
             </Link>
-            {saved && (
-              <p role="status" className="admin-editor__saved">
-                {t('admin.saved')}
-              </p>
-            )}
             {slug !== null && (
               <Button
                 className="btn--danger admin-editor__delete"

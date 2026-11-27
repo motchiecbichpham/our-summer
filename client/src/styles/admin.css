@@ -67,11 +67,6 @@
   font-size: var(--text-sm);
 }
 
-.admin-editor__saved {
-  font-weight: 700;
-  color: var(--color-success);
-}
-
 .admin-editor__actions {
   display: flex;
   flex-wrap: wrap;
@@ -157,14 +152,6 @@
 .admin-card-actions__btn--danger.is-confirming {
   color: var(--color-danger);
   background: var(--color-red);
-}
-
-.admin-card-actions__error {
-  padding: 2px 8px;
-  font-size: var(--text-sm);
-  color: var(--color-danger);
-  background: var(--color-red);
-  border-radius: var(--radius-sm);
 }
 
 /* The editor page (/case-studies/new, /chemistry-lab/:slug/edit) */
@@ -674,10 +661,6 @@
 
 .admin-editor__actions {
   align-items: center;
-}
-
-.admin-editor__saved {
-  margin: 0;
 }
 
 @media (max-width: 720px) {
