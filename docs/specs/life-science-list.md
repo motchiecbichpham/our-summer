@@ -1,6 +1,6 @@
 # Life Science tab
 
-Status: Approved · 2026-11-28
+Status: Approved · 2026-11-28 · built 2026-11-28
 
 ## 1. Overview, problem and goals
 
