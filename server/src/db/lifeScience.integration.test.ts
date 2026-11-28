@@ -3,7 +3,7 @@ import { pool } from '../db.js'
 import { startTestServer } from '../test/http.js'
 import { resetTestDatabase } from '../test/resetDb.js'
 import { type Paginated } from '../types/caseStudy.js'
-import { type LifeScienceCourseSummary } from '../types/lifeScience.js'
+import { type LifeScienceCourseDetail, type LifeScienceCourseSummary } from '../types/lifeScience.js'
 import { listSqlFiles, runSqlFiles } from './runSqlFiles.js'
 
 const testUrl = process.env.TEST_DATABASE_URL
@@ -19,6 +19,11 @@ describe.skipIf(!testUrl)('life science courses against a test database', () => 
     const res = await server.get(`/api/life-science-courses${qs}`)
     expect(res.status).toBe(200)
     return res.body as Paginated<LifeScienceCourseSummary>
+  }
+  const detail = async (slug: string, qs = '') => {
+    const res = await server.get(`/api/life-science-courses/${slug}${qs}`)
+    expect(res.status).toBe(200)
+    return res.body as LifeScienceCourseDetail
   }
 
   beforeAll(async () => {
@@ -97,5 +102,59 @@ describe.skipIf(!testUrl)('life science courses against a test database', () => 
     } finally {
       await pool.query(`update life_science_course set status = 'published' where slug = $1`, [SEED])
     }
+  })
+
+  describe('GET /api/life-science-courses/:slug', () => {
+    it('detail T-1: returns the 4 lessons in seed order, and fields matching the list item', async () => {
+      const course = await detail(SEED)
+      expect(course.lessons).toEqual([
+        { position: 1, title: 'What is inside a seed' },
+        { position: 2, title: 'Water wakes the seed up' },
+        { position: 3, title: 'Roots go down, the shoot goes up' },
+        { position: 4, title: 'Leaves make food from sunlight' },
+      ])
+      const { lessonCount, ...item } = (await list()).items[0]!
+      const { lessons, ...head } = course
+      expect(head).toEqual(item)
+      expect(lessons).toHaveLength(lessonCount)
+    })
+
+    it('detail T-2: returns FR and VI text, and a lesson title missing in a translation falls back to English', async () => {
+      const fr = await detail(SEED, '?lang=fr')
+      expect(fr.name).toBe('Comment pousse une graine')
+      expect(fr.lessons[0]?.title).toBe("Ce qu'il y a dans une graine")
+      expect((await detail(SEED, '?lang=vi')).lessons[1]?.title).toBe('Nước đánh thức hạt')
+
+      await pool.query(
+        `update life_science_course set lessons = jsonb_set(lessons, '{1,translations}', (lessons #> '{1,translations}') - 'vi') where slug = $1`,
+        [SEED],
+      )
+      try {
+        const vi = await detail(SEED, '?lang=vi')
+        expect(vi.name).toBe('Hạt nảy mầm như thế nào')
+        expect(vi.lessons.map((l) => l.title)).toEqual([
+          'Bên trong hạt có gì',
+          'Water wakes the seed up',
+          'Rễ đâm xuống, thân vươn lên',
+          'Lá dùng ánh nắng để làm thức ăn',
+        ])
+      } finally {
+        await seed()
+      }
+    })
+
+    it('detail T-3: a draft, unknown or malformed slug is 404, a bad lang is 400', async () => {
+      await pool.query(`update life_science_course set status = 'draft' where slug = $1`, [SEED])
+      try {
+        const draft = await server.get(`/api/life-science-courses/${SEED}`)
+        expect(draft.status).toBe(404)
+        expect(draft.body).toEqual({ error: 'Course not found' })
+      } finally {
+        await pool.query(`update life_science_course set status = 'published' where slug = $1`, [SEED])
+      }
+      expect((await server.get('/api/life-science-courses/unknown-slug')).status).toBe(404)
+      expect((await server.get('/api/life-science-courses/Bad_Slug')).status).toBe(404)
+      expect((await server.get(`/api/life-science-courses/${SEED}?lang=de`)).status).toBe(400)
+    })
   })
 })

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { type LifeScienceCourseSummary } from '../../api/types'
 import { type MessageKey, useI18n } from '../../i18n'
 import { Pill } from '../ui'
@@ -9,6 +9,7 @@ type CourseCardProps = { course: LifeScienceCourseSummary }
 
 export function CourseCard({ course }: CourseCardProps) {
   const { t, lang } = useI18n()
+  const location = useLocation()
   const [coverFailed, setCoverFailed] = useState(false)
   const topic = lifeTopics[course.topic]
   const lessons = new Intl.PluralRules(lang).select(course.lessonCount) === 'one' ? 'life.lessons_one' : 'life.lessons_other'
@@ -33,7 +34,11 @@ export function CourseCard({ course }: CourseCardProps) {
           {t(lessons, { count: course.lessonCount })} · {t('cases.minutes', { n: course.estimatedMinutes })}
         </p>
         <h3 className="case-card__name">
-          <Link className="case-card__link" to={`${LIFE_PATH}/${course.slug}`}>
+          <Link
+            className="case-card__link"
+            to={`${LIFE_PATH}/${course.slug}`}
+            state={location.pathname === LIFE_PATH ? { listSearch: location.search } : undefined}
+          >
             {course.name}
           </Link>
         </h3>

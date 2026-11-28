@@ -27,7 +27,7 @@ Out: the course detail page (a card opens the existing "Coming soon" page at `/l
 
 ### Nav item
 
-Second item, after Home: Home, Life Science, Case Studies, Chemistry Lab, Device hub, Practice, Achievements, Guides. Leaf icon in the same stroke style as the other icons. Active on `/life-science` and `/life-science/:slug`.
+Second item, after Home: Home, Life Science, Case Studies, Chemistry Lab, Device hub, Practice, Achievements. Leaf icon in the same stroke style as the other icons. Active on `/life-science` and `/life-science/:slug`.
 
 | Key | EN | FR | VI |
 | --- | -- | -- | -- |
