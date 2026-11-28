@@ -13,6 +13,7 @@ import { devicesRouter } from './routes/devices.js'
 import { experimentsRouter } from './routes/experiments.js'
 import { homeRouter } from './routes/home.js'
 import { labPracticeRouter } from './routes/labPractice.js'
+import { lifeScienceRouter } from './routes/lifeScience.js'
 import { materialsRouter } from './routes/materials.js'
 import { practiceRouter } from './routes/practice.js'
 import { profileRouter } from './routes/profile.js'
@@ -49,6 +50,7 @@ export function createApp(extraRoutes?: (app: Express) => void) {
   app.use('/api/experiments', experimentsRouter)
   app.use('/api/home', homeRouter)
   app.use('/api/lab-practice', labPracticeRouter)
+  app.use('/api/life-science-courses', lifeScienceRouter)
   app.use('/api/materials', materialsRouter)
   app.use('/api/practice', practiceRouter)
   app.use('/api/stars', starsRouter)

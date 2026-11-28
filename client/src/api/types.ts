@@ -57,6 +57,21 @@ export type DeviceOption = {
   kind: DeviceKind;
 };
 
+export type LifeScienceTopic = "plants" | "animals" | "human_body" | "ecosystems_life_cycles";
+
+export type LifeScienceCourseSummary = {
+  id: number;
+  slug: string;
+  name: string;
+  shortDescription: string;
+  coverImage: { url: string; alt: string };
+  topic: LifeScienceTopic;
+  ageGroup: AgeGroup;
+  difficulty: number;
+  estimatedMinutes: number;
+  lessonCount: number;
+};
+
 export type MaterialKind = "ingredient" | "equipment";
 export type ExperimentTopic =
   "acid_base" | "gases" | "colour_change" | "mixtures" | "crystals";

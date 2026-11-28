@@ -12,6 +12,7 @@ export type NavItem = {
 
 export const mainNavItems: NavItem[] = [
   { id: 'home', labelKey: 'nav.home', icon: 'home', to: '/' },
+  { id: 'life', labelKey: 'nav.life', icon: 'leaf', to: '/life-science' },
   { id: 'cases', labelKey: 'nav.cases', icon: 'book', to: '/case-studies' },
   { id: 'lab', labelKey: 'nav.lab', icon: 'flask', to: '/chemistry-lab' },
   { id: 'hub', labelKey: 'nav.hub', icon: 'chip', to: '/device-hub' },
