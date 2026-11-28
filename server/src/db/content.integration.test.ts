@@ -7,7 +7,7 @@ import {
   validateStarLevels,
   type Catalog,
 } from '../content/validate.js'
-import { pool } from '../db.js'
+import { pool } from './pool.js'
 import { type HubShelf } from '../types/deviceHub.js'
 import { resetTestDatabase } from '../test/resetDb.js'
 import { loadContentObjects } from './contentObjects.js'

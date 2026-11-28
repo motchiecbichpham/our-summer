@@ -2,7 +2,7 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import { getUser, requireUser } from '../auth/sessionMiddleware.js'
 import { getSummary } from '../db/stars.js'
 import { type PublicUser } from '../types/user.js'
-import { LANG_ERROR, parseLang } from './params.js'
+import { LANG_ERROR, parseLang } from './shared/params.js'
 
 /** `/api/stars`: the student's Summer Stars and levels (docs/specs/achievements.md, "API"). */
 export const starsRouter = Router()

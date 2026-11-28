@@ -10,7 +10,7 @@ import {
   type ListFilterKey,
   type ListQuery,
 } from '../../lib/listQuery'
-import { ageGroupLabelKeys, difficultyLabelKeys } from '../cases/caseStudyDisplay'
+import { ageGroupLabelKeys, difficultyLabelKeys } from '../caseStudies/caseStudyDisplay'
 import { FilterMenu, FilterOptions, Icon, SearchField, type FilterOption } from '../ui'
 
 const SEARCH_DELAY_MS = 300

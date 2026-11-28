@@ -1,5 +1,5 @@
 import { type ExperimentFilters } from '../types/experiment.js'
-import { parseListFilters } from './listFilters.js'
+import { parseListFilters } from './shared/listFilters.js'
 
 export type ExperimentFiltersResult = { ok: true; filters: ExperimentFilters } | { ok: false; error: string }
 

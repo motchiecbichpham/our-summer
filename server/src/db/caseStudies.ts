@@ -1,4 +1,4 @@
-import { pool } from '../db.js'
+import { pool } from './pool.js'
 import { type AgeGroup, type CaseDomain, type CaseStudyFilters, type CaseStudyDetail, type CaseStudyDevice, type CaseStudySummary, type DeviceKind, type Paginated } from '../types/caseStudy.js'
 import { type ContentLang } from '../types/lang.js'
 import { type CaseCharacter, CHARACTER_FIELDS, type CaseDeviceLink, DEVICE_LINK_FIELDS } from '../content/shapes.js'

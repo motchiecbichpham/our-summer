@@ -3,7 +3,7 @@ import { changeEmail, changePassword, updateProfile } from '../../api/profile'
 import { type AgeGroup, type Profile, type ProfileErrorField } from '../../api/types'
 import { languages, useI18n, type LangCode, type MessageKey } from '../../i18n'
 import { AGE_GROUPS, ageLongLabel } from '../../lib/ageGroups'
-import { emailError, nicknameError, passwordError } from '../../lib/signInForm'
+import { emailError, nicknameError, passwordError } from '../../auth/signInForm'
 import { Button, Card, Icon } from '../ui'
 import { profileErrorView } from './profileDisplay'
 

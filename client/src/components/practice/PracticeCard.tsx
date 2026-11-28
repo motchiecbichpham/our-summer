@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { type PracticeItem } from '../../api/types'
 import { useI18n } from '../../i18n'
-import { CaseStudyCard } from '../cases'
+import { CaseStudyCard } from '../caseStudies'
 import { ExperimentCard } from '../lab'
 import { Pill } from '../ui'
 import { practiceItemLinks, relativeTime, shortDate } from './practiceDisplay'

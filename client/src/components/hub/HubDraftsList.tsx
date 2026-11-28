@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { type HubDraftSummary } from '../../api/types'
 import { useI18n } from '../../i18n'
-import { draftPath, DRAFT_STATUS_TEXT } from '../../lib/hubDraft'
+import { draftPath, DRAFT_STATUS_TEXT } from './hubDraft'
 
 /** "Drafts in progress" above the Device Hub tabs, for admins: one link per open draft. Nothing when there are none. */
 export function HubDraftsList({ items }: { items: HubDraftSummary[] }) {

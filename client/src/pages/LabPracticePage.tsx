@@ -9,7 +9,7 @@ import { useAuth } from '../auth/useSession'
 import { LabPractice } from '../components/lab/practice/LabPractice'
 import { PageShell } from '../components/layout'
 import { useI18n } from '../i18n'
-import { experimentPath } from '../lib/safeNext'
+import { experimentPath } from '../lib/paths'
 
 /** `/chemistry-lab/:slug/practice`: the virtual lab, or "Coming soon" for an experiment without one. */
 export function LabPracticePage() {

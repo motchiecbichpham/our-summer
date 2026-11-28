@@ -18,5 +18,4 @@ export const mainNavItems: NavItem[] = [
   { id: 'hub', labelKey: 'nav.hub', icon: 'chip', to: '/device-hub' },
   { id: 'practice', labelKey: 'nav.practice', icon: 'settings', to: '/practice' },
   { id: 'achievements', labelKey: 'nav.achievements', icon: 'star', to: '/achievements', tour: 'achievements' },
-  { id: 'guides', labelKey: 'nav.guides', icon: 'sheets' },
 ]

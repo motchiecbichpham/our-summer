@@ -1,7 +1,7 @@
 import { ProfileError } from '../../api/profile'
 import { type ProfileErrorField, type ProgressInfo } from '../../api/types'
 import { type MessageKey } from '../../i18n'
-import { experimentPath, labPracticePath, practicePath } from '../../lib/safeNext'
+import { experimentPath, labPracticePath, practicePath } from '../../lib/paths'
 
 export const IN_PROGRESS_LIMIT = 3
 

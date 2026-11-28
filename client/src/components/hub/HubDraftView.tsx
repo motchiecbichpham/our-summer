@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { type HubDraftResult } from '../../api/types'
 import { useI18n, type MessageKey } from '../../i18n'
-import { canComment, checkComment, DRAFT_COMMENT_MAX, stageDevice, stepStates, type DraftView } from '../../lib/hubDraft'
+import { canComment, checkComment, DRAFT_COMMENT_MAX, stageDevice, stepStates, type DraftView } from './hubDraft'
 import { Button, Callout } from '../ui'
 import { HubStage } from './HubStage'
 

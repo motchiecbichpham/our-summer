@@ -193,8 +193,8 @@ The device catalogue for the Device filter, and later the Device Lab.
 
 | File | What it is |
 | ---- | ---------- |
-| `client/src/lib/caseStudyQuery.ts` | Reads and writes the URL params (`parseListQuery`, `toSearchParams`) and drops bad values. Pure and unit-tested |
-| `client/src/components/cases/CaseStudyToolbar.tsx` | Search field, filter buttons, chips, Clear all and result count |
+| `client/src/components/caseStudies/caseStudyQuery.ts` | Reads and writes the URL params (`parseListQuery`, `toSearchParams`) and drops bad values. Pure and unit-tested |
+| `client/src/components/caseStudies/CaseStudyToolbar.tsx` | Search field, filter buttons, chips, Clear all and result count |
 | `client/src/components/ui/FilterMenu.tsx` | Reusable button with a checkbox menu |
 | `client/src/components/ui/SearchField.tsx` | Reusable input with an icon and a clear button |
 | `client/src/api/caseStudies.ts` | `fetchCaseStudies` takes the filters and `lang`. New `fetchDevices` |

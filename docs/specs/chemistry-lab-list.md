@@ -258,7 +258,7 @@ Param order in the URL: `q`, `age`, `difficulty`, `material`, `page`. Same debou
 | ---- | ---------- |
 | `client/src/pages/LabPage.tsx` | Reads the URL, loads data, states, toolbar, grid, pagination |
 | `client/src/components/lab/ExperimentCard.tsx`, `ExperimentCardSkeleton.tsx`, `MaterialLegend.tsx`, `LabToolbar.tsx` | List pieces |
-| `client/src/lib/experimentQuery.ts` | URL parse/write, like `caseStudyQuery.ts` (share code where it is the same) |
+| `client/src/components/lab/experimentQuery.ts` | URL parse/write, like `caseStudyQuery.ts` (share code where it is the same) |
 | `client/src/api/experiments.ts` | `fetchExperiments({ query, lang, signal })`, `fetchMaterials({ lang, signal })`, with `AbortController` |
 | `client/src/components/ui/` | `SearchField`, `FilterMenu`, `Pagination`, `Pill` reused unchanged |
 | `client/src/App.tsx`, `navItems.ts`, `Icon.tsx` | Routes, nav item, `flask` icon |
@@ -309,7 +309,7 @@ Param order in the URL: `q`, `age`, `difficulty`, `material`, `page`. Same debou
 ## Implementation notes (2026-11-22)
 
 - The two lists share code instead of copying it:
-  - Server: `server/src/routes/listFilters.ts` holds `parseListFilters(query, slugParam)` and `parseLang`. `caseStudyFilters.ts` and `experimentFilters.ts` are thin wrappers.
+  - Server: `server/src/routes/shared/listFilters.ts` holds `parseListFilters(query, slugParam)` and `parseLang`. `caseStudyFilters.ts` and `experimentFilters.ts` are thin wrappers.
   - Client: `client/src/lib/listQuery.ts` holds the URL codec (`createListQueryCodec('device' | 'material')`). The slug filter is called `slugs` in `ListQuery`.
   - Client: `components/lists/usePagedList.ts` (URL sync, request cancelling, focus on page change), `ListResults.tsx` (states, grid, pagination) and `ListToolbar.tsx`. `CaseStudyToolbar` and `LabToolbar` only pass their texts and filter options.
 - The skeleton card reuses `CaseStudyCardSkeleton`, and the card reuses the `case-card` styles, so there is no new CSS.

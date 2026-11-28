@@ -15,7 +15,7 @@ Status: **built 2026-11-28** (migration `040_life_science.sql`, seed `040_life-s
 | `age_group` | `text`, enum | yes | `primary`, `secondary`, `high_school` |
 | `difficulty` | `smallint`, 1–3 | yes | |
 | `estimated_minutes` | `smallint`, > 0 | yes | |
-| `lessons` | `jsonb` array, ≥ 1 item | yes | `[{ title, translations: { fr: { title }, vi: { title } } }]`, title 1–120. The list shows the count; the detail page (later spec) the titles |
+| `lessons` | `jsonb` array, ≥ 1 item | yes | `[{ title, translations: { fr: { title }, vi: { title } } }]`, title 1–120. The list shows the count; the [detail page](../specs/life-science-course-detail.md) the titles |
 | `translations` | `jsonb` object | yes | `{ fr: { name, short_description, cover_image_alt }, vi: { … } }`, every field optional |
 | `status` | `text`, enum | yes | `draft` or `published` |
 | `cover_image`, `cover_image_type`, `cover_image_sha256` | | no | As in [images.md](images.md) |

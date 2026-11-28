@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { type HubModel, type LabEffect, type LabRole, type LabSpot } from '../../api/types'
 import { easeInOut, FOV, makeScene } from '../KitViewer'
-import { LAB_SPOT_AT } from '../labItems'
+import { LAB_SPOT_AT } from './labSpots'
 import { ModelBuilder, disposeTree, readPalette, type Palette } from '../parts'
 import { ReactionEffect } from './effects'
 import { buildLabItem, type LabObject } from './items'

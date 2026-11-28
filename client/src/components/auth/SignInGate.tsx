@@ -1,7 +1,7 @@
 import { useEffect, useRef, type MouseEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { useI18n } from '../../i18n'
-import { signInPath } from '../../lib/safeNext'
+import { signInPath } from '../../lib/paths'
 import { Button } from '../ui'
 
 type SignInGateProps = {

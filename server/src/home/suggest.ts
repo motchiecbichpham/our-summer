@@ -1,4 +1,4 @@
-import { pool } from '../db.js'
+import { pool } from '../db/pool.js'
 import { caseStudyCoverUrl, experimentCoverUrl } from '../db/images.js'
 import { translated } from '../db/sql.js'
 import { type AgeGroup } from '../types/caseStudy.js'

@@ -1,5 +1,5 @@
 import { type PoolClient } from 'pg'
-import { pool } from '../db.js'
+import { pool } from './pool.js'
 import { awardsFor, levelFor, type StarAwardKey, type StarContentKind } from '../stars/award.js'
 import { type ContentLang } from '../types/lang.js'
 import { type StarAward, type StarAwardKind, type StarLevel, type StarResult, type StarSummary } from '../types/stars.js'
