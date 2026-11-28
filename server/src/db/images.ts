@@ -15,6 +15,9 @@ export const caseStudyCoverUrl = (slug: string, sha256: string | null) =>
 export const experimentCoverUrl = (slug: string, sha256: string | null) =>
   withVersion(`/api/experiments/${slug}/images/cover`, sha256)
 
+export const lifeScienceCoverUrl = (slug: string, sha256: string | null) =>
+  withVersion(`/api/life-science-courses/${slug}/images/cover`, sha256)
+
 /** Version of a hub object's drawings: changes when its model or the renderer changes. `modelMd5` is md5(model::text). */
 export const hubImageVersion = (modelMd5: string) =>
   createHash('sha256').update(`${RENDER_VERSION}:${modelMd5}`).digest('hex')
@@ -39,6 +42,16 @@ export async function getExperimentCover(slug: string): Promise<StoredImage | nu
   const result = await pool.query<ImageRow>(
     `select cover_image_type as content_type, cover_image as data, cover_image_sha256 as sha256
        from experiment
+      where slug = $1 and status = 'published' and cover_image is not null`,
+    [slug],
+  )
+  return toImage(result.rows[0])
+}
+
+export async function getLifeScienceCover(slug: string): Promise<StoredImage | null> {
+  const result = await pool.query<ImageRow>(
+    `select cover_image_type as content_type, cover_image as data, cover_image_sha256 as sha256
+       from life_science_course
       where slug = $1 and status = 'published' and cover_image is not null`,
     [slug],
   )
