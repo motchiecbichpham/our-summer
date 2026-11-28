@@ -5,9 +5,10 @@ import { PageShell } from '../components/layout'
 import { Button, Callout, Icon } from '../components/ui'
 import { useI18n, type MessageKey } from '../i18n'
 import { AGE_GROUPS, ageButtonKeys } from '../lib/ageGroups'
-import { authErrorView } from '../lib/authErrors'
-import { caseSlugFromPracticePath, experimentPath, experimentSlugFromPracticePath, safeNext } from '../lib/safeNext'
-import { validateSignIn, type SignInErrors, type SignInMode, type SignInValues } from '../lib/signInForm'
+import { authErrorView } from '../auth/authErrors'
+import { caseSlugFromPracticePath, experimentPath, experimentSlugFromPracticePath } from '../lib/paths'
+import { safeNext } from '../lib/safeNext'
+import { validateSignIn, type SignInErrors, type SignInMode, type SignInValues } from '../auth/signInForm'
 
 const FIELDS: (keyof SignInValues)[] = ['nickname', 'ageGroup', 'email', 'password']
 

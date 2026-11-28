@@ -10,7 +10,7 @@ import {
 import { useIsAdmin } from "../components/admin/AdminContentControls";
 import { HubDraftDialog } from "../components/hub/HubDraftDialog";
 import { HubDraftsList } from "../components/hub/HubDraftsList";
-import { draftPath } from "../lib/hubDraft";
+import { draftPath } from "../components/hub/hubDraft";
 import { PageShell } from "../components/layout";
 import { LIST_PAGE_SIZE } from "../components/lists/usePagedList";
 import { Icon, Pagination } from "../components/ui";

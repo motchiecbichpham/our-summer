@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { requireUser } from '../auth/sessionMiddleware.js'
 import { resetRateLimits } from '../auth/rateLimit.js'
 import { hashToken } from '../auth/sessionTokens.js'
-import { pool } from '../db.js'
+import { pool } from '../db/pool.js'
 import { listSqlFiles, runSqlFiles } from '../db/runSqlFiles.js'
 import { startTestServer } from '../test/http.js'
 import { resetTestDatabase } from '../test/resetDb.js'

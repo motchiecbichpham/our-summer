@@ -1,6 +1,6 @@
 import { type PracticeItem, type ProgressStatus } from '../../api/types'
 import { type MessageKey } from '../../i18n'
-import { labPracticePath, practiceAgainPath, practicePath } from '../../lib/safeNext'
+import { labPracticePath, practiceAgainPath, practicePath } from '../../lib/paths'
 
 export type PracticeTab = 'all' | ProgressStatus
 

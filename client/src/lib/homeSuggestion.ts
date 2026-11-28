@@ -1,5 +1,5 @@
 import { type HomeSuggestion } from '../api/types'
-import { labPracticePath, practiceAgainPath, practicePath } from './safeNext'
+import { labPracticePath, practiceAgainPath, practicePath } from './paths'
 
 /** The item's practice page: opening it creates the progress row (the activation). */
 export function suggestionPath(suggestion: HomeSuggestion): string {

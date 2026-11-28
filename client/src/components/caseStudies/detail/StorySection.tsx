@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import { paragraphs } from '../../../lib/caseStudyDetail'
+import { paragraphs } from '../../detail/detailText'
 
 type StorySectionProps = {
   title: string

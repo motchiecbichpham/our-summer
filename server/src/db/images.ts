@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { pool } from '../db.js'
+import { pool } from './pool.js'
 import { type HubModel, renderHubView, RENDER_VERSION } from '../hub/render.js'
 import { type MaterialView } from '../types/experiment.js'
 

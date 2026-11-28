@@ -1,4 +1,4 @@
-import { createListQueryCodec } from './listQuery'
+import { createListQueryCodec } from '../../lib/listQuery'
 
 export {
   AGE_GROUPS,
@@ -11,7 +11,7 @@ export {
   withChanges,
   type ListFilterKey,
   type ListQuery,
-} from './listQuery'
+} from '../../lib/listQuery'
 
 export const caseStudyQueryCodec = createListQueryCodec('device')
 export const parseListQuery = caseStudyQueryCodec.parse

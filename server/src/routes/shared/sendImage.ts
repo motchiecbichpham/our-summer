@@ -1,5 +1,5 @@
 import { type Request, type Response } from 'express'
-import { type StoredImage } from '../db/images.js'
+import { type StoredImage } from '../../db/images.js'
 
 /** `private`: for an image only its signed-in viewer may see (an admin's draft cover), which no shared cache keeps. */
 export function sendImage(req: Request, res: Response, image: StoredImage, options: { private?: boolean } = {}) {

@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { useI18n } from '../../i18n'
-import { guidePath } from '../../lib/safeNext'
+import { guidePath } from '../../lib/paths'
 import { formatDuration } from './activeTimer'
 
 type MissionBarProps = {

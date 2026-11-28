@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { PageShell } from '../components/layout'
-import { CourseDetailView } from '../components/life/CourseDetail'
-import { type CourseLoadResult, loadCourse } from '../components/life/courseLoad'
+import { CourseDetailView } from '../components/lifeScience/CourseDetail'
+import { type CourseLoadResult, loadCourse } from '../components/lifeScience/courseLoad'
 import { useI18n } from '../i18n'
 import { type FromListState } from './CaseStudyPage'
 

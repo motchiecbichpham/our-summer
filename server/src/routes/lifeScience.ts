@@ -1,9 +1,9 @@
 import { Router, type Request, type Response } from 'express'
 import { getLifeScienceCover } from '../db/images.js'
 import { getPublishedCourse, listPublishedCourses } from '../db/lifeScience.js'
-import { LANG_ERROR, parseLang, SLUG } from './params.js'
-import { parsePagination } from './pagination.js'
-import { sendImage } from './sendImage.js'
+import { LANG_ERROR, parseLang, SLUG } from './shared/params.js'
+import { parsePagination } from './shared/pagination.js'
+import { sendImage } from './shared/sendImage.js'
 
 export const lifeScienceRouter = Router()
 

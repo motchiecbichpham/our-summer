@@ -1,15 +1,15 @@
 // The admin editor's form model: a structured draft of a case study or an experiment, and the conversion between it
 // and the admin API's stored shape (docs/data-model/). Every text that has FR and VI is held as { en, fr, vi };
 // English goes in the record, FR and VI in its `translations`. Only the practice set-up is still JSON.
-import { type AdminInput, type AdminKind, type AdminRecord } from '../api/admin'
+import { type AdminInput, type AdminKind, type AdminRecord } from '../../api/admin'
 import {
   type AdminCaseStudy,
   type AdminExperiment,
   type AdminTranslations,
   type JsonObject,
   type MaterialUnit,
-} from '../api/types'
-import { type MessageKey } from '../i18n'
+} from '../../api/types'
+import { type MessageKey } from '../../i18n'
 
 export const EDIT_LANGS = ['en', 'fr', 'vi'] as const
 export type EditLang = (typeof EDIT_LANGS)[number]

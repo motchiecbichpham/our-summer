@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchExperiments, fetchMaterials } from "../api/experiments";
 import { type ExperimentSummary, type MaterialOption } from "../api/types";
 import { useAdminListControls } from "../components/admin/AdminContentControls";
-import { CaseStudyCardSkeleton } from "../components/cases";
+import { CaseStudyCardSkeleton } from "../components/caseStudies";
 import { ExperimentCard, LAB_PATH, LabToolbar } from "../components/lab";
 import { PageShell } from "../components/layout";
 import {
@@ -14,7 +14,7 @@ import {
   type FetchListPage,
 } from "../components/lists/usePagedList";
 import { useI18n } from "../i18n";
-import { experimentQueryCodec } from "../lib/experimentQuery";
+import { experimentQueryCodec } from "../components/lab/experimentQuery";
 
 const texts: ListResultsTexts = {
   loading: "lab.loading",

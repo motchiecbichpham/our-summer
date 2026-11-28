@@ -1,5 +1,5 @@
 // Route parameters shared by every router.
-import { type ContentLang } from '../types/lang.js'
+import { type ContentLang } from '../../types/lang.js'
 
 /** A content slug in a path (`/api/.../:slug`): lowercase words joined by single hyphens. */
 export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/

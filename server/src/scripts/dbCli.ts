@@ -1,5 +1,5 @@
 import 'dotenv/config'
-import { pool } from '../db.js'
+import { pool } from '../db/pool.js'
 import { listSqlFiles, runSqlFiles, type SqlSet } from '../db/runSqlFiles.js'
 
 const sets: SqlSet[] = ['migrate', 'seed']

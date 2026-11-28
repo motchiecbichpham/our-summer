@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes, useSearchParams } from "react-router";
 import { AdminEditPage } from "./pages/AdminEditPage";
 import { CaseStudyPage } from "./pages/CaseStudyPage";
-import { DesignPreview } from "./pages/DesignPreview";
+import { DesignPreview } from "./pages/DesignPreviewPage";
 import { DetailedDevicePage } from "./pages/DetailedDevicePage";
 import { DeviceHubPage } from "./pages/DeviceHubPage";
 import { HubDraftPage } from "./pages/HubDraftPage";

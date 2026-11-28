@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { baseDraft } from '../lib/hubDraft.fixture'
+import { baseDraft } from '../components/hub/hubDraft.fixture'
 import { followHubDraft, type EventSourceLike } from './hubDrafts'
 import { type HubDraftEvent } from './types'
 

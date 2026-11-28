@@ -8,8 +8,8 @@ import {
   type HubDraftStatus,
   type HubDraftStep,
   type HubDraftShelf,
-} from '../api/types'
-import { type MessageKey } from '../i18n'
+} from '../../api/types'
+import { type MessageKey } from '../../i18n'
 
 /** The server's limits (server/src/routes/hubDraftInput.ts). */
 export const DRAFT_NAME_MAX = 60

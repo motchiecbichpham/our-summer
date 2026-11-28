@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router'
 import { useI18n } from '../../i18n'
-import { signInPath } from '../../lib/safeNext'
+import { signInPath } from '../../lib/paths'
 import { Icon } from '../ui'
 
 export function SignInButton({ disabled = false }: { disabled?: boolean }) {

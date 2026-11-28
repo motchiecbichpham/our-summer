@@ -223,7 +223,7 @@ Everything the page needs, in `lang` with English as the fallback, field by fiel
 | `client/src/components/lab/detail/SafetyCallout.tsx` | "Stay safe" |
 | `client/src/components/lab/detail/StepList.tsx` | Numbered steps |
 | `client/src/components/lab/detail/AnswerReveal.tsx` | "What happens and why" with **Show the answer** |
-| `client/src/components/cases/detail/MissionCta.tsx`, `StickyCtaBar.tsx` | Reused: take their texts, facts, button label and target URL as props. Move them to `client/src/components/detail/` if that keeps the imports clearer |
+| `client/src/components/caseStudies/detail/MissionCta.tsx`, `StickyCtaBar.tsx` | Reused: take their texts, facts, button label and target URL as props. Move them to `client/src/components/detail/` if that keeps the imports clearer |
 | `client/src/components/auth/SignInGate.tsx` | Takes title and body as props |
 | `client/src/pages/LabPracticePage.tsx` | "Coming soon" placeholder for `/chemistry-lab/:slug/practice` until the practice spec is built, behind `RequireSession` |
 | `client/src/api/experiments.ts` | Adds `fetchExperiment(slug, lang, signal)` |

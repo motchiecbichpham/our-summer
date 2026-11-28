@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type AdminCaseStudy, type AdminExperiment } from '../api/types'
+import { type AdminCaseStudy, type AdminExperiment } from '../../api/types'
 import { draftInput, emptyDraft, recordDraft, type ExperimentDraft } from './adminForm'
 
 const experiment: AdminExperiment = {

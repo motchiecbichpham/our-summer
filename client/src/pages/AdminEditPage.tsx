@@ -8,7 +8,7 @@ import { AdminEditor } from '../components/admin/AdminEditor'
 import { PageShell } from '../components/layout'
 import { Callout } from '../components/ui'
 import { useI18n } from '../i18n'
-import { ADMIN_BASE, adminEditPath } from '../lib/adminPaths'
+import { ADMIN_BASE, adminEditPath } from '../lib/paths'
 
 
 function Frame({ kind, children }: { kind: AdminKind; children?: ReactNode }) {

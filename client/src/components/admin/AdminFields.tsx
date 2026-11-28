@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
 import { useI18n, type MessageKey } from '../../i18n'
-import { type EditLang, type Texts } from '../../lib/adminForm'
+import { type EditLang, type Texts } from './adminForm'
 
 type BaseProps = {
   id: string

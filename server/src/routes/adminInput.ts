@@ -23,7 +23,7 @@ import {
   type JsonObject,
 } from '../types/admin.js'
 import { MATERIAL_UNITS } from '../types/experiment.js'
-import { SLUG } from './params.js'
+import { SLUG } from './shared/params.js'
 
 export type AdminInputResult<T> = { ok: true; value: T } | { ok: false; field: string; error: string }
 

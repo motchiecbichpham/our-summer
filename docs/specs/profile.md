@@ -95,7 +95,7 @@ The page is for 11–15 year olds. It stays short and calm: two cards and a smal
 | Language | Three radio buttons (English, Français, Tiếng Việt, each in its own language), **Save**, **Cancel** | `PATCH /api/profile`, then the interface switches |
 
 - **Esc** or **Cancel** closes the form, drops the changes, and moves focus back to the row's button.
-- **Errors** show under the field (`aria-describedby`, `aria-invalid`), using the same client checks as sign-in (`client/src/lib/signInForm.ts`) before sending. Server errors use the `field` of the response.
+- **Errors** show under the field (`aria-describedby`, `aria-invalid`), using the same client checks as sign-in (`client/src/auth/signInForm.ts`) before sending. Server errors use the `field` of the response.
 - **Success:** the row closes and a short `role="status"` message "Saved" appears in the row for a few seconds.
 - **While saving:** the Save button is disabled and shows the existing loading style. A second click does nothing.
 

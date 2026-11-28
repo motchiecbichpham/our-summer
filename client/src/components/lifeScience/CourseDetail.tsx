@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { type LifeScienceCourseDetail, type LifeScienceLesson } from '../../api/types'
 import { type MessageKey, useI18n } from '../../i18n'
-import { StorySection } from '../cases/detail/StorySection'
+import { StorySection } from '../caseStudies/detail/StorySection'
 import { DetailHeader } from '../detail/DetailHeader'
 import { Button, Callout } from '../ui'
 import { type CourseLoadResult } from './courseLoad'

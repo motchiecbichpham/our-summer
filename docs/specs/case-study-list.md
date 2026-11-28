@@ -40,7 +40,7 @@ This feature creates the whole approved model, so later features don't need anot
   - `db:migrate` runs the migration files in order.
   - `db:seed` runs the seed files.
 
-  They run each file in its own transaction with a small Node script (`server/src/scripts/db.ts`) instead of `psql`, because `psql` isn't installed on every machine. Every file can be run twice safely: `create table if not exists`, and `insert … on conflict (slug) do nothing`.
+  They run each file in its own transaction with a small Node script (`server/src/scripts/dbCli.ts`) instead of `psql`, because `psql` isn't installed on every machine. Every file can be run twice safely: `create table if not exists`, and `insert … on conflict (slug) do nothing`.
 
 ## API
 
@@ -211,9 +211,9 @@ This feature creates the whole approved model, so later features don't need anot
 | ---- | ---------- |
 | `client/src/pages/HomePage.tsx` | Reads the page from the URL, loads data, shows the states, grid and pagination |
 | `client/src/pages/CaseStudyPage.tsx` | "Coming soon" placeholder |
-| `client/src/components/cases/CaseStudyCard.tsx` | One card |
-| `client/src/components/cases/CaseStudyCardSkeleton.tsx` | Loading card |
-| `client/src/components/cases/DeviceLegend.tsx` | Device colour legend |
+| `client/src/components/caseStudies/CaseStudyCard.tsx` | One card |
+| `client/src/components/caseStudies/CaseStudyCardSkeleton.tsx` | Loading card |
+| `client/src/components/caseStudies/DeviceLegend.tsx` | Device colour legend |
 | `client/src/components/ui/Pagination.tsx` | Reusable pagination |
 | `client/src/api/caseStudies.ts`, `client/src/api/types.ts` | API client and types |
 | `case_study.cover_image` | Cover images, stored in the database ([images.md](../data-model/images.md)): 1280×720, WebP or JPEG, under 200 KB each |

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { openingHeight } from './lab/items'
-import { LAB_SPOT_AT } from './labItems'
-import { LAB_SPOTS, type HubModel, type LabRole } from '../api/types'
+import { openingHeight } from './items'
+import { LAB_SPOT_AT } from './labSpots'
+import { LAB_SPOTS, type HubModel, type LabRole } from '../../api/types'
 
 // The seeds are the content: every lab item they name must be drawable from a Device Hub object.
-const seeds = import.meta.glob<string>('../../../server/db/seeds/*.sql', { query: '?raw', import: 'default', eager: true })
+const seeds = import.meta.glob<string>('../../../../server/db/seeds/*.sql', { query: '?raw', import: 'default', eager: true })
 const sql = Object.values(seeds)
 
 /** Hub models by slug: each seed row names the slug, then holds the model as `$json${"parts":…}$json$`. */

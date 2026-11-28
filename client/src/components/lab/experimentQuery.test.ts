@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyQuery } from './listQuery'
+import { emptyQuery } from '../../lib/listQuery'
 import { experimentQueryCodec } from './experimentQuery'
 
 const parse = (search: string) => experimentQueryCodec.parse(new URLSearchParams(search))

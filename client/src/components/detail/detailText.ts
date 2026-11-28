@@ -1,4 +1,4 @@
-import { type MessageKey } from '../i18n'
+import { type MessageKey } from '../../i18n'
 
 export function paragraphs(text: string): string[] {
   return text

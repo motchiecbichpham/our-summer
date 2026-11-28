@@ -1,6 +1,6 @@
 import { type DeviceOption } from '../../api/types'
 import { useI18n } from '../../i18n'
-import { type ListQuery } from '../../lib/caseStudyQuery'
+import { type ListQuery } from './caseStudyQuery'
 import { ListToolbar, type ListToolbarTexts } from '../lists/ListToolbar'
 import { deviceKinds } from './caseStudyDisplay'
 

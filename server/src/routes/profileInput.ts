@@ -13,7 +13,7 @@ import {
   PASSWORD_MAX,
   validPassword,
 } from './authInput.js'
-import { LANG_ERROR } from './params.js'
+import { LANG_ERROR } from './shared/params.js'
 
 const LANGS: readonly ContentLang[] = ['en', 'fr', 'vi']
 

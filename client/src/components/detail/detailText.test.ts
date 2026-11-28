@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { experimentProofKeys, learnerLine, paragraphs } from './caseStudyDetail'
+import { experimentProofKeys, learnerLine, paragraphs } from './detailText'
 
 describe('learnerLine', () => {
   it.each([

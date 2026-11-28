@@ -5,7 +5,7 @@ import path from 'node:path'
 import express from 'express'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { serveClient } from './client.js'
-import { apiNotFound, errorHandler } from './errors.js'
+import { apiNotFound, errorHandler } from './shared/errors.js'
 
 let base = ''
 let close = () => {}

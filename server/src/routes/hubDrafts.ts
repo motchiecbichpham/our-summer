@@ -19,7 +19,7 @@ import { type AdminErrorBody } from '../types/admin.js'
 import { MATERIAL_VIEWS, type MaterialView } from '../types/experiment.js'
 import { type HubDraftEvent, type HubDraftSummary } from '../types/hubDraft.js'
 import { parseDraftId, parseHubDraftComment, parseHubDraftCreate, type HubDraftInputResult } from './hubDraftInput.js'
-import { sendImage } from './sendImage.js'
+import { sendImage } from './shared/sendImage.js'
 
 const HEARTBEAT_MS = 15_000
 

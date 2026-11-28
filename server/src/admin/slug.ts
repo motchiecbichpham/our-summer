@@ -1,5 +1,5 @@
 // Slugs of new case studies and experiments: made from the English name, and unique in their table.
-import { pool } from '../db.js'
+import { pool } from '../db/pool.js'
 import { type AdminTable } from '../db/admin.js'
 
 const MAX = 80

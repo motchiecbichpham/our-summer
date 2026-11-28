@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { type ExperimentSummary } from '../../api/types'
 import { useI18n } from '../../i18n'
-import { splitDevices } from '../cases/caseStudyDisplay'
+import { splitDevices } from '../caseStudies/caseStudyDisplay'
 import { Pill } from '../ui'
 import { materialKinds, topics } from './labDisplay'
 

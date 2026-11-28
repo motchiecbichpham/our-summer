@@ -10,9 +10,9 @@ import {
   rowKey,
   type TextRow,
   textRow,
-} from '../../lib/adminForm'
+} from './adminForm'
 import { Button, Icon } from '../ui'
-import { TextsField } from './fields'
+import { TextsField } from './AdminFields'
 import { HubPicker, type HubItems } from './HubPicker'
 
 const move = <T,>(rows: T[], from: number, to: number) => {

@@ -203,7 +203,7 @@ No body needed, but `Content-Type: application/json` is still required (send `{}
 
 ### Input validation (route boundary)
 
-`server/src/routes/authInput.ts` parses the body and returns typed values or a field error. It uses the same rules as the client (`client/src/lib/signInForm.ts`), and both sides have unit tests for them.
+`server/src/routes/authInput.ts` parses the body and returns typed values or a field error. It uses the same rules as the client (`client/src/auth/signInForm.ts`), and both sides have unit tests for them.
 
 | Field | Rule |
 | ----- | ---- |
@@ -319,8 +319,8 @@ Every new or changed string goes into `en`, `fr` and `vi` in `client/src/i18n/me
 | `client/src/api/auth.ts` | API calls and `AuthError` |
 | `client/src/auth/SessionProvider.tsx` | Context, `/me` on load, `signUp`/`signIn`/`signOut` |
 | `client/src/auth/useSession.ts` | `useSession()` and `useAuth()` reading the context |
-| `client/src/lib/signInForm.ts` | Nickname rules, password max |
-| `client/src/lib/authErrors.ts` | Maps an `AuthError` to `{ field?: …, message: MessageKey }`, unit tested |
+| `client/src/auth/signInForm.ts` | Nickname rules, password max |
+| `client/src/auth/authErrors.ts` | Maps an `AuthError` to `{ field?: …, message: MessageKey }`, unit tested |
 | `client/src/pages/SignInPage.tsx` | Real submit, pending state, errors, redirect when signed in |
 | `client/src/components/layout/ProfileMenu.tsx` | Signed-in header menu |
 | `client/src/components/layout/Topbar.tsx` | Chooses `SignInButton` or `ProfileMenu` |
@@ -418,4 +418,4 @@ These must be specced and built before the app is open to the public:
 - **Start the mission while the session loads:** the click is remembered and acted on once `/me` answers.
 - **Practice page while loading:** shows "Checking your account…" instead of redirecting.
 - **Header while loading:** the Sign in button shows, disabled.
-- **Tests:** `server/src/routes/auth.integration.test.ts` (AC 1–11), `server/src/auth/passwords.test.ts`, `server/src/auth/rateLimit.test.ts`, `server/src/routes/authInput.test.ts`, `client/src/lib/signInForm.test.ts`, `client/src/lib/authErrors.test.ts`.
+- **Tests:** `server/src/routes/auth.integration.test.ts` (AC 1–11), `server/src/auth/passwords.test.ts`, `server/src/auth/rateLimit.test.ts`, `server/src/routes/authInput.test.ts`, `client/src/auth/signInForm.test.ts`, `client/src/auth/authErrors.test.ts`.

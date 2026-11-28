@@ -16,7 +16,7 @@ import { PageShell } from '../components/layout'
 import { Button, Callout, useToast } from '../components/ui'
 import { useSession } from '../auth/useSession'
 import { useI18n } from '../i18n'
-import { applyDraftEvent, draftView, type DraftView } from '../lib/hubDraft'
+import { applyDraftEvent, draftView, type DraftView } from '../components/hub/hubDraft'
 
 const HUB_PATH = '/device-hub'
 

@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express'
 import { listDevicesInPublishedCases } from '../db/devices.js'
-import { LANG_ERROR, parseLang } from './params.js'
+import { LANG_ERROR, parseLang } from './shared/params.js'
 
 export const devicesRouter = Router()
 

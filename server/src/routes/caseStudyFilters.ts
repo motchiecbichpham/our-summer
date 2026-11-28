@@ -1,8 +1,8 @@
 import { type CaseStudyFilters } from '../types/caseStudy.js'
-import { parseListFilters } from './listFilters.js'
+import { parseListFilters } from './shared/listFilters.js'
 
-export { MAX_QUERY_LENGTH } from './listFilters.js'
-export { MAX_SLUG_FILTERS as MAX_DEVICE_FILTERS } from './listFilters.js'
+export { MAX_QUERY_LENGTH } from './shared/listFilters.js'
+export { MAX_SLUG_FILTERS as MAX_DEVICE_FILTERS } from './shared/listFilters.js'
 
 export type FiltersResult = { ok: true; filters: CaseStudyFilters } | { ok: false; error: string }
 

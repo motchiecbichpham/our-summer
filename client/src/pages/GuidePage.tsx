@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { RequireSession } from '../auth/RequireSession'
 import { PageShell } from '../components/layout'
 import { useI18n } from '../i18n'
-import { practicePath } from '../lib/safeNext'
+import { practicePath } from '../lib/paths'
 
 export function GuidePage() {
   const { t } = useI18n()

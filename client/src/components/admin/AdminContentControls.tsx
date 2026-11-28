@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { AdminError, deleteAdminRecord, type AdminKind } from '../../api/admin'
 import { useAuth, useSession } from '../../auth/useSession'
 import { useI18n, type MessageKey } from '../../i18n'
-import { adminEditPath, adminNewPath } from '../../lib/adminPaths'
+import { adminEditPath, adminNewPath } from '../../lib/paths'
 import { Icon, useToast } from '../ui'
 
 /** True when the signed-in user is an admin: the list pages then show the New, edit and delete controls. */

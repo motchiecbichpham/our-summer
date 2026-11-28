@@ -51,3 +51,7 @@ It runs from Claude Code or from the Device Hub page (Agent SDK, live progress o
 - **Rules checked on both sides.** Lab and board rules run on the client for instant feedback and on the server as the authority; contract tests prove they agree.
 - **Clear layers:** client → `/api` → routes → db. Input validated at the boundary, parameterized queries, one JSON error handler.
 - **Spec first:** every feature has a spec in [`docs/specs/`](docs/specs/) before it's built.
+
+## Finding your way
+
+New to the code? [`docs/codebase-map.md`](docs/codebase-map.md) shows where each part lives, how a request flows from page to database, and how files are named.

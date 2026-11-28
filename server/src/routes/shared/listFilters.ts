@@ -1,5 +1,5 @@
-import { type AgeGroup } from '../types/caseStudy.js'
-import { type ContentLang } from '../types/lang.js'
+import { type AgeGroup } from '../../types/caseStudy.js'
+import { type ContentLang } from '../../types/lang.js'
 import { LANG_ERROR, parseLang } from './params.js'
 
 export const MAX_QUERY_LENGTH = 100
