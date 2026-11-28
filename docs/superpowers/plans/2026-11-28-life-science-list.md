@@ -19,7 +19,7 @@
 - Copy: empty "No courses yet. Check back soon!", error "We couldn't load the courses.", 500 body `{ "error": "Could not load courses" }`.
 - No fake content: only the 4 courses from `docs/life-science/`. Every SQL file safe to run twice.
 - `server/db/` is gitignored: the migration and seed are written there locally and copied into `docs/life-science/sql/` for the record (not run from there).
-- Covers: made with the `figma-3d-object` pipeline, one view `{ label: 'Front', yaw: 0, pitch: 0 }`, stored as `image/svg+xml`.
+- Covers: hand-drawn SVG in the Chemistry Lab cover style (`docs/life-science/covers/draw.py`), stored as `image/svg+xml`. (Changed after user review: the pipeline's look didn't match the app.)
 
 ## Review Focus
 
