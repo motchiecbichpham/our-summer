@@ -1150,3 +1150,17 @@ a.nav__item {
     animation: none;
   }
 }
+
+/* Life Science card: a failed cover shows its alt text (spec E-4); the difficulty as stars. */
+.case-card__fallback--alt {
+  padding: 16px;
+  font-size: var(--text-md);
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.course-card__stars {
+  color: var(--color-3d-gold);
+  letter-spacing: 1px;
+}
