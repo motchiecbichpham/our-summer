@@ -7,6 +7,3 @@ dist
 
 # graphify knowledge-graph output (generated)
 graphify-out/
-
-# Database migrations and seeds are kept locally, not in git
-server/db/
