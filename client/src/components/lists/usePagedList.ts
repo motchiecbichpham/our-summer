@@ -20,6 +20,13 @@ export type ListLoadState<T> =
   | { status: 'loaded'; data: Paginated<T> }
   | { status: 'error'; message: string }
 
+/** The last page, when the page asked for is past the end of a non-empty list; otherwise null. */
+export function pastEndPage<T>(state: ListLoadState<T>): number | null {
+  if (state.status !== 'loaded') return null
+  const { total, items, totalPages } = state.data
+  return total > 0 && items.length === 0 ? totalPages : null
+}
+
 export function usePagedList<T>(basePath: string, codec: ListQueryCodec, fetchPage: FetchListPage<T>) {
   const { lang } = useI18n()
   const location = useLocation()

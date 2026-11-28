@@ -10,6 +10,8 @@ import { GuidePage } from "./pages/GuidePage";
 import { HomePage } from "./pages/HomePage";
 import { LabPage } from "./pages/LabPage";
 import { LabPracticePage } from "./pages/LabPracticePage";
+import { LifeScienceCoursePage } from "./pages/LifeScienceCoursePage";
+import { LifeSciencePage } from "./pages/LifeSciencePage";
 import { PracticeListPage } from "./pages/PracticeListPage";
 import { PracticePage } from "./pages/PracticePage";
 import { AchievementsPage } from "./pages/AchievementsPage";
@@ -25,6 +27,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<StartPage />} />
+      <Route path="/life-science" element={<LifeSciencePage />} />
+      <Route path="/life-science/:slug" element={<LifeScienceCoursePage />} />
       <Route path="/case-studies" element={<HomePage />} />
       <Route path="/practice" element={<PracticeListPage />} />
       <Route path="/case-studies/new" element={<AdminEditPage kind="case-studies" />} />

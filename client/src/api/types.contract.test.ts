@@ -11,6 +11,7 @@ import type * as SHub from '../../../server/src/types/deviceHub'
 import type * as SHubDraft from '../../../server/src/types/hubDraft'
 import type * as SLab from '../../../server/src/types/labPractice'
 import type * as SExp from '../../../server/src/types/experiment'
+import type * as SLife from '../../../server/src/types/lifeScience'
 import type * as SPractice from '../../../server/src/types/practice'
 import type * as SSim from '../../../server/src/types/simulation'
 import type * as SStars from '../../../server/src/types/stars'
@@ -78,6 +79,8 @@ describe('client API types', () => {
     expectTypeOf<C.StarResult>().toEqualTypeOf<SStars.StarResult>()
     expectTypeOf<C.MaterialKind>().toEqualTypeOf<SExp.MaterialKind>()
     expectTypeOf<C.ExperimentTopic>().toEqualTypeOf<SExp.ExperimentTopic>()
+    expectTypeOf<C.LifeScienceTopic>().toEqualTypeOf<SLife.LifeScienceTopic>()
+    expectTypeOf<C.LifeScienceCourseSummary>().toEqualTypeOf<SLife.LifeScienceCourseSummary>()
     expectTypeOf<C.ExperimentMaterial>().toEqualTypeOf<SExp.ExperimentMaterial>()
     expectTypeOf<C.ExperimentSummary>().toEqualTypeOf<SExp.ExperimentSummary>()
     expectTypeOf<C.ExperimentFilters>().toEqualTypeOf<SExp.ExperimentFilters>()

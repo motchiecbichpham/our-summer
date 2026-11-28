@@ -24,10 +24,12 @@ const rainbowMilk: HomeSuggestion = {
 const render = (node: React.ReactNode) => renderToStaticMarkup(<MemoryRouter>{node}</MemoryRouter>)
 
 describe('StartPage', () => {
-  it('Home is the first nav item, links to / and is active there', () => {
+  it('Home is the first nav item, links to / and is active there; Life Science comes next', () => {
     const html = render(<MainNav activeId="home" />)
     expect(mainNavItems[0]).toMatchObject({ id: 'home', to: '/' })
-    expect(mainNavItems[1].id).toBe('cases')
+    expect(mainNavItems[1]).toMatchObject({ id: 'life', to: '/life-science' })
+    expect(mainNavItems[2].id).toBe('cases')
+    expect(html).toContain('<span>Life Science</span>')
     expect(html).toMatch(/^<nav[^>]*><a class="nav__item btn--pop is-active" aria-current="page" href="\/"/)
     expect(html).toContain('<span>Home</span>')
     expect(html).toMatch(/<a [^>]*data-tour="achievements"[^>]*>|<a [^>]*href="\/achievements"[^>]*data-tour="achievements"/)
