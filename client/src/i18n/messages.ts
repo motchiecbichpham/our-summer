@@ -1003,6 +1003,10 @@ export const en = {
   "achievements.retry": "Try again",
   "achievements.close": "Close",
   "achievements.loading": "Loading your toy box…",
+  "appError.title": "Something went wrong",
+  "appError.body": "This page stopped working. Reload it, or go back to the start.",
+  "appError.reload": "Reload the page",
+  "appError.home": "Go to the start",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -2022,6 +2026,10 @@ export const fr: Messages = {
   "achievements.retry": "Réessayer",
   "achievements.close": "Fermer",
   "achievements.loading": "Chargement de ton coffre à jouets…",
+  "appError.title": "Une erreur est survenue",
+  "appError.body": "Cette page a cessé de fonctionner. Recharge-la ou reviens au début.",
+  "appError.reload": "Recharger la page",
+  "appError.home": "Revenir au début",
 };
 
 export const vi: Messages = {
@@ -3031,4 +3039,8 @@ export const vi: Messages = {
   "achievements.retry": "Thử lại",
   "achievements.close": "Đóng",
   "achievements.loading": "Đang tải hộp đồ chơi của bạn…",
+  "appError.title": "Đã xảy ra lỗi",
+  "appError.body": "Trang này đã gặp sự cố. Bạn hãy tải lại trang hoặc quay về trang đầu.",
+  "appError.reload": "Tải lại trang",
+  "appError.home": "Về trang đầu",
 };

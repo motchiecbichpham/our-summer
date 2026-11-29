@@ -26,6 +26,7 @@ export function ThemeToggle() {
     try {
       localStorage.setItem(STORAGE_KEY, next)
     } catch {
+    // Private windows may refuse storage; the choice then lasts for this page only.
     }
   }
 

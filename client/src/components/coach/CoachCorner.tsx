@@ -34,7 +34,8 @@ export function CoachCorner({ coach, screenOf, dimmed, asleep, onHelp }: CoachCo
         const { createCoachFigure } = await import('../../three')
         if (disposed) return
         figureRef.current = createCoachFigure(el, { reducedMotion: reducedMotion() })
-      } catch {
+      } catch (err) {
+        console.error('Could not load the 3D coach; showing the flat one', err)
         if (!disposed) setFlat(true)
       }
     })()

@@ -23,6 +23,7 @@ export async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> 
       const body = (await res.json()) as { error?: unknown }
       if (typeof body.error === 'string') message = body.error
     } catch {
+      // Not a JSON body (a proxy's error page): keep the status message.
     }
     throw new Error(message)
   }

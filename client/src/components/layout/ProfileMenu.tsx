@@ -18,7 +18,10 @@ export function ProfileMenu({ user }: { user: PublicUser }) {
     const controller = new AbortController()
     getStars(lang, controller.signal)
       .then((summary) => setStars({ level: summary.level, total: summary.total }))
-      .catch(() => {})
+      // The menu works without the line; it just isn't shown.
+      .catch((err: unknown) => {
+        if (!controller.signal.aborted) console.error('Could not load the stars summary', err)
+      })
     return () => controller.abort()
   }, [open, lang])
   const rootRef = useRef<HTMLDivElement>(null)

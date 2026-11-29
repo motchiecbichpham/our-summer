@@ -484,6 +484,13 @@ a.nav__item {
   margin-top: 10px;
 }
 
+.page-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
 .device-legend {
   display: flex;
   flex-wrap: wrap;

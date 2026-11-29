@@ -180,6 +180,7 @@ export function useCoachCore({ slug, attempt, initialEnabled, playing, tick }: C
         if (value) sessionStorage.setItem(hiddenKey(slug), '1')
         else sessionStorage.removeItem(hiddenKey(slug))
       } catch {
+        // Private windows may refuse storage; the choice then lasts for this page only.
       }
     },
     [slug, setMessage],
@@ -191,7 +192,9 @@ export function useCoachCore({ slug, attempt, initialEnabled, playing, tick }: C
       if (!value) setMessage(null)
       try {
         setEnabledState(await saveCoachSetting(value))
-      } catch {
+      } catch (err) {
+        // Keep the child's choice for this page; it is saved again the next time they switch it.
+        console.error('Could not save the coach setting', err)
       }
     },
     [setMessage],

@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes, useSearchParams } from "react-router";
+import { Navigate, Route, Routes, useLocation, useSearchParams } from "react-router";
+import { AppErrorBoundary } from "./components/layout";
 import { AdminEditPage } from "./pages/AdminEditPage";
 import { CaseStudyPage } from "./pages/CaseStudyPage";
 import { DesignPreview } from "./pages/DesignPreview";
@@ -21,9 +22,17 @@ import { StartPage } from "./pages/StartPage";
 
 export default function App() {
   const [searchParams] = useSearchParams();
+  const { pathname } = useLocation();
 
-  if (searchParams.has("preview")) return <DesignPreview />;
+  return (
+    // Keyed by path: after a crash, going to another page renders it fresh.
+    <AppErrorBoundary key={pathname}>
+      {searchParams.has("preview") ? <DesignPreview /> : <AppRoutes />}
+    </AppErrorBoundary>
+  );
+}
 
+function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<StartPage />} />
