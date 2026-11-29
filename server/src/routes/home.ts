@@ -4,6 +4,7 @@ import { suggest } from '../home/suggest.js'
 import { type HomeResponse } from '../types/home.js'
 import { type PublicUser } from '../types/user.js'
 import { LANG_ERROR, parseLang } from './params.js'
+import { sendError } from './errors.js'
 
 /** `/api/home`: the signed-in student's age range and one suggestion (docs/specs/home-onboarding.md). */
 export const homeRouter = Router()
@@ -17,7 +18,7 @@ homeRouter.use(requireUser)
 homeRouter.get('/', async (req: Request, res: Response) => {
   const lang = parseLang(req.query.lang)
   if (lang === null) {
-    res.status(400).json({ error: LANG_ERROR })
+    sendError(res, 400, LANG_ERROR)
     return
   }
   const user = getUser(res) as PublicUser

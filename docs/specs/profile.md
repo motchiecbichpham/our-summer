@@ -143,7 +143,7 @@ The page is for 11–15 year olds. It stays short and calm: two cards and a smal
 
 ## API
 
-All routes are in `server/src/routes/profile.ts`, mounted at `/api/profile`, behind `requireUser`, with `Cache-Control: no-store`. Writes need `Content-Type: application/json` (`415` otherwise), like `/api/auth/*`. Error body: `{ "error": string, "field"?: "nickname" | "email" | "password" | "currentPassword" | "lang" }`. Business logic goes in `server/src/auth/profile.ts`, queries in `server/src/db/users.ts`, input parsing in `server/src/routes/profileInput.ts`, reusing the rules in `authInput.ts`.
+All routes are in `server/src/routes/profile.ts`, mounted at `/api/profile`, behind `requireUser`, with `Cache-Control: no-store`. Writes need `Content-Type: application/json` (`415` otherwise), like `/api/auth/*`. Error body: the shared `{ "error": { "code", "message", "details" } }` (see [API errors](api-errors.md)); a field error names `nickname`, `email`, `password`, `currentPassword`, `lang` or `ageGroup` in `details`. Business logic goes in `server/src/auth/profile.ts`, queries in `server/src/db/users.ts`, input parsing in `server/src/routes/profileInput.ts`, reusing the rules in `authInput.ts`.
 
 Shared type (`server/src/types/user.ts`, mirrored in `client/src/api/types.ts`):
 
@@ -162,7 +162,7 @@ Body: any of `{ "nickname": string, "lang": "en" | "fr" | "vi" }`. At least one 
 | Case | Response |
 | ---- | -------- |
 | Valid | `200` `{ "profile": Profile }` |
-| Invalid field, unknown `lang`, or empty body | `400` `{ "error", "field" }`. Unlike sign-up, an unknown `lang` here is an error, because the student chose it on purpose |
+| Invalid field, unknown `lang`, or empty body | `422`, with the field in `details` (none for an empty body). Unlike sign-up, an unknown `lang` here is an error, because the student chose it on purpose |
 
 ### `POST /api/profile/email`
 
@@ -171,7 +171,7 @@ Body: `{ "email": string, "currentPassword": string }`
 | Case | Response |
 | ---- | -------- |
 | Valid | `200` `{ "profile": Profile }` |
-| Invalid email | `400` `field: "email"` |
+| Invalid email | `422`, field `email` |
 | Wrong current password | `403` `{ "error": "Current password is wrong", "field": "currentPassword" }` |
 | Email used by another account | `409` `{ "error": "Email already registered", "field": "email" }` (catch `23505` too) |
 | Same email as now | `200`, nothing changes |
@@ -184,7 +184,7 @@ Body: `{ "currentPassword": string, "newPassword": string }`
 | Case | Response |
 | ---- | -------- |
 | Valid | `200` `{ "profile": Profile }`. Stores the new hash and **deletes every other session of this user**. The current session stays |
-| New password invalid | `400` `field: "password"` |
+| New password invalid | `422`, field `password` |
 | Wrong current password | `403` `field: "currentPassword"` |
 | Rate limited | `429` |
 
@@ -252,7 +252,7 @@ All text above goes into `client/src/i18n/messages.ts` under `profile.*` (EN, FR
 
 1. Every `/api/profile` route returns `401` without a session and `415` for writes without JSON.
 2. `GET` returns nickname, email, language and `createdAt`, never `password_hash`.
-3. `PATCH` changes nickname and/or language and rejects an empty body, a bad nickname and an unknown `lang` with `400` and the right `field`.
+3. `PATCH` changes nickname and/or language and rejects an empty body, a bad nickname and an unknown `lang` with `422` and the right field.
 4. Email change: wrong current password → `403`. Taken email → `409`. Success stores it lower-cased, and signing in works with the new email and not the old one.
 5. Password change: wrong current password → `403`. Success: the old password stops working, the new one works, the current session still works, and another session of the same user gets `{ user: null }` from `/api/auth/me`.
 6. Delete: wrong password → `403`. Success → `204`, the cookie is cleared, the user, their sessions and their progress rows are gone.

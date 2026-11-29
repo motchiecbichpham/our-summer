@@ -77,7 +77,7 @@ const FIELD_MESSAGES: Record<ProfileErrorField, MessageKey> = {
 export function profileErrorView(err: unknown): ProfileErrorView {
   if (!(err instanceof ProfileError)) return { kind: 'form', message: 'profile.errServer' }
   if (err.status === 401) return { kind: 'signed-out' }
-  if (err.status === 400 && err.field) return { kind: 'field', field: err.field, message: FIELD_MESSAGES[err.field] }
+  if (err.status === 422 && err.field) return { kind: 'field', field: err.field, message: FIELD_MESSAGES[err.field] }
   if (err.status === 403 && err.field) return { kind: 'field', field: err.field, message: 'profile.errWrongPassword' }
   if (err.status === 409) return { kind: 'field', field: 'email', message: 'signin.errEmailTaken' }
   if (err.status === 429) return { kind: 'form', message: 'signin.errTooMany' }

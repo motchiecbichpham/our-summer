@@ -85,11 +85,13 @@ describe.skipIf(!testUrl)('profile against a test database', () => {
     [{ nickname: '' }, 'nickname'],
     [{ nickname: 'x'.repeat(41) }, 'nickname'],
     [{ lang: 'de' }, 'lang'],
-  ])('AC3: PATCH %o is a 400 with field %s', async (body, field) => {
+  ])('AC3: PATCH %o is a 422 with field %s', async (body, field) => {
     const cookie = await signUp('Minh')
     const res = await server.patch('/api/profile', body, { cookie })
-    expect(res.status).toBe(400)
-    expect((res.body as { field?: string }).field).toBe(field)
+    expect(res.status).toBe(422)
+    expect(res.body).toMatchObject({
+      error: { code: 'validation_failed', details: field ? [{ field, code: 'invalid' }] : [] },
+    })
   })
 
   it('PATCH sets and changes the age range, without the current password', async () => {
@@ -106,8 +108,8 @@ describe.skipIf(!testUrl)('profile against a test database', () => {
     expect(await me(cookie)).toMatchObject({ ageGroup: 'high_school' })
 
     const bad = await server.patch('/api/profile', { ageGroup: 'adult' }, { cookie })
-    expect(bad.status).toBe(400)
-    expect(bad.body).toMatchObject({ field: 'ageGroup' })
+    expect(bad.status).toBe(422)
+    expect(bad.body).toMatchObject({ error: { details: [{ field: 'ageGroup', code: 'invalid' }] } })
   })
 
   it('POST /tour marks the tour done once, keeping the first time', async () => {
@@ -132,15 +134,15 @@ describe.skipIf(!testUrl)('profile against a test database', () => {
 
     const wrong = await server.post('/api/profile/email', { email: 'new@example.com', currentPassword: 'nope-nope' }, { cookie })
     expect(wrong.status).toBe(403)
-    expect(wrong.body).toEqual({ error: 'Current password is wrong', field: 'currentPassword' })
+    expect(wrong.body).toEqual({ error: { code: 'forbidden', message: 'Current password is wrong', details: [{ field: 'currentPassword', message: 'Current password is wrong', code: 'incorrect' }] } })
 
     const taken = await server.post('/api/profile/email', { email: 'LEA@example.com', currentPassword: PASSWORD }, { cookie })
     expect(taken.status).toBe(409)
-    expect(taken.body).toEqual({ error: 'Email already registered', field: 'email' })
+    expect(taken.body).toEqual({ error: { code: 'conflict', message: 'Email already registered', details: [{ field: 'email', message: 'Email already registered', code: 'taken' }] } })
 
     const invalid = await server.post('/api/profile/email', { email: 'nope', currentPassword: PASSWORD }, { cookie })
-    expect(invalid.status).toBe(400)
-    expect(invalid.body).toMatchObject({ field: 'email' })
+    expect(invalid.status).toBe(422)
+    expect(invalid.body).toMatchObject({ error: { details: [{ field: 'email', code: 'invalid' }] } })
 
     const same = await server.post('/api/profile/email', { email: 'minh@example.com', currentPassword: PASSWORD }, { cookie })
     expect(same.status).toBe(200)
@@ -161,11 +163,11 @@ describe.skipIf(!testUrl)('profile against a test database', () => {
 
     const wrong = await server.post('/api/profile/password', { currentPassword: 'nope-nope', newPassword: 'newpass123' }, { cookie })
     expect(wrong.status).toBe(403)
-    expect(wrong.body).toMatchObject({ field: 'currentPassword' })
+    expect(wrong.body).toMatchObject({ error: { details: [{ field: 'currentPassword', code: 'incorrect' }] } })
 
     const invalid = await server.post('/api/profile/password', { currentPassword: PASSWORD, newPassword: 'short' }, { cookie })
-    expect(invalid.status).toBe(400)
-    expect(invalid.body).toMatchObject({ field: 'password' })
+    expect(invalid.status).toBe(422)
+    expect(invalid.body).toMatchObject({ error: { details: [{ field: 'password', code: 'invalid' }] } })
 
     const ok = await server.post('/api/profile/password', { currentPassword: PASSWORD, newPassword: 'newpass123' }, { cookie })
     expect(ok.status).toBe(200)
@@ -191,7 +193,7 @@ describe.skipIf(!testUrl)('profile against a test database', () => {
 
     const wrong = await server.post('/api/profile/delete', { password: 'nope-nope' }, { cookie })
     expect(wrong.status).toBe(403)
-    expect(wrong.body).toMatchObject({ field: 'password' })
+    expect(wrong.body).toMatchObject({ error: { details: [{ field: 'password', code: 'incorrect' }] } })
 
     const res = await server.post('/api/profile/delete', { password: PASSWORD }, { cookie })
     expect(res.status).toBe(204)

@@ -8,7 +8,7 @@ import { authRouter } from './routes/auth.js'
 import { caseStudiesRouter } from './routes/caseStudies.js'
 import { serveClient } from './routes/client.js'
 import { deviceHubRouter } from './routes/deviceHub.js'
-import { apiNotFound, errorHandler } from './routes/errors.js'
+import { apiNotFound, errorHandler, sendError } from './routes/errors.js'
 import { devicesRouter } from './routes/devices.js'
 import { experimentsRouter } from './routes/experiments.js'
 import { homeRouter } from './routes/home.js'
@@ -18,6 +18,9 @@ import { materialsRouter } from './routes/materials.js'
 import { practiceRouter } from './routes/practice.js'
 import { profileRouter } from './routes/profile.js'
 import { starsRouter } from './routes/stars.js'
+
+/** How long a health check that found the database down asks the caller to wait. */
+const HEALTH_RETRY_SECONDS = 30
 
 /** `extraRoutes` lets tests mount routes before the final 404 and error handlers. */
 export function createApp(extraRoutes?: (app: Express) => void) {
@@ -38,7 +41,8 @@ export function createApp(extraRoutes?: (app: Express) => void) {
       res.json({ status: 'ok' })
     } catch (err) {
       console.error(err)
-      res.status(503).json({ status: 'database unavailable' })
+      res.set('Retry-After', String(HEALTH_RETRY_SECONDS))
+      sendError(res, 503, 'Database unavailable')
     }
   })
 

@@ -1,4 +1,5 @@
 import { type AgeGroup, type Profile, type ProfileErrorField } from './types'
+import { fieldOf, readApiError } from './errors'
 
 export class ProfileError extends Error {
   readonly status: number
@@ -29,20 +30,11 @@ async function request<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?:
   }
 
   if (res.status === 204) return undefined as T
-  let json: unknown = null
-  try {
-    json = await res.json()
-  } catch {
-  }
   if (!res.ok) {
-    const { error, field } = (json ?? {}) as { error?: unknown; field?: unknown }
-    throw new ProfileError(
-      res.status,
-      typeof error === 'string' ? error : `Request failed (${res.status})`,
-      FIELDS.find((f) => f === field),
-    )
+    const error = await readApiError(res)
+    throw new ProfileError(res.status, error.message, fieldOf(error, FIELDS))
   }
-  return json as T
+  return (await res.json()) as T
 }
 
 type ProfileBody = { profile: Profile }

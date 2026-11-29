@@ -222,7 +222,7 @@ export type ConfirmCheck = (result: HubDraftResult, categories: ReadonlySet<stri
 
 export type ConfirmOutcome =
   | { ok: true; slug: string }
-  | { ok: false; status: 404 | 409 | 400; error: string; problems?: string[] }
+  | { ok: false; status: 404 | 409 | 422; error: string; problems?: string[] }
 
 /**
  * Inserts a ready draft into hub_device after the shelf's last item and marks it confirmed, in one transaction.
@@ -253,7 +253,7 @@ export async function confirmDraft(id: string, createdBy: number, check: Confirm
       return await fail({ ok: false, status: 409, error: `The slug ${result.slug} is already on the Hub` })
     }
     const problems = check(result, await shelfCategories(result.shelf, client))
-    if (problems.length) return await fail({ ok: false, status: 400, error: 'The design breaks the content rules', problems })
+    if (problems.length) return await fail({ ok: false, status: 422, error: 'The design breaks the content rules', problems })
 
     const inserted = await client.query(
       `insert into hub_device (slug, category_id, sort_order, name, role, modelled_on, model, translations)
@@ -275,7 +275,7 @@ export async function confirmDraft(id: string, createdBy: number, check: Confirm
       ],
     )
     if (inserted.rowCount !== 1) {
-      return await fail({ ok: false, status: 400, error: `No category ${result.category} on the ${result.shelf} shelf` })
+      return await fail({ ok: false, status: 422, error: `No category ${result.category} on the ${result.shelf} shelf` })
     }
     await client.query(`update hub_device_draft set status = 'confirmed', error = null where id = $1`, [id])
     await client.query('commit')

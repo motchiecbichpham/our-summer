@@ -22,7 +22,7 @@
 - `client/src/api/types.ts` mirrors `server/src/types/`; keep them in sync. `client/src/api/types.contract.test.ts` checks the shapes match (via `tsc -b` in `npm test`): add a line there for each new type
 - The board rules (`factKey`, `errorFacts`, `isDone`) exist in `server/src/simulation/check.ts` and `client/src/components/simulation/simulation.ts`; change both, and `boardRules.contract.test.ts` checks they agree
 - Same for the lab bench rules (`benchErrors`, `reactionsIn`, `isDone`): `server/src/lab/check.ts` and `client/src/components/lab/practice/labBench.ts`, checked by `labRules.contract.test.ts` on the shared benches in `server/src/lab/fixtures.ts`
-- Server errors: route handlers don't need try/catch; a throw ends in the JSON error handler (`server/src/routes/errors.ts`). Shared route params (`SLUG`, `parseLang`) are in `routes/params.ts`, SQL helpers in `db/sql.ts`, `ContentLang` in `types/lang.ts`
+- Server errors: route handlers don't need try/catch; a throw ends in the JSON error handler (`server/src/routes/errors.ts`). Every error body is `{ error: { code, message, details } }`, sent with `sendError` (422 for invalid body data, 400 for bad query or path params; see `docs/specs/api-errors.md`). Shared route params (`SLUG`, `parseLang`) are in `routes/params.ts`, SQL helpers in `db/sql.ts`, `ContentLang` in `types/lang.ts`
 - Design system (tokens, components, layout): see `docs/design-system.md`
 - Data model and specs: `docs/data-model/`, `docs/specs/`
 - Dependency direction: client -> `/api` -> routes -> db; never the reverse

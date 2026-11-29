@@ -10,6 +10,7 @@ import type * as SHome from '../../../server/src/types/home'
 import type * as SHub from '../../../server/src/types/deviceHub'
 import type * as SHubDraft from '../../../server/src/types/hubDraft'
 import type * as SLab from '../../../server/src/types/labPractice'
+import type * as SErr from '../../../server/src/types/errors'
 import type * as SExp from '../../../server/src/types/experiment'
 import type * as SLife from '../../../server/src/types/lifeScience'
 import type * as SPractice from '../../../server/src/types/practice'
@@ -125,10 +126,8 @@ describe('client API types', () => {
     expectTypeOf<C.HomeSuggestion>().toEqualTypeOf<SHome.HomeSuggestion>()
     expectTypeOf<C.HomeResponse>().toEqualTypeOf<SHome.HomeResponse>()
     expectTypeOf<C.AuthErrorField>().toEqualTypeOf<SUser.AuthErrorField>()
-    expectTypeOf<C.AuthErrorBody>().toEqualTypeOf<SUser.AuthErrorBody>()
     expectTypeOf<C.Profile>().toEqualTypeOf<SUser.Profile>()
     expectTypeOf<C.ProfileErrorField>().toEqualTypeOf<SUser.ProfileErrorField>()
-    expectTypeOf<C.ProfileErrorBody>().toEqualTypeOf<SUser.ProfileErrorBody>()
     expectTypeOf<C.JsonValue>().toEqualTypeOf<SAdmin.JsonValue>()
     expectTypeOf<C.JsonObject>().toEqualTypeOf<SAdmin.JsonObject>()
     expectTypeOf<C.ContentStatus>().toEqualTypeOf<SAdmin.ContentStatus>()
@@ -148,7 +147,11 @@ describe('client API types', () => {
     expectTypeOf<C.AdminCaseStudyInput>().toEqualTypeOf<SAdmin.AdminCaseStudyInput>()
     expectTypeOf<C.AdminExperimentInput>().toEqualTypeOf<SAdmin.AdminExperimentInput>()
     expectTypeOf<C.AdminProblem>().toEqualTypeOf<SAdmin.AdminProblem>()
-    expectTypeOf<C.AdminErrorBody>().toEqualTypeOf<SAdmin.AdminErrorBody>()
+    expectTypeOf<C.ApiErrorCode>().toEqualTypeOf<SErr.ApiErrorCode>()
+    expectTypeOf<C.ApiErrorDetailCode>().toEqualTypeOf<SErr.ApiErrorDetailCode>()
+    expectTypeOf<C.ApiErrorDetail>().toEqualTypeOf<SErr.ApiErrorDetail>()
+    expectTypeOf<C.ApiError>().toEqualTypeOf<SErr.ApiError>()
+    expectTypeOf<C.ApiErrorBody>().toEqualTypeOf<SErr.ApiErrorBody>()
   })
 
   it('have the same constants as the server', () => {

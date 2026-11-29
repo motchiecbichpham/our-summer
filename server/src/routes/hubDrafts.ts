@@ -15,11 +15,11 @@ import {
   sendFeedback,
   toPublicDraft,
 } from '../hubAgent/drafts.js'
-import { type AdminErrorBody } from '../types/admin.js'
 import { MATERIAL_VIEWS, type MaterialView } from '../types/experiment.js'
 import { type HubDraftEvent, type HubDraftSummary } from '../types/hubDraft.js'
 import { parseDraftId, parseHubDraftComment, parseHubDraftCreate, type HubDraftInputResult } from './hubDraftInput.js'
 import { sendImage } from './sendImage.js'
+import { contentRuleErrors, fieldErrors, sendError } from './errors.js'
 
 const HEARTBEAT_MS = 15_000
 
@@ -31,10 +31,10 @@ const userId = (res: Response) => {
   return user.id
 }
 
-const notFound = (res: Response) => res.status(404).json({ error: 'Not found' } satisfies AdminErrorBody)
+const notFound = (res: Response) => sendError(res, 404, 'Not found')
 
 function badInput(res: Response, input: Extract<HubDraftInputResult<unknown>, { ok: false }>) {
-  res.status(400).json({ error: input.error, field: input.field } satisfies AdminErrorBody)
+  sendError(res, 422, input.error, fieldErrors(input.field, input.error))
 }
 
 function send<T>(res: Response, outcome: Outcome<T>, status: 200 | 201 = 200) {
@@ -43,9 +43,7 @@ function send<T>(res: Response, outcome: Outcome<T>, status: 200 | 201 = 200) {
     else res.status(status).json(outcome.value)
     return
   }
-  const body: AdminErrorBody = { error: outcome.error }
-  if (outcome.problems) body.problems = outcome.problems
-  res.status(outcome.status).json(body)
+  sendError(res, outcome.status, outcome.error, contentRuleErrors(outcome.problems ?? []))
 }
 
 hubDraftsRouter.post('/', async (req: Request, res: Response) => {

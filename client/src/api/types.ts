@@ -197,13 +197,9 @@ export type PublicUser = {
 
 export type AuthErrorField = "nickname" | "email" | "password" | "ageGroup";
 
-export type AuthErrorBody = { error: string; field?: AuthErrorField };
-
 export type Profile = PublicUser & { createdAt: string };
 
 export type ProfileErrorField = AuthErrorField | "currentPassword" | "lang";
-
-export type ProfileErrorBody = { error: string; field?: ProfileErrorField };
 
 export type ProgressStatus = "in_progress" | "finished";
 
@@ -528,6 +524,32 @@ export type LabRuleItem = Pick<LabItem, "slug" | "roles" | "capacity" | "colourT
 
 export type LabRules = { items: LabRuleItem[]; start: LabFact[]; goal: LabGoal[]; reactions: LabReaction[] };
 
+// Errors: every error response is `{ error: { code, message, details } }`; mirrors server/src/types/errors.ts.
+
+export type ApiErrorCode =
+  | "bad_request"
+  | "unauthorized"
+  | "forbidden"
+  | "not_found"
+  | "conflict"
+  | "not_started"
+  | "attempt_over"
+  | "stale_progress"
+  | "payload_too_large"
+  | "unsupported_media_type"
+  | "validation_failed"
+  | "rate_limited"
+  | "internal_error"
+  | "service_unavailable";
+
+export type ApiErrorDetailCode = "invalid" | "taken" | "incorrect" | "content_rule";
+
+export type ApiErrorDetail = { field: string; message: string; code: ApiErrorDetailCode };
+
+export type ApiError = { code: ApiErrorCode; message: string; details: ApiErrorDetail[] };
+
+export type ApiErrorBody = { error: ApiError };
+
 // Admin (/api/admin): mirrors server/src/types/admin.ts.
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 export type JsonObject = { [key: string]: JsonValue };
@@ -624,8 +646,6 @@ export type AdminCaseStudyInput = Omit<AdminCaseStudyFields, 'slug'> & { cover?:
 export type AdminExperimentInput = Omit<AdminExperimentFields, 'slug'> & { cover?: AdminCoverUpload | null };
 
 export type AdminProblem = { object: string; path: string; message: string };
-
-export type AdminErrorBody = { error: string; field?: string; problems?: AdminProblem[] };
 
 // Device Hub drafts (/api/admin/hub-drafts), mirrors server/src/types/hubDraft.ts.
 export const HUB_DRAFT_SHELVES = ['iot', 'lab'] as const satisfies readonly HubShelf[];

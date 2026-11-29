@@ -187,7 +187,7 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
     async (qs) => {
       const res = await server.get(`/api/experiments?${qs}`)
       expect(res.status).toBe(400)
-      expect(res.body).toEqual({ error: expect.any(String) })
+      expect(res.body).toEqual({ error: { code: 'bad_request', message: expect.any(String), details: [] } })
     },
   )
 
@@ -335,7 +335,7 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
     const notFound = async (slug: string) => {
       const res = await server.get(`/api/experiments/${slug}`)
       expect(res.status, slug).toBe(404)
-      expect(res.body).toEqual({ error: 'Experiment not found' })
+      expect(res.body).toEqual({ error: { code: 'not_found', message: 'Experiment not found', details: [] } })
     }
 
     it.each(['no-such-experiment', '..%2Fetc', 'Mini-Volcano'])('AC4: returns 404 for %s', notFound)

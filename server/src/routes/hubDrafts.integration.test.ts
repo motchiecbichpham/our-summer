@@ -12,7 +12,7 @@ import { type RunInput, type RunOutcome } from '../hubAgent/runner.js'
 import { buildSeedRow } from '../hubAgent/seed.js'
 import { startTestServer } from '../test/http.js'
 import { resetTestDatabase } from '../test/resetDb.js'
-import { type AdminErrorBody } from '../types/admin.js'
+import { type ApiErrorBody } from '../types/errors.js'
 import { type HubDraft, type HubDraftConfirmed, type HubDraftEvent, type HubDraftSummary } from '../types/hubDraft.js'
 
 const testUrl = process.env.TEST_DATABASE_URL
@@ -132,8 +132,8 @@ describe.skipIf(!testUrl)('hub drafts against a test database', () => {
 
   it('checks the popup input', async () => {
     const res = await create({ shelf: 'iot', name: '', description: 'x' })
-    expect(res.status).toBe(400)
-    expect((res.body as AdminErrorBody).field).toBe('name')
+    expect(res.status).toBe(422)
+    expect((res.body as ApiErrorBody).error.details[0]?.field).toBe('name')
     expect(runs).toHaveLength(0)
   })
 
@@ -258,7 +258,7 @@ describe.skipIf(!testUrl)('hub drafts against a test database', () => {
     expect(swab.status).toBe('ready')
     const taken = await server.post(`/api/admin/hub-drafts/${swab.id}/confirm`, {}, { cookie: admin })
     expect(taken.status).toBe(409)
-    expect((taken.body as AdminErrorBody).error).toMatch(/cotton-swab/)
+    expect((taken.body as ApiErrorBody).error).toMatchObject({ code: 'conflict', message: expect.stringMatching(/cotton-swab/) })
     expect((await getDraft(swab.id)).status).toBe('ready')
     // Discarding it keeps the design files of the object already on the Hub.
     const removed = filesRemoved.length
@@ -272,8 +272,8 @@ describe.skipIf(!testUrl)('hub drafts against a test database', () => {
       { outcome: { ok: true, text: okReply('tray') } },
     )
     const bad = await server.post(`/api/admin/hub-drafts/${tray.id}/confirm`, {}, { cookie: admin })
-    expect(bad.status).toBe(400)
-    expect((bad.body as AdminErrorBody).problems?.[0]?.message).toMatch(/category/)
+    expect(bad.status).toBe(422)
+    expect((bad.body as ApiErrorBody).error.details[0]).toMatchObject({ code: 'content_rule', message: expect.stringMatching(/category/) })
     expect((await pool.query(`select 1 from hub_device where slug = 'tray'`)).rowCount).toBe(0)
     await server.delete(`/api/admin/hub-drafts/${tray.id}`, { cookie: admin })
   })

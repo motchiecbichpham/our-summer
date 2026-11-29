@@ -2,15 +2,16 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import { signIn, signOut, signUp, type AccountResult } from '../auth/accounts.js'
 import { getUser, sessionToken } from '../auth/sessionMiddleware.js'
 import { cookieOptions, SESSION_COOKIE, SESSION_MS } from '../auth/sessionTokens.js'
-import { type AuthErrorBody, type PublicUser } from '../types/user.js'
+import { type PublicUser } from '../types/user.js'
 import { parseSignIn, parseSignUp } from './authInput.js'
+import { fieldErrors, sendError } from './errors.js'
 
 export const authRouter = Router()
 
 authRouter.use((req: Request, res: Response, next: NextFunction) => {
   res.set('Cache-Control', 'no-store')
   if (req.method === 'POST' && !req.is('application/json')) {
-    res.status(415).json({ error: 'Expected application/json' } satisfies AuthErrorBody)
+    sendError(res, 415, 'Expected application/json')
     return
   }
   next()
@@ -25,22 +26,20 @@ function respond(res: Response, result: AccountResult, successStatus: 200 | 201)
     return
   }
   if (result.retryAfter) res.set('Retry-After', String(result.retryAfter))
-  const body: AuthErrorBody = { error: result.error }
-  if (result.field) body.field = result.field
-  res.status(result.status).json(body)
+  sendError(res, result.status, result.error, fieldErrors(result.field, result.error, result.status))
 }
 
 authRouter.post('/sign-up', async (req: Request, res: Response) => {
   const input = parseSignUp(req.body)
   if (!input.ok) {
-    res.status(400).json({ error: input.error, field: input.field } satisfies AuthErrorBody)
+    sendError(res, 422, input.error, fieldErrors(input.field, input.error))
     return
   }
   try {
     respond(res, await signUp(input.value, clientIp(req)), 201)
   } catch (err) {
     console.error('POST /api/auth/sign-up failed', err)
-    res.status(500).json({ error: 'Could not create the account' } satisfies AuthErrorBody)
+    sendError(res, 500, 'Could not create the account')
   }
 })
 
@@ -49,7 +48,7 @@ authRouter.post('/sign-in', async (req: Request, res: Response) => {
     respond(res, await signIn(parseSignIn(req.body), clientIp(req), sessionToken(req)), 200)
   } catch (err) {
     console.error('POST /api/auth/sign-in failed', err)
-    res.status(500).json({ error: 'Could not sign in' } satisfies AuthErrorBody)
+    sendError(res, 500, 'Could not sign in')
   }
 })
 

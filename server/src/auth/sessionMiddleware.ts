@@ -2,6 +2,7 @@ import { type NextFunction, type Request, type Response } from 'express'
 import { type PublicUser } from '../types/user.js'
 import { userForToken } from './accounts.js'
 import { cookieOptions, SESSION_COOKIE } from './sessionTokens.js'
+import { sendError } from '../routes/errors.js'
 
 export function sessionToken(req: Request): string | undefined {
   const value: unknown = req.cookies?.[SESSION_COOKIE]
@@ -28,7 +29,7 @@ export async function loadUser(req: Request, res: Response, next: NextFunction) 
 
 export function requireUser(_req: Request, res: Response, next: NextFunction) {
   if (!getUser(res)) {
-    res.status(401).json({ error: 'Sign in required' })
+    sendError(res, 401, 'Sign in required')
     return
   }
   next()
@@ -37,11 +38,11 @@ export function requireUser(_req: Request, res: Response, next: NextFunction) {
 export function requireAdmin(_req: Request, res: Response, next: NextFunction) {
   const user = getUser(res)
   if (!user) {
-    res.status(401).json({ error: 'Sign in required' })
+    sendError(res, 401, 'Sign in required')
     return
   }
   if (!user.isAdmin) {
-    res.status(403).json({ error: 'Admins only' })
+    sendError(res, 403, 'Admins only')
     return
   }
   next()

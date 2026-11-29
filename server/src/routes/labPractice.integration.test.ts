@@ -9,6 +9,7 @@ import { resetTestDatabase } from '../test/resetDb.js'
 import { type ExperimentDetail } from '../types/experiment.js'
 import { type LabFact, type LabProgress, type LabSession } from '../types/labPractice.js'
 import { type PracticeList } from '../types/practice.js'
+import { type ApiErrorBody } from '../types/errors.js'
 
 const testUrl = process.env.TEST_DATABASE_URL
 const SLUG = 'mini-volcano'
@@ -73,7 +74,9 @@ describe.skipIf(!testUrl)('the lab against a test database', () => {
   it('AC1: returns the experiment, steps, safety, items, goal and reactions, and checks access', async () => {
     const minh = await newStudent('Minh')
     expect((await session(undefined)).status).toBe(401)
-    expect((await session(minh)).status).toBe(409)
+    const notStarted = await session(minh)
+    expect(notStarted.status).toBe(409)
+    expect((notStarted.body as unknown as ApiErrorBody).error.code).toBe('not_started')
     expect((await session(minh, '', 'no-such-experiment')).status).toBe(404)
     expect((await session(minh, '', 'Bad_Slug')).status).toBe(404)
 
@@ -171,7 +174,7 @@ describe.skipIf(!testUrl)('the lab against a test database', () => {
     expect((await tick(cookie, 15)).body).toMatchObject({ activeSeconds: 15, benchVersion: 0 })
     advance(1)
     expect((await tick(cookie, 15)).body).toMatchObject({ activeSeconds: 18 })
-    expect((await tick(cookie, -1)).status).toBe(400)
+    expect((await tick(cookie, -1)).status).toBe(422)
     expect((await tick(await newStudent('Lan'), 15)).status).toBe(409)
 
     advance(60)
@@ -188,17 +191,18 @@ describe.skipIf(!testUrl)('the lab against a test database', () => {
 
     const stale = await save(cookie, { benchVersion: 0, bench: [] })
     expect(stale.status).toBe(409)
+    expect((stale.body as unknown as ApiErrorBody).error.code).toBe('stale_progress')
     expect(stale.body.progress.benchVersion).toBe(1)
 
     const bad = async (facts: unknown) => (await save(cookie, { benchVersion: 1, bench: facts })).status
     const bottle = { item: 'bottle-or-cup', instance: 1 }
-    expect(await bad([{ action: 'place', subject: { item: 'cup', instance: 1 }, target: { spot: 'table-left' } }])).toBe(400)
-    expect(await bad([{ action: 'pour', subject: { item: 'vinegar' }, target: bottle, units: 1, seq: 1 }])).toBe(400)
-    expect(await bad([{ action: 'add', subject: { item: 'vinegar' }, target: bottle, units: 21, seq: 1 }])).toBe(400)
-    expect(await bad([{ action: 'add', subject: { item: 'vinegar' }, target: bottle, units: 0, seq: 1 }])).toBe(400)
-    expect(await bad([{ action: 'place', subject: bottle, target: { spot: 'on-the-floor' } }])).toBe(400)
-    expect(await bad(Array.from({ length: 101 }, () => SET_UP[0]))).toBe(400)
-    expect(await bad('not a list')).toBe(400)
+    expect(await bad([{ action: 'place', subject: { item: 'cup', instance: 1 }, target: { spot: 'table-left' } }])).toBe(422)
+    expect(await bad([{ action: 'pour', subject: { item: 'vinegar' }, target: bottle, units: 1, seq: 1 }])).toBe(422)
+    expect(await bad([{ action: 'add', subject: { item: 'vinegar' }, target: bottle, units: 21, seq: 1 }])).toBe(422)
+    expect(await bad([{ action: 'add', subject: { item: 'vinegar' }, target: bottle, units: 0, seq: 1 }])).toBe(422)
+    expect(await bad([{ action: 'place', subject: bottle, target: { spot: 'on-the-floor' } }])).toBe(422)
+    expect(await bad(Array.from({ length: 101 }, () => SET_UP[0]))).toBe(422)
+    expect(await bad('not a list')).toBe(422)
   })
 
   it('AC5: mistakes go up once for each new error fact, and never otherwise', async () => {

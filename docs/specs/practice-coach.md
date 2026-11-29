@@ -309,7 +309,7 @@ Body:
 ```
 
 - `rule` and `level` (1–3) are enums; the kind follows from the rule. `goalIndex` points into the case's `goal` facts, `device` is a case device (the client sends null for scenery). `tried` is a fact (same validation as the board route) for `warn` rules: what the student did or is hovering. `recent` is up to 3 message ids.
-- **Validation:** devices are devices of the case, `goalIndex` is in range, `level` 3 only with `rule: "asked"` (`400` otherwise). A stale `attempt` returns `409` and the client shows its template. A `tried` fact naming scenery the goal never uses is dropped rather than refused.
+- **Validation:** devices are devices of the case, `goalIndex` is in range, `level` 3 only with `rule: "asked"` (`422` otherwise). A stale `attempt` returns `409` and the client shows its template. A `tried` fact naming scenery the goal never uses is dropped rather than refused.
 - The board is not re-checked on the server: the client decides from its current board, and the saved one can lag one action behind. A hint about a step done in that gap is harmless.
 - The route validates and calls `coach/service.ts`, which reads through `server/src/db/coach.ts` (4 queries), builds the situation (`coach/context.ts`) and prompt (`coach/prompt.ts`), calls `coach/llm.ts` and checks the words (`coach/check.ts`). No business logic in the handler. Any server error answers `{ "source": "template" }`, never a `5xx`.
 
@@ -320,7 +320,7 @@ Response `200`, one of:
 { "source": "template" }
 ```
 
-- Errors: unknown or draft slug `404`, no progress row `409`, stale attempt `409`, bad body `400`, signed out `401`.
+- Errors: unknown or draft slug `404`, no progress row `409`, stale attempt `409`, bad body `422`, signed out `401`.
 
 ### `PATCH /api/practice/settings`
 
@@ -379,7 +379,7 @@ Nothing else is stored: no messages, no hint history. The short "recent messages
 ### Server
 
 1. `POST …/coach` with a valid body returns a message. With `COACH_LLM_PROVIDER=none` or no key, it returns `source: "template"` with a template key for that rule and level, in every language.
-2. A body with a device not in the case, a `goalIndex` out of range, `level: 3` on a rule other than `asked`, or an unknown enum returns `400`. A stale `attempt` returns `409`.
+2. A body with a device not in the case, a `goalIndex` out of range, `level: 3` on a rule other than `asked`, or an unknown enum returns `422`. A stale `attempt` returns `409`.
 3. For level 1, level 2 and `warn`, the prompt sent to the model contains no target anchor of the goal fact (checked by a unit test on `context.ts`). An output naming it is replaced by the template.
 4. A timeout (> 4 s), an API error, a `refusal` or an output failing a check gives the template, never a `5xx`.
 5. The 7th request in a minute and the 41st in an attempt get templates.

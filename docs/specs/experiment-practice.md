@@ -460,7 +460,7 @@ As the case `tick`: `{ "seconds": 15 }`, capped by the wall-clock time, returns 
 ### `POST /api/lab-practice/:slug/session/bench`
 
 `{ "bench": [facts], "benchVersion": 4, "seconds": 3 }`.
-- Validates the facts: known actions, items of this experiment, `units` ≥ 1 and ≤ the container's capacity, at most 100 facts. `400` otherwise.
+- Validates the facts: known actions, items of this experiment, `units` ≥ 1 and ≤ the container's capacity, at most 100 facts. `422` otherwise.
 - A stale `benchVersion` returns `409` with the current progress.
 - Saves, adds the seconds (capped), and adds 1 to `mistakes` for each error fact the previous bench didn't have. The server counts mistakes itself, so a client can't add or hide them.
 - When the bench is done: finishes the attempt, sets `best_seconds`, and sets `status` and `finished_at` the first time.
@@ -519,7 +519,7 @@ Each item gains `"type": "case_study" | "experiment"`, with `caseStudy` or `expe
 1. `GET …/session` returns the experiment, steps, safety, items (without `needed`), goal and reactions in EN, FR and VI with the English fallback. Without goal rows, `goal` is `[]`. Without a progress row `409`; signed out `401`; draft or unknown slug `404`; `lang=de` `400`.
 2. `start` creates the row once and then only moves `last_opened_at`; on a finished experiment it stays `finished`.
 3. `tick` follows the case rules: two 15 s ticks sent 1 s apart add at most 18 s; nothing is added on a finished attempt.
-4. `bench` saves the facts and moves `benchVersion` on; a stale version returns `409`. An unknown item, an unknown action, `units` over capacity or more than 100 facts returns `400`.
+4. `bench` saves the facts and moves `benchVersion` on; a stale version returns `409`. An unknown item, an unknown action, `units` over capacity or more than 100 facts returns `422`.
 5. `mistakes` goes up by one for each new error fact in the saved bench, and never otherwise.
 6. A bench matching the goal with the goal reaction at full strength finishes the attempt and sets `best_seconds`. The same bench plus 1 tablespoon of salt in the bottle does not finish. A bench with 1 tablespoon of baking soda (under the minimum) and vinegar does not finish, and the vinegar is an error.
 7. `restart` clears the attempt and keeps `status`, `finished_at` and `best_seconds`.

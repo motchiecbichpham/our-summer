@@ -4,15 +4,17 @@ import {
   type AdminContentSummary,
   type AdminExperiment,
   type AdminExperimentInput,
-  type AdminProblem,
+  type ApiErrorDetail,
 } from './types'
+import { fieldOf, readApiError } from './errors'
 
 export class AdminError extends Error {
   readonly status: number
   readonly field?: string
-  readonly problems: AdminProblem[]
+  /** The content rules a save broke, each named by its field (or object). */
+  readonly problems: ApiErrorDetail[]
 
-  constructor(status: number, message: string, field?: string, problems: AdminProblem[] = []) {
+  constructor(status: number, message: string, field?: string, problems: ApiErrorDetail[] = []) {
     super(message)
     this.name = 'AdminError'
     this.status = status
@@ -40,21 +42,16 @@ export async function request<T>(method: Method, path: string, body?: unknown, s
   }
 
   if (res.status === 204) return undefined as T
-  let json: unknown = null
-  try {
-    json = await res.json()
-  } catch {
-  }
   if (!res.ok) {
-    const { error, field, problems } = (json ?? {}) as { error?: unknown; field?: unknown; problems?: unknown }
+    const error = await readApiError(res)
     throw new AdminError(
       res.status,
-      typeof error === 'string' ? error : `Request failed (${res.status})`,
-      typeof field === 'string' ? field : undefined,
-      Array.isArray(problems) ? (problems as AdminProblem[]) : [],
+      error.message,
+      fieldOf(error),
+      error.details.filter((d) => d.code === 'content_rule'),
     )
   }
-  return json as T
+  return (await res.json()) as T
 }
 
 /** The two content kinds the admin edits, by their API path. */

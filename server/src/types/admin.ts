@@ -108,5 +108,3 @@ export type AdminExperimentInput = Omit<AdminExperimentFields, 'slug'> & { cover
 
 /** One content rule a save breaks (server/src/content/validate.ts). */
 export type AdminProblem = { object: string; path: string; message: string }
-
-export type AdminErrorBody = { error: string; field?: string; problems?: AdminProblem[] }
