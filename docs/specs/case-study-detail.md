@@ -260,8 +260,8 @@ Returns everything the page needs, in `lang` with English as the fallback, field
 | File | What it is |
 | ---- | ---------- |
 | `client/src/pages/CaseStudyPage.tsx` | Replaces the placeholder: loads the case, renders the sections, states and title |
-| `client/src/components/cases/detail/StorySection.tsx`, `CharacterCard.tsx`, `MissionCta.tsx`, `StickyCtaBar.tsx` | Page parts |
-| `client/src/components/cases/detail/DeviceExplorer.tsx` | Lazy-loads the 3D viewer when in view; renders the stage controls and the device list |
+| `client/src/components/caseStudies/detail/StorySection.tsx`, `CharacterCard.tsx`, `MissionCta.tsx`, `StickyCtaBar.tsx` | Page parts |
+| `client/src/components/caseStudies/detail/DeviceExplorer.tsx` | Lazy-loads the 3D viewer when in view; renders the stage controls and the device list |
 | `client/src/three/KitViewer.ts` | three.js viewer: renderer, camera, orbit controls, views, spin, theme colours, pause off screen, dispose |
 | `client/src/three/kits/butterBot.ts` | Butter Bot models ported from the artifact: robot, controller, module panel, work mat |
 | `client/src/components/auth/SignInGate.tsx` | The "Sign in to start" dialog (native `<dialog>`, like the nav drawer) |

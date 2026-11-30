@@ -1048,3 +1048,56 @@
     padding: 24px 16px;
   }
 }
+
+/* Life Science course detail: one centred column, no CTA side bar (docs/specs/life-science-course-detail.md §4). */
+.course-detail {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.course-detail .case-detail__back:focus-visible {
+  outline: 2px solid var(--color-green-3);
+  outline-offset: 2px;
+}
+
+.course-lessons {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+}
+
+.course-lessons__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.course-lessons__number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: var(--color-green-tile);
+  border: var(--border-ink);
+  border-radius: 50%;
+  font-size: var(--text-base);
+  font-weight: 800;
+}
+
+.course-lessons__title {
+  padding-top: 3px;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--color-ink-2);
+}
+
+.course-lessons__skeleton {
+  height: 28px;
+}
+
+.course-detail__soon {
+  margin-top: 16px;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}

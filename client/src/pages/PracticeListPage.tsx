@@ -4,7 +4,7 @@ import { fetchPractice, SignInRequiredError } from '../api/practice'
 import { type PracticeList } from '../api/types'
 import { RequireSession } from '../auth/RequireSession'
 import { useAuth, useSession } from '../auth/useSession'
-import { CaseStudyCardSkeleton } from '../components/cases'
+import { CaseStudyCardSkeleton } from '../components/caseStudies'
 import { PageShell } from '../components/layout'
 import { PracticeCard } from '../components/practice/PracticeCard'
 import {

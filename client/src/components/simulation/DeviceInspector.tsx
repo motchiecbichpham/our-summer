@@ -3,7 +3,7 @@ import { type SessionDevice } from '../../api/types'
 import { useI18n, type MessageKey } from '../../i18n'
 import { SIDES, type Angle, type Side } from '../../three/kitSlugs'
 import type { KitViewer } from '../../three/KitViewer'
-import { deviceKinds } from '../cases/caseStudyDisplay'
+import { deviceKinds } from '../caseStudies/caseStudyDisplay'
 
 type DeviceInspectorProps = {
   kitSlug: string

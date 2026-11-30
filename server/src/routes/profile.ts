@@ -18,7 +18,7 @@ import {
   parseProfileUpdate,
   type ProfileInputResult,
 } from './profileInput.js'
-import { fieldErrors, sendError } from './errors.js'
+import { fieldErrors, sendError } from './shared/errors.js'
 
 export const profileRouter = Router()
 

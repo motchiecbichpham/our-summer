@@ -1,4 +1,4 @@
-import { pool } from "../db.js";
+import { pool } from "./pool.js";
 import { type ContentLang } from "../types/lang.js";
 import {
   type HubCategory,

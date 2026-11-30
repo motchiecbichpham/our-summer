@@ -4,7 +4,7 @@ import { getUser, sessionToken } from '../auth/sessionMiddleware.js'
 import { cookieOptions, SESSION_COOKIE, SESSION_MS } from '../auth/sessionTokens.js'
 import { type PublicUser } from '../types/user.js'
 import { parseSignIn, parseSignUp } from './authInput.js'
-import { fieldErrors, sendError } from './errors.js'
+import { fieldErrors, sendError } from './shared/errors.js'
 
 export const authRouter = Router()
 

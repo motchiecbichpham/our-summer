@@ -82,6 +82,8 @@ describe('client API types', () => {
     expectTypeOf<C.ExperimentTopic>().toEqualTypeOf<SExp.ExperimentTopic>()
     expectTypeOf<C.LifeScienceTopic>().toEqualTypeOf<SLife.LifeScienceTopic>()
     expectTypeOf<C.LifeScienceCourseSummary>().toEqualTypeOf<SLife.LifeScienceCourseSummary>()
+    expectTypeOf<C.LifeScienceLesson>().toEqualTypeOf<SLife.LifeScienceLesson>()
+    expectTypeOf<C.LifeScienceCourseDetail>().toEqualTypeOf<SLife.LifeScienceCourseDetail>()
     expectTypeOf<C.ExperimentMaterial>().toEqualTypeOf<SExp.ExperimentMaterial>()
     expectTypeOf<C.ExperimentSummary>().toEqualTypeOf<SExp.ExperimentSummary>()
     expectTypeOf<C.ExperimentFilters>().toEqualTypeOf<SExp.ExperimentFilters>()

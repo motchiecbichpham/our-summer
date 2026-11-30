@@ -1,6 +1,6 @@
 import { type BenchInput } from '../db/labPractice.js'
 import { LAB_SPOTS, type LabFact, type LabRef, type LabSpot } from '../types/labPractice.js'
-import { SLUG } from './params.js'
+import { SLUG } from './shared/params.js'
 
 export const MAX_LAB_FACTS = 100
 export const MAX_BENCH_BYTES = 16 * 1024

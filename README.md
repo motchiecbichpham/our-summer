@@ -1,6 +1,6 @@
 # Our Summer
 
-**Hands-on science and tech for students aged 11–15, in the browser.** Students run kitchen chemistry on a virtual 3D lab bench, explore real electronic parts in 3D, and get help from an AI coach. In English, French and Vietnamese.
+**Hands-on science and tech for students.** Students run kitchen chemistry on a virtual 3D lab bench, explore real electronic parts in 3D, and get help from an AI coach. In English, French and Vietnamese.
 
 ![The Chemistry Lab: a grid of kitchen experiments with search and filters](docs/images/readme/lab-list.jpg)
 
@@ -51,3 +51,7 @@ It runs from Claude Code or from the Device Hub page (Agent SDK, live progress o
 - **Rules checked on both sides.** Lab and board rules run on the client for instant feedback and on the server as the authority; contract tests prove they agree.
 - **Clear layers:** client → `/api` → routes → db. Input validated at the boundary, parameterized queries, one JSON error handler.
 - **Spec first:** every feature has a spec in [`docs/specs/`](docs/specs/) before it's built.
+
+## Finding your way
+
+New to the code? [`docs/codebase-map.md`](docs/codebase-map.md) shows where each part lives, how a request flows from page to database, and how files are named.

@@ -1,7 +1,7 @@
 // hub_device_draft: the Device Hub objects an admin is designing with the 3d-object agent, and the Confirm that
 // moves one into hub_device. The rules (who may do what, when) live in server/src/hubAgent/drafts.ts.
 import { type PoolClient } from 'pg'
-import { pool } from '../db.js'
+import { pool } from './pool.js'
 import { type HubShelf } from '../types/deviceHub.js'
 import { MATERIAL_VIEWS } from '../types/experiment.js'
 import {

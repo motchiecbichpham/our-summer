@@ -1,6 +1,6 @@
 // Admin reads and writes of case studies and experiments, drafts included. Column names are code constants, values
 // always go through query parameters.
-import { pool } from '../db.js'
+import { pool } from './pool.js'
 import {
   type AdminCaseStudy,
   type AdminCaseStudyFields,

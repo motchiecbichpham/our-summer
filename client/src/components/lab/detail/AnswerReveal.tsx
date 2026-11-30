@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { useI18n } from '../../../i18n'
-import { StoryText } from '../../cases/detail/StorySection'
+import { StoryText } from '../../caseStudies/detail/StorySection'
 import { Button, Callout } from '../../ui'
 
 export function AnswerReveal({ phenomenon, startOpen }: { phenomenon: string; startOpen: boolean }) {

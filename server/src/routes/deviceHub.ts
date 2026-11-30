@@ -1,11 +1,11 @@
 import { Router, type Request, type Response } from "express";
 import { getHubDevice, listHubCategories } from "../db/deviceHub.js";
 import { getHubImage } from "../db/images.js";
-import { LANG_ERROR, parseLang, SLUG } from "./params.js";
-import { sendImage } from "./sendImage.js";
+import { LANG_ERROR, parseLang, SLUG } from "./shared/params.js";
+import { sendImage } from "./shared/sendImage.js";
 import { HUB_SHELVES, type HubShelf } from "../types/deviceHub.js";
 import { MATERIAL_VIEWS, type MaterialView } from "../types/experiment.js";
-import { sendError } from "./errors.js";
+import { sendError } from './shared/errors.js';
 
 const SHELF_ERROR = `shelf must be one of ${HUB_SHELVES.join(", ")}`;
 

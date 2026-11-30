@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { type StarAward, type StarSummary } from '../../api/types'
 import { useI18n } from '../../i18n'
-import { experimentPath } from '../../lib/safeNext'
+import { experimentPath } from '../../lib/paths'
 import { relativeTime } from '../practice/practiceDisplay'
 import { Card } from '../ui'
 import { AWARD_KEYS } from './StarsCelebration'

@@ -1,6 +1,6 @@
 // The end of a design round: the agent's closing JSON block, and the draft result built from hub-seed.mjs --json.
 // The backend never trusts a model the agent writes in chat; the row always comes from hub-seed.mjs.
-import { SLUG } from '../routes/params.js'
+import { SLUG } from '../routes/shared/params.js'
 import { type HubShelf } from '../types/deviceHub.js'
 import { type HubDraftAssumption, type HubDraftResult, type HubDraftSim } from '../types/hubDraft.js'
 

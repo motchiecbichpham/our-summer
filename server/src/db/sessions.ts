@@ -1,4 +1,4 @@
-import { pool } from '../db.js'
+import { pool } from './pool.js'
 import { type PublicUser } from '../types/user.js'
 import { toPublicUser, type UserRow } from './users.js'
 

@@ -9,7 +9,7 @@ import {
   DRAFT_NAME_MAX,
   type DraftRequestErrors,
   type DraftRequestForm,
-} from '../../lib/hubDraft'
+} from './hubDraft'
 import { useOnAuthLost } from '../admin/AdminContentControls'
 import { Button, useToast } from '../ui'
 

@@ -16,3 +16,9 @@ export type LifeScienceCourseSummary = {
   estimatedMinutes: number
   lessonCount: number
 }
+
+/** One lesson of a course, numbered from 1 in seed order. */
+export type LifeScienceLesson = { position: number; title: string }
+
+/** A course on its detail page (docs/specs/life-science-course-detail.md). */
+export type LifeScienceCourseDetail = Omit<LifeScienceCourseSummary, 'lessonCount'> & { lessons: LifeScienceLesson[] }

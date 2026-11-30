@@ -2,7 +2,7 @@ import { type NextFunction, type Request, type Response } from 'express'
 import { type PublicUser } from '../types/user.js'
 import { userForToken } from './accounts.js'
 import { cookieOptions, SESSION_COOKIE } from './sessionTokens.js'
-import { sendError } from '../routes/errors.js'
+import { sendError } from '../routes/shared/errors.js'
 
 export function sessionToken(req: Request): string | undefined {
   const value: unknown = req.cookies?.[SESSION_COOKIE]

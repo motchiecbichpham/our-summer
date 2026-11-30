@@ -72,6 +72,10 @@ export type LifeScienceCourseSummary = {
   lessonCount: number;
 };
 
+export type LifeScienceLesson = { position: number; title: string };
+
+export type LifeScienceCourseDetail = Omit<LifeScienceCourseSummary, "lessonCount"> & { lessons: LifeScienceLesson[] };
+
 export type MaterialKind = "ingredient" | "equipment";
 export type ExperimentTopic =
   "acid_base" | "gases" | "colour_change" | "mixtures" | "crystals";

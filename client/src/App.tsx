@@ -2,7 +2,7 @@ import { Navigate, Route, Routes, useLocation, useSearchParams } from "react-rou
 import { AppErrorBoundary } from "./components/layout";
 import { AdminEditPage } from "./pages/AdminEditPage";
 import { CaseStudyPage } from "./pages/CaseStudyPage";
-import { DesignPreview } from "./pages/DesignPreview";
+import { DesignPreview } from "./pages/DesignPreviewPage";
 import { DetailedDevicePage } from "./pages/DetailedDevicePage";
 import { DeviceHubPage } from "./pages/DeviceHubPage";
 import { HubDraftPage } from "./pages/HubDraftPage";

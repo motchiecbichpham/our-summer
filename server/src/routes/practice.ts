@@ -7,10 +7,10 @@ import { addTime, getSession, restartAttempt, saveBoard } from '../db/simulation
 import { type ContentLang } from '../types/lang.js'
 import { type SessionProgress } from '../types/simulation.js'
 import { type PublicUser } from '../types/user.js'
-import { LANG_ERROR, parseLang, SLUG } from './params.js'
+import { LANG_ERROR, parseLang, SLUG } from './shared/params.js'
 import { parseCoach, parseCoachSetting } from './coachInput.js'
 import { parseBoard, parseTick } from './simulationInput.js'
-import { errorBody, sendError } from './errors.js'
+import { errorBody, sendError } from './shared/errors.js'
 
 export const practiceRouter = Router()
 

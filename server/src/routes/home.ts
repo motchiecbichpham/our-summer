@@ -3,8 +3,8 @@ import { getUser, requireUser } from '../auth/sessionMiddleware.js'
 import { suggest } from '../home/suggest.js'
 import { type HomeResponse } from '../types/home.js'
 import { type PublicUser } from '../types/user.js'
-import { LANG_ERROR, parseLang } from './params.js'
-import { sendError } from './errors.js'
+import { LANG_ERROR, parseLang } from './shared/params.js'
+import { sendError } from './shared/errors.js'
 
 /** `/api/home`: the signed-in student's age range and one suggestion (docs/specs/home-onboarding.md). */
 export const homeRouter = Router()

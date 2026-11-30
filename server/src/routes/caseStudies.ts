@@ -3,10 +3,10 @@ import { getUser } from '../auth/sessionMiddleware.js'
 import { getPublishedCaseStudy, listPublishedCaseStudies } from '../db/caseStudies.js'
 import { getCaseStudyCover } from '../db/images.js'
 import { parseCaseStudyFilters } from './caseStudyFilters.js'
-import { LANG_ERROR, parseLang, SLUG } from './params.js'
-import { parsePagination } from './pagination.js'
-import { sendImage } from './sendImage.js'
-import { sendError } from './errors.js'
+import { LANG_ERROR, parseLang, SLUG } from './shared/params.js'
+import { parsePagination } from './shared/pagination.js'
+import { sendImage } from './shared/sendImage.js'
+import { sendError } from './shared/errors.js'
 
 export const caseStudiesRouter = Router()
 

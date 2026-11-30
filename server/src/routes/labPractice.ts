@@ -12,9 +12,9 @@ import { type ContentLang } from '../types/lang.js'
 import { type LabProgress } from '../types/labPractice.js'
 import { type PublicUser } from '../types/user.js'
 import { parseBench } from './labPracticeInput.js'
-import { LANG_ERROR, parseLang, SLUG } from './params.js'
+import { LANG_ERROR, parseLang, SLUG } from './shared/params.js'
 import { parseTick } from './simulationInput.js'
-import { errorBody, sendError } from './errors.js'
+import { errorBody, sendError } from './shared/errors.js'
 
 /** `/api/lab-practice`: the virtual lab (docs/specs/experiment-practice.md, "API"). */
 export const labPracticeRouter = Router()

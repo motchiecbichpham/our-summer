@@ -1,5 +1,5 @@
 import { type PoolClient } from 'pg'
-import { pool } from '../db.js'
+import { pool } from './pool.js'
 import { type ExperimentPractice, type MaterialLab, MATERIAL_LAB_FIELDS, TEXT_ITEM_FIELDS, type TextItem } from '../content/shapes.js'
 import { benchErrors, benchProblem, isDone, labFactKey } from '../lab/check.js'
 import { cappedSeconds, clock } from '../practice/tick.js'

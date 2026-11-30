@@ -9,8 +9,8 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "test": "tsc -p tsconfig.test.json && vitest run",
-    "db:migrate": "tsx src/scripts/db.ts migrate",
-    "db:seed": "tsx src/scripts/db.ts seed"
+    "db:migrate": "tsx src/scripts/dbCli.ts migrate",
+    "db:seed": "tsx src/scripts/dbCli.ts seed"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.3.332",

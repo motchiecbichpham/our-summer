@@ -1,5 +1,5 @@
 import { type CaseCharacter, type CaseDeviceLink, CHARACTER_FIELDS, DEVICE_LINK_FIELDS } from '../content/shapes.js'
-import { pool } from '../db.js'
+import { pool } from './pool.js'
 import { type ContentLang } from '../types/lang.js'
 import { type Fact } from '../types/simulation.js'
 import { CASE_HUB_DEVICES, translated } from './sql.js'

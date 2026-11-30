@@ -1,4 +1,4 @@
-import { pool } from '../db.js'
+import { pool } from './pool.js'
 import { type ContentLang } from '../types/lang.js'
 import { type MaterialKind, type MaterialOption } from '../types/experiment.js'
 import { translated } from './sql.js'

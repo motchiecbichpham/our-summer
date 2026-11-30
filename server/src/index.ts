@@ -1,6 +1,6 @@
 import 'dotenv/config'
 import { createApp } from './app.js'
-import { pool } from './db.js'
+import { pool } from './db/pool.js'
 import { sweepInterruptedDrafts } from './hubAgent/drafts.js'
 import { createShutdown, installProcessHandlers } from './lifecycle.js'
 

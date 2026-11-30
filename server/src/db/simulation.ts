@@ -1,5 +1,5 @@
 import { type PoolClient } from 'pg'
-import { pool } from '../db.js'
+import { pool } from './pool.js'
 import { type CaseDeviceLink, type CasePractice, DEVICE_LINK_FIELDS } from '../content/shapes.js'
 import { errorFacts, isDone } from '../simulation/check.js'
 import { type DeviceKind } from '../types/caseStudy.js'

@@ -22,12 +22,12 @@ import {
   SELECTS,
   type Texts,
   TOP_TEXTS,
-} from '../../lib/adminForm'
+} from './adminForm'
 import { Button, Callout, Icon, Pill } from '../ui'
 import { useAdminToast } from './AdminContentControls'
-import { CheckField, InputField, SelectField, TextsField } from './fields'
+import { CheckField, InputField, SelectField, TextsField } from './AdminFields'
 import { useHubItems } from './HubPicker'
-import { CharactersEditor, DevicesEditor, MaterialsEditor, TextListEditor } from './lists'
+import { CharactersEditor, DevicesEditor, MaterialsEditor, TextListEditor } from './AdminListEditors'
 
 const COVER_TYPES: readonly AdminCoverImageType[] = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']
 const COVER_MAX_BYTES = 2 * 1024 * 1024

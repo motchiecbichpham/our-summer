@@ -5,14 +5,14 @@ import {
   CaseStudyCard,
   CaseStudyCardSkeleton,
   CaseStudyToolbar,
-} from "../components/cases";
+} from "../components/caseStudies";
 import { useAdminListControls } from "../components/admin/AdminContentControls";
 import { PageShell } from "../components/layout";
 import { AccountDeletedNotice } from "../components/profile/AccountDeletedNotice";
 import { ListResults, type ListResultsTexts } from "../components/lists/ListResults";
 import { usePagedList, type FetchListPage } from "../components/lists/usePagedList";
 import { useI18n } from "../i18n";
-import { caseStudyQueryCodec } from "../lib/caseStudyQuery";
+import { caseStudyQueryCodec } from "../components/caseStudies/caseStudyQuery";
 
 const texts: ListResultsTexts = {
   loading: "cases.loading",

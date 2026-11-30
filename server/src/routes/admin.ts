@@ -14,9 +14,9 @@ import {
 import { type AdminContentSummary } from '../types/admin.js'
 import { type AdminInputResult, parseCaseStudyInput, parseExperimentInput } from './adminInput.js'
 import { hubDraftsRouter } from './hubDrafts.js'
-import { SLUG } from './params.js'
-import { sendImage } from './sendImage.js'
-import { contentRuleErrors, fieldErrors, sendError } from './errors.js'
+import { SLUG } from './shared/params.js'
+import { sendImage } from './shared/sendImage.js'
+import { contentRuleErrors, fieldErrors, sendError } from './shared/errors.js'
 
 /** A 2 MB cover in base64 plus the rest of the record. */
 export const ADMIN_BODY_LIMIT = '4mb'

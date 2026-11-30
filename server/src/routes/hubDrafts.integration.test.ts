@@ -3,7 +3,7 @@
 // put it back, and cotton-swab stays on it to stand for a slug that is taken.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { resetRateLimits } from '../auth/rateLimit.js'
-import { pool } from '../db.js'
+import { pool } from '../db/pool.js'
 import { listSqlFiles, runSqlFiles } from '../db/runSqlFiles.js'
 import { RESTARTED, setHubAgentDeps, settleRuns, sweepInterruptedDrafts } from '../hubAgent/drafts.js'
 import { type Progress } from '../hubAgent/progress.js'

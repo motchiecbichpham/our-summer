@@ -1,20 +1,47 @@
-import { Link } from 'react-router'
+import { useEffect, useState } from 'react'
+import { useLocation, useParams } from 'react-router'
 import { PageShell } from '../components/layout'
-import { LIFE_PATH } from '../components/life'
+import { CourseDetailView } from '../components/lifeScience/CourseDetail'
+import { type CourseLoadResult, loadCourse } from '../components/lifeScience/courseLoad'
 import { useI18n } from '../i18n'
+import { type FromListState } from './CaseStudyPage'
 
-/** A course's page: a placeholder until the course detail spec is written (spec §2). */
+type KeyedResult = { key: string; result: CourseLoadResult }
+
+/** A Life Science course: header and lesson titles (docs/specs/life-science-course-detail.md). */
 export function LifeScienceCoursePage() {
-  const { t } = useI18n()
+  const { slug = '' } = useParams()
+  const { lang } = useI18n()
+  const location = useLocation()
+  const listSearch = (location.state as FromListState | null)?.listSearch ?? ''
+
+  const [attempt, setAttempt] = useState(0)
+  const [loaded, setLoaded] = useState<KeyedResult | null>(null)
+  const requestKey = `${slug}:${lang}:${attempt}`
+  const result = loaded?.key === requestKey ? loaded.result : null
+  const courseName = result && 'data' in result ? result.data.name : null
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void loadCourse(slug, lang, controller.signal).then((next) => {
+      if (!controller.signal.aborted) setLoaded({ key: `${slug}:${lang}:${attempt}`, result: next })
+    })
+    return () => controller.abort()
+  }, [slug, lang, attempt])
+
+  useEffect(() => {
+    if (!courseName) return
+    const previous = document.title
+    document.title = `${courseName} · Our Summer`
+    return () => {
+      document.title = previous
+    }
+  }, [courseName])
+
   return (
     <PageShell activeNavId="life">
       <main className="home-body">
-        <div className="page-container page-state page-state--message">
-          <h1 className="title">{t('caseStudy.comingSoon')}</h1>
-          <p>
-            <Link to={LIFE_PATH}>{t('life.backToList')}</Link>
-          </p>
-        </div>
+        <CourseDetailView result={result} listSearch={listSearch} onRetry={() => setAttempt((n) => n + 1)} />
       </main>
     </PageShell>
   )
