@@ -4,6 +4,7 @@ import { useI18n } from '../../i18n'
 import { CaseStudyCard } from '../caseStudies'
 import { ExperimentCard } from '../lab'
 import { Pill } from '../ui'
+import { experimentPath } from '../../lib/paths'
 import { practiceItemLinks, relativeTime, shortDate } from './practiceDisplay'
 
 export function PracticeCard({ item }: { item: PracticeItem }) {
@@ -12,11 +13,23 @@ export function PracticeCard({ item }: { item: PracticeItem }) {
   const when = finished && item.finishedAt ? item.finishedAt : item.lastOpenedAt
   const links = practiceItemLinks(item)
 
-  const badge = (
+  const status = (
     <Pill kind="label" tone={finished ? 'green' : 'amber'} icon={finished ? <span aria-hidden="true">✓</span> : undefined}>
       {t(finished ? 'practiceList.statusFinished' : 'practiceList.statusInProgress')}
     </Pill>
   )
+  // A "Remember it?" round is due on this lab (docs/specs/lab-learning-loop.md, 4.5): a quiet pointer, no count.
+  const badge =
+    item.type === 'experiment' && item.recallDue ? (
+      <span className="practice-card__badges">
+        {status}
+        <Link className="pill pill--mint practice-card__recall" to={experimentPath(item.experiment.slug)}>
+          {t('learn.chip')}
+        </Link>
+      </span>
+    ) : (
+      status
+    )
   const footer = (
     <>
       <p className="practice-card__time">

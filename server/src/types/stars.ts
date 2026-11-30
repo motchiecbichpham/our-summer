@@ -10,7 +10,7 @@ export type StarLevel = {
   imageUrl: string
 }
 
-export type StarAwardKind = 'first' | 'clean' | 'faster'
+export type StarAwardKind = 'first' | 'clean' | 'faster' | 'recall'
 
 export type StarAward = {
   kind: StarAwardKind

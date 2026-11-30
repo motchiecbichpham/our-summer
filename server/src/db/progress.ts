@@ -1,4 +1,5 @@
 import { pool } from './pool.js'
+import { recallDueIn } from './learning.js'
 import { type ContentLang } from '../types/lang.js'
 import {
   type PracticeItem,
@@ -31,7 +32,7 @@ const PROGRESS_COLUMNS = 'case_study_id, status, started_at, last_opened_at, fin
 
 type ListRow = Omit<ProgressRow, 'case_study_id'> & { type: PracticeItemType; id: number }
 
-/** Case studies and experiments together, most recently opened first (at most 5 queries). */
+/** Case studies and experiments together, most recently opened first (at most 6 queries). */
 export async function listProgress(userId: number, lang: ContentLang): Promise<PracticeList> {
   const progress = await pool.query<ListRow>(
     `select * from (
@@ -50,15 +51,16 @@ export async function listProgress(userId: number, lang: ContentLang): Promise<P
     [userId, PRACTICE_LIMIT],
   )
   const idsOf = (type: PracticeItemType) => progress.rows.filter((r) => r.type === type).map((r) => r.id)
-  const [cases, experiments] = await Promise.all([
+  const [cases, experiments, recallDue] = await Promise.all([
     getPublishedSummaries(idsOf('case_study'), lang),
     getPublishedExperimentSummaries(idsOf('experiment'), lang),
+    recallDueIn(userId, idsOf('experiment')),
   ])
 
   const items = progress.rows.flatMap((row): PracticeItem[] => {
     if (row.type === 'experiment') {
       const experiment = experiments.get(row.id)
-      return experiment ? [{ ...toInfo(row), type: 'experiment', experiment }] : []
+      return experiment ? [{ ...toInfo(row), type: 'experiment', experiment, recallDue: recallDue.has(row.id) }] : []
     }
     const caseStudy = cases.get(row.id)
     return caseStudy ? [{ ...toInfo(row), type: 'case_study', caseStudy }] : []

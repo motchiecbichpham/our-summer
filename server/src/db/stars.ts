@@ -1,6 +1,14 @@
 import { type PoolClient } from 'pg'
 import { pool } from './pool.js'
-import { awardsFor, levelFor, type StarAwardKey, type StarContentKind } from '../stars/award.js'
+import {
+  awardsFor,
+  levelFor,
+  type ProposedAward,
+  STAR_VALUES,
+  type StarAwardKey,
+  type StarContentKind,
+} from '../stars/award.js'
+import { type RecallRound } from '../types/learning.js'
 import { type ContentLang } from '../types/lang.js'
 import { type StarAward, type StarAwardKind, type StarLevel, type StarResult, type StarSummary } from '../types/stars.js'
 import { hubImageUrl } from './images.js'
@@ -19,7 +27,8 @@ type AwardRow = {
   awarded_at: Date
 }
 
-const kindOf = (award: StarAwardKey): StarAwardKind => (award.startsWith('faster-') ? 'faster' : (award as StarAwardKind))
+const kindOf = (award: StarAwardKey): StarAwardKind =>
+  award.startsWith('faster-') ? 'faster' : award.startsWith('recall-') ? 'recall' : (award as StarAwardKind)
 
 const toAward = (row: AwardRow): StarAward => ({
   kind: kindOf(row.award),
@@ -91,8 +100,33 @@ export async function insertAwards(db: Db, userId: number, attempt: FinishedAtte
     [userId, attempt.kind, attempt.slug],
   )
   const proposed = awardsFor({ ...attempt, fasterCount: faster.rows[0]?.n ?? 0 })
-  const totalBefore = await totalFor(db, userId)
+  return insertProposed(db, userId, attempt.kind, attempt.slug, proposed, lang)
+}
 
+/** The stars of a "Remember it?" round with every answer right (docs/specs/lab-learning-loop.md, BR-3). */
+export async function insertRecallAward(
+  db: Db,
+  userId: number,
+  slug: string,
+  round: RecallRound,
+  lang: ContentLang,
+): Promise<StarResult> {
+  return insertProposed(db, userId, 'experiment', slug, [{ award: `recall-${round}`, stars: STAR_VALUES.recall }], lang)
+}
+
+/**
+ * Inserts the proposed awards, in their order. `on conflict do nothing` is the guard against double awards: the
+ * result lists only the rows actually inserted.
+ */
+async function insertProposed(
+  db: Db,
+  userId: number,
+  kind: StarContentKind,
+  slug: string,
+  proposed: ProposedAward[],
+  lang: ContentLang,
+): Promise<StarResult> {
+  const totalBefore = await totalFor(db, userId)
   let inserted: AwardRow[] = []
   if (proposed.length > 0) {
     const { column, joins } = titleJoins('$6')
@@ -105,7 +139,7 @@ export async function insertAwards(db: Db, userId: number, attempt: FinishedAtte
        )
        select a.award, a.stars, a.content_kind, a.content_slug, a.awarded_at, ${column}
          from new_award a ${joins}`,
-      [userId, attempt.kind, attempt.slug, proposed.map((p) => p.award), proposed.map((p) => p.stars), lang],
+      [userId, kind, slug, proposed.map((p) => p.award), proposed.map((p) => p.stars), lang],
     )
     // Keep the rules' order (first, clean, faster), which is how the dialog lists them.
     const order = proposed.map((p) => p.award)

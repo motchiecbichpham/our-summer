@@ -4,17 +4,20 @@ import {
   addLabTime,
   finishExperiment,
   getLabSession,
+  loadRules,
   restartLab,
   saveBench,
   startExperiment,
 } from '../db/labPractice.js'
+import { runWhatIf } from '../db/learning.js'
 import { type ContentLang } from '../types/lang.js'
 import { type LabProgress } from '../types/labPractice.js'
 import { type PublicUser } from '../types/user.js'
 import { parseBench } from './labPracticeInput.js'
+import { parseWhatIf } from './learningInput.js'
 import { LANG_ERROR, parseLang, SLUG } from './shared/params.js'
 import { parseTick } from './simulationInput.js'
-import { errorBody, sendError } from './shared/errors.js'
+import { errorBody, fieldErrors, sendError } from './shared/errors.js'
 
 /** `/api/lab-practice`: the virtual lab (docs/specs/experiment-practice.md, "API"). */
 export const labPracticeRouter = Router()
@@ -134,4 +137,27 @@ labPracticeRouter.post('/:slug/session/restart', async (req: Request, res: Respo
   const result = await restartLab(student(res).id, slug)
   if (result.kind === 'ok') res.json({ progress: result.progress })
   else sendFailure(res, result)
+})
+
+// A finished What if (docs/specs/lab-learning-loop.md): the bench is checked on the changed rules, nothing else moves.
+labPracticeRouter.post('/:slug/what-ifs/:id', async (req: Request, res: Response) => {
+  const slug = readSlug(req, res)
+  if (!slug) return
+  const lang = readLang(req, res)
+  if (!lang) return
+  const id = String(req.params.id)
+  if (!SLUG.test(id)) {
+    sendError(res, 404, 'What if not found')
+    return
+  }
+  const body = parseWhatIf(req.body)
+  if (!body.ok) {
+    sendError(res, 422, body.error, fieldErrors(body.field, body.error))
+    return
+  }
+  const run = await runWhatIf(student(res).id, slug, id, body.value.guessOptionId, body.value.bench, loadRules, lang)
+  if (run.kind === 'ok') res.json(run.result)
+  else if (run.kind === 'not-found') sendError(res, 404, 'What if not found')
+  else if (run.kind === 'not-finished') sendError(res, 409, 'Finish the experiment first')
+  else sendError(res, 422, run.message, fieldErrors(run.field, run.message))
 })

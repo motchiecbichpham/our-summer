@@ -13,7 +13,14 @@ import {
   type MaterialImage,
   type MaterialKind,
 } from '../types/experiment.js'
-import { type ExperimentMaterialLink, MATERIAL_LINK_FIELDS, TEXT_ITEM_FIELDS, type TextItem } from '../content/shapes.js'
+import {
+  type ExperimentLearning,
+  type ExperimentMaterialLink,
+  MATERIAL_LINK_FIELDS,
+  TEXT_ITEM_FIELDS,
+  type TextItem,
+} from '../content/shapes.js'
+import { getDetailLearning } from './learning.js'
 import { escapeLike, translated } from './sql.js'
 import { experimentCoverUrl, hubImageUrl } from './images.js'
 import { localize } from './localize.js'
@@ -178,6 +185,7 @@ function toSummary(row: ExperimentRow, materials: ExperimentMaterial[]): Experim
 }
 
 type ExperimentDetailRow = Omit<ExperimentRow, 'step_count'> & {
+  learning: ExperimentLearning | null
   learner_count: number
   my_status: ExperimentProgressStatus | null
   phenomenon: string
@@ -209,7 +217,7 @@ export async function getPublishedExperiment(
     `select e.id, e.slug, ${tr('$2', 'name')} as name, ${tr('$2', 'short_description')} as short_description,
             e.cover_image_sha256 as cover_sha256, ${tr('$2', 'cover_image_alt')} as cover_image_alt,
             e.topic, e.age_group, e.difficulty, e.estimated_minutes,
-            ${tr('$2', 'phenomenon')} as phenomenon, e.needs_adult, e.steps, e.safety,
+            ${tr('$2', 'phenomenon')} as phenomenon, e.needs_adult, e.steps, e.safety, e.learning,
             (select count(*)::int from experiment_progress p where p.experiment_id = e.id) as learner_count,
             (select p.status from experiment_progress p where p.experiment_id = e.id and p.user_id = $3) as my_status
        from experiment e
@@ -229,6 +237,8 @@ export async function getPublishedExperiment(
       order by l.position`,
     [row.id, lang],
   )
+
+  const { prediction, recall } = await getDetailLearning(row.id, row.learning, userId, lang)
 
   return {
     id: row.id,
@@ -258,5 +268,7 @@ export async function getPublishedExperiment(
     safety: positioned(row.safety, lang),
     learnerCount: row.learner_count,
     myStatus: row.my_status,
+    prediction,
+    recall,
   }
 }

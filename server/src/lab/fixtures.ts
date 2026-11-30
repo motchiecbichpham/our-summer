@@ -2,6 +2,7 @@
 // (`check.test.ts`, `labRules.contract.test.ts`) so both sides run the same cases. Mirrors the lab seeds
 // (server/db/seeds/018, 022, 023 and 024); `labPractice.integration.test.ts` checks the seeds still match.
 import { type LabFact, type LabRules } from '../types/labPractice.js'
+import { type WhatIfChange, type WhatIfOutcome, type WhatIfWatch } from '../types/learning.js'
 
 export const VOLCANO_RULES: LabRules = {
   items: [
@@ -409,4 +410,101 @@ export const LABS: { slug: string; rules: LabRules; benches: Bench[] }[] = [
   { slug: 'red-cabbage-indicator', rules: CABBAGE_RULES, benches: CABBAGE_BENCHES },
   { slug: 'elephant-toothpaste', rules: TOOTHPASTE_RULES, benches: TOOTHPASTE_BENCHES },
   { slug: 'rainbow-milk', rules: MILK_RULES, benches: MILK_BENCHES },
+]
+
+// --- What ifs (server/db/seeds/041_lab-learning.sql; docs/specs/lab-learning-loop.md) ---
+
+/** A seeded What if, a bench that does all its changed steps, and the result that bench must give. */
+export type WhatIfCase = {
+  slug: string
+  id: string
+  rules: LabRules
+  change: WhatIfChange
+  watch: WhatIfWatch
+  bench: LabFact[]
+  outcome: WhatIfOutcome
+}
+
+const cabbageCupFour = (item: string, units: number): LabFact[] => [
+  ...CUPS_SET_UP,
+  ...juiceInEach,
+  addTo(1, 'water', 1, 5),
+  addTo(2, 'vinegar', 1, 6),
+  addTo(3, 'lemon-juice', 1, 7),
+  addTo(4, item, units, 8),
+]
+
+export const WHAT_IFS: WhatIfCase[] = [
+  {
+    slug: 'mini-volcano',
+    id: 'no-soap',
+    rules: VOLCANO_RULES,
+    change: { remove: ['dish-soap'], swap: [] },
+    watch: { item: 'bottle-or-cup', instance: null },
+    bench: [...SET_UP, add('baking-soda', 2, 1), add('food-colouring', 2, 2), add('vinegar', 4, 3)],
+    outcome: { effect: 'bubbles', colourToken: null },
+  },
+  {
+    slug: 'mini-volcano',
+    id: 'salt',
+    rules: VOLCANO_RULES,
+    change: { remove: [], swap: [{ from: 'baking-soda', to: 'salt' }] },
+    watch: { item: 'bottle-or-cup', instance: null },
+    bench: [...SET_UP, add('salt', 2, 1), add('food-colouring', 2, 2), add('dish-soap', 1, 3), add('vinegar', 4, 4)],
+    outcome: { effect: 'none', colourToken: null },
+  },
+  {
+    slug: 'red-cabbage-indicator',
+    id: 'vinegar-in-cup-four',
+    rules: CABBAGE_RULES,
+    change: { remove: [], swap: [{ from: 'baking-soda', to: 'vinegar' }] },
+    watch: { item: 'bottle-or-cup', instance: 4 },
+    bench: cabbageCupFour('vinegar', 1),
+    outcome: { effect: 'colour', colourToken: '--color-3d-acid' },
+  },
+  {
+    slug: 'red-cabbage-indicator',
+    id: 'water-in-cup-four',
+    rules: CABBAGE_RULES,
+    change: { remove: [], swap: [{ from: 'baking-soda', to: 'water' }] },
+    watch: { item: 'bottle-or-cup', instance: 4 },
+    bench: cabbageCupFour('water', 1),
+    outcome: { effect: 'none', colourToken: null },
+  },
+  {
+    slug: 'elephant-toothpaste',
+    id: 'no-soap',
+    rules: TOOTHPASTE_RULES,
+    change: { remove: ['dish-soap'], swap: [] },
+    watch: { item: 'bottle-or-cup', instance: null },
+    bench: [...SET_UP, add('hydrogen-peroxide', 4, 1), add('food-colouring', 2, 2), add('water', 1, 3), add('dry-yeast', 1, 4)],
+    outcome: { effect: 'bubbles', colourToken: null },
+  },
+  {
+    slug: 'elephant-toothpaste',
+    id: 'no-yeast',
+    rules: TOOTHPASTE_RULES,
+    change: { remove: ['dry-yeast'], swap: [] },
+    watch: { item: 'bottle-or-cup', instance: null },
+    bench: [...SET_UP, add('hydrogen-peroxide', 4, 1), add('dish-soap', 1, 2), add('food-colouring', 2, 3), add('water', 1, 4)],
+    outcome: { effect: 'none', colourToken: null },
+  },
+  {
+    slug: 'rainbow-milk',
+    id: 'no-soap',
+    rules: MILK_RULES,
+    change: { remove: ['dish-soap'], swap: [] },
+    watch: { item: 'shallow-plate', instance: null },
+    bench: [...MILK_SET_UP, pour('whole-milk', 3, 1), pour('food-colouring', 3, 2), { action: 'stir', target: plate, seq: 3 }],
+    outcome: { effect: 'none', colourToken: null },
+  },
+  {
+    slug: 'rainbow-milk',
+    id: 'no-colour',
+    rules: MILK_RULES,
+    change: { remove: ['food-colouring'], swap: [] },
+    watch: { item: 'shallow-plate', instance: null },
+    bench: [...MILK_SET_UP, pour('whole-milk', 3, 1), pour('dish-soap', 1, 2), { action: 'stir', target: plate, seq: 3 }],
+    outcome: { effect: 'none', colourToken: null },
+  },
 ]

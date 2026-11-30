@@ -13,6 +13,7 @@ import type * as SLab from '../../../server/src/types/labPractice'
 import type * as SErr from '../../../server/src/types/errors'
 import type * as SExp from '../../../server/src/types/experiment'
 import type * as SLife from '../../../server/src/types/lifeScience'
+import type * as SLearn from '../../../server/src/types/learning'
 import type * as SPractice from '../../../server/src/types/practice'
 import type * as SSim from '../../../server/src/types/simulation'
 import type * as SStars from '../../../server/src/types/stars'
@@ -124,6 +125,22 @@ describe('client API types', () => {
     expectTypeOf<C.LabSession>().toEqualTypeOf<SLab.LabSession>()
     expectTypeOf<C.LabRuleItem>().toEqualTypeOf<SLab.LabRuleItem>()
     expectTypeOf<C.LabRules>().toEqualTypeOf<SLab.LabRules>()
+    expectTypeOf<C.LearningOption>().toEqualTypeOf<SLearn.LearningOption>()
+    expectTypeOf<C.LearningGuess>().toEqualTypeOf<SLearn.LearningGuess>()
+    expectTypeOf<C.PredictionView>().toEqualTypeOf<SLearn.PredictionView>()
+    expectTypeOf<C.RecallQuestion>().toEqualTypeOf<SLearn.RecallQuestion>()
+    expectTypeOf<C.RecallRound>().toEqualTypeOf<SLearn.RecallRound>()
+    expectTypeOf<C.RecallView>().toEqualTypeOf<SLearn.RecallView>()
+    expectTypeOf<C.PredictionResult>().toEqualTypeOf<SLearn.PredictionResult>()
+    expectTypeOf<C.RecallAnswer>().toEqualTypeOf<SLearn.RecallAnswer>()
+    expectTypeOf<C.RecallResult>().toEqualTypeOf<SLearn.RecallResult>()
+    expectTypeOf<C.WhatIfSwap>().toEqualTypeOf<SLearn.WhatIfSwap>()
+    expectTypeOf<C.WhatIfWatch>().toEqualTypeOf<SLearn.WhatIfWatch>()
+    expectTypeOf<C.WhatIfChange>().toEqualTypeOf<SLearn.WhatIfChange>()
+    expectTypeOf<C.WhatIfView>().toEqualTypeOf<SLearn.WhatIfView>()
+    expectTypeOf<C.LabLearning>().toEqualTypeOf<SLearn.LabLearning>()
+    expectTypeOf<C.WhatIfResult>().toEqualTypeOf<SLearn.WhatIfResult>()
+    expectTypeOf<C.WhatIfOutcome>().toEqualTypeOf<SLearn.WhatIfOutcome>()
     expectTypeOf<C.PublicUser>().toEqualTypeOf<SUser.PublicUser>()
     expectTypeOf<C.HomeSuggestion>().toEqualTypeOf<SHome.HomeSuggestion>()
     expectTypeOf<C.HomeResponse>().toEqualTypeOf<SHome.HomeResponse>()

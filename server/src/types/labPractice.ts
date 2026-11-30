@@ -1,4 +1,5 @@
 import { type MaterialKind } from './experiment.js'
+import { type LabLearning } from './learning.js'
 import { type ProgressStatus } from './practice.js'
 
 export const LAB_ROLES = ['substance', 'container', 'measure', 'surface', 'stirrer'] as const
@@ -105,6 +106,8 @@ export type LabSession = {
   progress: LabProgress
   /** The student's coach setting (Pin), shared with the case missions. */
   coachEnabled: boolean
+  /** The guess and the What ifs (docs/specs/lab-learning-loop.md). */
+  learning: LabLearning
 }
 
 /** What the bench rules need to know about the items (a subset of `LabItem`). */

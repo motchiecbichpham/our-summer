@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { type LabFact, type LabRules } from '../types/labPractice.js'
-import { benchErrors, benchProblem, filledContainers, isDone, reactionsIn } from './check.js'
-import { BENCHES, CABBAGE_BENCHES, CABBAGE_RULES, LABS, MILK_BENCHES, MILK_RULES, SET_UP, VOLCANO_RULES } from './fixtures.js'
+import { benchErrors, benchProblem, filledContainers, isDone, reactionsIn, whatIfOutcome, whatIfRules } from './check.js'
+import { BENCHES, CABBAGE_BENCHES, CABBAGE_RULES, LABS, MILK_BENCHES, MILK_RULES, SET_UP, VOLCANO_RULES, WHAT_IFS } from './fixtures.js'
 
 const effects = (bench: LabFact[], rules: LabRules) =>
   filledContainers(bench).flatMap((c) => reactionsIn(bench, c, rules).map((s) => `${s.reaction.effect}:${s.strength}`))
@@ -68,5 +68,37 @@ describe('the lab bench rules', () => {
     ['the same fact twice', [SET_UP[0]!, SET_UP[0]!]],
   ])('refuses a bench with %s', (_name, bench) => {
     expect(benchProblem(bench, VOLCANO_RULES)).not.toBeNull()
+  })
+})
+
+describe('What ifs', () => {
+  it.each(WHAT_IFS)('$slug, $id: the changed steps give the seeded result', ({ rules, change, watch, bench, outcome }) => {
+    const changed = whatIfRules(rules, change)
+    expect(benchProblem(bench, changed)).toBeNull()
+    expect(benchErrors(bench, changed)).toEqual([])
+    expect(whatIfOutcome(bench, changed, watch)).toEqual(outcome)
+  })
+
+  it('has no result before every changed step is done', () => {
+    const { rules, change, watch, bench } = WHAT_IFS[0]!
+    expect(whatIfOutcome(bench.slice(0, -1), whatIfRules(rules, change), watch)).toBeNull()
+  })
+
+  it('takes a removed item off the shelf with its goal rows, and puts a swapped item in the other one’s rows', () => {
+    const noSoap = whatIfRules(VOLCANO_RULES, { remove: ['dish-soap'], swap: [] })
+    expect(noSoap.items.map((i) => i.slug)).not.toContain('dish-soap')
+    expect(noSoap.goal.map((g) => g.subject)).not.toContain('dish-soap')
+    const salt = whatIfRules(VOLCANO_RULES, { remove: [], swap: [{ from: 'baking-soda', to: 'salt' }] })
+    expect(salt.items.map((i) => i.slug)).not.toContain('baking-soda')
+    expect(salt.goal.find((g) => g.step === 1 && g.action === 'add')?.subject).toBe('salt')
+    expect(salt.reactions).toBe(VOLCANO_RULES.reactions)
+  })
+
+  it('reads the watched instance: the swapped cup 4, not cup 2', () => {
+    const c = WHAT_IFS.find((w) => w.id === 'water-in-cup-four')!
+    expect(whatIfOutcome(c.bench, whatIfRules(c.rules, c.change), { item: 'bottle-or-cup', instance: 2 })).toEqual({
+      effect: 'colour',
+      colourToken: '--color-3d-acid',
+    })
   })
 })

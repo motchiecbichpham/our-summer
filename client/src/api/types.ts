@@ -158,6 +158,10 @@ export type ExperimentDetail = {
   safety: ExperimentSafetyNote[];
   learnerCount: number;
   myStatus: ExperimentProgressStatus | null;
+  /** The guess before the answer (docs/specs/lab-learning-loop.md); null when the experiment has none. */
+  prediction: PredictionView | null;
+  /** A due "Remember it?" round, for the signed-in student; null otherwise. */
+  recall: RecallView | null;
 };
 
 export type CaseStudyCharacter = {
@@ -219,7 +223,7 @@ export type PracticeItemType = "case_study" | "experiment";
 export type PracticeItem = ProgressInfo &
   (
     | { type: "case_study"; caseStudy: CaseStudySummary }
-    | { type: "experiment"; experiment: ExperimentSummary }
+    | { type: "experiment"; experiment: ExperimentSummary; recallDue: boolean }
   );
 
 export type PracticeList = {
@@ -522,6 +526,8 @@ export type LabSession = {
   reactions: LabReaction[];
   progress: LabProgress;
   coachEnabled: boolean;
+  /** The guess and the What ifs (docs/specs/lab-learning-loop.md). */
+  learning: LabLearning;
 };
 
 export type LabRuleItem = Pick<LabItem, "slug" | "roles" | "capacity" | "colourToken" | "quantity">;
@@ -728,7 +734,7 @@ export type StarLevel = {
   imageUrl: string;
 };
 
-export type StarAwardKind = 'first' | 'clean' | 'faster';
+export type StarAwardKind = 'first' | 'clean' | 'faster' | 'recall';
 
 export type StarAward = {
   kind: StarAwardKind;
@@ -782,3 +788,65 @@ export type HomeResponse = {
   /** Null only when the student has no age range or nothing is published. */
   suggestion: HomeSuggestion | null;
 };
+
+// --- The lab learning loop (server/src/types/learning.ts, docs/specs/lab-learning-loop.md) ---
+
+/** An answer option as the student sees it: never says whether it is right. */
+export type LearningOption = { id: string; text: string };
+
+export type LearningGuess = { optionId: string; correct: boolean };
+
+export type PredictionView = {
+  question: string;
+  options: LearningOption[];
+  myGuess: LearningGuess | null;
+  /** Only once the student has guessed or finished the lab. */
+  correctOptionId: string | null;
+};
+
+export type RecallQuestion = { id: string; text: string; options: LearningOption[] };
+
+export type RecallRound = 1 | 2 | 3;
+
+export type RecallView = { round: RecallRound; questions: RecallQuestion[] };
+
+export type PredictionResult = { myGuess: LearningGuess; correctOptionId: string; phenomenon: string };
+
+export type RecallAnswer = { questionId: string; optionId: string };
+
+export type RecallResult = {
+  results: { questionId: string; correct: boolean; correctOptionId: string; why: string }[];
+  stars: StarResult | null;
+  nextDueAt: string | null;
+};
+
+export type WhatIfSwap = { from: string; to: string };
+
+export type WhatIfWatch = { item: string; instance: number | null };
+
+export type WhatIfChange = { remove: string[]; swap: WhatIfSwap[] };
+
+export type WhatIfView = WhatIfChange & {
+  id: string;
+  label: string;
+  question: string;
+  options: LearningOption[];
+  watch: WhatIfWatch;
+  done: boolean;
+  myGuess: string | null;
+};
+
+export type LabLearning = {
+  prediction: {
+    question: string;
+    options: LearningOption[];
+    myGuess: LearningGuess | null;
+    /** The lab attempt the guess was made in (null: on the detail page, or none). */
+    guessedInAttempt: number | null;
+  } | null;
+  whatIfs: WhatIfView[];
+};
+
+export type WhatIfResult = { correct: boolean; correctOptionId: string; why: string };
+
+export type WhatIfOutcome = { effect: LabEffect | 'none'; colourToken: string | null };
