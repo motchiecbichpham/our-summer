@@ -1,12 +1,17 @@
 import { Link } from 'react-router'
 import { type StarAward, type StarSummary } from '../../api/types'
 import { useI18n } from '../../i18n'
-import { experimentPath } from '../../lib/paths'
+import { aiLessonPath, experimentPath } from '../../lib/paths'
 import { relativeTime } from '../practice/practiceDisplay'
 import { Card } from '../ui'
 import { AWARD_KEYS } from './StarsCelebration'
 
-const contentPath = (a: StarAward) => (a.contentKind === 'experiment' ? experimentPath(a.contentSlug) : `/case-studies/${a.contentSlug}`)
+const contentPath = (a: StarAward) =>
+  a.contentKind === 'experiment'
+    ? experimentPath(a.contentSlug)
+    : a.contentKind === 'ai_lesson'
+      ? aiLessonPath(a.contentSlug)
+      : `/case-studies/${a.contentSlug}`
 
 /** The last 10 awards, newest first. A removed lab or case keeps its stars, with no link. */
 export function StarRecent({ summary }: { summary: StarSummary }) {
@@ -31,7 +36,7 @@ export function StarRecent({ summary }: { summary: StarSummary }) {
                   <Link to={contentPath(a)}>{a.contentTitle}</Link>
                 ) : (
                   <span className="star-recent__removed">
-                    {t(a.contentKind === 'experiment' ? 'achievements.removedLab' : 'achievements.removedCase')}
+                    {t(a.contentKind === 'experiment' ? 'achievements.removedLab' : a.contentKind === 'ai_lesson' ? 'achievements.removedAi' : 'achievements.removedCase')}
                   </span>
                 )}
               </span>

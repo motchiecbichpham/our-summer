@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { type LabLearning } from '../../../api/types'
+import { type LearningGuess, type LearningOption } from '../../../api/types'
 import { useI18n } from '../../../i18n'
 import { ChoiceList } from './ChoiceList'
 
 type GuessCardProps = {
-  prediction: NonNullable<LabLearning['prediction']>
+  /** The lab's or an AI lesson's guess: the question, and a guess made before, if any. */
+  prediction: { question: string; options: LearningOption[]; myGuess: LearningGuess | null }
   busy: boolean
   onGuess: (optionId: string) => void
 }

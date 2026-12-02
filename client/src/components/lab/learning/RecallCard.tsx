@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { postRecall } from '../../../api/learning'
-import { type RecallResult, type RecallView } from '../../../api/types'
+import { type ContentLang, type RecallAnswer, type RecallResult, type RecallRound, type RecallView } from '../../../api/types'
 import { useI18n } from '../../../i18n'
 import { StarsCelebration } from '../../stars/StarsCelebration'
 import { Button } from '../../ui'
@@ -14,10 +14,14 @@ type RecallCardProps = {
   onChecked: () => void
   /** Skipped for today: the card goes, and the answer below opens. */
   onSkipped: () => void
+  /** Checks the answers; the experiment's recall by default (an AI lesson passes its own). */
+  submit?: (round: RecallRound, answers: RecallAnswer[], lang: ContentLang) => Promise<RecallResult>
+  /** Where "Skip for now" is kept; the slug by default (an AI lesson prefixes it, so it never meets a lab's). */
+  skipKey?: string
 }
 
 /** "Remember it?" (docs/specs/lab-learning-loop.md, 4.4): 2 questions, Check or Skip for now. */
-export function RecallCard({ slug, recall, onChecked, onSkipped }: RecallCardProps) {
+export function RecallCard({ slug, recall, onChecked, onSkipped, submit, skipKey = slug }: RecallCardProps) {
   const { t, lang } = useI18n()
   const id = useId()
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -32,7 +36,7 @@ export function RecallCard({ slug, recall, onChecked, onSkipped }: RecallCardPro
     setError(false)
     try {
       const answered = recall.questions.map((q) => ({ questionId: q.id, optionId: answers[q.id] ?? '' }))
-      setResult(await postRecall(slug, recall.round, answered, lang))
+      setResult(await (submit ?? ((round, a, l) => postRecall(slug, round, a, l)))(recall.round, answered, lang))
       onChecked()
     } catch {
       setError(true)
@@ -42,7 +46,7 @@ export function RecallCard({ slug, recall, onChecked, onSkipped }: RecallCardPro
   }
 
   const skip = () => {
-    skipToday(slug, recall.round, new Date())
+    skipToday(skipKey, recall.round, new Date())
     onSkipped()
   }
 

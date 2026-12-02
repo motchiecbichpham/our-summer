@@ -24,6 +24,7 @@ export type IconName =
   | 'star'
   | 'home'
   | 'leaf'
+  | 'robot'
 
 const paths: Record<IconName, string> = {
   book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',
@@ -40,6 +41,7 @@ const paths: Record<IconName, string> = {
   close: 'M18 6L6 18M6 6l12 12',
   user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  robot: 'M5 9h14v10H5zM12 4v5M12 4h.01M9 13h.01M15 13h.01M9 16h6M2 13v3M22 13v3',
   chip: 'M7 7h10v10H7zM10 10h4v4h-4zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
   flask: 'M9 3h6M10 3v6l-5.6 9.7A1.5 1.5 0 0 0 5.7 21h12.6a1.5 1.5 0 0 0 1.3-2.3L14 9V3M7 15h10',
   lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',

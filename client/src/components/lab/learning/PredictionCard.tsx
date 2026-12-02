@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { postPrediction } from '../../../api/learning'
 import { SignInRequiredError } from '../../../api/practice'
-import { type PredictionView } from '../../../api/types'
+import { type ContentLang, type LearningGuess, type PredictionView } from '../../../api/types'
 import { useI18n } from '../../../i18n'
 import { StoryText } from '../../caseStudies/detail/StorySection'
 import { Button, Callout } from '../../ui'
@@ -16,7 +16,15 @@ type PredictionCardProps = {
   folded: boolean
   /** Signed out: open the sign-in gate. */
   onSignIn: () => void
+  /** The section title; the lab's "What happens and why" by default. */
+  title?: string
+  /** Saves the guess and returns the answer text; the experiment's guess by default (an AI lesson passes its own). */
+  submit?: (optionId: string, lang: ContentLang) => Promise<GuessAnswer>
 }
+
+export type GuessAnswer = { myGuess: LearningGuess; correctOptionId: string; phenomenon: string }
+
+const experimentGuess = (slug: string) => (optionId: string, lang: ContentLang) => postPrediction(slug, optionId, lang)
 
 /**
  * "What happens and why" (docs/specs/lab-learning-loop.md, 4.1): the student locks in a guess, then sees their pick,
@@ -38,7 +46,7 @@ export function PredictionCard(props: PredictionCardProps) {
     setSaving(true)
     setError(false)
     try {
-      const result = await postPrediction(props.slug, pick, lang)
+      const result = await (props.submit ?? experimentGuess(props.slug))(pick, lang)
       setView({ ...view, myGuess: result.myGuess, correctOptionId: result.correctOptionId })
       setPhenomenon(result.phenomenon)
     } catch (err) {
@@ -52,7 +60,7 @@ export function PredictionCard(props: PredictionCardProps) {
   if (props.folded) {
     return (
       <section className="case-section prediction">
-        <Callout tone="insight" title={t('experiment.why')}>
+        <Callout tone="insight" title={props.title ?? t('experiment.why')}>
           <p>{t('learn.answerFolded')}</p>
         </Callout>
       </section>
@@ -61,7 +69,7 @@ export function PredictionCard(props: PredictionCardProps) {
 
   return (
     <section className="case-section prediction">
-      <Callout tone="insight" title={t('experiment.why')}>
+      <Callout tone="insight" title={props.title ?? t('experiment.why')}>
         <ChoiceList
           name={name}
           legend={answered ? view.question : `${t('experiment.guessFirst')} ${view.question}`}

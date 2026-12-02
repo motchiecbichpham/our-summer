@@ -148,7 +148,7 @@ The guess card covers the work area before the key moment (for each mode: the la
 
 ## 6. API contracts and dependencies
 
-All `proposed`. Sign-in errors are 401. Error bodies follow `api-errors.md`: 400 for bad query or path, 422 for bad body, 404 for an unknown slug.
+Built (see "As built" below). Sign-in errors are 401. Error bodies follow `api-errors.md`: 400 for bad query or path, 422 for bad body, 404 for an unknown slug.
 
 - **`GET /api/ai-lessons?lang=`** (public): `{ data: { slug, number, title, summary, mode, minutes, coverUrl, status: 'not_started'|'in_progress'|'finished'|null, recallDue: boolean }[] }`
 - **`GET /api/ai-lessons/:slug?lang=`** (public): `{ slug, number, title, hook, bigIdea, minutes, coverUrl, hasActivity, prediction: { question, options, myGuess } | null, recall: { round, questions } | null, next: { slug, title } | null }`
@@ -162,6 +162,15 @@ All `proposed`. Sign-in errors are 401. Error bodies follow `api-errors.md`: 400
 - **`GET /api/ai-lessons/:slug/images/:item`**: cover and item images.
 - **`GET /api/practice`** (existing, extended): adds the AI lessons.
 - **Dependencies:** sign-in sessions, the stars award and levels, the Practice list, the learning-loop rules, translations, the image serving pattern.
+
+**As built** (differences from the contracts above, kept on purpose):
+- No cover or item images: lesson cards and items show emoji, so there is no `coverUrl` and no `/images/` route. Lesson 8's clue cards are illustrated with emoji, never photos (BR-4).
+- `POST /api/ai-practice/:slug/start` opens the progress before the session is read, as in the lab.
+- The session is `{ lesson, activity, progress, learning }`: the state, time, mistakes and best time are inside `progress` (`AiProgress`), with `stateVersion`.
+- `POST …/session/state` takes `{ stateVersion, state, seconds }` and returns 409 with the saved `progress` when another tab saved first; `…/tick` returns `{ activeSeconds, stateVersion }`.
+- `POST …/what-ifs/:id` takes `{ guessOptionId }` only: each What if has an authored `state` (the changed run the student watches, or null for a question to think about), sent in the session's `learning.whatIfs`.
+- `POST /api/ai-lessons/:slug/prediction` takes `{ optionId }`; the guess is asked again (prefilled) once per attempt on the activity page, and the latest guess wins.
+- The rules live in `server/src/ai/check.ts` and `client/src/components/aiBasics/aiRules.ts`; `aiRules.contract.test.ts` checks they agree on `server/src/ai/fixtures.ts`.
 
 ## 7. Edge cases and non-functional requirements
 

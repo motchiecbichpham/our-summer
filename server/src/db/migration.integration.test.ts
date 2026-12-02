@@ -11,6 +11,9 @@ const fixtures = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const fixture = (name: string) => readFile(path.join(fixtures, name), 'utf8')
 
 const TABLES = [
+  'ai_lesson',
+  'ai_lesson_learning',
+  'ai_lesson_progress',
   'app_user',
   'case_study',
   'case_study_progress',

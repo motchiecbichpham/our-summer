@@ -36,13 +36,13 @@ export const correctOption = (options: LearningOptionObject[]): LearningOptionOb
   options.find((o) => o.correct)
 
 /** The saved guess, or null when it names an option that no longer exists (E-4). */
-export function guessOf(learning: ExperimentLearning, state: LearningState): LearningGuess | null {
+export function guessOf(learning: Pick<ExperimentLearning, 'prediction'>, state: LearningState): LearningGuess | null {
   const option = learning.prediction.options.find((o) => o.id === state.guessOption)
   return option ? { optionId: option.id, correct: option.correct } : null
 }
 
 export function predictionView(
-  learning: ExperimentLearning,
+  learning: Pick<ExperimentLearning, 'prediction'>,
   state: LearningState,
   finished: boolean,
   lang: ContentLang,
@@ -57,7 +57,7 @@ export function predictionView(
   }
 }
 
-export function recallView(learning: ExperimentLearning, round: RecallRound, lang: ContentLang): RecallView {
+export function recallView(learning: Pick<ExperimentLearning, 'recall'>, round: RecallRound, lang: ContentLang): RecallView {
   return {
     round,
     questions: learning.recall.map((q) => ({

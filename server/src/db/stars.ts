@@ -44,11 +44,14 @@ const toAward = (row: AwardRow): StarAward => ({
  * page never links to a page that 404s. Needs the award aliased `a`.
  */
 const titleJoins = (lang: string) => ({
-  column: `coalesce(${translated('e', lang, 'name')}, ${translated('cs', lang, 'name')}) as content_title`,
+  column: `coalesce(${translated('e', lang, 'name')}, ${translated('cs', lang, 'name')}, ${translated('al', lang, 'title')})
+           as content_title`,
   joins: `left join experiment e
             on a.content_kind = 'experiment' and e.slug = a.content_slug and e.status = 'published'
           left join case_study cs
-            on a.content_kind = 'case' and cs.slug = a.content_slug and cs.status = 'published'`,
+            on a.content_kind = 'case' and cs.slug = a.content_slug and cs.status = 'published'
+          left join ai_lesson al
+            on a.content_kind = 'ai_lesson' and al.slug = a.content_slug and al.status = 'published'`,
 })
 
 type LevelRow = { level: number; min_stars: number; slug: string; name: string; tagline: string; model_md5: string }
@@ -110,8 +113,9 @@ export async function insertRecallAward(
   slug: string,
   round: RecallRound,
   lang: ContentLang,
+  kind: StarContentKind = 'experiment',
 ): Promise<StarResult> {
-  return insertProposed(db, userId, 'experiment', slug, [{ award: `recall-${round}`, stars: STAR_VALUES.recall }], lang)
+  return insertProposed(db, userId, kind, slug, [{ award: `recall-${round}`, stars: STAR_VALUES.recall }], lang)
 }
 
 /**

@@ -92,7 +92,7 @@ describe('GuessCard (in the lab)', () => {
   it('picks the guess from before and offers "Keep it"', () => {
     const html = renderToStaticMarkup(
       <GuessCard
-        prediction={{ question: 'What will happen?', options, myGuess: { optionId: 'foam', correct: true }, guessedInAttempt: null }}
+        prediction={{ question: 'What will happen?', options, myGuess: { optionId: 'foam', correct: true } }}
         busy={false}
         onGuess={() => {}}
       />,
@@ -105,7 +105,7 @@ describe('GuessCard (in the lab)', () => {
 
   it('asks for a first guess with "That\'s my guess"', () => {
     const html = renderToStaticMarkup(
-      <GuessCard prediction={{ question: 'What will happen?', options, myGuess: null, guessedInAttempt: null }} busy={false} onGuess={() => {}} />,
+      <GuessCard prediction={{ question: 'What will happen?', options, myGuess: null }} busy={false} onGuess={() => {}} />,
     )
     expect(html).toContain('That&#x27;s my guess →')
     expect(html).not.toContain('Your guess from before')

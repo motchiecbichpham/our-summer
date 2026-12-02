@@ -2,10 +2,11 @@
 // save and inserts what comes out, with `on conflict do nothing` as the guard against double awards.
 // client/src/components/stars/starRules.ts mirrors STAR_VALUES; starRules.contract.test.ts checks they agree.
 
-export type StarContentKind = 'case' | 'experiment'
+export type StarContentKind = 'case' | 'experiment' | 'ai_lesson'
 export type StarAwardKey = 'first' | 'clean' | 'faster-1' | 'faster-2' | 'faster-3' | 'recall-1' | 'recall-2' | 'recall-3'
 
 export const STAR_VALUES = {
+  /** A lab's or an AI lesson's first finish. */
   firstExperiment: 100,
   firstCase: 150,
   clean: 50,

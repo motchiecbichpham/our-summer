@@ -13,7 +13,8 @@ import {
 
 const item = (slug: string, status: PracticeItem['status']) =>
   ({ status, type: 'case_study', caseStudy: { slug } }) as unknown as PracticeItem
-const slugOf = (i: PracticeItem) => (i.type === 'experiment' ? i.experiment.slug : i.caseStudy.slug)
+const slugOf = (i: PracticeItem) =>
+  i.type === 'experiment' ? i.experiment.slug : i.type === 'ai_lesson' ? i.aiLesson.slug : i.caseStudy.slug
 
 describe('practice tabs', () => {
   it('parses ?status= and falls back to all', () => {
@@ -36,12 +37,15 @@ describe('practice tabs', () => {
   })
 })
 
-describe('practice items of both kinds', () => {
+describe('practice items of every kind', () => {
   const volcano = { status: 'finished', type: 'experiment', experiment: { id: 1, slug: 'mini-volcano' } } as unknown as PracticeItem
   const hanoi = { status: 'finished', type: 'case_study', caseStudy: { id: 1, slug: 'hanoi-study-room' } } as unknown as PracticeItem
 
+  const lesson = { status: 'in_progress', type: 'ai_lesson', aiLesson: { slug: 'is-it-ai' } } as unknown as PracticeItem
+
   it('keys them apart even with the same id', () => {
     expect(practiceItemKey(volcano)).not.toBe(practiceItemKey(hanoi))
+    expect(practiceItemKey(lesson)).toBe('ai:is-it-ai')
   })
 
   it('links each to its own practice page', () => {
@@ -50,6 +54,7 @@ describe('practice items of both kinds', () => {
       again: '/chemistry-lab/mini-volcano/practice?again=1',
     })
     expect(practiceItemLinks(hanoi).practice).toBe('/case-studies/hanoi-study-room/practice')
+    expect(practiceItemLinks(lesson)).toEqual({ practice: '/ai-basics/is-it-ai/play', again: '/ai-basics/is-it-ai/play?again=1' })
   })
 })
 
