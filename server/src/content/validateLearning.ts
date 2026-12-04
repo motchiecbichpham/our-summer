@@ -39,14 +39,14 @@ function checkAllTranslated(report: Report, path: string, translations: Translat
   }
 }
 
-function checkTexts(report: Report, path: string, item: Record<string, unknown>, fields: readonly string[]) {
+export function checkTexts(report: Report, path: string, item: Record<string, unknown>, fields: readonly string[]) {
   for (const field of fields) checkText(report, `${path}.${field}`, item[field], LIMIT_OF[field] as LimitKey, false)
   const translations = item.translations as Translations<string> | undefined
   checkTranslations(report, `${path}.translations`, translations, limits(fields))
   checkAllTranslated(report, `${path}.translations`, translations, fields)
 }
 
-function checkOptions(report: Report, path: string, options: LearningOptionObject[]) {
+export function checkOptions(report: Report, path: string, options: LearningOptionObject[]) {
   if (!Array.isArray(options) || options.length < OPTIONS_MIN || options.length > OPTIONS_MAX) {
     return report(path, `must hold ${OPTIONS_MIN} to ${OPTIONS_MAX} options`)
   }
@@ -63,7 +63,7 @@ function checkOptions(report: Report, path: string, options: LearningOptionObjec
   if (right !== 1) report(path, `must have exactly 1 right option, not ${right}`)
 }
 
-function checkIds(report: Report, path: string, items: { id: string }[]) {
+export function checkIds(report: Report, path: string, items: { id: string }[]) {
   const seen = new Set<string>()
   items.forEach((item, i) => {
     if (typeof item.id !== 'string' || !ID.test(item.id)) report(`${path}[${i}].id`, 'must be a slug')

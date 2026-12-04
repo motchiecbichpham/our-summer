@@ -16,6 +16,12 @@ export const experimentPath = (slug: string) => `/chemistry-lab/${slug}`
 
 export const labPracticePath = (slug: string) => `${experimentPath(slug)}/practice`
 
+export const AI_BASICS_PATH = '/ai-basics'
+
+export const aiLessonPath = (slug: string) => `${AI_BASICS_PATH}/${slug}`
+
+export const aiPlayPath = (slug: string) => `${aiLessonPath(slug)}/play`
+
 export const signInPath = (next: string) => `/sign-in?${new URLSearchParams({ next })}`
 
 export function caseSlugFromPracticePath(path: string): string | null {

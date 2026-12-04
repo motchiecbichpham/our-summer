@@ -1,7 +1,7 @@
 import { ProfileError } from '../../api/profile'
 import { type ProfileErrorField, type ProgressInfo } from '../../api/types'
 import { type MessageKey } from '../../i18n'
-import { experimentPath, labPracticePath, practicePath } from '../../lib/paths'
+import { aiLessonPath, aiPlayPath, experimentPath, labPracticePath, practicePath } from '../../lib/paths'
 
 export const IN_PROGRESS_LIMIT = 3
 
@@ -9,17 +9,18 @@ export const IN_PROGRESS_LIMIT = 3
 export const ACCOUNT_DELETED_NOTICE = 'accountDeleted'
 
 type Named = { slug: string; name: string }
+type Titled = { slug: string; title: string }
 
 /**
  * A `GET /api/practice` item: `type` with either `caseStudy` or `experiment`. An item without `type` is read as a
  * case study (the shape before the lab shipped).
  */
 export type ProfilePracticeItem = ProgressInfo &
-  ({ type?: 'case_study'; caseStudy: Named } | { type: 'experiment'; experiment: Named })
+  ({ type?: 'case_study'; caseStudy: Named } | { type: 'experiment'; experiment: Named } | { type: 'ai_lesson'; aiLesson: Titled })
 
 export type InProgressRow = {
   key: string
-  kind: 'case' | 'lab'
+  kind: 'case' | 'lab' | 'ai'
   title: string
   lastOpenedAt: string
   detailPath: string
@@ -27,6 +28,17 @@ export type InProgressRow = {
 }
 
 export function toInProgressRow(item: ProfilePracticeItem): InProgressRow {
+  if (item.type === 'ai_lesson') {
+    const { slug, title } = item.aiLesson
+    return {
+      key: `ai:${slug}`,
+      kind: 'ai',
+      title,
+      lastOpenedAt: item.lastOpenedAt,
+      detailPath: aiLessonPath(slug),
+      practicePath: aiPlayPath(slug),
+    }
+  }
   if (item.type === 'experiment') {
     const { slug, name } = item.experiment
     return {

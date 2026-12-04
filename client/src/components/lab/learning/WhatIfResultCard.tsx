@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { type WhatIfResult, type WhatIfView } from '../../../api/types'
+import { type LearningOption, type WhatIfResult } from '../../../api/types'
 import { useI18n } from '../../../i18n'
 
 type WhatIfResultCardProps = {
-  whatIf: WhatIfView
+  whatIf: { label: string; options: LearningOption[] }
   guessOptionId: string
   /** null while saving, or when the save failed (`failed`). */
   result: WhatIfResult | null

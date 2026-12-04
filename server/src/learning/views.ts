@@ -9,6 +9,7 @@ import {
   type LearningOptionObject,
 } from '../content/shapes.js'
 import { localize } from '../db/localize.js'
+import { type AiReplayQuestion } from '../types/aiBasics.js'
 import { type ContentLang } from '../types/lang.js'
 import {
   type LabLearning,
@@ -36,13 +37,13 @@ export const correctOption = (options: LearningOptionObject[]): LearningOptionOb
   options.find((o) => o.correct)
 
 /** The saved guess, or null when it names an option that no longer exists (E-4). */
-export function guessOf(learning: ExperimentLearning, state: LearningState): LearningGuess | null {
+export function guessOf(learning: Pick<ExperimentLearning, 'prediction'>, state: LearningState): LearningGuess | null {
   const option = learning.prediction.options.find((o) => o.id === state.guessOption)
   return option ? { optionId: option.id, correct: option.correct } : null
 }
 
 export function predictionView(
-  learning: ExperimentLearning,
+  learning: Pick<ExperimentLearning, 'prediction'>,
   state: LearningState,
   finished: boolean,
   lang: ContentLang,
@@ -57,7 +58,7 @@ export function predictionView(
   }
 }
 
-export function recallView(learning: ExperimentLearning, round: RecallRound, lang: ContentLang): RecallView {
+export function recallView(learning: Pick<ExperimentLearning, 'recall'>, round: RecallRound, lang: ContentLang): RecallView {
   return {
     round,
     questions: learning.recall.map((q) => ({
@@ -66,6 +67,18 @@ export function recallView(learning: ExperimentLearning, round: RecallRound, lan
       options: optionsFor(q.options, lang),
     })),
   }
+}
+
+/** The recall questions with their answers and whys: only for a recap replay (docs/specs/ai-lesson-recap.md, FR-6). */
+export function replayQuestions(learning: Pick<ExperimentLearning, 'recall'>, lang: ContentLang): AiReplayQuestion[] {
+  return recallView(learning, 1, lang).questions.map((q, i) => {
+    const object = learning.recall[i] as ExperimentLearning['recall'][number]
+    return {
+      ...q,
+      correctOptionId: correctOption(object.options)?.id ?? '',
+      why: localize(object, lang, LEARNING_RECALL_FIELDS).why,
+    }
+  })
 }
 
 export function labLearningView(learning: ExperimentLearning | null, state: LearningState, lang: ContentLang): LabLearning {

@@ -4,6 +4,8 @@ import express, { type Express, type Request, type Response } from 'express'
 import { loadUser, requireAdmin } from './auth/sessionMiddleware.js'
 import { pool } from './db/pool.js'
 import { ADMIN_BODY_LIMIT, adminRouter } from './routes/admin.js'
+import { aiLessonsRouter } from './routes/aiLessons.js'
+import { aiPracticeRouter } from './routes/aiPractice.js'
 import { authRouter } from './routes/auth.js'
 import { caseStudiesRouter } from './routes/caseStudies.js'
 import { serveClient } from './routes/client.js'
@@ -47,6 +49,8 @@ export function createApp(extraRoutes?: (app: Express) => void) {
   })
 
   app.use('/api/admin', adminRouter)
+  app.use('/api/ai-lessons', aiLessonsRouter)
+  app.use('/api/ai-practice', aiPracticeRouter)
   app.use('/api/auth', authRouter)
   app.use('/api/case-studies', caseStudiesRouter)
   app.use('/api/device-hub', deviceHubRouter)

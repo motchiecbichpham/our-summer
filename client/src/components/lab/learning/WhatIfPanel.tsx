@@ -1,18 +1,21 @@
 import { useId, useState } from 'react'
-import { type WhatIfView } from '../../../api/types'
+import { type LearningOption } from '../../../api/types'
 import { useI18n } from '../../../i18n'
 import { ChoiceList } from './ChoiceList'
 
-type WhatIfPanelProps = {
-  whatIfs: WhatIfView[]
-  onStart: (whatIf: WhatIfView, guessOptionId: string) => void
+/** What the panel needs of a What if: the lab's and AI Basics' both have it. */
+export type WhatIfChoice = { id: string; label: string; question: string; options: LearningOption[]; done: boolean; myGuess: string | null }
+
+type WhatIfPanelProps<W extends WhatIfChoice> = {
+  whatIfs: W[]
+  onStart: (whatIf: W, guessOptionId: string) => void
 }
 
 /** In the completion dialog: the What ifs, then the chosen one's question (docs/specs/lab-learning-loop.md, 4.3). */
-export function WhatIfPanel({ whatIfs, onStart }: WhatIfPanelProps) {
+export function WhatIfPanel<W extends WhatIfChoice>({ whatIfs, onStart }: WhatIfPanelProps<W>) {
   const { t } = useI18n()
   const id = useId()
-  const [chosen, setChosen] = useState<WhatIfView | null>(null)
+  const [chosen, setChosen] = useState<W | null>(null)
   const [pick, setPick] = useState<string | null>(null)
 
   if (whatIfs.length === 0) return null
