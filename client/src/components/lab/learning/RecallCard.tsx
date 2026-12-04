@@ -18,13 +18,15 @@ type RecallCardProps = {
   submit?: (round: RecallRound, answers: RecallAnswer[], lang: ContentLang) => Promise<RecallResult>
   /** Where "Skip for now" is kept; the slug by default (an AI lesson prefixes it, so it never meets a lab's). */
   skipKey?: string
+  /** Answers given before, preselected (an AI lesson's recap hands over the stops already answered). */
+  initialAnswers?: Record<string, string>
 }
 
 /** "Remember it?" (docs/specs/lab-learning-loop.md, 4.4): 2 questions, Check or Skip for now. */
-export function RecallCard({ slug, recall, onChecked, onSkipped, submit, skipKey = slug }: RecallCardProps) {
+export function RecallCard({ slug, recall, onChecked, onSkipped, submit, skipKey = slug, initialAnswers }: RecallCardProps) {
   const { t, lang } = useI18n()
   const id = useId()
-  const [answers, setAnswers] = useState<Record<string, string>>({})
+  const [answers, setAnswers] = useState<Record<string, string>>(() => ({ ...initialAnswers }))
   const [checking, setChecking] = useState(false)
   const [error, setError] = useState(false)
   const [result, setResult] = useState<RecallResult | null>(null)

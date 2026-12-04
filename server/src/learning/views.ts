@@ -9,6 +9,7 @@ import {
   type LearningOptionObject,
 } from '../content/shapes.js'
 import { localize } from '../db/localize.js'
+import { type AiReplayQuestion } from '../types/aiBasics.js'
 import { type ContentLang } from '../types/lang.js'
 import {
   type LabLearning,
@@ -66,6 +67,18 @@ export function recallView(learning: Pick<ExperimentLearning, 'recall'>, round: 
       options: optionsFor(q.options, lang),
     })),
   }
+}
+
+/** The recall questions with their answers and whys: only for a recap replay (docs/specs/ai-lesson-recap.md, FR-6). */
+export function replayQuestions(learning: Pick<ExperimentLearning, 'recall'>, lang: ContentLang): AiReplayQuestion[] {
+  return recallView(learning, 1, lang).questions.map((q, i) => {
+    const object = learning.recall[i] as ExperimentLearning['recall'][number]
+    return {
+      ...q,
+      correctOptionId: correctOption(object.options)?.id ?? '',
+      why: localize(object, lang, LEARNING_RECALL_FIELDS).why,
+    }
+  })
 }
 
 export function labLearningView(learning: ExperimentLearning | null, state: LearningState, lang: ContentLang): LabLearning {

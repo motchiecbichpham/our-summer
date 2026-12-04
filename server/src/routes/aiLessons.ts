@@ -1,6 +1,8 @@
 import { Router, type NextFunction, type Request, type Response } from 'express'
 import { getUser, requireUser } from '../auth/sessionMiddleware.js'
+import { toVtt } from '../ai/recap.js'
 import { checkAiRecall, getLesson, listLessons, saveAiPrediction } from '../db/aiLessons.js'
+import { getRecapAudio, getRecapCaptions } from '../db/aiRecaps.js'
 import { type PublicUser } from '../types/user.js'
 import { parsePrediction, parseRecall } from './learningInput.js'
 import { fieldErrors, sendError, UNSUPPORTED_MEDIA_TYPE } from './shared/errors.js'
@@ -34,6 +36,58 @@ aiLessonsRouter.get('/', async (req: Request, res: Response) => {
   const lang = readLang(req, res)
   if (!lang) return
   res.json({ data: await listLessons(getUser(res)?.id ?? null, lang) })
+})
+
+// --- Pin's recap media (public; docs/specs/ai-lesson-recap.md, "API contracts") ---
+
+const NO_RECAP = 'No recap for this lesson in this language'
+
+/** `:lang` in the path: 400 when unknown (`parseLang` would default a missing one, but the path always has it). */
+function readPathLang(req: Request, res: Response) {
+  const lang = parseLang(String(req.params.lang))
+  if (lang === null) sendError(res, 400, LANG_ERROR, fieldErrors('lang', LANG_ERROR))
+  return lang
+}
+
+/** Media is the same for everyone: cached for a year when the URL names its version, revalidated otherwise. */
+function mediaHeaders(req: Request, res: Response, contentType: string, sha256: string) {
+  const versioned = req.query.v === sha256.slice(0, 12)
+  res.set({
+    'Content-Type': contentType,
+    ETag: `"${sha256}"`,
+    'Cache-Control': versioned ? 'public, max-age=31536000, immutable' : 'public, no-cache',
+    'X-Content-Type-Options': 'nosniff',
+  })
+}
+
+aiLessonsRouter.get('/:slug/recap/:lang/audio', async (req: Request, res: Response) => {
+  const lang = readPathLang(req, res)
+  if (!lang) return
+  const slug = readSlug(req, res)
+  if (!slug) return
+  const audio = await getRecapAudio(slug, lang)
+  if (!audio) {
+    sendError(res, 404, NO_RECAP)
+    return
+  }
+  mediaHeaders(req, res, audio.contentType, audio.sha256)
+  if (req.fresh) res.status(304).end()
+  else res.send(audio.data)
+})
+
+aiLessonsRouter.get('/:slug/recap/:lang/captions', async (req: Request, res: Response) => {
+  const lang = readPathLang(req, res)
+  if (!lang) return
+  const slug = readSlug(req, res)
+  if (!slug) return
+  const captions = await getRecapCaptions(slug, lang)
+  if (!captions) {
+    sendError(res, 404, NO_RECAP)
+    return
+  }
+  mediaHeaders(req, res, 'text/vtt; charset=utf-8', captions.sha256)
+  if (req.fresh) res.status(304).end()
+  else res.send(toVtt(captions.captions))
 })
 
 aiLessonsRouter.get('/:slug', async (req: Request, res: Response) => {

@@ -956,8 +956,40 @@ export type AiLessonDetail = {
   status: AiLessonStatus | null
   prediction: PredictionView | null
   recall: RecallView | null
+  /** Pin's recap in the requested language, or null. */
+  recap: AiRecap | null
+  /** The recall questions with their answers, for "Watch again": only when the lesson is finished, no round is due and a recap exists. */
+  replay: AiReplayQuestion[] | null
   next: { slug: string; title: string } | null
 }
+
+// --- Pin's recap (docs/specs/ai-lesson-recap.md) ---
+
+export const AI_RECAP_POSES = ['talk', 'nod', 'point', 'think'] as const
+export type AiRecapPose = (typeof AI_RECAP_POSES)[number]
+
+/** From `at` seconds, Pin takes `pose` until the next cue. */
+export type AiRecapCue = { at: number; pose: AiRecapPose }
+
+/** A lesson's recap in one language (null in `AiLessonDetail` when that language has no narration audio). */
+export type AiRecap = {
+  durationSeconds: number
+  /** The 2 stop times in seconds, increasing: stop N asks recall question N. */
+  stops: number[]
+  cues: AiRecapCue[]
+  /** WebVTT, timed to the narration. */
+  captionsUrl: string
+  audioUrl: string
+  /** The whole narration, from the same text as the captions. */
+  transcript: string
+  voice: 'ai'
+}
+
+/** A recall question with its answer: only for a replay on a finished lesson with no round due (FR-6). */
+export type AiReplayQuestion = RecallQuestion & { correctOptionId: string; why: string }
+
+/** The result of one recall answer, the same on the server and in a replay. */
+export type RecallMark = { questionId: string; correct: boolean; correctOptionId: string; why: string }
 
 export type AiPredictionResult = {
   myGuess: { optionId: string; correct: boolean }

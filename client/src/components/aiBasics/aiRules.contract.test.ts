@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import * as server from '../../../../server/src/ai/check'
 import { AI_ACTIVITIES, AI_CASES } from '../../../../server/src/ai/fixtures'
+import { AI_REPLAY } from '../../../../server/src/ai/recallFixtures'
 import { type AiActivity, type AiTrainActivity } from '../../api/types'
 import {
   initialState,
@@ -10,6 +11,7 @@ import {
   leastLikely,
   newMistakes,
   progressOf,
+  recallMarks,
   runProgram,
   stateErrors,
   stateProblem,
@@ -55,5 +57,21 @@ describe('client and server AI rules', () => {
     if (activity.mode === 'next-word') {
       for (const row of activity.table) expect(leastLikely(activity, row.word)).toBe(server.leastLikely(activity, row.word))
     }
+  })
+
+  // docs/specs/ai-lesson-recap.md, T-7 (AC-4): a replay marks on the device as the server marks a due round.
+  it.each(Object.entries(AI_REPLAY))('mark recall answers alike in %s', (_slug, questions) => {
+    const right = questions.map((q) => ({ questionId: q.id, optionId: q.correctOptionId }))
+    const wrong = questions.map((q) => ({
+      questionId: q.id,
+      optionId: q.options.find((o) => o.id !== q.correctOptionId)?.id ?? '',
+    }))
+    const mixed = [right[0], wrong[1]].filter((a) => a !== undefined)
+    for (const answers of [right, wrong, mixed]) {
+      expect(recallMarks(questions, answers)).toEqual(server.recallMarks(questions, answers))
+    }
+    expect(recallMarks(questions, right).every((m) => m.correct)).toBe(true)
+    expect(recallMarks(questions, wrong).some((m) => m.correct)).toBe(false)
+    expect(recallMarks(questions, mixed).map((m) => m.correct)).toEqual([true, false])
   })
 })

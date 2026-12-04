@@ -146,6 +146,12 @@ All interface text above is new message keys in EN, FR and VI.
 - **`POST /api/ai-lessons/:slug/recall`** (existing, unchanged): the recap's answers go here.
 - **Dependencies:** the AI lesson recall rounds and stars, the "Remember it?" chip in Practice, the Pin 3D coach, translations, and the images rule (media served by the API, nothing in the public folder).
 
+**As built** (differences from the contracts above, kept on purpose):
+- Stored in `ai_lesson_recap` (migration `043_ai_lesson_recap.sql`), one row per lesson and language with the audio as `bytea`; the captions are the narration (`[{ start, end, text }]`), and the transcript is joined from them (FR-7).
+- `GET /api/ai-lessons/:slug` also returns `replay`: the recall questions with `correctOptionId` and `why`, only when the student finished the lesson, no round is due, and a recap exists. A replay marks answers on the device with `recallMarks`, the same rule the server uses for a due round (`server/src/ai/check.ts`, `client/src/components/aiBasics/aiRules.ts`, checked by `aiRules.contract.test.ts`).
+- The media URLs carry `?v=` (the audio's hash) and are cached for a year; captions are served as WebVTT. The client fetches the audio whole, so seeking needs no range requests.
+- No recap is seeded yet: the scripts and narration wait for their reviews (see "Open questions"). Authoring and the seed script are in [`docs/recaps/`](../recaps/README.md).
+
 ## 7. Edge cases and non-functional requirements
 
 - **E-1:** The audio fails to load → the error state with **Answer as text**, and the round is still due.

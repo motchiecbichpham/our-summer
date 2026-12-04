@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
-import { fetchAiLesson, postAiPrediction, postAiRecall } from '../api/aiBasics'
+import { fetchAiLesson, postAiPrediction } from '../api/aiBasics'
 import { NotFoundError } from '../api/caseStudies'
 import { type AiLessonDetail, type ContentLang } from '../api/types'
 import { useGatedStart } from '../auth/useGatedStart'
+import { DueRecall, ReplayRecap, type RecapOpen } from '../components/aiBasics/AiLessonRecall'
 import { aiCtaKey, aiModes, aiSkipKey } from '../components/aiBasics/aiDisplay'
 import { SignInGate } from '../components/auth/SignInGate'
 import { StorySection, StoryText } from '../components/caseStudies/detail/StorySection'
 import { skippedToday } from '../components/lab/learning/learningDisplay'
 import { PredictionCard, type GuessAnswer } from '../components/lab/learning/PredictionCard'
-import { RecallCard } from '../components/lab/learning/RecallCard'
 import { PageShell } from '../components/layout'
 import { Button, Callout } from '../components/ui'
 import { useI18n } from '../i18n'
@@ -23,6 +23,9 @@ export function AiLessonPage() {
   const { t, lang } = useI18n()
   const [attempt, setAttempt] = useState(0)
   const [guessGate, setGuessGate] = useState(false)
+  // The lesson whose recap is open: kept here, so a language change reloads the lesson and reopens it (E-6).
+  const [recapOpenFor, setRecapOpenFor] = useState<string | null>(null)
+  const recapOpen: RecapOpen = { open: recapOpenFor === slug, setOpen: (open) => setRecapOpenFor(open ? slug : null) }
   const [result, setResult] = useState<LoadResult | null>(null)
   const requestKey = `${slug}:${lang}:${attempt}`
   const current = result?.key === requestKey ? result : null
@@ -129,6 +132,7 @@ export function AiLessonPage() {
                 lesson={lesson}
                 signedIn={gated.signedIn}
                 finished={status === 'finished'}
+                recapOpen={recapOpen}
                 onSignIn={() => setGuessGate(true)}
               />
 
@@ -166,14 +170,16 @@ type LessonLearningProps = {
   lesson: AiLessonDetail
   signedIn: boolean
   finished: boolean
+  recapOpen: RecapOpen
   onSignIn: () => void
 }
 
 /**
  * "Remember it?" when a round is due, the guess, then the big idea: folded until the lesson is finished or the guess
- * is locked, so the guess isn't spoiled (docs/specs/ai-basics.md, 4).
+ * is locked, so the guess isn't spoiled (docs/specs/ai-basics.md, 4). A due round can be done through Pin's recap, and a
+ * finished lesson with no round due offers it again (docs/specs/ai-lesson-recap.md).
  */
-function LessonLearning({ lesson, signedIn, finished, onSignIn }: LessonLearningProps) {
+function LessonLearning({ lesson, signedIn, finished, recapOpen, onSignIn }: LessonLearningProps) {
   const { t } = useI18n()
   const { recall, prediction } = lesson
   const skipKey = aiSkipKey(lesson.slug)
@@ -188,14 +194,17 @@ function LessonLearning({ lesson, signedIn, finished, onSignIn }: LessonLearning
   return (
     <>
       {recall && recallState !== 'skipped' && (
-        <RecallCard
-          slug={lesson.slug}
+        <DueRecall
+          lesson={lesson}
           recall={recall}
           skipKey={skipKey}
-          submit={(round, answers, lang) => postAiRecall(lesson.slug, round, answers, lang)}
+          recapOpen={recapOpen}
           onChecked={() => setRecallState('checked')}
           onSkipped={() => setRecallState('skipped')}
         />
+      )}
+      {!recall && signedIn && finished && lesson.recap && lesson.replay && (
+        <ReplayRecap lesson={lesson} recap={lesson.recap} replay={lesson.replay} recapOpen={recapOpen} />
       )}
       {prediction ? (
         <PredictionCard

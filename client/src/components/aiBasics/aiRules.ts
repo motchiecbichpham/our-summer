@@ -7,6 +7,7 @@ import {
   type AiNextWordState,
   type AiPixelsActivity,
   type AiPixelsState,
+  type AiReplayQuestion,
   type AiSequenceActivity,
   type AiSequenceState,
   type AiSortActivity,
@@ -14,6 +15,8 @@ import {
   type AiState,
   type AiTrainActivity,
   type AiTrainState,
+  type RecallAnswer,
+  type RecallMark,
 } from '../../api/types'
 
 /** The most presses of Test it, Run or Check one attempt keeps. */
@@ -282,4 +285,20 @@ export function isDone(state: AiState, activity: AiActivity): boolean {
       return a.sentences.every((s) => state.sentences.find((x) => x.sentence === s.id)?.words.length === s.length)
     }
   }
+}
+
+// --- "Remember it?" answers (docs/specs/ai-lesson-recap.md, FR-4, FR-6) ---
+
+/**
+ * The mark of each recall answer: right when it names the question's answer. The server marks a due round with it; a
+ * recap replay marks on the device with it, so both give the same results.
+ */
+export function recallMarks(questions: readonly AiReplayQuestion[], answers: readonly RecallAnswer[]): RecallMark[] {
+  const given = new Map(answers.map((a) => [a.questionId, a.optionId]))
+  return questions.map((q) => ({
+    questionId: q.id,
+    correct: given.get(q.id) === q.correctOptionId,
+    correctOptionId: q.correctOptionId,
+    why: q.why,
+  }))
 }

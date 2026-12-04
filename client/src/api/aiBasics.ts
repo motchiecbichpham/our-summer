@@ -29,6 +29,9 @@ export class AiConflictError extends Error {
 
 export class AiNotStartedError extends Error {}
 
+/** A recall round was sent when it wasn't due: done already, in another tab or form (E-3, E-4). */
+export class RecallNotDueError extends Error {}
+
 async function readJson<T>(res: Response): Promise<T> {
   if (res.status === 401) throw new SignInRequiredError('Sign in required')
   if (res.status === 404) throw new NotFoundError('Lesson not found')
@@ -66,7 +69,26 @@ export async function postAiRecall(
   answers: RecallAnswer[],
   lang: ContentLang,
 ): Promise<RecallResult> {
-  return readJson(await post(`${lesson(slug)}/recall${langQuery(lang)}`, { round, answers }))
+  const res = await post(`${lesson(slug)}/recall${langQuery(lang)}`, { round, answers })
+  if (res.status === 409) throw new RecallNotDueError('This round is not due')
+  return readJson(res)
+}
+
+async function readMedia(url: string, signal?: AbortSignal): Promise<Response> {
+  const res = await fetch(url, { signal })
+  if (res.status === 404) throw new NotFoundError('Recap not found')
+  if (!res.ok) throw new Error(`Request failed (${res.status})`)
+  return res
+}
+
+/** Pin's recap narration (`AiRecap.audioUrl`), whole, so seeking works without range requests. */
+export async function fetchRecapAudio(url: string, signal?: AbortSignal): Promise<Blob> {
+  return (await readMedia(url, signal)).blob()
+}
+
+/** Pin's recap captions (`AiRecap.captionsUrl`), as WebVTT text. */
+export async function fetchRecapCaptions(url: string, signal?: AbortSignal): Promise<string> {
+  return (await readMedia(url, signal)).text()
 }
 
 export async function startAiLesson(slug: string, signal?: AbortSignal): Promise<ProgressInfo> {

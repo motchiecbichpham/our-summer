@@ -19,7 +19,7 @@ import type * as SPractice from '../../../server/src/types/practice'
 import type * as SSim from '../../../server/src/types/simulation'
 import type * as SStars from '../../../server/src/types/stars'
 import type * as SUser from '../../../server/src/types/user'
-import { AI_MODES as server_AI_MODES } from '../../../server/src/types/aiBasics'
+import { AI_MODES as server_AI_MODES, AI_RECAP_POSES as server_AI_RECAP_POSES } from '../../../server/src/types/aiBasics'
 import { COACH_RULES as server_COACH_RULES, RULE_KIND as server_RULE_KIND, COACH_POSES as server_COACH_POSES } from '../../../server/src/types/coach'
 import { HUB_SHELVES as server_HUB_SHELVES } from '../../../server/src/types/deviceHub'
 import {
@@ -132,6 +132,11 @@ describe('client API types', () => {
     expectTypeOf<C.AiLessonList>().toEqualTypeOf<SAi.AiLessonList>()
     expectTypeOf<C.AiLessonDetail>().toEqualTypeOf<SAi.AiLessonDetail>()
     expectTypeOf<C.AiPredictionResult>().toEqualTypeOf<SAi.AiPredictionResult>()
+    expectTypeOf<C.AiRecapPose>().toEqualTypeOf<SAi.AiRecapPose>()
+    expectTypeOf<C.AiRecapCue>().toEqualTypeOf<SAi.AiRecapCue>()
+    expectTypeOf<C.AiRecap>().toEqualTypeOf<SAi.AiRecap>()
+    expectTypeOf<C.AiReplayQuestion>().toEqualTypeOf<SAi.AiReplayQuestion>()
+    expectTypeOf<C.RecallMark>().toEqualTypeOf<SAi.RecallMark>()
     expectTypeOf<C.AiProgress>().toEqualTypeOf<SAi.AiProgress>()
     expectTypeOf<C.AiWhatIfView>().toEqualTypeOf<SAi.AiWhatIfView>()
     expectTypeOf<C.AiSessionLearning>().toEqualTypeOf<SAi.AiSessionLearning>()
@@ -217,6 +222,8 @@ describe('client API types', () => {
     expectTypeOf(C.COACH_POSES).toEqualTypeOf(server_COACH_POSES)
     expect(C.AI_MODES).toEqual(server_AI_MODES)
     expectTypeOf(C.AI_MODES).toEqualTypeOf(server_AI_MODES)
+    expect(C.AI_RECAP_POSES).toEqual(server_AI_RECAP_POSES)
+    expectTypeOf(C.AI_RECAP_POSES).toEqualTypeOf(server_AI_RECAP_POSES)
     expect(C.HUB_SHELVES).toEqual(server_HUB_SHELVES)
     expect(C.HUB_DRAFT_SHELVES).toEqual(server_HUB_DRAFT_SHELVES)
     expectTypeOf(C.HUB_DRAFT_SHELVES).toEqualTypeOf(server_HUB_DRAFT_SHELVES)
