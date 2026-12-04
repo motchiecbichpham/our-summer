@@ -40,7 +40,7 @@ Layered by type, so each layer only calls the one below it.
 | `coach/` | Pin, the AI coach: prompt, LLM clients, context |
 | `hub/` | Device Hub SVG views drawn from a model (`render.ts`) |
 | `hubAgent/` | Runs the 3d-object design agent from the Device Hub page |
-| `scripts/dbCli.ts` | `npm run db:migrate` / `db:seed`; `scripts/recapSeed.ts` is `npm run recap:seed` (docs/recaps/) |
+| `scripts/dbCli.ts` | `npm run db:migrate` / `db:seed`; `scripts/recapVoice.ts` and `scripts/recapSeed.ts` are `npm run recap:voice` and `recap:seed` (docs/recaps/) |
 | `test/` | Test setup, HTTP helper, database reset, fixtures |
 
 ## Client (`client/src/`)

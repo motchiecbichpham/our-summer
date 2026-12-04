@@ -1,0 +1,42 @@
+{
+  "lines": [
+    {
+      "text": "Hi, it's Pin! Remember our fruit sorter?",
+      "pose": "talk"
+    },
+    {
+      "text": "It called every apple a tomato."
+    },
+    {
+      "text": "Why did that happen? Let's see if you remember.",
+      "pose": "think",
+      "stopAfter": true
+    },
+    {
+      "text": "Thanks! Let's keep going.",
+      "pose": "nod"
+    },
+    {
+      "text": "When we gave the sorter more fruit, its test score changed."
+    },
+    {
+      "text": "So what does an AI need to get better at a task? Your turn.",
+      "pose": "think",
+      "stopAfter": true
+    },
+    {
+      "text": "Here is the big idea.",
+      "pose": "point"
+    },
+    {
+      "text": "An AI is only as good as its data."
+    },
+    {
+      "text": "Too few examples, or examples of only one kind, and it makes mistakes on anything new."
+    },
+    {
+      "text": "More good, varied data makes it better. See you next time!",
+      "pose": "nod"
+    }
+  ]
+}
