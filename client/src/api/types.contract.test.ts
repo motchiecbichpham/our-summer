@@ -3,6 +3,7 @@
 // or constant on either side, add a line here.
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import type * as SAdmin from '../../../server/src/types/admin'
+import type * as SAi from '../../../server/src/types/aiBasics'
 import type * as SCase from '../../../server/src/types/caseStudy'
 import type * as SLang from '../../../server/src/types/lang'
 import type * as SCoach from '../../../server/src/types/coach'
@@ -10,12 +11,15 @@ import type * as SHome from '../../../server/src/types/home'
 import type * as SHub from '../../../server/src/types/deviceHub'
 import type * as SHubDraft from '../../../server/src/types/hubDraft'
 import type * as SLab from '../../../server/src/types/labPractice'
+import type * as SErr from '../../../server/src/types/errors'
 import type * as SExp from '../../../server/src/types/experiment'
 import type * as SLife from '../../../server/src/types/lifeScience'
+import type * as SLearn from '../../../server/src/types/learning'
 import type * as SPractice from '../../../server/src/types/practice'
 import type * as SSim from '../../../server/src/types/simulation'
 import type * as SStars from '../../../server/src/types/stars'
 import type * as SUser from '../../../server/src/types/user'
+import { AI_MODES as server_AI_MODES } from '../../../server/src/types/aiBasics'
 import { COACH_RULES as server_COACH_RULES, RULE_KIND as server_RULE_KIND, COACH_POSES as server_COACH_POSES } from '../../../server/src/types/coach'
 import { HUB_SHELVES as server_HUB_SHELVES } from '../../../server/src/types/deviceHub'
 import {
@@ -99,6 +103,39 @@ describe('client API types', () => {
     expectTypeOf<C.PracticeItemType>().toEqualTypeOf<SPractice.PracticeItemType>()
     expectTypeOf<C.PracticeItem>().toEqualTypeOf<SPractice.PracticeItem>()
     expectTypeOf<C.PracticeList>().toEqualTypeOf<SPractice.PracticeList>()
+    expectTypeOf<C.AiMode>().toEqualTypeOf<SAi.AiMode>()
+    expectTypeOf<C.AiBin>().toEqualTypeOf<SAi.AiBin>()
+    expectTypeOf<C.AiCard>().toEqualTypeOf<SAi.AiCard>()
+    expectTypeOf<C.AiSortActivity>().toEqualTypeOf<SAi.AiSortActivity>()
+    expectTypeOf<C.AiClass>().toEqualTypeOf<SAi.AiClass>()
+    expectTypeOf<C.AiSample>().toEqualTypeOf<SAi.AiSample>()
+    expectTypeOf<C.AiTrainActivity>().toEqualTypeOf<SAi.AiTrainActivity>()
+    expectTypeOf<C.AiStep>().toEqualTypeOf<SAi.AiStep>()
+    expectTypeOf<C.AiSequenceActivity>().toEqualTypeOf<SAi.AiSequenceActivity>()
+    expectTypeOf<C.AiPixelsActivity>().toEqualTypeOf<SAi.AiPixelsActivity>()
+    expectTypeOf<C.AiWord>().toEqualTypeOf<SAi.AiWord>()
+    expectTypeOf<C.AiNextWord>().toEqualTypeOf<SAi.AiNextWord>()
+    expectTypeOf<C.AiWordRow>().toEqualTypeOf<SAi.AiWordRow>()
+    expectTypeOf<C.AiSentence>().toEqualTypeOf<SAi.AiSentence>()
+    expectTypeOf<C.AiNextWordActivity>().toEqualTypeOf<SAi.AiNextWordActivity>()
+    expectTypeOf<C.AiActivity>().toEqualTypeOf<SAi.AiActivity>()
+    expectTypeOf<C.AiPlacement>().toEqualTypeOf<SAi.AiPlacement>()
+    expectTypeOf<C.AiSortState>().toEqualTypeOf<SAi.AiSortState>()
+    expectTypeOf<C.AiTrainState>().toEqualTypeOf<SAi.AiTrainState>()
+    expectTypeOf<C.AiSequenceState>().toEqualTypeOf<SAi.AiSequenceState>()
+    expectTypeOf<C.AiPixelsState>().toEqualTypeOf<SAi.AiPixelsState>()
+    expectTypeOf<C.AiSentenceState>().toEqualTypeOf<SAi.AiSentenceState>()
+    expectTypeOf<C.AiNextWordState>().toEqualTypeOf<SAi.AiNextWordState>()
+    expectTypeOf<C.AiState>().toEqualTypeOf<SAi.AiState>()
+    expectTypeOf<C.AiLessonStatus>().toEqualTypeOf<SAi.AiLessonStatus>()
+    expectTypeOf<C.AiLessonSummary>().toEqualTypeOf<SAi.AiLessonSummary>()
+    expectTypeOf<C.AiLessonList>().toEqualTypeOf<SAi.AiLessonList>()
+    expectTypeOf<C.AiLessonDetail>().toEqualTypeOf<SAi.AiLessonDetail>()
+    expectTypeOf<C.AiPredictionResult>().toEqualTypeOf<SAi.AiPredictionResult>()
+    expectTypeOf<C.AiProgress>().toEqualTypeOf<SAi.AiProgress>()
+    expectTypeOf<C.AiWhatIfView>().toEqualTypeOf<SAi.AiWhatIfView>()
+    expectTypeOf<C.AiSessionLearning>().toEqualTypeOf<SAi.AiSessionLearning>()
+    expectTypeOf<C.AiSession>().toEqualTypeOf<SAi.AiSession>()
     expectTypeOf<C.PracticeAction>().toEqualTypeOf<SSim.PracticeAction>()
     expectTypeOf<C.FactAction>().toEqualTypeOf<SSim.FactAction>()
     expectTypeOf<C.FactEnd>().toEqualTypeOf<SSim.FactEnd>()
@@ -123,14 +160,28 @@ describe('client API types', () => {
     expectTypeOf<C.LabSession>().toEqualTypeOf<SLab.LabSession>()
     expectTypeOf<C.LabRuleItem>().toEqualTypeOf<SLab.LabRuleItem>()
     expectTypeOf<C.LabRules>().toEqualTypeOf<SLab.LabRules>()
+    expectTypeOf<C.LearningOption>().toEqualTypeOf<SLearn.LearningOption>()
+    expectTypeOf<C.LearningGuess>().toEqualTypeOf<SLearn.LearningGuess>()
+    expectTypeOf<C.PredictionView>().toEqualTypeOf<SLearn.PredictionView>()
+    expectTypeOf<C.RecallQuestion>().toEqualTypeOf<SLearn.RecallQuestion>()
+    expectTypeOf<C.RecallRound>().toEqualTypeOf<SLearn.RecallRound>()
+    expectTypeOf<C.RecallView>().toEqualTypeOf<SLearn.RecallView>()
+    expectTypeOf<C.PredictionResult>().toEqualTypeOf<SLearn.PredictionResult>()
+    expectTypeOf<C.RecallAnswer>().toEqualTypeOf<SLearn.RecallAnswer>()
+    expectTypeOf<C.RecallResult>().toEqualTypeOf<SLearn.RecallResult>()
+    expectTypeOf<C.WhatIfSwap>().toEqualTypeOf<SLearn.WhatIfSwap>()
+    expectTypeOf<C.WhatIfWatch>().toEqualTypeOf<SLearn.WhatIfWatch>()
+    expectTypeOf<C.WhatIfChange>().toEqualTypeOf<SLearn.WhatIfChange>()
+    expectTypeOf<C.WhatIfView>().toEqualTypeOf<SLearn.WhatIfView>()
+    expectTypeOf<C.LabLearning>().toEqualTypeOf<SLearn.LabLearning>()
+    expectTypeOf<C.WhatIfResult>().toEqualTypeOf<SLearn.WhatIfResult>()
+    expectTypeOf<C.WhatIfOutcome>().toEqualTypeOf<SLearn.WhatIfOutcome>()
     expectTypeOf<C.PublicUser>().toEqualTypeOf<SUser.PublicUser>()
     expectTypeOf<C.HomeSuggestion>().toEqualTypeOf<SHome.HomeSuggestion>()
     expectTypeOf<C.HomeResponse>().toEqualTypeOf<SHome.HomeResponse>()
     expectTypeOf<C.AuthErrorField>().toEqualTypeOf<SUser.AuthErrorField>()
-    expectTypeOf<C.AuthErrorBody>().toEqualTypeOf<SUser.AuthErrorBody>()
     expectTypeOf<C.Profile>().toEqualTypeOf<SUser.Profile>()
     expectTypeOf<C.ProfileErrorField>().toEqualTypeOf<SUser.ProfileErrorField>()
-    expectTypeOf<C.ProfileErrorBody>().toEqualTypeOf<SUser.ProfileErrorBody>()
     expectTypeOf<C.JsonValue>().toEqualTypeOf<SAdmin.JsonValue>()
     expectTypeOf<C.JsonObject>().toEqualTypeOf<SAdmin.JsonObject>()
     expectTypeOf<C.ContentStatus>().toEqualTypeOf<SAdmin.ContentStatus>()
@@ -150,7 +201,11 @@ describe('client API types', () => {
     expectTypeOf<C.AdminCaseStudyInput>().toEqualTypeOf<SAdmin.AdminCaseStudyInput>()
     expectTypeOf<C.AdminExperimentInput>().toEqualTypeOf<SAdmin.AdminExperimentInput>()
     expectTypeOf<C.AdminProblem>().toEqualTypeOf<SAdmin.AdminProblem>()
-    expectTypeOf<C.AdminErrorBody>().toEqualTypeOf<SAdmin.AdminErrorBody>()
+    expectTypeOf<C.ApiErrorCode>().toEqualTypeOf<SErr.ApiErrorCode>()
+    expectTypeOf<C.ApiErrorDetailCode>().toEqualTypeOf<SErr.ApiErrorDetailCode>()
+    expectTypeOf<C.ApiErrorDetail>().toEqualTypeOf<SErr.ApiErrorDetail>()
+    expectTypeOf<C.ApiError>().toEqualTypeOf<SErr.ApiError>()
+    expectTypeOf<C.ApiErrorBody>().toEqualTypeOf<SErr.ApiErrorBody>()
   })
 
   it('have the same constants as the server', () => {
@@ -160,6 +215,8 @@ describe('client API types', () => {
     expectTypeOf(C.RULE_KIND).toEqualTypeOf(server_RULE_KIND)
     expect(C.COACH_POSES).toEqual(server_COACH_POSES)
     expectTypeOf(C.COACH_POSES).toEqualTypeOf(server_COACH_POSES)
+    expect(C.AI_MODES).toEqual(server_AI_MODES)
+    expectTypeOf(C.AI_MODES).toEqualTypeOf(server_AI_MODES)
     expect(C.HUB_SHELVES).toEqual(server_HUB_SHELVES)
     expect(C.HUB_DRAFT_SHELVES).toEqual(server_HUB_DRAFT_SHELVES)
     expectTypeOf(C.HUB_DRAFT_SHELVES).toEqualTypeOf(server_HUB_DRAFT_SHELVES)

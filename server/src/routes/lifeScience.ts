@@ -4,18 +4,19 @@ import { getPublishedCourse, listPublishedCourses } from '../db/lifeScience.js'
 import { LANG_ERROR, parseLang, SLUG } from './shared/params.js'
 import { parsePagination } from './shared/pagination.js'
 import { sendImage } from './shared/sendImage.js'
+import { sendError } from './shared/errors.js'
 
 export const lifeScienceRouter = Router()
 
 lifeScienceRouter.get('/', async (req: Request, res: Response) => {
   const pagination = parsePagination(req.query)
   if (!pagination.ok) {
-    res.status(400).json({ error: pagination.error })
+    sendError(res, 400, pagination.error)
     return
   }
   const lang = parseLang(req.query.lang)
   if (lang === null) {
-    res.status(400).json({ error: LANG_ERROR })
+    sendError(res, 400, LANG_ERROR)
     return
   }
 
@@ -23,27 +24,27 @@ lifeScienceRouter.get('/', async (req: Request, res: Response) => {
     res.json(await listPublishedCourses(lang, pagination.page, pagination.pageSize))
   } catch (err) {
     console.error('GET /api/life-science-courses failed', err)
-    res.status(500).json({ error: 'Could not load courses' })
+    sendError(res, 500, 'Could not load courses')
   }
 })
 
 lifeScienceRouter.get('/:slug/images/cover', async (req: Request, res: Response) => {
   const slug = String(req.params.slug)
   if (!SLUG.test(slug)) {
-    res.status(404).json({ error: 'Image not found' })
+    sendError(res, 404, 'Image not found')
     return
   }
 
   try {
     const image = await getLifeScienceCover(slug)
     if (!image) {
-      res.status(404).json({ error: 'Image not found' })
+      sendError(res, 404, 'Image not found')
       return
     }
     sendImage(req, res, image)
   } catch (err) {
     console.error(`GET /api/life-science-courses/${slug}/images/cover failed`, err)
-    res.status(500).json({ error: 'Could not load the image' })
+    sendError(res, 500, 'Could not load the image')
   }
 })
 

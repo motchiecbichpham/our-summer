@@ -1,5 +1,6 @@
 import { type AgeGroup } from './caseStudy.js'
 import { type ContentLang } from './lang.js'
+import { type PredictionView, type RecallView } from './learning.js'
 
 export type MaterialKind = 'ingredient' | 'equipment'
 export type ExperimentTopic = 'acid_base' | 'gases' | 'colour_change' | 'mixtures' | 'crystals'
@@ -75,4 +76,8 @@ export type ExperimentDetail = {
   safety: ExperimentSafetyNote[]
   learnerCount: number
   myStatus: ExperimentProgressStatus | null
+  /** The guess before the answer (docs/specs/lab-learning-loop.md); null when the experiment has none. */
+  prediction: PredictionView | null
+  /** A due "Remember it?" round, for the signed-in student; null otherwise. */
+  recall: RecallView | null
 }

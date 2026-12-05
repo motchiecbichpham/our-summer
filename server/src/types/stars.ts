@@ -10,12 +10,12 @@ export type StarLevel = {
   imageUrl: string
 }
 
-export type StarAwardKind = 'first' | 'clean' | 'faster'
+export type StarAwardKind = 'first' | 'clean' | 'faster' | 'recall'
 
 export type StarAward = {
   kind: StarAwardKind
   stars: number
-  contentKind: 'case' | 'experiment'
+  contentKind: 'case' | 'experiment' | 'ai_lesson'
   contentSlug: string
   /** null when the content was removed (or is no longer published). */
   contentTitle: string | null

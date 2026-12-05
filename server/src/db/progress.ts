@@ -1,4 +1,6 @@
 import { pool } from './pool.js'
+import { lessonSummaries } from './aiLessons.js'
+import { recallDueIn } from './learning.js'
 import { type ContentLang } from '../types/lang.js'
 import {
   type PracticeItem,
@@ -31,7 +33,7 @@ const PROGRESS_COLUMNS = 'case_study_id, status, started_at, last_opened_at, fin
 
 type ListRow = Omit<ProgressRow, 'case_study_id'> & { type: PracticeItemType; id: number }
 
-/** Case studies and experiments together, most recently opened first (at most 5 queries). */
+/** Case studies, experiments and AI lessons together, most recently opened first (at most 5 queries). */
 export async function listProgress(userId: number, lang: ContentLang): Promise<PracticeList> {
   const progress = await pool.query<ListRow>(
     `select * from (
@@ -44,21 +46,32 @@ export async function listProgress(userId: number, lang: ContentLang): Promise<P
          from experiment_progress p
          join experiment e on e.id = p.experiment_id and e.status = 'published'
         where p.user_id = $1
+       union all
+       select 'ai_lesson', p.lesson_id, p.status, p.started_at, p.last_opened_at, p.finished_at
+         from ai_lesson_progress p
+         join ai_lesson al on al.id = p.lesson_id and al.status = 'published'
+        where p.user_id = $1
      ) x
      order by x.last_opened_at desc, x.type, x.id
      limit $2`,
     [userId, PRACTICE_LIMIT],
   )
   const idsOf = (type: PracticeItemType) => progress.rows.filter((r) => r.type === type).map((r) => r.id)
-  const [cases, experiments] = await Promise.all([
+  const [cases, experiments, recallDue, aiLessons] = await Promise.all([
     getPublishedSummaries(idsOf('case_study'), lang),
     getPublishedExperimentSummaries(idsOf('experiment'), lang),
+    recallDueIn(userId, idsOf('experiment')),
+    lessonSummaries(userId, idsOf('ai_lesson'), lang),
   ])
 
   const items = progress.rows.flatMap((row): PracticeItem[] => {
+    if (row.type === 'ai_lesson') {
+      const aiLesson = aiLessons.get(row.id)
+      return aiLesson ? [{ ...toInfo(row), type: 'ai_lesson', aiLesson, recallDue: aiLesson.recallDue }] : []
+    }
     if (row.type === 'experiment') {
       const experiment = experiments.get(row.id)
-      return experiment ? [{ ...toInfo(row), type: 'experiment', experiment }] : []
+      return experiment ? [{ ...toInfo(row), type: 'experiment', experiment, recallDue: recallDue.has(row.id) }] : []
     }
     const caseStudy = cases.get(row.id)
     return caseStudy ? [{ ...toInfo(row), type: 'case_study', caseStudy }] : []

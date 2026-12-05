@@ -27,7 +27,7 @@ import {
 
 export type SaveFailure = {
   ok: false
-  status: 400 | 404 | 409
+  status: 404 | 409 | 422
   error: string
   field?: string
   problems?: AdminProblem[]
@@ -60,10 +60,10 @@ async function write(run: () => Promise<boolean>): Promise<SaveFailure | null> {
     if (isUniqueViolation(err)) return { ok: false, status: 409, error: 'Another record was just saved with the same name. Save again.' }
     const { code, constraint, column } = pgError(err)
     if (code === PG_CHECK_VIOLATION) {
-      return { ok: false, status: 400, error: `Breaks the database rule ${String(constraint)}` }
+      return { ok: false, status: 422, error: `Breaks the database rule ${String(constraint)}` }
     }
     if (code === PG_NOT_NULL_VIOLATION) {
-      return { ok: false, status: 400, error: `${String(column)} is required`, field: String(column) }
+      return { ok: false, status: 422, error: `${String(column)} is required`, field: String(column) }
     }
     throw err
   }
@@ -71,7 +71,7 @@ async function write(run: () => Promise<boolean>): Promise<SaveFailure | null> {
 
 const invalid = (problems: AdminProblem[]): SaveFailure => ({
   ok: false,
-  status: 400,
+  status: 422,
   error: 'The content breaks some rules',
   problems,
 })
@@ -102,7 +102,7 @@ export async function saveCaseStudy(
   let kitId: number | null = null
   if (fields.kitSlug) {
     kitId = await findKitId(fields.kitSlug)
-    if (kitId === null) return { ok: false, status: 400, error: `No kit has the slug ${fields.kitSlug}`, field: 'kitSlug' }
+    if (kitId === null) return { ok: false, status: 422, error: `No kit has the slug ${fields.kitSlug}`, field: 'kitSlug' }
   }
 
   const failure = await write(async () => {

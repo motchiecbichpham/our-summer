@@ -34,9 +34,9 @@ export type Catalog = {
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
-type Report = (path: string, message: string) => void
+export type Report = (path: string, message: string) => void
 
-function reporter(object: string): { problems: Problem[]; report: Report } {
+export function reporter(object: string): { problems: Problem[]; report: Report } {
   const problems: Problem[] = []
   return { problems, report: (path, message) => problems.push({ object, path, message }) }
 }
@@ -44,7 +44,7 @@ function reporter(object: string): { problems: Problem[]; report: Report } {
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-function checkText(report: Report, path: string, value: unknown, limit: LimitKey, nullable: boolean) {
+export function checkText(report: Report, path: string, value: unknown, limit: LimitKey, nullable: boolean) {
   if (value === null || value === undefined) {
     if (!nullable) report(path, 'is required')
     return
@@ -54,7 +54,7 @@ function checkText(report: Report, path: string, value: unknown, limit: LimitKey
   if (value.length < min || value.length > max) report(path, `must be ${min} to ${max} characters long`)
 }
 
-function checkTranslations(
+export function checkTranslations(
   report: Report,
   path: string,
   translations: unknown,

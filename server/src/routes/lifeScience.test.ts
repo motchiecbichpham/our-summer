@@ -44,7 +44,7 @@ describe('GET /api/life-science-courses (no database)', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const res = await server.get('/api/life-science-courses')
     expect(res.status).toBe(500)
-    expect(res.body).toEqual({ error: 'Could not load courses' })
+    expect(res.body).toEqual({ error: { code: 'internal_error', message: 'Could not load courses', details: [] } })
   })
 })
 

@@ -6,10 +6,10 @@ import { startTestServer } from '../test/http.js'
 import { resetTestDatabase } from '../test/resetDb.js'
 import {
   type AdminContentSummary,
-  type AdminErrorBody,
   type AdminExperiment,
   type AdminExperimentInput,
 } from '../types/admin.js'
+import { type ApiErrorBody } from '../types/errors.js'
 import { type ExperimentDetail } from '../types/experiment.js'
 
 const testUrl = process.env.TEST_DATABASE_URL
@@ -106,16 +106,19 @@ describe.skipIf(!testUrl)('admin CRUD against a test database', () => {
     const put = (body: unknown) => server.put('/api/admin/experiments/mini-volcano', body, { cookie: admin })
 
     const missing = await put({ ...inputOf(volcano), name: '' })
-    expect(missing.status).toBe(400)
-    expect((missing.body as AdminErrorBody).field).toBe('name')
+    expect(missing.status).toBe(422)
+    expect((missing.body as ApiErrorBody).error).toMatchObject({
+      code: 'validation_failed',
+      details: [expect.objectContaining({ field: 'name', code: 'invalid' })],
+    })
 
     const unknownMaterial = await put({
       ...inputOf(volcano),
       materials: [...volcano.materials, { material: 'unobtainium', amount: null }],
     })
-    expect(unknownMaterial.status).toBe(400)
-    expect((unknownMaterial.body as AdminErrorBody).problems).toEqual([
-      expect.objectContaining({ path: `materials[${volcano.materials.length}].material` }),
+    expect(unknownMaterial.status).toBe(422)
+    expect((unknownMaterial.body as ApiErrorBody).error.details).toEqual([
+      expect.objectContaining({ field: `materials[${volcano.materials.length}].material`, code: 'content_rule' }),
     ])
 
     // The slug isn't input: an update keeps it, whatever the body says.
@@ -180,8 +183,8 @@ describe.skipIf(!testUrl)('admin CRUD against a test database', () => {
       },
       { cookie: admin },
     )
-    expect(res.status).toBe(400)
-    expect((res.body as AdminErrorBody).problems?.[0]?.path).toBe('devices[0].device')
+    expect(res.status).toBe(422)
+    expect((res.body as ApiErrorBody).error.details[0]?.field).toBe('devices[0].device')
     expect((await server.get('/api/admin/case-studies', { cookie: admin })).body).toEqual({ items: [] })
   })
 
@@ -235,11 +238,11 @@ describe.skipIf(!testUrl)('admin CRUD against a test database', () => {
       server.put('/api/admin/experiments/rainbow-milk', { ...inputOf(milk), materials }, { cookie: admin })
 
     const noUnit = await put([{ material: 'water', quantity: 2, unit: null, amount: null }])
-    expect(noUnit.status).toBe(400)
-    expect((noUnit.body as AdminErrorBody).field).toBe('materials[0].quantity')
+    expect(noUnit.status).toBe(422)
+    expect((noUnit.body as ApiErrorBody).error.details[0]?.field).toBe('materials[0].quantity')
 
     const unknown = await put([{ material: 'not-on-the-hub', quantity: null, unit: null, amount: null }])
-    expect(unknown.status).toBe(400)
-    expect((unknown.body as AdminErrorBody).problems?.[0]?.path).toBe('materials[0].material')
+    expect(unknown.status).toBe(422)
+    expect((unknown.body as ApiErrorBody).error.details[0]).toMatchObject({ field: 'materials[0].material', code: 'content_rule' })
   })
 })

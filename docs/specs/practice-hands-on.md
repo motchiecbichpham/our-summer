@@ -140,7 +140,7 @@ So the board **never holds a wrong part**. What this removes from the base spec:
 - **Done** is simply every `goal` fact present.
 - The Guide nudge after 3 errors now comes after **3 mistakes**.
 - A board saved before this change that holds wrong facts: they are **dropped on load** and their parts go back to the tray **(call)**. Hanoi has no real students yet.
-- The server: `POST …/session/board` now refuses (400) a fact that is neither a `goal` nor a `start` fact of the case **(call)**. The finish check doesn't change.
+- The server: `POST …/session/board` now refuses (422) a fact that is neither a `goal` nor a `start` fact of the case **(call)**. The finish check doesn't change.
 
 The trade-off, stated for the review: since a wrong spot refuses the part, a student could try spots until one fits. The mistake count, the coach's `hover_wrong` warning and the time are what discourage that.
 
@@ -204,7 +204,7 @@ The [experiment practice spec](experiment-practice.md) is a draft and the bench 
 | `client/src/three/types.ts`, `kits/butterBot.ts` | Optional `length` on cables; anchor `normal` is now required for every anchor a part goes into (it decides "lined up") |
 | `client/src/i18n/messages.ts` | New keys in `en`, `fr`, `vi`: the hold hint, "Turn it to line it up", "Let go to put it down", refusal messages per join kind, Sound on/off, mirror "held". Remove the problem-count and "Fixed!" keys |
 | `client/src/styles/tokens.css`, `simulation.css` | `--color-3d-axis-x/y/z` (light and dark); the ⋯ button and sound button styles |
-| `server/src/routes/practice.ts` | Board route refuses facts that are neither goal nor start (400) |
+| `server/src/routes/practice.ts` | Board route refuses facts that are neither goal nor start (422) |
 | `docs/specs/practice-simulation.md`, `practice-coach.md` | "Changed by the hands-on spec" notes where the behaviour changes |
 
 ## Acceptance criteria
@@ -224,7 +224,7 @@ The [experiment practice spec](experiment-practice.md) is a draft and the bench 
 13. The whole mission still finishes with the keyboard alone and without WebGL; a wrong target from the menu is refused with the same warning and mistake.
 14. Reduced motion: no lift, pull, bounce or cable swing; joins and refusals happen at once; sounds still play.
 15. The coach's `first_mistake` fires on the first refused join, and `repeat_mistake` on the same refused join a second time.
-16. `POST …/session/board` with a fact that is neither goal nor start returns 400.
+16. `POST …/session/board` with a fact that is neither goal nor start returns 422.
 17. Works in EN, FR and VI, at 1440, 1024 and 375 px, in light and dark. `npm test`, `npm run build` and `npm run lint` pass; three.js and the sounds stay out of the main bundle; no raw hex outside `tokens.css`.
 
 ## Testing

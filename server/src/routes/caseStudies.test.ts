@@ -33,7 +33,7 @@ describe('GET /api/case-studies (no database)', () => {
     async (qs) => {
       const res = await server.get(`/api/case-studies?${qs}`)
       expect(res.status).toBe(400)
-      expect(res.body).toHaveProperty('error')
+      expect(res.body).toEqual({ error: { code: 'bad_request', message: expect.any(String), details: [] } })
       expect(list).not.toHaveBeenCalled()
     },
   )
@@ -45,7 +45,7 @@ describe('GET /api/case-studies (no database)', () => {
     const res = await server.get('/api/case-studies')
 
     expect(res.status).toBe(500)
-    expect(res.body).toEqual({ error: 'Could not load case studies' })
+    expect(res.body).toEqual({ error: { code: 'internal_error', message: 'Could not load case studies', details: [] } })
     expect(JSON.stringify(res.body)).not.toContain('ECONNREFUSED')
     expect(logged).toHaveBeenCalled()
     logged.mockRestore()
@@ -95,7 +95,7 @@ describe('GET /api/devices (no database)', () => {
     const res = await server.get('/api/devices')
 
     expect(res.status).toBe(500)
-    expect(res.body).toEqual({ error: 'Could not load devices' })
+    expect(res.body).toEqual({ error: { code: 'internal_error', message: 'Could not load devices', details: [] } })
     expect(logged).toHaveBeenCalled()
     logged.mockRestore()
   })
@@ -113,7 +113,7 @@ describe('GET /api/case-studies/:slug (no database)', () => {
     getOne.mockRejectedValueOnce(new Error('connect ECONNREFUSED'))
     const res = await server.get('/api/case-studies/hanoi-study-room')
     expect(res.status).toBe(500)
-    expect(res.body).toEqual({ error: 'Could not load the case study' })
+    expect(res.body).toEqual({ error: { code: 'internal_error', message: 'Could not load the case study', details: [] } })
     logged.mockRestore()
   })
 

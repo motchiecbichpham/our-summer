@@ -929,6 +929,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
     try {
       sessionStorage.setItem(guideKey(slug, progress.attempt), '1')
     } catch {
+    // Private windows may refuse storage; the choice then lasts for this page only.
     }
     setGuideOpened(true)
   }

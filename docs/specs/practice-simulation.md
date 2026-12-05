@@ -477,7 +477,7 @@ All routes are in `server/src/routes/practice.ts`, behind `requireUser`, with `C
 
 ### `POST /api/practice/:slug/session/tick`
 
-Body `{ "seconds": 15 }`, an integer from 0 to 3600. Adds `min(seconds, now − last_tick_at + 2)` (or `seconds` when `last_tick_at` is null) to `active_seconds` and sets `last_tick_at = now`. Does nothing once the attempt is finished. Returns `{ "activeSeconds": 783 }`. Bad body: `400`.
+Body `{ "seconds": 15 }`, an integer from 0 to 3600. Adds `min(seconds, now − last_tick_at + 2)` (or `seconds` when `last_tick_at` is null) to `active_seconds` and sets `last_tick_at = now`. Does nothing once the attempt is finished. Returns `{ "activeSeconds": 783 }`. Bad body: `422`.
 
 ### `POST /api/practice/:slug/session/board`
 
@@ -485,7 +485,7 @@ Sent after every applied action (warnings change nothing and send nothing but ti
 
 Body `{ "boardVersion": 12, "board": [ …facts ], "seconds": 6, "mistakes": 1 }`: the version the client started from, the new facts, the seconds and the errors since the last save (0 to 100).
 
-- **Validation:** at most 200 facts and 32 KB. Each fact's action is one of the 10 fact actions, its devices are devices of the case, and instances are within `quantity`. Otherwise `400`. Anchors are not checked on the server.
+- **Validation:** at most 200 facts and 32 KB. Each fact's action is one of the 10 fact actions, its devices are devices of the case, and instances are within `quantity`. Otherwise `422`. Anchors are not checked on the server.
 - `boardVersion` must equal the saved one. Otherwise `409` with the current `progress`, and the client reloads the board (for example, a second tab acted first).
 - Saves the board, adds the seconds (same cap as `tick`) and the mistakes, and increments `board_version`.
 - **If the board is done** (see "The board state"), in the same transaction: sets `attempt_finished_at`, updates `best_seconds` if lower, and sets `status = 'finished'` and `finished_at` if not already set.
@@ -539,8 +539,8 @@ Route handlers validate the body and call the `db` functions, as elsewhere.
 ### API
 
 1. `GET …/session` returns the case with `outputImage` (`null` for Hanoi for now), devices, and `start` and `goal` facts, in EN, FR and VI with the English fallback. Without goal facts, `goal` is `[]`. Without a progress row it returns `409`; signed out `401`; draft or unknown slug `404`; `lang=de` `400`.
-2. `tick` adds seconds, never more than the wall-clock time since the last save plus 2 s: two ticks of 15 s sent 1 s apart add at most 18 s. Nothing is added on a finished attempt. A bad body returns `400`, a missing JSON content type `415`.
-3. `board` saves the facts and moves `boardVersion` on. A stale `boardVersion` returns `409` with the current progress. A device not in the case, too many facts or an unknown action returns `400`.
+2. `tick` adds seconds, never more than the wall-clock time since the last save plus 2 s: two ticks of 15 s sent 1 s apart add at most 18 s. Nothing is added on a finished attempt. A bad body returns `422`, a missing JSON content type `415`.
+3. `board` saves the facts and moves `boardVersion` on. A stale `boardVersion` returns `409` with the current progress. A device not in the case, too many facts or an unknown action returns `422`.
 4. A board with every goal fact and no error finishes the attempt, sets `best_seconds`, and sets `status` and `finished_at` only the first time. A board with every goal fact **plus** one wrong fact does not finish.
 5. `restart` clears the attempt and keeps `status`, `finished_at` and `best_seconds`. A faster second attempt updates `best_seconds`; a slower one doesn't.
 6. `npm run db:migrate` and the seeds run twice without errors. Deleting a case deletes its facts.

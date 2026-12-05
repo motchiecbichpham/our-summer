@@ -12,6 +12,9 @@ import { type HubShelf } from '../types/deviceHub.js'
 import { resetTestDatabase } from '../test/resetDb.js'
 import { loadContentObjects } from './contentObjects.js'
 import { listSqlFiles, runSqlFiles } from './runSqlFiles.js'
+import { type ExperimentLearning, type ExperimentPractice } from '../content/shapes.js'
+import { validateLearning } from '../content/validateLearning.js'
+import { WHAT_IFS } from '../lab/fixtures.js'
 
 const seed = async () => runSqlFiles(pool, await listSqlFiles('seed'))
 
@@ -50,6 +53,40 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('seeded content objects', () => 
       ...content.experiments.flatMap((e) => validateExperiment(e, catalog)),
       ...content.materials.flatMap((m) => validateMaterial(m, catalog)),
     ]).toEqual([])
+  })
+
+  it('every lab has learning content that passes its rules, and each What if matches its reference bench', async () => {
+    const { rows } = await pool.query<{ slug: string; learning: ExperimentLearning | null; practice: ExperimentPractice }>(
+      `select slug, learning, practice from experiment where jsonb_array_length(practice->'goal') > 0 order by slug`,
+    )
+    expect(rows.length).toBe(4)
+    expect(rows.filter((r) => r.learning === null).map((r) => r.slug)).toEqual([])
+    expect(rows.flatMap((r) => (r.learning ? validateLearning(r.slug, r.learning, r.practice) : []))).toEqual([])
+    const seeded = rows.flatMap((r) =>
+      (r.learning?.what_ifs ?? []).map((w) => ({
+        slug: r.slug,
+        id: w.id,
+        change: { remove: w.remove, swap: w.swap },
+        watch: w.watch,
+        outcome: { effect: w.answer.effect, colourToken: w.answer.colour_token },
+      })),
+    )
+    const key = (w: { slug: string; id: string }) => `${w.slug}/${w.id}`
+    expect(seeded.sort((a, b) => key(a).localeCompare(key(b)))).toEqual(
+      WHAT_IFS.map(({ slug, id, change, watch, outcome }) => ({ slug, id, change, watch, outcome })).sort((a, b) =>
+        key(a).localeCompare(key(b)),
+      ),
+    )
+  })
+
+  it('rejects learning content with two right options', async () => {
+    const { rows } = await pool.query<{ learning: ExperimentLearning; practice: ExperimentPractice }>(
+      `select learning, practice from experiment where slug = 'mini-volcano'`,
+    )
+    const { learning, practice } = rows[0]!
+    const options = learning.prediction.options.map((o) => ({ ...o, correct: true }))
+    const problems = validateLearning('mini-volcano', { ...learning, prediction: { ...learning.prediction, options } }, practice)
+    expect(problems.map((p) => p.message)).toContain('must have exactly 1 right option, not 3')
   })
 
   it('every seeded Device Hub object passes the rule Confirm runs on a new one', async () => {

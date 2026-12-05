@@ -92,8 +92,8 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
   it('sign-up needs an age range, stores it, and /me returns it', async () => {
     for (const ageGroup of [undefined, 'adult']) {
       const res = await signUp({ ...minh, ageGroup })
-      expect(res.status).toBe(400)
-      expect(res.body).toEqual({ error: 'choose an age range', field: 'ageGroup' })
+      expect(res.status).toBe(422)
+      expect(res.body).toEqual({ error: { code: 'validation_failed', message: 'choose an age range', details: [{ field: 'ageGroup', message: 'choose an age range', code: 'invalid' }] } })
     }
     expect((await pool.query('select count(*)::int as n from app_user')).rows[0].n).toBe(0)
 
@@ -118,7 +118,7 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
     await signUp()
     const res = await signUp({ ...minh, email: 'MINH@example.com ' })
     expect(res.status).toBe(409)
-    expect(res.body).toEqual({ error: 'Email already registered', field: 'email' })
+    expect(res.body).toEqual({ error: { code: 'conflict', message: 'Email already registered', details: [{ field: 'email', message: 'Email already registered', code: 'taken' }] } })
   })
 
   it('AC2: two sign-ups at the same time give one 201 and one 409', async () => {
@@ -132,10 +132,10 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
     [{ email: 'not-an-email' }, 'email'],
     [{ password: 'x'.repeat(7) }, 'password'],
     [{ password: 'x'.repeat(129) }, 'password'],
-  ])('AC3: invalid %o returns 400 with field %s', async (change, field) => {
+  ])('AC3: invalid %o returns 422 with field %s', async (change, field) => {
     const res = await signUp({ ...minh, ...change })
-    expect(res.status).toBe(400)
-    expect(res.body).toMatchObject({ field })
+    expect(res.status).toBe(422)
+    expect(res.body).toMatchObject({ error: { code: 'validation_failed', details: [{ field, code: 'invalid' }] } })
   })
 
   it('AC3: a missing lang stores en', async () => {
@@ -164,7 +164,7 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
     for (const body of bodies) {
       const res = await signIn(body)
       expect(res.status).toBe(401)
-      expect(res.body).toEqual({ error: 'Email or password is wrong' })
+      expect(res.body).toEqual({ error: { code: 'unauthorized', message: 'Email or password is wrong', details: [] } })
       expect(sessionCookie(res.setCookies)).toBeNull()
     }
   })
@@ -232,7 +232,7 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
   it('AC7: malformed JSON is a JSON 400', async () => {
     const res = await server.post('/api/auth/sign-in', '{"email":', {})
     expect(res.status).toBe(400)
-    expect(res.body).toEqual({ error: 'Invalid JSON' })
+    expect(res.body).toEqual({ error: { code: 'bad_request', message: 'Invalid JSON', details: [] } })
   })
 
   it('AC8: the 6th failed sign-in for one email is a 429, even with the right password', async () => {
@@ -243,7 +243,7 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
     const res = await signIn({ email: 'minh@example.com', password: 'password123' }, { ip: '10.2.0.1' })
     expect(res.status).toBe(429)
     expect(Number(res.headers.get('retry-after'))).toBeGreaterThan(0)
-    expect(res.body).toEqual({ error: 'Too many attempts. Try again later.' })
+    expect(res.body).toEqual({ error: { code: 'rate_limited', message: 'Too many attempts. Try again later.', details: [] } })
   })
 
   it('AC8: a successful sign-in clears the email count', async () => {
@@ -267,7 +267,7 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
   it('AC9: requireUser blocks signed-out requests and lets signed-in ones through', async () => {
     const blocked = await server.get('/api/test/private')
     expect(blocked.status).toBe(401)
-    expect(blocked.body).toEqual({ error: 'Sign in required' })
+    expect(blocked.body).toEqual({ error: { code: 'unauthorized', message: 'Sign in required', details: [] } })
 
     const cookie = sessionCookie((await signUp()).setCookies)!
     const allowed = await server.get('/api/test/private', { cookie })

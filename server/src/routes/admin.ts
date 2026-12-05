@@ -11,11 +11,12 @@ import {
   getAdminExperiment,
   listAdminContent,
 } from '../db/admin.js'
-import { type AdminContentSummary, type AdminErrorBody } from '../types/admin.js'
+import { type AdminContentSummary } from '../types/admin.js'
 import { type AdminInputResult, parseCaseStudyInput, parseExperimentInput } from './adminInput.js'
 import { hubDraftsRouter } from './hubDrafts.js'
 import { SLUG } from './shared/params.js'
 import { sendImage } from './shared/sendImage.js'
+import { contentRuleErrors, fieldErrors, sendError } from './shared/errors.js'
 
 /** A 2 MB cover in base64 plus the rest of the record. */
 export const ADMIN_BODY_LIMIT = '4mb'
@@ -26,27 +27,25 @@ adminRouter.use(requireAdmin)
 adminRouter.use((req: Request, res: Response, next: NextFunction) => {
   res.set('Cache-Control', 'no-store')
   if ((req.method === 'POST' || req.method === 'PUT') && !req.is('application/json')) {
-    res.status(415).json({ error: 'Expected application/json' } satisfies AdminErrorBody)
+    sendError(res, 415, 'Expected application/json')
     return
   }
   next()
 })
 
-const notFound = (res: Response) => res.status(404).json({ error: 'Not found' } satisfies AdminErrorBody)
+const notFound = (res: Response) => sendError(res, 404, 'Not found')
 
 function sendSaved<T>(res: Response, result: SaveResult<T>, status: 200 | 201) {
   if (result.ok) {
     res.status(status).json(result.value)
     return
   }
-  const body: AdminErrorBody = { error: result.error }
-  if (result.field) body.field = result.field
-  if (result.problems) body.problems = result.problems
-  res.status(result.status).json(body)
+  const details = [...fieldErrors(result.field, result.error, result.status), ...contentRuleErrors(result.problems ?? [])]
+  sendError(res, result.status, result.error, details)
 }
 
 function badInput(res: Response, input: Extract<AdminInputResult<unknown>, { ok: false }>) {
-  res.status(400).json({ error: input.error, field: input.field } satisfies AdminErrorBody)
+  sendError(res, 422, input.error, fieldErrors(input.field, input.error))
 }
 
 /** The five routes of one content table, at `/<path>`. */

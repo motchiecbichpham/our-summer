@@ -4,11 +4,13 @@ import express, { type Express, type Request, type Response } from 'express'
 import { loadUser, requireAdmin } from './auth/sessionMiddleware.js'
 import { pool } from './db/pool.js'
 import { ADMIN_BODY_LIMIT, adminRouter } from './routes/admin.js'
+import { aiLessonsRouter } from './routes/aiLessons.js'
+import { aiPracticeRouter } from './routes/aiPractice.js'
 import { authRouter } from './routes/auth.js'
 import { caseStudiesRouter } from './routes/caseStudies.js'
 import { serveClient } from './routes/client.js'
 import { deviceHubRouter } from './routes/deviceHub.js'
-import { apiNotFound, errorHandler } from './routes/shared/errors.js'
+import { apiNotFound, errorHandler, sendError } from './routes/shared/errors.js'
 import { devicesRouter } from './routes/devices.js'
 import { experimentsRouter } from './routes/experiments.js'
 import { homeRouter } from './routes/home.js'
@@ -18,6 +20,9 @@ import { materialsRouter } from './routes/materials.js'
 import { practiceRouter } from './routes/practice.js'
 import { profileRouter } from './routes/profile.js'
 import { starsRouter } from './routes/stars.js'
+
+/** How long a health check that found the database down asks the caller to wait. */
+const HEALTH_RETRY_SECONDS = 30
 
 /** `extraRoutes` lets tests mount routes before the final 404 and error handlers. */
 export function createApp(extraRoutes?: (app: Express) => void) {
@@ -38,11 +43,14 @@ export function createApp(extraRoutes?: (app: Express) => void) {
       res.json({ status: 'ok' })
     } catch (err) {
       console.error(err)
-      res.status(503).json({ status: 'database unavailable' })
+      res.set('Retry-After', String(HEALTH_RETRY_SECONDS))
+      sendError(res, 503, 'Database unavailable')
     }
   })
 
   app.use('/api/admin', adminRouter)
+  app.use('/api/ai-lessons', aiLessonsRouter)
+  app.use('/api/ai-practice', aiPracticeRouter)
   app.use('/api/auth', authRouter)
   app.use('/api/case-studies', caseStudiesRouter)
   app.use('/api/device-hub', deviceHubRouter)

@@ -2,8 +2,8 @@
 // it records. This runs the shared benches (server/src/lab/fixtures.ts) through both; they must agree.
 import { describe, expect, it } from 'vitest'
 import * as server from '../../../../../server/src/lab/check'
-import { LABS } from '../../../../../server/src/lab/fixtures'
-import { benchErrors, filledContainers, isDone, labFactKey, reactionsIn } from './labBench'
+import { LABS, WHAT_IFS } from '../../../../../server/src/lab/fixtures'
+import { benchErrors, filledContainers, isDone, labFactKey, reactionsIn, rowsDone, whatIfOutcome, whatIfRules } from './labBench'
 
 const cases = LABS.flatMap(({ slug, rules, benches }) => benches.map((b) => ({ ...b, slug, rules })))
 
@@ -20,5 +20,13 @@ describe('client and server lab rules', () => {
         states.map((s) => `${s.reaction.effect}:${s.strength}:${s.tint}`)
       expect(strip(reactionsIn(bench, c, rules))).toEqual(strip(server.reactionsIn(bench, c, rules)))
     }
+  })
+
+  it.each(WHAT_IFS)('agree on the What if $slug/$id: the changed rules and the result', ({ rules, change, watch, bench, outcome }) => {
+    const client = whatIfRules(rules, change)
+    expect(client).toEqual(server.whatIfRules(rules, change))
+    expect(whatIfOutcome(bench, client, watch)).toEqual(server.whatIfOutcome(bench, client, watch))
+    expect(whatIfOutcome(bench, client, watch)).toEqual(outcome)
+    expect(rowsDone(bench.slice(0, -1), client)).toBe(server.rowsDone(bench.slice(0, -1), client))
   })
 })

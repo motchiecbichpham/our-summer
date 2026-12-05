@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { NotFoundError } from '../api/caseStudies'
 import { fetchLabSession, startLab } from '../api/labPractice'
 import { SignInRequiredError } from '../api/practice'
-import { type LabSession } from '../api/types'
+import { type LabSession, type WhatIfView } from '../api/types'
 import { RequireSession } from '../auth/RequireSession'
 import { useAuth } from '../auth/useSession'
 import { LabPractice } from '../components/lab/practice/LabPractice'
+import { whatIfRules } from '../components/lab/practice/labBench'
 import { PageShell } from '../components/layout'
 import { useI18n } from '../i18n'
 import { experimentPath } from '../lib/paths'
@@ -41,6 +42,7 @@ function LabLoader({ slug }: { slug: string }) {
   const again = params.has('again')
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const [whatIf, setWhatIf] = useState<{ view: WhatIfView; guess: string } | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -73,6 +75,41 @@ function LabLoader({ slug }: { slug: string }) {
   }, [name, t])
 
   const clearAgain = useCallback(() => setParams({}, { replace: true }), [setParams])
+  // Built once per What if: the bench's 3D scene is made again whenever its session changes.
+  const changedSession = useMemo(
+    () => (load.status === 'ready' && whatIf ? whatIfSession(load.session, whatIf.view) : null),
+    [load, whatIf],
+  )
+  const exitWhatIf = useCallback(() => {
+    // Back to the finished lab, fresh from the server (the What if's ✓ included).
+    setWhatIf(null)
+    setLoad({ status: 'loading' })
+    setAttempt((n) => n + 1)
+  }, [])
+
+  if (load.status === 'ready' && load.session.goal.length > 0 && whatIf && changedSession) {
+    const { session } = load
+    const removed = [...whatIf.view.remove, ...whatIf.view.swap.map((x) => x.from)].map(
+      (item) => session.items.find((i) => i.slug === item)?.name ?? item,
+    )
+    return (
+      <PageShell activeNavId="lab" sideNav={false}>
+        <main className="mission-page">
+          <LabPractice
+            key={`${slug}:what-if:${whatIf.view.id}`}
+            session={changedSession}
+            again={false}
+            onAgainHandled={clearAgain}
+            whatIf={{
+              ...whatIf,
+              removed,
+              onExit: exitWhatIf,
+            }}
+          />
+        </main>
+      </PageShell>
+    )
+  }
 
   if (load.status === 'ready' && load.session.goal.length > 0) {
     return (
@@ -83,6 +120,7 @@ function LabLoader({ slug }: { slug: string }) {
             session={load.session}
             again={again}
             onAgainHandled={clearAgain}
+            onWhatIf={(view, guess) => setWhatIf({ view, guess })}
           />
         </main>
       </PageShell>
@@ -126,4 +164,12 @@ function LabLoader({ slug }: { slug: string }) {
       </main>
     </PageShell>
   )
+}
+
+/** A What if's session: the changed rules on a fresh bench, with nothing of the real attempt. */
+function whatIfSession(session: LabSession, view: WhatIfView): LabSession {
+  return {
+    ...whatIfRules(session, view),
+    progress: { ...session.progress, bench: null, activeSeconds: 0, mistakes: 0, attemptFinishedAt: null },
+  }
 }

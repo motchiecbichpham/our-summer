@@ -36,7 +36,7 @@ Layered by type, so each layer only calls the one below it.
 | `types/` | API response types; mirrored by `client/src/api/types.ts` |
 | `auth/` | Passwords, sessions, rate limit, session middleware |
 | `content/` | Content rules the database can't check (`validate.ts`) |
-| `simulation/`, `lab/`, `stars/`, `home/`, `practice/`, `admin/` | Business rules per feature, kept out of routes |
+| `simulation/`, `lab/`, `ai/`, `stars/`, `home/`, `practice/`, `admin/` | Business rules per feature, kept out of routes (`ai/` holds the AI Basics activity rules and their shared fixtures) |
 | `coach/` | Pin, the AI coach: prompt, LLM clients, context |
 | `hub/` | Device Hub SVG views drawn from a model (`render.ts`) |
 | `hubAgent/` | Runs the 3d-object design agent from the Device Hub page |
@@ -53,7 +53,7 @@ Layered by type, so each layer only calls the one below it.
 | `components/ui/` | Design-system primitives (Button, Card, Pill, …), see `docs/design-system.md` |
 | `components/layout/` | App shell, top bar, navigation |
 | `components/lists/`, `components/detail/` | Parts shared by list pages and by detail pages |
-| `components/<feature>/` | One folder per feature, named like its API module: `caseStudies`, `lab` (experiments), `lifeScience`, `hub` (Device Hub drafts), `simulation` (case practice board), `lab/practice` (lab bench), `practice` (the Practice list), `stars`, `coach`, `profile`, `tour`, `admin` |
+| `components/<feature>/` | One folder per feature, named like its API module: `caseStudies`, `lab` (experiments), `lifeScience`, `hub` (Device Hub drafts), `simulation` (case practice board), `lab/practice` (lab bench), `aiBasics` (AI Basics lessons: `aiRules.ts` mirrors `server/src/ai/check.ts`, `boards/` holds one work area per mode), `practice` (the Practice list), `stars`, `coach`, `profile`, `tour`, `admin` |
 | `auth/` | Session provider and hooks, sign-in form rules and error messages |
 | `i18n/` | `messages.ts` (EN, FR, VI) and `useI18n` |
 | `lib/` | Small helpers with no feature of their own: `paths.ts` (every in-app URL), `safeNext.ts`, `pagination.ts`, `listQuery.ts`, `ageGroups.ts`, `homeSuggestion.ts` |

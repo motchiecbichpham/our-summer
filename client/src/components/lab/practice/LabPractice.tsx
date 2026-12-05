@@ -2,7 +2,17 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { useNavigate } from 'react-router'
 import { fetchLabSession, restartLab, saveBench, sendLabTick } from '../../../api/labPractice'
 import { SignInRequiredError } from '../../../api/practice'
-import { type LabFact, type LabProgress, type LabRef, type LabSession, type StarResult } from '../../../api/types'
+import { postPrediction, postWhatIf } from '../../../api/learning'
+import {
+  type LabFact,
+  type LabLearning,
+  type LabProgress,
+  type LabRef,
+  type LabSession,
+  type StarResult,
+  type WhatIfResult,
+  type WhatIfView,
+} from '../../../api/types'
 import { onBeforeSignOut } from '../../../auth/beforeSignOut'
 import { useAuth } from '../../../auth/useSession'
 import { useI18n, type MessageKey } from '../../../i18n'
@@ -13,6 +23,9 @@ import { FeedbackBox, type FeedbackView } from '../../simulation/FeedbackBox'
 import { RestartScreen } from '../../simulation/RestartScreen'
 import { useActiveTimer } from '../../simulation/useActiveTimer'
 import { SafetyCallout } from '../detail/SafetyCallout'
+import { GuessCard } from '../learning/GuessCard'
+import { lastGoalStep } from '../learning/learningDisplay'
+import { WhatIfResultCard } from '../learning/WhatIfResultCard'
 import { BenchMirror, type MirrorEntry } from './BenchMirror'
 import { BenchSync, type BenchSyncHandlers } from './benchSync'
 import { ItemTooltip, ItemTipBody, type ItemTip } from './ItemTooltip'
@@ -50,6 +63,7 @@ import {
   type LabModel,
   type MenuAction,
   type ReactionState,
+  whatIfOutcome,
 } from './labBench'
 import { LabCompletionDialog } from './LabCompletionDialog'
 import { LabDialog } from './LabDialog'
@@ -59,7 +73,7 @@ import { Shelf, type ShelfTile } from './Shelf'
 import { StepsPanel, type ContentsView } from './StepsPanel'
 import { WhatHappenedCard } from './WhatHappenedCard'
 
-type Phase = 'intro' | 'restart' | 'playing' | 'finishing' | 'explain' | 'done'
+type Phase = 'intro' | 'restart' | 'guess' | 'playing' | 'finishing' | 'explain' | 'done'
 type Point = { x: number; y: number }
 
 const NO_HANDLERS: BenchSyncHandlers = {
@@ -107,7 +121,26 @@ type Press = {
   pour: { timer: number; poured: number } | null
 }
 
-export function LabPractice({ session, again, onAgainHandled }: { session: LabSession; again: boolean; onAgainHandled: () => void }) {
+/** A What if run (docs/specs/lab-learning-loop.md, 4.3): `session` already holds the changed rules. */
+export type WhatIfRun = {
+  view: WhatIfView
+  guess: string
+  /** The names of the items this What if takes off the shelf. */
+  removed: string[]
+  onExit: () => void
+}
+
+type LabPracticeProps = {
+  session: LabSession
+  again: boolean
+  onAgainHandled: () => void
+  /** Set for a What if: a sandbox bench, no saves, no timer, no coach. */
+  whatIf?: WhatIfRun | null
+  /** From the completion dialog: start a What if. */
+  onWhatIf?: (whatIf: WhatIfView, guessOptionId: string) => void
+}
+
+export function LabPractice({ session, again, onAgainHandled, whatIf = null, onWhatIf }: LabPracticeProps) {
   const { t, lang } = useI18n()
   const { refresh } = useAuth()
   const navigate = useNavigate()
@@ -131,7 +164,9 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
   }, [])
   const [mistakes, setMistakes] = useState(initialProgress.mistakes)
   const [phase, setPhase] = useState<Phase>(() =>
-    again
+    whatIf
+      ? 'playing'
+      : again
       ? 'restart'
       : initialProgress.attemptFinishedAt
         ? 'done'
@@ -175,6 +210,15 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
   const [selected, setSelected] = useState<string | null>(null)
   const [reactionText, setReactionText] = useState<string | null>(null)
 
+  // The guess before the last step (docs/specs/lab-learning-loop.md, FR-4), and a What if's saved result.
+  const [prediction, setPrediction] = useState<LabLearning['prediction']>(session.learning.prediction)
+  const [guessBusy, setGuessBusy] = useState(false)
+  const pendingAdd = useRef<LabIntent | null>(null)
+  /** The attempt the guess was made in, read by `perform` at once (state would lag a render behind). */
+  const guessedAttempt = useRef<number | null>(session.learning.prediction?.guessedInAttempt ?? null)
+  const lastStep = useMemo(() => lastGoalStep(model.goal), [model])
+  const [whatIfResult, setWhatIfResult] = useState<{ result: WhatIfResult | null; failed: boolean }>({ result: null, failed: false })
+
   const [benchApi, setBenchApi] = useState<LabBench | null>(null)
   const benchApiRef = useRef<LabBench | null>(null)
   useEffect(() => {
@@ -215,7 +259,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
     },
     [slug, sync, onSignInLost],
   )
-  const running = phase === 'playing'
+  const running = phase === 'playing' && !whatIf
   const { timer, seconds, refresh: refreshTime } = useActiveTimer(running, sendTime)
 
   // Pin, the case coach, on the bench (docs/specs/experiment-practice.md, "Pin, the coach, in the lab").
@@ -226,7 +270,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
     model,
     tx,
     stepCount: session.steps.length,
-    initialEnabled: session.coachEnabled,
+    initialEnabled: session.coachEnabled && !whatIf,
     playing: running,
     getBench,
   })
@@ -344,6 +388,21 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
   const perform = useCallback(
     (intent: LabIntent): 'applied' | 'warning' | 'ignored' => {
       if (phaseRef.current !== 'playing') return 'ignored'
+      if (
+        !whatIf &&
+        intent.kind === 'add' &&
+        prediction &&
+        guessedAttempt.current !== progress.attempt &&
+        model.goal.some(
+          (g) => g.action === 'add' && g.step === lastStep && g.subject === intent.substance && g.target === intent.container.item,
+        )
+      ) {
+        // The first add of the last step: ask for the guess first, then do the add.
+        pendingAdd.current = intent
+        setPhase('guess')
+        setHand(null)
+        return 'ignored'
+      }
       const before = benchRef.current
       const outcome = apply(model, before, intent)
       if (outcome.kind === 'ignored') return 'ignored'
@@ -369,11 +428,22 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
           ? { tone: 'ok', text: t('labPractice.fixed') }
           : null
       setFeedback(notice)
-      if (outcome.error) setMistakes((m) => m + 1)
+      if (outcome.error && !whatIf) setMistakes((m) => m + 1)
       coach.outcome(outcome.bench, outcome, notice)
       if (intent.kind === 'empty') setReactionText(null)
       if (intent.kind === 'stir') benchApiRef.current?.stir(refKey(intent.container))
       if (container && intent.kind !== 'empty') playReaction(container, reactionBefore, outcome.bench)
+      if (whatIf) {
+        // A What if is a sandbox: nothing is saved until its changed steps are done (docs/specs/lab-learning-loop.md).
+        if (whatIfOutcome(outcome.bench, model, whatIf.view.watch)) {
+          setPhase('finishing')
+          setHand(null)
+          postWhatIf(slug, whatIf.view.id, whatIf.guess, outcome.bench, lang)
+            .then((result) => setWhatIfResult({ result, failed: false }))
+            .catch(() => setWhatIfResult({ result: null, failed: true }))
+        }
+        return 'applied'
+      }
       sync.record(timer.take())
       if (isDone(outcome.bench, model)) {
         finishShown.current = true
@@ -383,7 +453,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
       void sync.save()
       return 'applied'
     },
-    [model, tx, t, setBench, playReaction, sync, timer, setHand, coach],
+    [model, tx, t, setBench, playReaction, sync, timer, setHand, coach, whatIf, prediction, progress.attempt, lastStep, slug, lang],
   )
 
   /** Adds one unit of a substance to a container, and keeps the substance in hand. */
@@ -890,6 +960,26 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
     return () => observer.disconnect()
   }, [])
 
+  const guess = async (optionId: string) => {
+    setGuessBusy(true)
+    try {
+      const result = await postPrediction(slug, optionId, lang, progress.attempt)
+      setPrediction((p) => (p ? { ...p, myGuess: result.myGuess, guessedInAttempt: progress.attempt } : p))
+    } catch (err) {
+      if (err instanceof SignInRequiredError) onSignInLost()
+      // Not saved: go on without the comparison line rather than block the lab.
+      setPrediction((p) => (p ? { ...p, myGuess: null, guessedInAttempt: progress.attempt } : p))
+    } finally {
+      setGuessBusy(false)
+    }
+    guessedAttempt.current = progress.attempt
+    phaseRef.current = 'playing'
+    setPhase('playing')
+    const pending = pendingAdd.current
+    pendingAdd.current = null
+    if (pending) perform(pending)
+  }
+
   const restart = async () => {
     setRestartPending(true)
     try {
@@ -1073,8 +1163,9 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
         onSafety={() => setSafetyOpen(true)}
         coachEnabled={coach.enabled}
         onToggleCoach={() => void coach.setEnabled(!coach.enabled)}
+        whatIf={whatIf ? { label: whatIf.view.label, removed: whatIf.removed, onStop: whatIf.onExit } : null}
         onReset={
-          phase === 'playing' || phase === 'done'
+          !whatIf && (phase === 'playing' || phase === 'done')
             ? () => {
                 closeMenu()
                 setHand(null)
@@ -1171,6 +1262,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
             </span>
           )}
           {phase === 'intro' && <LabIntro session={session} onStart={() => setPhase('playing')} />}
+          {phase === 'guess' && prediction && <GuessCard prediction={prediction} busy={guessBusy} onGuess={(id) => void guess(id)} />}
           {phase === 'restart' && (
             <RestartScreen
               pending={restartPending}
@@ -1198,7 +1290,28 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
         />
         {phase === 'explain' && (
           <div className="lab__what">
-            <WhatHappenedCard phenomenon={session.experiment.phenomenon} onNext={() => setPhase('done')} />
+            {whatIf ? (
+              <WhatIfResultCard
+                whatIf={whatIf.view}
+                guessOptionId={whatIf.guess}
+                result={whatIfResult.result}
+                failed={whatIfResult.failed}
+                onBack={whatIf.onExit}
+              />
+            ) : (
+              <WhatHappenedCard
+                phenomenon={session.experiment.phenomenon}
+                guess={
+                  prediction?.myGuess && prediction.guessedInAttempt === progress.attempt
+                    ? {
+                        text: prediction.options.find((o) => o.id === prediction.myGuess?.optionId)?.text ?? '',
+                        correct: prediction.myGuess.correct,
+                      }
+                    : null
+                }
+                onNext={() => setPhase('done')}
+              />
+            )}
           </div>
         )}
       </div>
@@ -1221,6 +1334,7 @@ export function LabPractice({ session, again, onAgainHandled }: { session: LabSe
             setRestartFrom('done')
             setPhase('restart')
           }}
+          onWhatIf={(view, guessOptionId) => onWhatIf?.(view, guessOptionId)}
         />
       )}
       {toast && (

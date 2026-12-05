@@ -24,6 +24,18 @@ export const LIMITS = {
   'material_lab.description': [1, 200],
   'step.text': [1, 300],
   'safety.text': [1, 200],
+  'learning.question': [1, 160],
+  'learning.text': [1, 80],
+  'learning.label': [1, 80],
+  'learning.why': [1, 300],
+  'ai.title': [1, 80],
+  'ai.summary': [1, 200],
+  'ai.hook': [1, 300],
+  'ai.big_idea': [1, 600],
+  'ai.label': [1, 100],
+  'ai.why': [1, 200],
+  'ai.fail': [1, 160],
+  'ai.word': [1, 40],
 } as const satisfies Record<string, Limit>
 
 export type LimitKey = keyof typeof LIMITS

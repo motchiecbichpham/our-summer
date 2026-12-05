@@ -63,9 +63,9 @@ const BUSY = 'A design is already running'
 
 export type Outcome<T> =
   | { ok: true; value: T }
-  | { ok: false; status: 400 | 404 | 409; error: string; problems?: AdminProblem[] }
+  | { ok: false; status: 404 | 409 | 422; error: string; problems?: AdminProblem[] }
 
-const fail = (status: 400 | 404 | 409, error: string): Outcome<never> => ({ ok: false, status, error })
+const fail = (status: 404 | 409 | 422, error: string): Outcome<never> => ({ ok: false, status, error })
 
 export function toPublicDraft(draft: StoredDraft): HubDraft {
   const { sessionId: _sessionId, createdBy: _createdBy, ...rest } = draft
@@ -199,10 +199,10 @@ export async function confirmHubDraft(id: string, createdBy: number): Promise<Ou
     validateHubDevice(result, categories).map((p) => `${p.path} ${p.message}`),
   )
   if (!outcome.ok) {
-    if (outcome.status === 400 && outcome.problems) {
+    if (outcome.status === 422 && outcome.problems) {
       return {
         ok: false,
-        status: 400,
+        status: 422,
         error: outcome.error,
         problems: outcome.problems.map((message) => ({ object: 'hub_device', path: '', message })),
       }

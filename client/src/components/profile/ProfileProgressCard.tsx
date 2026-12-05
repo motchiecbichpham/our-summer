@@ -114,7 +114,7 @@ function ProgressRow({ row }: { row: InProgressRow }) {
           {row.title}
         </Link>
         <p className="profile-progress__meta">
-          <span className="profile-progress__type">{t(row.kind === 'lab' ? 'profile.typeLab' : 'profile.typeCase')}</span>
+          <span className="profile-progress__type">{t(row.kind === 'lab' ? 'profile.typeLab' : row.kind === 'ai' ? 'profile.typeAi' : 'profile.typeCase')}</span>
           {' · '}
           <time dateTime={row.lastOpenedAt}>{t('practiceList.opened', { time: relativeTime(row.lastOpenedAt, lang) })}</time>
         </p>

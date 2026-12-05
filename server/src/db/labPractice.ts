@@ -1,6 +1,15 @@
 import { type PoolClient } from 'pg'
 import { pool } from './pool.js'
-import { type ExperimentPractice, type MaterialLab, MATERIAL_LAB_FIELDS, TEXT_ITEM_FIELDS, type TextItem } from '../content/shapes.js'
+import {
+  type ExperimentLearning,
+  type ExperimentPractice,
+  type MaterialLab,
+  MATERIAL_LAB_FIELDS,
+  TEXT_ITEM_FIELDS,
+  type TextItem,
+} from '../content/shapes.js'
+import { labLearningView } from '../learning/views.js'
+import { getLearningState } from './learning.js'
 import { benchErrors, benchProblem, isDone, labFactKey } from '../lab/check.js'
 import { cappedSeconds, clock } from '../practice/tick.js'
 import { type MaterialKind } from '../types/experiment.js'
@@ -144,7 +153,7 @@ const ITEMS_SQL = (lang: string) => `
    where e.id = $1
    order by x.position`
 
-async function loadRules(db: Pick<PoolClient, 'query'>, experimentId: number): Promise<LabRules> {
+export async function loadRules(db: Pick<PoolClient, 'query'>, experimentId: number): Promise<LabRules> {
   const practice = await db.query<{ practice: ExperimentPractice }>('select practice from experiment where id = $1', [
     experimentId,
   ])
@@ -170,6 +179,7 @@ type SessionRow = {
   steps: TextItem[]
   safety: TextItem[]
   practice: ExperimentPractice
+  learning: ExperimentLearning | null
 }
 
 const positioned = (items: TextItem[], lang: ContentLang) =>
@@ -180,7 +190,8 @@ export async function getLabSession(userId: number, slug: string, lang: ContentL
   const result = await pool.query<SessionRow>(
     `select e.id, e.slug, ${tr('name')} as name, ${tr('short_description')} as short_description,
             ${tr('phenomenon')} as phenomenon, e.estimated_minutes, e.needs_adult,
-            e.cover_image_sha256 as cover_sha256, ${tr('cover_image_alt')} as cover_image_alt, e.steps, e.safety, e.practice
+            e.cover_image_sha256 as cover_sha256, ${tr('cover_image_alt')} as cover_image_alt, e.steps, e.safety, e.practice,
+            e.learning
        from experiment e
       where e.slug = $1 and e.status = 'published'`,
     [slug, lang],
@@ -200,6 +211,7 @@ export async function getLabSession(userId: number, slug: string, lang: ContentL
   const itemRows = await pool.query<ItemRow>(ITEMS_SQL('$2'), [row.id, lang])
   const items = itemRows.rows.flatMap((r) => toItem(r, row.practice.start, lang) ?? [])
   const rules = toRules(row.practice, items)
+  const learning = labLearningView(row.learning, await getLearningState(pool, userId, row.id), lang)
 
   return {
     kind: 'ok',
@@ -221,6 +233,7 @@ export async function getLabSession(userId: number, slug: string, lang: ContentL
       reactions: rules.reactions,
       progress: toProgress(progressRow),
       coachEnabled: progressRow.coach_enabled,
+      learning,
     },
   }
 }

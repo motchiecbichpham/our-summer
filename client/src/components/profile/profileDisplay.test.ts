@@ -69,7 +69,7 @@ describe('initialOf', () => {
 describe('profileErrorView', () => {
   it.each([
     [new ProfileError(401, 'x'), { kind: 'signed-out' }],
-    [new ProfileError(400, 'x', 'nickname'), { kind: 'field', field: 'nickname', message: 'signin.errNickname' }],
+    [new ProfileError(422, 'x', 'nickname'), { kind: 'field', field: 'nickname', message: 'signin.errNickname' }],
     [new ProfileError(403, 'x', 'currentPassword'), { kind: 'field', field: 'currentPassword', message: 'profile.errWrongPassword' }],
     [new ProfileError(403, 'x', 'password'), { kind: 'field', field: 'password', message: 'profile.errWrongPassword' }],
     [new ProfileError(409, 'x', 'email'), { kind: 'field', field: 'email', message: 'signin.errEmailTaken' }],

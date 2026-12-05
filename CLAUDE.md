@@ -4,7 +4,7 @@
 
 - Test: `npm test` (Vitest in `server/` and `client/`). Server integration tests need `TEST_DATABASE_URL` in `server/.env` (database name must end in `_test`; tests drop and recreate its tables) and are skipped without it
 - Database: `npm run db:migrate`, `npm run db:seed`. SQL files live in `server/db/migrations/` and `server/db/seeds/`; every file must be safe to run twice
-- Content: there are no case studies in the seeds while the IoT lab is rebuilt (the Hanoi study room and Huế night stairs stories stay in `docs/cases/`; a case's devices are IoT-shelf `hub_device` slugs); the experiments are the mini volcano, red cabbage colour change, elephant toothpaste and rainbow milk (`docs/experiments/`). Never add filler, placeholder or fake cases, experiments, devices or materials, in seeds or anywhere else; tests use the real seeds
+- Content: there are no case studies in the seeds while the IoT lab is rebuilt (the Hanoi study room and Huế night stairs stories stay in `docs/cases/`; a case's devices are IoT-shelf `hub_device` slugs); the experiments are the mini volcano, red cabbage colour change, elephant toothpaste and rainbow milk (`docs/experiments/`). AI Basics has 9 seeded lessons (`server/db/seeds/042_ai-basics.sql`, spec `docs/specs/ai-basics.md`); the same rules (`ai/check.ts`, `aiRules.ts`) exist on both sides, checked by `aiRules.contract.test.ts`. Never add filler, placeholder or fake cases, experiments, devices or materials, in seeds or anywhere else; tests use the real seeds
 - Local Postgres: Docker container `our-summer-db` (`docker start our-summer-db`)
 
 ## Workspaces (MCP servers in `.mcp.json`)
@@ -22,7 +22,7 @@
 - `client/src/api/types.ts` mirrors `server/src/types/`; keep them in sync. `client/src/api/types.contract.test.ts` checks the shapes match (via `tsc -b` in `npm test`): add a line there for each new type
 - The board rules (`factKey`, `errorFacts`, `isDone`) exist in `server/src/simulation/check.ts` and `client/src/components/simulation/simulation.ts`; change both, and `boardRules.contract.test.ts` checks they agree
 - Same for the lab bench rules (`benchErrors`, `reactionsIn`, `isDone`): `server/src/lab/check.ts` and `client/src/components/lab/practice/labBench.ts`, checked by `labRules.contract.test.ts` on the shared benches in `server/src/lab/fixtures.ts`
-- Server errors: route handlers don't need try/catch; a throw ends in the JSON error handler (`server/src/routes/shared/errors.ts`). Shared route params (`SLUG`, `parseLang`) are in `routes/shared/params.ts`, SQL helpers in `db/sql.ts`, `ContentLang` in `types/lang.ts`
+- Server errors: route handlers don't need try/catch; a throw ends in the JSON error handler (`server/src/routes/shared/errors.ts`). Every error body is `{ error: { code, message, details } }`, sent with `sendError` (422 for invalid body data, 400 for bad query or path params; see `docs/specs/api-errors.md`). Shared route params (`SLUG`, `parseLang`) are in `routes/shared/params.ts`, SQL helpers in `db/sql.ts`, `ContentLang` in `types/lang.ts`
 - Where things live and naming: `docs/codebase-map.md`
 - Design system (tokens, components, layout): see `docs/design-system.md`
 - Data model and specs: `docs/data-model/`, `docs/specs/`

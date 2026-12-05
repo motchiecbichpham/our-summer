@@ -12,6 +12,9 @@ import { DetailHeader } from '../components/detail/DetailHeader'
 import { useInView } from '../components/detail/useInView'
 import { LAB_PATH } from '../components/lab'
 import { AnswerReveal } from '../components/lab/detail/AnswerReveal'
+import { PredictionCard } from '../components/lab/learning/PredictionCard'
+import { RecallCard } from '../components/lab/learning/RecallCard'
+import { skippedToday } from '../components/lab/learning/learningDisplay'
 import { MaterialsList } from '../components/lab/detail/MaterialsList'
 import { SafetyCallout } from '../components/lab/detail/SafetyCallout'
 import { StepList } from '../components/lab/detail/StepList'
@@ -20,7 +23,7 @@ import { PageShell } from '../components/layout'
 import { Button, Callout } from '../components/ui'
 import { useI18n } from '../i18n'
 import { experimentProofKeys, learnerLine } from '../components/detail/detailText'
-import { labPracticePath } from '../lib/paths'
+import { experimentPath, labPracticePath } from '../lib/paths'
 import { type FromListState } from './CaseStudyPage'
 
 type LoadResult =
@@ -35,6 +38,7 @@ export function ExperimentPage() {
   const listSearch = (location.state as FromListState | null)?.listSearch ?? ''
 
   const [attempt, setAttempt] = useState(0)
+  const [guessGate, setGuessGate] = useState(false)
   const [result, setResult] = useState<LoadResult | null>(null)
   const requestKey = `${slug}:${lang}:${attempt}`
   const current = result?.key === requestKey ? result : null
@@ -144,10 +148,12 @@ export function ExperimentPage() {
                     </StorySection>
                   )}
 
-                  <AnswerReveal
+                  <LearningSections
                     key={`${experiment.slug}:${lang}`}
-                    phenomenon={experiment.phenomenon}
-                    startOpen={myStatus === 'finished'}
+                    experiment={experiment}
+                    signedIn={gated.signedIn}
+                    finished={myStatus === 'finished'}
+                    onSignIn={() => setGuessGate(true)}
                   />
 
                   <StorySection title={t('experiment.tryFirst')}>
@@ -167,6 +173,13 @@ export function ExperimentPage() {
                 label={label}
                 variant={variant}
                 onStart={gated.start}
+              />
+              <SignInGate
+                open={guessGate}
+                onClose={() => setGuessGate(false)}
+                next={experimentPath(slug)}
+                title={t('labGate.title')}
+                body={t('labGate.body')}
               />
               <SignInGate
                 open={gated.gateOpen}
@@ -239,3 +252,43 @@ const ExperimentCta = forwardRef<HTMLDivElement, ExperimentCtaProps>(function Ex
     />
   )
 })
+
+type LearningSectionsProps = {
+  experiment: ExperimentDetail
+  signedIn: boolean
+  finished: boolean
+  onSignIn: () => void
+}
+
+/** "Remember it?" when a round is due, then "What happens and why" (docs/specs/lab-learning-loop.md, 4.1 and 4.4). */
+function LearningSections({ experiment, signedIn, finished, onSignIn }: LearningSectionsProps) {
+  const { recall, prediction } = experiment
+  // Checked: the result stays on screen. Skipped: the card goes until tomorrow. Either way the answer opens.
+  const [recallState, setRecallState] = useState<'waiting' | 'checked' | 'skipped'>(() =>
+    recall && signedIn && !skippedToday(experiment.slug, recall.round, new Date()) ? 'waiting' : 'skipped',
+  )
+
+  if (!prediction) {
+    return <AnswerReveal phenomenon={experiment.phenomenon} startOpen={finished} />
+  }
+  return (
+    <>
+      {recall && recallState !== 'skipped' && (
+        <RecallCard
+          slug={experiment.slug}
+          recall={recall}
+          onChecked={() => setRecallState('checked')}
+          onSkipped={() => setRecallState('skipped')}
+        />
+      )}
+      <PredictionCard
+        slug={experiment.slug}
+        prediction={prediction}
+        phenomenon={experiment.phenomenon}
+        signedIn={signedIn}
+        folded={recallState === 'waiting'}
+        onSignIn={onSignIn}
+      />
+    </>
+  )
+}

@@ -1,6 +1,8 @@
 import 'dotenv/config'
 import { createApp } from './app.js'
+import { pool } from './db/pool.js'
 import { sweepInterruptedDrafts } from './hubAgent/drafts.js'
+import { createShutdown, installProcessHandlers } from './lifecycle.js'
 
 const port = process.env.PORT || 3001
 
@@ -11,4 +13,15 @@ sweepInterruptedDrafts()
   })
   .catch((err: unknown) => console.error('Could not sweep interrupted Device Hub designs', err))
 
-createApp().listen(port, () => console.log(`Server listening on :${port}`))
+const server = createApp().listen(port, () => console.log(`Server listening on :${port}`))
+
+installProcessHandlers(
+  createShutdown({
+    server,
+    // Fail the designs this process is running now, so their page shows Retry instead of waiting for the next boot.
+    beforeClose: async () => {
+      await sweepInterruptedDrafts()
+    },
+    afterClose: () => pool.end(),
+  }),
+)

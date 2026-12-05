@@ -10,6 +10,7 @@ import { type PublicUser } from '../types/user.js'
 import { LANG_ERROR, parseLang, SLUG } from './shared/params.js'
 import { parseCoach, parseCoachSetting } from './coachInput.js'
 import { parseBoard, parseTick } from './simulationInput.js'
+import { errorBody, sendError } from './shared/errors.js'
 
 export const practiceRouter = Router()
 
@@ -20,7 +21,7 @@ practiceRouter.use((_req: Request, res: Response, next: NextFunction) => {
 practiceRouter.use(requireUser)
 practiceRouter.use((req: Request, res: Response, next: NextFunction) => {
   if ((req.method === 'POST' || req.method === 'PATCH') && !req.is('application/json')) {
-    res.status(415).json({ error: 'Expected application/json' })
+    sendError(res, 415, 'Expected application/json')
     return
   }
   next()
@@ -39,41 +40,41 @@ type Failure =
 function sendFailure(res: Response, failure: Failure): void {
   switch (failure.kind) {
     case 'not-found':
-      res.status(404).json(NOT_FOUND)
+      sendError(res, 404, NOT_FOUND)
       return
     case 'not-started':
-      res.status(409).json({ error: 'Mission not started' })
+      sendError(res, 409, 'Mission not started', [], 'not_started')
       return
     case 'invalid':
-      res.status(400).json({ error: failure.error })
+      sendError(res, 422, failure.error)
       return
     case 'stale':
-      res.status(409).json({ error: 'This attempt is over' })
+      sendError(res, 409, 'This attempt is over', [], 'attempt_over')
       return
     case 'conflict':
-      res.status(409).json({ error: 'The board changed in another tab', progress: failure.progress })
+      res.status(409).json({ ...errorBody(409, 'The board changed in another tab', [], 'stale_progress'), progress: failure.progress })
       return
   }
 }
 
-const NOT_FOUND = { error: 'Case study not found' }
+const NOT_FOUND = 'Case study not found'
 
 function readSlug(req: Request, res: Response): string | null {
   const slug = String(req.params.slug)
   if (SLUG.test(slug)) return slug
-  res.status(404).json(NOT_FOUND)
+  sendError(res, 404, NOT_FOUND)
   return null
 }
 
 function readLang(req: Request, res: Response): ContentLang | null {
   const lang = parseLang(req.query.lang)
-  if (lang === null) res.status(400).json({ error: LANG_ERROR })
+  if (lang === null) sendError(res, 400, LANG_ERROR)
   return lang
 }
 
 function readBody<T>(res: Response, parsed: { ok: true; value: T } | { ok: false; error: string }): T | null {
   if (parsed.ok) return parsed.value
-  res.status(400).json({ error: parsed.error })
+  sendError(res, 422, parsed.error)
   return null
 }
 

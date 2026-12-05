@@ -1,5 +1,9 @@
-import { Navigate, Route, Routes, useSearchParams } from "react-router";
+import { Navigate, Route, Routes, useLocation, useSearchParams } from "react-router";
+import { AppErrorBoundary } from "./components/layout";
 import { AdminEditPage } from "./pages/AdminEditPage";
+import { AiBasicsPage } from "./pages/AiBasicsPage";
+import { AiLessonPage } from "./pages/AiLessonPage";
+import { AiLessonPlayPage } from "./pages/AiLessonPlayPage";
 import { CaseStudyPage } from "./pages/CaseStudyPage";
 import { DesignPreview } from "./pages/DesignPreviewPage";
 import { DetailedDevicePage } from "./pages/DetailedDevicePage";
@@ -21,9 +25,17 @@ import { StartPage } from "./pages/StartPage";
 
 export default function App() {
   const [searchParams] = useSearchParams();
+  const { pathname } = useLocation();
 
-  if (searchParams.has("preview")) return <DesignPreview />;
+  return (
+    // Keyed by path: after a crash, going to another page renders it fresh.
+    <AppErrorBoundary key={pathname}>
+      {searchParams.has("preview") ? <DesignPreview /> : <AppRoutes />}
+    </AppErrorBoundary>
+  );
+}
 
+function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<StartPage />} />
@@ -44,6 +56,9 @@ export default function App() {
         path="/chemistry-lab/:slug/practice"
         element={<LabPracticePage />}
       />
+      <Route path="/ai-basics" element={<AiBasicsPage />} />
+      <Route path="/ai-basics/:slug" element={<AiLessonPage />} />
+      <Route path="/ai-basics/:slug/play" element={<AiLessonPlayPage />} />
       <Route path="/device-hub" element={<DeviceHubPage />} />
       <Route path="/device-hub/drafts/:id" element={<HubDraftPage />} />
       <Route path="/device-hub/:slug" element={<DetailedDevicePage />} />

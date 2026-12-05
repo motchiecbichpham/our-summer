@@ -158,6 +158,10 @@ export type ExperimentDetail = {
   safety: ExperimentSafetyNote[];
   learnerCount: number;
   myStatus: ExperimentProgressStatus | null;
+  /** The guess before the answer (docs/specs/lab-learning-loop.md); null when the experiment has none. */
+  prediction: PredictionView | null;
+  /** A due "Remember it?" round, for the signed-in student; null otherwise. */
+  recall: RecallView | null;
 };
 
 export type CaseStudyCharacter = {
@@ -201,13 +205,9 @@ export type PublicUser = {
 
 export type AuthErrorField = "nickname" | "email" | "password" | "ageGroup";
 
-export type AuthErrorBody = { error: string; field?: AuthErrorField };
-
 export type Profile = PublicUser & { createdAt: string };
 
 export type ProfileErrorField = AuthErrorField | "currentPassword" | "lang";
-
-export type ProfileErrorBody = { error: string; field?: ProfileErrorField };
 
 export type ProgressStatus = "in_progress" | "finished";
 
@@ -218,12 +218,13 @@ export type ProgressInfo = {
   finishedAt: string | null;
 };
 
-export type PracticeItemType = "case_study" | "experiment";
+export type PracticeItemType = "case_study" | "experiment" | "ai_lesson";
 
 export type PracticeItem = ProgressInfo &
   (
     | { type: "case_study"; caseStudy: CaseStudySummary }
-    | { type: "experiment"; experiment: ExperimentSummary }
+    | { type: "experiment"; experiment: ExperimentSummary; recallDue: boolean }
+    | { type: "ai_lesson"; aiLesson: AiLessonSummary; recallDue: boolean }
   );
 
 export type PracticeList = {
@@ -526,11 +527,39 @@ export type LabSession = {
   reactions: LabReaction[];
   progress: LabProgress;
   coachEnabled: boolean;
+  /** The guess and the What ifs (docs/specs/lab-learning-loop.md). */
+  learning: LabLearning;
 };
 
 export type LabRuleItem = Pick<LabItem, "slug" | "roles" | "capacity" | "colourToken" | "quantity">;
 
 export type LabRules = { items: LabRuleItem[]; start: LabFact[]; goal: LabGoal[]; reactions: LabReaction[] };
+
+// Errors: every error response is `{ error: { code, message, details } }`; mirrors server/src/types/errors.ts.
+
+export type ApiErrorCode =
+  | "bad_request"
+  | "unauthorized"
+  | "forbidden"
+  | "not_found"
+  | "conflict"
+  | "not_started"
+  | "attempt_over"
+  | "stale_progress"
+  | "payload_too_large"
+  | "unsupported_media_type"
+  | "validation_failed"
+  | "rate_limited"
+  | "internal_error"
+  | "service_unavailable";
+
+export type ApiErrorDetailCode = "invalid" | "taken" | "incorrect" | "content_rule";
+
+export type ApiErrorDetail = { field: string; message: string; code: ApiErrorDetailCode };
+
+export type ApiError = { code: ApiErrorCode; message: string; details: ApiErrorDetail[] };
+
+export type ApiErrorBody = { error: ApiError };
 
 // Admin (/api/admin): mirrors server/src/types/admin.ts.
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
@@ -629,8 +658,6 @@ export type AdminExperimentInput = Omit<AdminExperimentFields, 'slug'> & { cover
 
 export type AdminProblem = { object: string; path: string; message: string };
 
-export type AdminErrorBody = { error: string; field?: string; problems?: AdminProblem[] };
-
 // Device Hub drafts (/api/admin/hub-drafts), mirrors server/src/types/hubDraft.ts.
 export const HUB_DRAFT_SHELVES = ['iot', 'lab'] as const satisfies readonly HubShelf[];
 export type HubDraftShelf = (typeof HUB_DRAFT_SHELVES)[number];
@@ -708,12 +735,12 @@ export type StarLevel = {
   imageUrl: string;
 };
 
-export type StarAwardKind = 'first' | 'clean' | 'faster';
+export type StarAwardKind = 'first' | 'clean' | 'faster' | 'recall';
 
 export type StarAward = {
   kind: StarAwardKind;
   stars: number;
-  contentKind: 'case' | 'experiment';
+  contentKind: 'case' | 'experiment' | 'ai_lesson';
   contentSlug: string;
   /** null when the content was removed (or is no longer published). */
   contentTitle: string | null;
@@ -762,3 +789,218 @@ export type HomeResponse = {
   /** Null only when the student has no age range or nothing is published. */
   suggestion: HomeSuggestion | null;
 };
+
+// --- The lab learning loop (server/src/types/learning.ts, docs/specs/lab-learning-loop.md) ---
+
+/** An answer option as the student sees it: never says whether it is right. */
+export type LearningOption = { id: string; text: string };
+
+export type LearningGuess = { optionId: string; correct: boolean };
+
+export type PredictionView = {
+  question: string;
+  options: LearningOption[];
+  myGuess: LearningGuess | null;
+  /** Only once the student has guessed or finished the lab. */
+  correctOptionId: string | null;
+};
+
+export type RecallQuestion = { id: string; text: string; options: LearningOption[] };
+
+export type RecallRound = 1 | 2 | 3;
+
+export type RecallView = { round: RecallRound; questions: RecallQuestion[] };
+
+export type PredictionResult = { myGuess: LearningGuess; correctOptionId: string; phenomenon: string };
+
+export type RecallAnswer = { questionId: string; optionId: string };
+
+export type RecallResult = {
+  results: { questionId: string; correct: boolean; correctOptionId: string; why: string }[];
+  stars: StarResult | null;
+  nextDueAt: string | null;
+};
+
+export type WhatIfSwap = { from: string; to: string };
+
+export type WhatIfWatch = { item: string; instance: number | null };
+
+export type WhatIfChange = { remove: string[]; swap: WhatIfSwap[] };
+
+export type WhatIfView = WhatIfChange & {
+  id: string;
+  label: string;
+  question: string;
+  options: LearningOption[];
+  watch: WhatIfWatch;
+  done: boolean;
+  myGuess: string | null;
+};
+
+export type LabLearning = {
+  prediction: {
+    question: string;
+    options: LearningOption[];
+    myGuess: LearningGuess | null;
+    /** The lab attempt the guess was made in (null: on the detail page, or none). */
+    guessedInAttempt: number | null;
+  } | null;
+  whatIfs: WhatIfView[];
+};
+
+export type WhatIfResult = { correct: boolean; correctOptionId: string; why: string };
+
+export type WhatIfOutcome = { effect: LabEffect | 'none'; colourToken: string | null };
+
+// --- AI Basics (server/src/types/aiBasics.ts, docs/specs/ai-basics.md) ---
+
+export const AI_MODES = ['sort', 'train', 'sequence', 'pixels', 'next-word'] as const
+export type AiMode = (typeof AI_MODES)[number]
+
+// --- Activities (the rules each mode runs on; text already in the request's language) ---
+
+export type AiBin = { id: string; label: string }
+/** A Sort card: `bin` is the right bin, `why` the line shown when it lands in a wrong one. */
+export type AiCard = { id: string; emoji: string; label: string; bin: string; why: string }
+export type AiSortActivity = { mode: 'sort'; bins: AiBin[]; cards: AiCard[] }
+
+export type AiClass = { id: string; emoji: string; label: string }
+/** A Train example or test item: what it is (`answer`, a class id) and the features the machine compares. */
+export type AiSample = { id: string; emoji: string; label: string; answer: string; features: number[] }
+export type AiTrainActivity = {
+  mode: 'train'
+  classes: AiClass[]
+  examples: AiSample[]
+  tests: AiSample[]
+  /** The examples already in the training set when the lesson starts. */
+  start: string[]
+  /** Right labels out of the test set that finish the lesson. */
+  target: number
+}
+
+/** A Sequence step: it fails (with `fail`) when a step it `needs` has not run before it. */
+export type AiStep = { id: string; label: string; needs: string[]; fail: string }
+export type AiSequenceActivity = {
+  mode: 'sequence'
+  steps: AiStep[]
+  /** The steps a run must play for the robot to reach the goal. */
+  goal: string[]
+  /** What the robot says when a run plays every goal step but stops short ("The sandwich isn't finished"). */
+  unfinished: string
+  success: string
+}
+
+export type AiPixelsActivity = {
+  mode: 'pixels'
+  width: number
+  height: number
+  /** The picture to paint, row by row, as `0` and `1`. */
+  target: string
+}
+
+export type AiWord = { id: string; text: string }
+export type AiNextWord = { word: string; percent: number }
+/** The machine's table: after `word`, its 3 likeliest next words, most likely first. */
+export type AiWordRow = { word: string; next: AiNextWord[] }
+/** `likely`: pick any of the 3; `unlikely`: always pick the least likely one. */
+export type AiSentence = { id: string; kind: 'likely' | 'unlikely'; start: string; length: number }
+export type AiNextWordActivity = { mode: 'next-word'; words: AiWord[]; table: AiWordRow[]; sentences: AiSentence[] }
+
+export type AiActivity = AiSortActivity | AiTrainActivity | AiSequenceActivity | AiPixelsActivity | AiNextWordActivity
+
+// --- States (what the student did; saved as is) ---
+
+export type AiPlacement = { card: string; bin: string }
+export type AiSortState = { mode: 'sort'; placed: AiPlacement[] }
+/** `tests`: the training set at each press of "Test it", oldest first. */
+export type AiTrainState = { mode: 'train'; training: string[]; tests: string[][] }
+/** `runs`: the program at each press of "Run", oldest first. */
+export type AiSequenceState = { mode: 'sequence'; program: string[]; runs: string[][] }
+/** `checks`: the grid at each press of "Check", oldest first. */
+export type AiPixelsState = { mode: 'pixels'; grid: string; checks: string[] }
+export type AiSentenceState = { sentence: string; words: string[] }
+export type AiNextWordState = { mode: 'next-word'; sentences: AiSentenceState[] }
+
+export type AiState = AiSortState | AiTrainState | AiSequenceState | AiPixelsState | AiNextWordState
+
+// --- Lessons ---
+
+export type AiLessonStatus = ProgressStatus | 'not_started'
+
+export type AiLessonSummary = {
+  slug: string
+  number: number
+  title: string
+  summary: string
+  mode: AiMode
+  minutes: number
+  hasActivity: boolean
+  /** null for a signed-out visitor. */
+  status: AiLessonStatus | null
+  recallDue: boolean
+}
+
+export type AiLessonList = { data: AiLessonSummary[] }
+
+export type AiLessonDetail = {
+  slug: string
+  number: number
+  total: number
+  title: string
+  summary: string
+  hook: string
+  bigIdea: string
+  mode: AiMode
+  minutes: number
+  hasActivity: boolean
+  status: AiLessonStatus | null
+  prediction: PredictionView | null
+  recall: RecallView | null
+  next: { slug: string; title: string } | null
+}
+
+export type AiPredictionResult = {
+  myGuess: { optionId: string; correct: boolean }
+  correctOptionId: string
+  why: string
+}
+
+// --- The activity session ---
+
+export type AiProgress = {
+  status: ProgressStatus
+  attempt: number
+  state: AiState | null
+  stateVersion: number
+  activeSeconds: number
+  mistakes: number
+  bestSeconds: number | null
+  attemptFinishedAt: string | null
+}
+
+export type AiWhatIfView = {
+  id: string
+  label: string
+  question: string
+  options: LearningOption[]
+  /** The changed run the student watches (null: a question to think about, with no run). */
+  state: AiState | null
+  done: boolean
+  myGuess: string | null
+}
+
+export type AiSessionLearning = {
+  prediction: {
+    question: string
+    options: LearningOption[]
+    myGuess: { optionId: string; correct: boolean } | null
+  } | null
+  whatIfs: AiWhatIfView[]
+}
+
+export type AiSession = {
+  lesson: { slug: string; number: number; title: string; hook: string; summary: string; minutes: number }
+  activity: AiActivity
+  progress: AiProgress
+  learning: AiSessionLearning
+}

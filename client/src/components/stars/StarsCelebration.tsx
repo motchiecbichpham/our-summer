@@ -22,6 +22,7 @@ export const AWARD_KEYS: Record<StarAwardKind, MessageKey> = {
   first: 'stars.award.first',
   clean: 'stars.award.clean',
   faster: 'stars.award.faster',
+  recall: 'stars.award.recall',
 }
 
 const prefersReducedMotion = () =>

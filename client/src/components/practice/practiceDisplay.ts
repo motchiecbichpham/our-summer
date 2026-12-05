@@ -1,6 +1,6 @@
 import { type PracticeItem, type ProgressStatus } from '../../api/types'
 import { type MessageKey } from '../../i18n'
-import { labPracticePath, practiceAgainPath, practicePath } from '../../lib/paths'
+import { aiPlayPath, labPracticePath, practiceAgainPath, practicePath } from '../../lib/paths'
 
 export type PracticeTab = 'all' | ProgressStatus
 
@@ -16,14 +16,18 @@ export function filterPractice(items: PracticeItem[], tab: PracticeTab): Practic
   return tab === 'all' ? items : items.filter((item) => item.status === tab)
 }
 
-/** A stable key for a Practice item: case studies and experiments can share an id. */
+/** A stable key for a Practice item: case studies, experiments and AI lessons can share an id. */
 export const practiceItemKey = (item: PracticeItem) =>
-  item.type === 'experiment' ? `experiment:${item.experiment.id}` : `case:${item.caseStudy.id}`
+  item.type === 'experiment'
+    ? `experiment:${item.experiment.id}`
+    : item.type === 'ai_lesson'
+      ? `ai:${item.aiLesson.slug}`
+      : `case:${item.caseStudy.id}`
 
 /** Where a Practice card's action goes: continue, or try again from the "Start again?" screen. */
 export function practiceItemLinks(item: PracticeItem): { practice: string; again: string } {
-  if (item.type === 'experiment') {
-    const path = labPracticePath(item.experiment.slug)
+  if (item.type === 'experiment' || item.type === 'ai_lesson') {
+    const path = item.type === 'experiment' ? labPracticePath(item.experiment.slug) : aiPlayPath(item.aiLesson.slug)
     return { practice: path, again: `${path}?again=1` }
   }
   return { practice: practicePath(item.caseStudy.slug), again: practiceAgainPath(item.caseStudy.slug) }

@@ -1,0 +1,136 @@
+/* The lab learning loop (docs/specs/lab-learning-loop.md): the guess, "Remember it?" and What if?. */
+
+/* --- A tap-to-choose question --- */
+.choices {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.choices__legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 800;
+  color: var(--color-ink);
+}
+.choices__option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  background: var(--color-card);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease-out), background 0.15s var(--ease-out);
+}
+.choices__option:hover { border-color: var(--border-ink); }
+.choices__option:has(input:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.choices__option:has(input:disabled) { cursor: default; }
+.choices__option.is-picked { border-color: var(--border-ink-strong); background: var(--color-raised); }
+.choices__option.is-right { border-color: var(--color-success-ink); background: var(--color-green-tile); }
+.choices__option.is-wrong { border-color: var(--color-red-tile-line); background: var(--color-red-tile); }
+.choices__option input { margin: 0; accent-color: var(--color-ink); }
+.choices__text { flex: 1 1 12ch; }
+.choices__tag {
+  padding: 2px 8px;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  background: var(--color-sand);
+  border-radius: 999px;
+}
+.choices__tag--right { background: var(--color-green); }
+.choices__note {
+  flex-basis: 100%;
+  padding-left: 26px;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+/* --- Detail page: "What happens and why" --- */
+.prediction .callout__body { display: grid; gap: 12px; }
+.prediction__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.prediction__result { margin: 0; font-weight: 800; }
+.prediction__result.is-right { color: var(--color-success-ink); }
+.prediction__error,
+.recall__error,
+.what-if-result__error { margin: 0; color: var(--color-red-ink); }
+
+/* --- Detail page: "Remember it?" --- */
+.recall {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 2px solid var(--color-mint);
+}
+.recall__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.recall__title { margin: 0; font-size: var(--text-lg); }
+.recall__intro { margin: 0; color: var(--color-muted); }
+.recall__question { display: grid; gap: 8px; }
+.recall__mark { margin: 0; font-size: var(--text-sm); }
+.recall__mark.is-right strong { color: var(--color-success-ink); }
+.recall__mark.is-wrong strong { color: var(--color-red-ink); }
+.recall__outcome { margin: 0; font-weight: 800; }
+.recall__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+
+/* --- Practice: the chip --- */
+.practice-card__badges { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.practice-card__recall {
+  font-size: var(--text-xs);
+  font-weight: 800;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.practice-card__recall:hover { text-decoration: underline; }
+
+/* --- Lab: the guess card, "What happened?" and What if? --- */
+.lab-guess .sim-cover__card { width: min(100%, 480px); }
+.what-happened__guess { margin: 0; font-weight: 800; }
+.what-happened__guess.is-right { color: var(--color-success-ink); }
+
+.what-ifs {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: var(--color-violet-tile);
+  border: 1px solid var(--color-violet-tile-line);
+  border-radius: var(--radius);
+}
+.what-ifs__title { margin: 0; font-size: var(--text-md); }
+.what-ifs__intro,
+.what-ifs__label { margin: 0; }
+.what-ifs__label { font-weight: 800; }
+.what-ifs__list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.what-ifs__item {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+.what-ifs__done { font-size: var(--text-sm); color: var(--color-success-ink); white-space: nowrap; }
+.what-ifs__question { display: grid; gap: 10px; }
+.what-ifs__actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+.lab-bar__what-if {
+  margin: 0;
+  padding: 6px 12px;
+  background: var(--color-violet-tile);
+  border: 1px solid var(--color-violet-tile-line);
+  border-radius: 999px;
+  font-size: var(--text-sm);
+}
+.lab-bar__what-if-removed { color: var(--color-muted); }
+.what-if-result__guess,
+.what-if-result__happened { margin: 0; font-weight: 800; }
+.what-if-result__guess.is-right { color: var(--color-success-ink); }
+.what-if-result__guess.is-wrong { color: var(--color-red-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .choices__option { transition: none; }
+}
+
+.what-if-result .title { font-size: var(--text-lg); }

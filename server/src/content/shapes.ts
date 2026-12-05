@@ -107,3 +107,42 @@ export type ExperimentPractice = {
     colour_token?: string | null
   }[]
 }
+
+// --- `experiment.learning` (docs/specs/lab-learning-loop.md, "Data") ---
+
+export const LEARNING_OPTION_FIELDS = ['text'] as const
+export const LEARNING_QUESTION_FIELDS = ['question'] as const
+export const LEARNING_RECALL_FIELDS = ['question', 'why'] as const
+export const LEARNING_WHAT_IF_FIELDS = ['label', 'question', 'why'] as const
+
+export type LearningOptionObject = {
+  id: string
+  text: string
+  correct: boolean
+  translations?: Translations<(typeof LEARNING_OPTION_FIELDS)[number]>
+}
+export type LearningQuestionObject = {
+  id: string
+  question: string
+  options: LearningOptionObject[]
+  translations?: Translations<(typeof LEARNING_QUESTION_FIELDS)[number]>
+}
+export type LearningRecallObject = Omit<LearningQuestionObject, 'translations'> & {
+  why: string
+  translations?: Translations<(typeof LEARNING_RECALL_FIELDS)[number]>
+}
+export type LearningWhatIfObject = Omit<LearningQuestionObject, 'translations'> & {
+  label: string
+  why: string
+  remove: string[]
+  swap: { from: string; to: string }[]
+  watch: { item: string; instance: number | null }
+  /** What the bench gives at the end: checked against the rules on the What if's reference bench. */
+  answer: { effect: LabEffect | 'none'; colour_token: string | null }
+  translations?: Translations<(typeof LEARNING_WHAT_IF_FIELDS)[number]>
+}
+export type ExperimentLearning = {
+  prediction: LearningQuestionObject
+  what_ifs: LearningWhatIfObject[]
+  recall: LearningRecallObject[]
+}

@@ -7,4 +7,6 @@ export const STAR_VALUES = {
   faster: 25,
   fasterTimes: 3,
   fasterShare: 0.9,
+  /** A "Remember it?" round with every answer right (docs/specs/lab-learning-loop.md, BR-3). */
+  recall: 10,
 } as const

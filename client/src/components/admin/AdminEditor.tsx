@@ -8,7 +8,7 @@ import {
   updateAdminRecord,
   type AdminKind,
 } from '../../api/admin'
-import { type AdminCoverImageType, type AdminCoverUpload, type AdminProblem } from '../../api/types'
+import { type AdminCoverImageType, type AdminCoverUpload, type ApiErrorDetail } from '../../api/types'
 import { useI18n, type MessageKey } from '../../i18n'
 import {
   type CaseDraft,
@@ -44,7 +44,7 @@ type AdminEditorProps = {
   onAuthLost: (err: unknown) => boolean
 }
 
-type Failure = { message: string; field?: string; problems: AdminProblem[] }
+type Failure = { message: string; field?: string; problems: ApiErrorDetail[] }
 
 /** The cover change a save sends: left out (keep), a new file, or null (remove). */
 type CoverChange = { kind: 'keep' } | { kind: 'new'; upload: AdminCoverUpload; preview: string } | { kind: 'remove' }
@@ -122,7 +122,7 @@ export function AdminEditor({ kind, slug, backHref, onSaved, onDeleted, onAuthLo
     setFailure({ message: t('admin.error.generic'), problems: [] })
   }
 
-  const errorPaths = failure ? [...(failure.field ? [failure.field] : []), ...failure.problems.map((p) => p.path)] : []
+  const errorPaths = failure ? [...(failure.field ? [failure.field] : []), ...failure.problems.map((p) => p.field)] : []
   const invalid = (prefix: string) => errorPaths.some((p) => within(p, prefix))
   /** A top-level text: its own field, or its FR / VI translation. */
   const invalidText = (key: string, column: string) =>
@@ -375,7 +375,7 @@ export function AdminEditor({ kind, slug, backHref, onSaved, onDeleted, onAuthLo
                   <ul className="admin-editor__problems">
                     {failure.problems.map((p, i) => (
                       <li key={i}>
-                        <code>{p.path || p.object}</code> {p.message}
+                        <code>{p.field}</code> {p.message}
                       </li>
                     ))}
                   </ul>

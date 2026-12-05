@@ -147,7 +147,7 @@ An in-memory limiter, `server/src/auth/rateLimit.ts`, with no dependency (fixed 
 
 ## API
 
-All routes live in `server/src/routes/auth.ts`, mounted at `/api/auth`. They return JSON, and every error body is `{ "error": string, "field"?: "nickname" | "email" | "password" }`.
+All routes live in `server/src/routes/auth.ts`, mounted at `/api/auth`. They return JSON, and every error body is the shared `{ "error": { "code", "message", "details" } }` (see [API errors](api-errors.md)); a field error names `nickname`, `email`, `password` or `ageGroup` in `details`.
 
 Shared type (in `server/src/types/user.ts` and mirrored in `client/src/api/types.ts`):
 
@@ -163,7 +163,7 @@ Body: `{ "nickname": string, "email": string, "password": string, "lang": "en" |
 | Case | Response |
 | ---- | -------- |
 | Valid, new email | `201` `{ "user": PublicUser }`, plus the `Set-Cookie` header. The student is signed in |
-| Invalid input | `400` `{ "error", "field" }` for the first invalid field, checked in the order nickname, email, password. A missing or unknown `lang` is treated as `en`, not as an error |
+| Invalid input | `422` with the first invalid field in `details`, checked in the order nickname, email, password. A missing or unknown `lang` is treated as `en`, not as an error |
 | Email already registered | `409` `{ "error": "Email already registered", "field": "email" }` |
 | Rate limited | `429` |
 | Database failure | `500` `{ "error": "Could not create the account" }` |
@@ -277,7 +277,7 @@ The layout and tabs stay as in the [case study detail spec](case-study-detail.md
 - **Submitting:**
   - The button is disabled and reads "Signing in…" / "Creating your account…" while waiting. A second Enter does nothing.
   - **Success:** the session updates, then `navigate(safeNext(next, '/'), { replace: true })`.
-  - **`400` with a field:** show the message under that field and focus it (same look as client-side errors).
+  - **`422` with a field:** show the message under that field and focus it (same look as client-side errors).
   - **`401`:** a `warn` callout above the button: "That email and password don't match. Check them and try again." Clear the password field and focus it.
   - **`409`:** under Email: "There's already an account with this email. Try signing in instead." with a link that switches to the Sign in tab and keeps the email.
   - **`429`:** `warn` callout: "Too many tries. Wait a few minutes and try again."
@@ -354,7 +354,7 @@ These must be specced and built before the app is open to the public:
 
 1. `POST /api/auth/sign-up` with a valid body returns `201` with `user` (no `passwordHash` anywhere in the body) and an `os_session` cookie that is `HttpOnly` and `SameSite=Lax` (and `Secure` when `NODE_ENV=production`). The `app_user` row has a `scrypt$…` hash, not the password.
 2. Signing up again with `MINH@example.com ` (other case, trailing space) returns `409` with `field: "email"`. Two sign-ups with the same email at the same time give one `201` and one `409`, never a `500`.
-3. Invalid nickname (empty, 41 characters), email or password (7 or 129 characters) returns `400` with the right `field`. A missing `lang` stores `en`.
+3. Invalid nickname (empty, 41 characters), email or password (7 or 129 characters) returns `422` with the right field in `details`. A missing `lang` stores `en`.
 4. `POST /api/auth/sign-in` with the right password returns `200` and a new cookie. A wrong password, an unknown email and a missing field all return the same `401` body.
 5. `GET /api/auth/me` returns the user with a valid cookie, and `{ "user": null }` with no cookie, a made-up token, or a session whose `expires_at` is in the past (and that cookie is cleared).
 6. After `POST /api/auth/sign-out`, the same cookie gets `{ "user": null }` from `/me`, and the session row is gone. Signing out twice returns `204` both times. Signing out on one device leaves another device's session working.
@@ -386,7 +386,7 @@ These must be specced and built before the app is open to the public:
 - **Server integration tests** (need `TEST_DATABASE_URL`): AC 1–11, through the extended test HTTP helper. Call `resetRateLimits()` in `beforeEach`.
 - **Client unit tests:**
   - `validateSignIn` with the nickname and password limits
-  - `authErrors` mapping for 400 (each field), 401, 409, 429, 500 and network errors
+  - `authErrors` mapping for 422 (each field), 401, 409, 429, 500 and network errors
 - **By hand in the browser:** AC 12–20, at 1440 and 375px, in Chrome and Safari (Safari is strict about cookies on `localhost`).
 
 ## Decisions (2026-11-21)
@@ -412,7 +412,7 @@ These must be specced and built before the app is open to the public:
 - **Input types** (`SignUpInput`, `SignInInput`) live in `server/src/auth/accounts.ts`, so `auth/` doesn't import from `routes/`.
 - **Malformed JSON** on any route returns `400 { "error": "Invalid JSON" }` instead of Express's HTML error page (`server/src/app.ts`).
 - **Database failure while loading a session** counts as signed out (logged), so public pages keep working.
-- **Sign-up rate limit** counts only requests that pass validation; a `400` doesn't use up an attempt.
+- **Sign-up rate limit** counts only requests that pass validation; a `422` doesn't use up an attempt.
 - **`SessionProvider`** wraps the app in `client/src/main.tsx` (next to `I18nProvider`), not in `App.tsx`. The context lives in `client/src/auth/sessionContext.ts`.
 - **Errors in the form:** server field errors stay under their field until that field is edited. Callouts use the title "Couldn't sign you in" / "Couldn't create your account" with the message as the body. The callouts sit above the submit button; the privacy notice sits below it.
 - **Start the mission while the session loads:** the click is remembered and acted on once `/me` answers.

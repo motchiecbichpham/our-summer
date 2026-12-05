@@ -58,7 +58,7 @@ alter table app_user add constraint app_user_age_group_check
 
 ### Sign-up: `POST /api/auth/sign-up`
 
-- New required body field `ageGroup`. `parseSignUp` (`routes/authInput.ts`) checks it after the password. If it is missing or not one of the three values: `400 { error: 'choose an age range', field: 'ageGroup' }`.
+- New required body field `ageGroup`. `parseSignUp` (`routes/authInput.ts`) checks it after the password. If it is missing or not one of the three values: `422` with the message `choose an age range` and the field `ageGroup` in `details`.
 - Stored in `app_user.age_group`.
 
 ### Profile: `PATCH /api/profile`

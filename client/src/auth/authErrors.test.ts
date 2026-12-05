@@ -7,8 +7,8 @@ describe('authErrorView', () => {
     ['nickname', 'signin.errNickname'],
     ['email', 'signin.errEmail'],
     ['password', 'signin.errPassword'],
-  ] as const)('shows a 400 on %s under that field', (field, message) => {
-    expect(authErrorView(new AuthError(400, 'bad', field))).toEqual({ kind: 'field', field, message })
+  ] as const)('shows a 422 on %s under that field', (field, message) => {
+    expect(authErrorView(new AuthError(422, 'bad', field))).toEqual({ kind: 'field', field, message })
   })
 
   it('shows a 401 as the mismatch callout and clears the password', () => {
@@ -35,6 +35,7 @@ describe('authErrorView', () => {
     ['a 500', new AuthError(500, 'boom')],
     ['a network error', new AuthError(0, 'Failed to fetch')],
     ['a 400 without a field', new AuthError(400, 'Invalid JSON')],
+    ['a 422 without a field', new AuthError(422, 'Send a nickname')],
     ['an unknown error', new Error('?')],
   ])('shows %s as the server-error callout', (_name, err) => {
     expect(authErrorView(err)).toEqual({ kind: 'callout', message: 'signin.errServer' })

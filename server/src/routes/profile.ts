@@ -10,7 +10,7 @@ import {
 } from '../auth/profile.js'
 import { getUser, requireUser, sessionToken } from '../auth/sessionMiddleware.js'
 import { cookieOptions, SESSION_COOKIE } from '../auth/sessionTokens.js'
-import { type Profile, type ProfileErrorBody, type PublicUser } from '../types/user.js'
+import { type Profile, type PublicUser } from '../types/user.js'
 import {
   parseAccountDelete,
   parseEmailChange,
@@ -18,6 +18,7 @@ import {
   parseProfileUpdate,
   type ProfileInputResult,
 } from './profileInput.js'
+import { fieldErrors, sendError } from './shared/errors.js'
 
 export const profileRouter = Router()
 
@@ -28,7 +29,7 @@ profileRouter.use((_req: Request, res: Response, next: NextFunction) => {
 profileRouter.use(requireUser)
 profileRouter.use((req: Request, res: Response, next: NextFunction) => {
   if ((req.method === 'POST' || req.method === 'PATCH') && !req.is('application/json')) {
-    res.status(415).json({ error: 'Expected application/json' } satisfies ProfileErrorBody)
+    sendError(res, 415, 'Expected application/json')
     return
   }
   next()
@@ -39,15 +40,11 @@ const currentUser = (res: Response): PublicUser => getUser(res) as PublicUser
 
 function sendFailure(res: Response, failure: Exclude<ProfileResult<unknown>, { ok: true }>) {
   if (failure.retryAfter) res.set('Retry-After', String(failure.retryAfter))
-  const body: ProfileErrorBody = { error: failure.error }
-  if (failure.field) body.field = failure.field
-  res.status(failure.status).json(body)
+  sendError(res, failure.status, failure.error, fieldErrors(failure.field, failure.error, failure.status))
 }
 
 function badInput(res: Response, input: Exclude<ProfileInputResult<unknown>, { ok: true }>) {
-  const body: ProfileErrorBody = { error: input.error }
-  if (input.field) body.field = input.field
-  res.status(400).json(body)
+  sendError(res, 422, input.error, fieldErrors(input.field, input.error))
 }
 
 function sendProfile(res: Response, result: ProfileResult<Profile>) {
@@ -61,7 +58,7 @@ function handle(label: string, run: (req: Request, res: Response) => Promise<voi
       await run(req, res)
     } catch (err) {
       console.error(`${label} failed`, err)
-      res.status(500).json({ error: 'Could not update the profile' } satisfies ProfileErrorBody)
+      sendError(res, 500, 'Could not update the profile')
     }
   }
 }

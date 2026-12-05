@@ -14,6 +14,9 @@ import {
   type LabRules,
   type LabSpot,
   type LabUnit,
+  type WhatIfChange,
+  type WhatIfOutcome,
+  type WhatIfWatch,
 } from '../../../api/types'
 
 export type AddFact = Extract<LabFact, { action: 'add' }>
@@ -125,7 +128,8 @@ export function rowMet(bench: LabFact[], row: LabGoal, container: LabRef | null 
   )
 }
 
-export function isDone(bench: LabFact[], rules: Omit<LabRules, 'start'>): boolean {
+/** Every goal row met (the adds of one container all in the same one), with no error. */
+export function rowsDone(bench: LabFact[], rules: Pick<LabRules, 'goal'>): boolean {
   if (rules.goal.length === 0) return false
   if (benchErrors(bench, rules).length > 0) return false
   if (!rules.goal.filter((g) => g.action === 'place').every((g) => rowMet(bench, g))) return false
@@ -136,15 +140,44 @@ export function isDone(bench: LabFact[], rules: Omit<LabRules, 'start'>): boolea
     groups.set(key, [...(groups.get(key) ?? []), g])
   }
   const containers = filledContainers(bench)
-  const doneIn = [...groups.values()].map((rows) =>
-    containers.find((c) => c.item === rows[0]?.target && rows.every((g) => rowMet(bench, g, c))),
+  return [...groups.values()].every((rows) =>
+    containers.some((c) => c.item === rows[0]?.target && rows.every((g) => rowMet(bench, g, c))),
   )
-  if (doneIn.some((c) => c === undefined)) return false
+}
+
+export function isDone(bench: LabFact[], rules: Omit<LabRules, 'start'>): boolean {
+  if (!rowsDone(bench, rules)) return false
   const goalReaction = rules.reactions.find((r) => r.isGoal)
   if (!goalReaction) return false
-  return containers.some((c) =>
+  return filledContainers(bench).some((c) =>
     reactionsIn(bench, c, rules).some((s) => s.reaction === goalReaction && s.strength === 'full'),
   )
+}
+
+// --- What if? (docs/specs/lab-learning-loop.md, FR-6; keep in step with server/src/lab/check.ts) ---
+
+/** The lab rules with a What if's change: `remove` takes items and their goal rows away; `swap` replaces an item. */
+export function whatIfRules<R extends Omit<LabRules, 'start'>>(rules: R, change: WhatIfChange): R {
+  const swapped = new Map(change.swap.map((s) => [s.from, s.to]))
+  const gone = new Set([...change.remove, ...swapped.keys()])
+  return {
+    ...rules,
+    items: rules.items.filter((i) => !gone.has(i.slug)),
+    goal: rules.goal
+      .filter((g) => g.subject === null || !change.remove.includes(g.subject))
+      .map((g) => (g.subject !== null && swapped.has(g.subject) ? { ...g, subject: swapped.get(g.subject) ?? g.subject } : g)),
+  }
+}
+
+/** A What if's result: null until its changed goal rows are all met, then the leading reaction in `watch`. */
+export function whatIfOutcome(bench: LabFact[], rules: Omit<LabRules, 'start'>, watch: WhatIfWatch): WhatIfOutcome | null {
+  if (!rowsDone(bench, rules)) return null
+  const container = filledContainers(bench).find(
+    (c) => c.item === watch.item && (watch.instance === null || c.instance === watch.instance),
+  )
+  const states = container ? reactionsIn(bench, container, rules) : []
+  const lead = states.find((s) => s.reaction.isGoal) ?? states[0]
+  return lead ? { effect: lead.reaction.effect, colourToken: lead.reaction.colourToken } : { effect: 'none', colourToken: null }
 }
 
 // --- Reading the bench ---

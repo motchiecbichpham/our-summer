@@ -16,6 +16,8 @@ type LabBarProps = {
   onToggleCoach: () => void
   /** Shown while there is a bench to reset; opens the "Start again?" screen. */
   onReset: (() => void) | null
+  /** A What if run: its banner and Stop, in place of the timer and the coach toggle. */
+  whatIf?: { label: string; removed: string[]; onStop: () => void } | null
 }
 
 /** Exit, name, step progress, timer, Steps (small screens), Safety and the coach toggle. */
@@ -45,13 +47,22 @@ export function LabBar(props: LabBarProps) {
           <span style={{ width: `${total ? (ticked / total) * 100 : 0}%` }} />
         </div>
       </div>
-      <p className="mission-bar__timer">
-        <span aria-hidden="true">⏱ </span>
-        <time role="timer" aria-label={t('labPractice.timerLabel')} dateTime={`PT${seconds}S`}>
-          {formatDuration(seconds)}
-        </time>
-        <span className="mission-bar__estimate mission-bar__long"> / {t('sim.estimate', { n: props.estimatedMinutes })}</span>
-      </p>
+      {props.whatIf ? (
+        <p className="lab-bar__what-if" role="status">
+          <strong>{t('learn.whatIfBanner', { label: props.whatIf.label })}</strong>
+          {props.whatIf.removed.length > 0 && (
+            <span className="lab-bar__what-if-removed"> {t('learn.notInWhatIf', { name: props.whatIf.removed.join(', ') })}</span>
+          )}
+        </p>
+      ) : (
+        <p className="mission-bar__timer">
+          <span aria-hidden="true">⏱ </span>
+          <time role="timer" aria-label={t('labPractice.timerLabel')} dateTime={`PT${seconds}S`}>
+            {formatDuration(seconds)}
+          </time>
+          <span className="mission-bar__estimate mission-bar__long"> / {t('sim.estimate', { n: props.estimatedMinutes })}</span>
+        </p>
+      )}
       <span className="mission-bar__guide-wrap lab-bar__steps-wrap">
         <button
           type="button"
@@ -78,16 +89,22 @@ export function LabBar(props: LabBarProps) {
         <span aria-hidden="true">⚠</span> <span className="mission-bar__long">{t('labPractice.safety')}</span>
         <span className="visually-hidden mission-bar__short-label">{t('labPractice.safety')}</span>
       </button>
-      <button
-        type="button"
-        className="btn btn--ghost mission-bar__coach lab-bar__coach"
-        aria-pressed={props.coachEnabled}
-        aria-label={props.coachEnabled ? t('coach.settingOn') : t('coach.settingOff')}
-        title={props.coachEnabled ? t('coach.settingOn') : t('coach.settingOff')}
-        onClick={props.onToggleCoach}
-      >
-        <span aria-hidden="true">🤖</span> <span className="mission-bar__long">{t('coach.setting')}</span>
-      </button>
+      {props.whatIf ? (
+        <button type="button" className="btn btn--ghost lab-bar__stop" onClick={props.whatIf.onStop}>
+          {t('learn.stop')}
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="btn btn--ghost mission-bar__coach lab-bar__coach"
+          aria-pressed={props.coachEnabled}
+          aria-label={props.coachEnabled ? t('coach.settingOn') : t('coach.settingOff')}
+          title={props.coachEnabled ? t('coach.settingOn') : t('coach.settingOff')}
+          onClick={props.onToggleCoach}
+        >
+          <span aria-hidden="true">🤖</span> <span className="mission-bar__long">{t('coach.setting')}</span>
+        </button>
+      )}
     </div>
   )
 }

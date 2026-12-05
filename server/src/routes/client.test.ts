@@ -49,7 +49,7 @@ describe('serving the built client', () => {
     const res = await fetch(`${base}/api/nope`, { headers: { Accept: 'text/html' } })
     expect(res.status).toBe(404)
     expect(res.headers.get('content-type')).toMatch(/application\/json/)
-    expect(await res.json()).toEqual({ error: 'Not found' })
+    expect(await res.json()).toEqual({ error: { code: 'not_found', message: 'Not found', details: [] } })
   })
 
   it('does not answer a missing asset with HTML', async () => {
