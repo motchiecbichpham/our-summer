@@ -23,34 +23,11 @@
 
 ## How it teaches and motivates
 
-Every lab and AI Basics lesson follows the same loop, and each step rests on a learning principle:
+![How Our Summer teaches and motivates](docs/images/readme/how-it-teaches.jpg)
 
-| Step               | What the student does                                                                     | Principle                                                                        |
-| ------------------ | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| **Hook**           | AI Basics lessons open on a small puzzle ("Our fruit sorter calls every apple a tomato!") | Curiosity gap                                                                    |
-| **Predict**        | Commits to a recorded guess before seeing the result                                      | Generation effect: a guess makes the answer stick, most of all when it was wrong |
-| **Do**             | Runs it on the 3D bench or in a small simulation                                          | Learning by doing (Kolb's experiential cycle)                                    |
-| **What happened?** | Sees "You guessed… here's what really happened" and the why                               | Reflection and immediate feedback                                                |
-| **What if?**       | Changes one thing (no dish soap) and predicts again                                       | Transfer, one variable at a time                                                 |
-| **Remember it?**   | Answers 2 recall questions after 1, then 3, then 7 days                                   | Retrieval practice and spacing                                                   |
+Every lab and AI Basics lesson runs the same loop: **predict, do, see what happened, try a What if, then remember it** 1, 3 and 7 days later. Pin, the coach, gives hints in three levels and keeps the exact step for when the student asks. Stars reward getting better (a first finish, a clean run, a faster time), never grinding, and there are no leaderboards, streaks or lost stars. Progress is private and mistakes are free.
 
-**Help that scaffolds, not answers.** Pin, the coach, gives hints in three levels: a _nudge_ (where to look, as a question), the _idea_ (why the part is needed), then the _exact step_. Automatic hints stop at level 2; the step comes only when the student asks. Pin stays quiet most of the time, cheers real progress, and offers the steps after 3 errors. Mistakes are part of learning: a wrong mix can be emptied and rinsed, an unsafe move is refused with the safety rule, and hints never cost anything.
-
-**Getting started (activation).**
-
-- **One easy first step.** Sign-up asks only for an age range; Home then suggests the single easiest lab for that range, with one button to start. No feed, no dashboard, and nothing is hidden by age.
-- **A short tour, never in the way.** A 4-step spotlight tour shows that finishing earns Summer Stars and where the toy box lives. Skip is on every step and it never comes back.
-- **The reward up front.** The suggestion card says what finishing it earns.
-
-**Coming back (motivation without pressure).**
-
-- **Rewards for getting better, not grinding.** Stars for a first finish, a clean run with no mistakes and a faster time (at least 10% better); a replay without improvement earns nothing. Remember it? rounds add a small bonus.
-- **Feedback right after the effort.** The completion dialog counts the stars up, fills the level bar and wakes a new toy on level-up.
-- **A close, visible next goal.** Each locked toy has its own progress bar, and everyone starts at level 1 (endowed progress).
-- **Return cues, not guilt.** A quiet "Remember it?" chip appears when a recall round is due; skipping costs nothing.
-- **Deliberately left out:** leaderboards, public profiles, streaks, countdowns, "you'll lose your progress", and losing stars. Progress is private and mistakes are free, so students can be curious without anxiety.
-
-The full reasoning is in the specs: [learning loop](docs/specs/lab-learning-loop.md), [coach](docs/specs/practice-coach.md), [stars and levels](docs/specs/achievements.md), [onboarding](docs/specs/home-onboarding.md) and [tour](docs/specs/product-tour.md).
+The reasoning behind each part is in the specs: [learning loop](docs/specs/lab-learning-loop.md), [coach](docs/specs/practice-coach.md), [stars and levels](docs/specs/achievements.md), [onboarding](docs/specs/home-onboarding.md) and [tour](docs/specs/product-tour.md).
 
 ## The 3d-object agent
 
