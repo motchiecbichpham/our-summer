@@ -1,0 +1,119 @@
+{
+  "lesson": "is-it-real",
+  "langs": {
+    "en": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Hi, it’s Pin! Remember the shark swimming down a city street? That picture was everywhere. Real, or made by AI?"
+        },
+        {
+          "pose": "think",
+          "text": "AI can make pictures, voices and stories that look real. But it often leaves clues. Which clue can tell you a picture may be made by AI?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Look at the details. Hands with extra fingers, or garbled writing on signs, are common clues. But a clue isn’t proof."
+        },
+        {
+          "pose": "think",
+          "text": "So when a story looks amazing, what is the best way to know if it’s real?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Check who made it, and look for the same story from other trusted sources. Likes don’t prove anything."
+        },
+        {
+          "pose": "talk",
+          "text": "Here’s the big idea. AI can make things that look real. Clues like extra fingers can help, but the strongest check is the source: who made it, where it came from, and whether trusted sources agree. And by the way, my voice is made by AI too! See you next time!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "fr": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Salut, c’est Pin ! Tu te souviens du requin qui nageait dans une rue ? Cette image était partout. Vraie, ou faite par une IA ?"
+        },
+        {
+          "pose": "think",
+          "text": "L’IA peut créer des images, des voix et des histoires qui ont l’air vraies. Mais elle laisse souvent des indices. Quel indice peut montrer qu’une image a pu être faite par une IA ?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Regarde les détails. Des mains avec des doigts en trop, ou un texte brouillé sur les panneaux, sont des indices fréquents. Mais un indice n’est pas une preuve."
+        },
+        {
+          "pose": "think",
+          "text": "Alors, quand une histoire paraît incroyable, quelle est la meilleure façon de savoir si elle est vraie ?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Vérifie qui l’a faite, et cherche la même histoire dans d’autres sources fiables. Les likes ne prouvent rien."
+        },
+        {
+          "pose": "talk",
+          "text": "Voici la grande idée. L’IA peut créer des choses qui ont l’air vraies. Des indices comme des doigts en trop peuvent aider, mais la meilleure vérification, c’est la source : qui l’a faite, d’où elle vient, et si des sources fiables sont d’accord. Au fait, ma voix aussi est faite par une IA ! À la prochaine !"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "vi": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Chào em, mình là Pin đây! Em còn nhớ con cá mập bơi giữa phố không? Bức ảnh đó ở đâu cũng thấy. Thật, hay do AI tạo ra?"
+        },
+        {
+          "pose": "think",
+          "text": "AI có thể tạo ảnh, giọng nói và câu chuyện trông như thật. Nhưng nó thường để lại dấu hiệu. Dấu hiệu nào cho thấy bức ảnh có thể do AI tạo?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Hãy nhìn kỹ chi tiết. Bàn tay có ngón thừa, hay chữ bị rối trên biển hiệu, là những dấu hiệu thường gặp. Nhưng dấu hiệu chưa phải là bằng chứng."
+        },
+        {
+          "pose": "think",
+          "text": "Vậy khi một câu chuyện trông thật khó tin, cách tốt nhất để biết nó có thật không là gì?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Kiểm tra xem ai làm ra nó, và tìm cùng câu chuyện đó ở các nguồn tin cậy khác. Lượt thích không chứng minh được gì."
+        },
+        {
+          "pose": "talk",
+          "text": "Đây là ý chính. AI có thể tạo ra những thứ trông như thật. Dấu hiệu như ngón tay thừa có thể giúp, nhưng kiểm tra mạnh nhất là nguồn: ai làm ra, từ đâu đến, và các nguồn tin cậy có đồng ý không. À mà giọng của mình cũng do AI tạo ra đấy! Hẹn gặp lại em nhé!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    }
+  }
+}

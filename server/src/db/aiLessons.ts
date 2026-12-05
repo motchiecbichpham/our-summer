@@ -4,8 +4,8 @@ import { type PoolClient } from 'pg'
 import { pool } from './pool.js'
 import { type AiLearningObject } from '../content/aiShapes.js'
 import { AI_PREDICTION_FIELDS } from '../content/aiShapes.js'
-import { LEARNING_RECALL_FIELDS } from '../content/shapes.js'
 import { dueRound, firstDueAt, nextDueAt, type RecallState } from '../learning/recall.js'
+import { markRecall } from '../learning/recallMark.js'
 import { correctOption, type LearningState, NO_STATE, predictionView, recallView } from '../learning/views.js'
 import { clock } from '../practice/tick.js'
 import {
@@ -18,6 +18,7 @@ import {
 import { type ContentLang } from '../types/lang.js'
 import { type ProgressStatus } from '../types/practice.js'
 import { type RecallAnswer, type RecallResult, type RecallRound } from '../types/learning.js'
+import { findRecap, markableQuestions, replayQuestions } from './aiRecaps.js'
 import { localize } from './localize.js'
 import { translated } from './sql.js'
 import { insertRecallAward } from './stars.js'
@@ -178,6 +179,8 @@ export async function getLesson(slug: string, userId: number | null, lang: Conte
   )
   const learning = userId === null ? undefined : await loadLearning(pool, userId, row.id)
   const round = dueRound(recallState(learning), clock.now())
+  // "Watch again": a finished lesson with no round due gets the answers, checked on the device (FR-5, FR-6).
+  const replay = row.status === 'finished' && round === null ? replayQuestions(row.learning, lang) : null
   return {
     slug: row.slug,
     number: row.number,
@@ -192,6 +195,7 @@ export async function getLesson(slug: string, userId: number | null, lang: Conte
     status: statusOf(userId !== null, row.status),
     prediction: predictionView(row.learning, toLearningState(learning), !!learning?.finished_at, lang),
     recall: round === null ? null : recallView(row.learning, round, lang),
+    recap: await findRecap(pool, row.id, row.slug, lang, replay),
     next: next.rows[0] ?? null,
   }
 }
@@ -255,15 +259,7 @@ export async function checkAiRecall(
     const row = await loadLearning(db, userId, lesson.id, true)
     if (dueRound(recallState(row), now) !== round) return { kind: 'not-due' }
 
-    const results = questions.map((q) => {
-      const right = correctOption(q.options)
-      return {
-        questionId: q.id,
-        correct: given.get(q.id) === right?.id,
-        correctOptionId: right?.id ?? '',
-        why: localize(q, lang, LEARNING_RECALL_FIELDS).why,
-      }
-    })
+    const results = markRecall(markableQuestions(lesson.learning, lang), answers)
     const next = nextDueAt(round, now)
     await db.query(`update ai_lesson_learning set recall_round = $3, recall_due_at = $4 where user_id = $1 and lesson_id = $2`, [
       userId,

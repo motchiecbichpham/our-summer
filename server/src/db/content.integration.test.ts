@@ -15,6 +15,8 @@ import { listSqlFiles, runSqlFiles } from './runSqlFiles.js'
 import { type ExperimentLearning, type ExperimentPractice } from '../content/shapes.js'
 import { validateLearning } from '../content/validateLearning.js'
 import { WHAT_IFS } from '../lab/fixtures.js'
+import { recapProblems } from '../content/validateRecap.js'
+import { type RecapCaption, type RecapCue } from '../types/aiBasics.js'
 
 const seed = async () => runSqlFiles(pool, await listSqlFiles('seed'))
 
@@ -182,6 +184,33 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('seeded content objects', () => 
     }
     expect(volcano?.translations.vi?.name).toBe('Núi lửa mini')
     expect(materials.find((m) => m.slug === 'vinegar')?.translations.vi?.name).toBe('Giấm')
+  })
+
+  it('every seeded recap passes the recap rules (docs/specs/ai-lesson-recap.md, T-1)', async () => {
+    const { rows } = await pool.query<{
+      slug: string
+      lang: string
+      transcript: string
+      duration_seconds: number
+      captions: RecapCaption[]
+      stops: number[]
+      cues: RecapCue[]
+      audio_bytes: number
+    }>(
+      `select al.slug, r.lang, r.transcript, r.duration_seconds, r.captions, r.stops, r.cues, octet_length(r.audio) as audio_bytes
+         from ai_lesson_recap r join ai_lesson al on al.id = r.lesson_id order by al.slug, r.lang`,
+    )
+    const problems = rows.flatMap((r) =>
+      recapProblems({
+        transcript: r.transcript,
+        durationSeconds: r.duration_seconds,
+        captions: r.captions,
+        stops: r.stops,
+        cues: r.cues,
+        audioBytes: r.audio_bytes,
+      }).map((p) => `${r.slug} ${r.lang}: ${p}`),
+    )
+    expect(problems).toEqual([])
   })
 
   it('seeding twice gives the same objects', async () => {

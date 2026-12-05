@@ -1,0 +1,119 @@
+{
+  "lesson": "ai-and-me",
+  "langs": {
+    "en": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Hi, it’s Pin! A chatbot is chatty, helpful and always awake. It can feel like talking to a friend. But it’s a program, not a person."
+        },
+        {
+          "pose": "think",
+          "text": "So what’s smart to tell it, and what isn’t? Which of these should you never share with a chatbot?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Passwords, and anything that shows who you are or where you are, stay private. Your favourite animal is fine to share. Your address is not."
+        },
+        {
+          "pose": "think",
+          "text": "Now say a new AI app looks fun, and it asks you to sign up. Before you sign up, what should you do?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Ask an adult first. They can check the age limit, and what the app does with your data."
+        },
+        {
+          "pose": "talk",
+          "text": "Here’s the big idea. AI tools can help you learn, but they are programs, not people. Keep personal details private, check what AI tells you, and ask a trusted adult when you’re unsure. That’s the end of AI Basics. Well done!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "fr": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Salut, c’est Pin ! Un chatbot est bavard, serviable et toujours réveillé. On dirait presque un ami. Mais c’est un programme, pas une personne."
+        },
+        {
+          "pose": "think",
+          "text": "Alors, que peut-on lui dire, et que faut-il garder pour soi ? Que ne faut-il jamais partager avec un chatbot ?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Les mots de passe, et tout ce qui montre qui tu es ou où tu es, restent privés. Ton animal préféré, tu peux le dire. Ton adresse, non."
+        },
+        {
+          "pose": "think",
+          "text": "Maintenant, imagine qu’une nouvelle appli d’IA a l’air amusante, et qu’elle te demande de t’inscrire. Avant de t’inscrire, que dois-tu faire ?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Demander d’abord à un adulte. Il peut vérifier l’âge minimum, et ce que l’appli fait de tes données."
+        },
+        {
+          "pose": "talk",
+          "text": "Voici la grande idée. Les outils d’IA peuvent t’aider à apprendre, mais ce sont des programmes, pas des personnes. Garde tes infos personnelles, vérifie ce que dit l’IA, et demande à un adulte de confiance en cas de doute. C’est la fin des bases de l’IA. Bravo !"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "vi": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Chào em, mình là Pin đây! Chatbot nói nhiều, hay giúp đỡ và lúc nào cũng thức. Nói chuyện với nó có khi giống như với một người bạn. Nhưng nó là chương trình, không phải con người."
+        },
+        {
+          "pose": "think",
+          "text": "Vậy nên nói gì với nó, và không nên nói gì? Điều gì em không bao giờ nên chia sẻ với chatbot?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Mật khẩu, và mọi thứ cho biết em là ai hay em đang ở đâu, đều phải giữ kín. Con vật em thích thì kể cũng được. Địa chỉ nhà thì không."
+        },
+        {
+          "pose": "think",
+          "text": "Giờ giả sử có một ứng dụng AI mới trông rất vui, và nó bảo em đăng ký. Trước khi đăng ký, em nên làm gì?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Hỏi người lớn trước. Người lớn có thể xem giới hạn độ tuổi, và ứng dụng làm gì với dữ liệu của em."
+        },
+        {
+          "pose": "talk",
+          "text": "Đây là ý chính. Công cụ AI có thể giúp em học, nhưng chúng là chương trình, không phải con người. Giữ kín thông tin cá nhân, kiểm tra điều AI nói, và hỏi người lớn tin cậy khi chưa chắc. Thế là hết phần AI cơ bản rồi. Em giỏi lắm!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { buildRobotAntennas, buildRobotArm, buildRobotBody, buildRobotHead, ROBOT_JOINTS } from './kits/butterBot'
 import { disposeTree, ModelBuilder, readPalette, type Palette } from './parts'
 
-export type CoachFigureState = 'idle' | 'watching' | 'thinking' | 'point' | 'nod' | 'ask' | 'warn' | 'cheer'
+export type CoachFigureState = 'idle' | 'watching' | 'thinking' | 'point' | 'nod' | 'ask' | 'warn' | 'cheer' | 'talk'
 
 export type CoachFigureOptions = { reducedMotion: boolean }
 
@@ -377,6 +377,11 @@ export class CoachFigure {
         tg.yaw = -0.42
         tg.lookX = -1
       }
+    } else if (state === 'talk') {
+      // Narrating (Pin's recap): the eye light pulses like speech and the head bobs a little.
+      tg.light = reduced ? 0.5 : 0.35 + 0.35 * Math.abs(Math.sin(t * 7) * Math.sin(t * 2.3))
+      tg.pitch = reduced ? 0 : Math.sin(t * 2.1) * 0.04
+      tg.yaw = reduced ? 0 : Math.sin(t * 0.7) * 0.08
     } else if (state === 'nod') {
       if (!reduced && e < 0.9) nod = Math.sin((e / 0.9) * Math.PI * 2) * 0.15
       tg.light = 0.3

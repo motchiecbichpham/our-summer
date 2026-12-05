@@ -1,0 +1,119 @@
+{
+  "lesson": "guess-the-next-word",
+  "langs": {
+    "en": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Hi, it’s Pin! Chatbots can write whole stories. But remember the secret? Underneath, they only do one thing, over and over."
+        },
+        {
+          "pose": "think",
+          "text": "You played the machine yourself, picking words from its table. So what does a chatbot do when it writes an answer?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "It predicts a likely next word, then the next, one by one, from patterns in the huge amount of text it learned from. That’s why it sounds so fluent."
+        },
+        {
+          "pose": "think",
+          "text": "But fluent isn’t the same as true. Why can a chatbot say something false that still sounds right?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "It picks likely words, not checked facts. So always check important answers."
+        },
+        {
+          "pose": "talk",
+          "text": "Here’s the big idea. A chatbot is a giant next-word guesser. It learned which words usually follow which from huge amounts of text. That’s why it sounds fluent, and also why it can sound sure while being wrong. Bye for now!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "fr": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Salut, c’est Pin ! Les chatbots écrivent des histoires entières. Mais tu te souviens du secret ? En réalité, ils ne font qu’une seule chose, encore et encore."
+        },
+        {
+          "pose": "think",
+          "text": "Tu as joué la machine toi-même, en choisissant des mots dans son tableau. Alors, que fait un chatbot quand il écrit une réponse ?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Il prédit un mot suivant probable, puis le suivant, un par un, grâce aux régularités des immenses quantités de textes qu’il a lues. C’est pour ça qu’il parle si bien."
+        },
+        {
+          "pose": "think",
+          "text": "Mais bien parler, ce n’est pas dire vrai. Pourquoi un chatbot peut-il dire une chose fausse qui sonne juste ?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Il choisit des mots probables, pas des faits vérifiés. Alors vérifie toujours les réponses importantes."
+        },
+        {
+          "pose": "talk",
+          "text": "Voici la grande idée. Un chatbot est un énorme devineur de mot suivant. Il a appris quels mots suivent quels autres dans d’immenses quantités de textes. C’est pour ça qu’il parle bien, et aussi qu’il peut avoir l’air sûr en se trompant. À bientôt !"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "vi": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Chào em, mình là Pin đây! Chatbot viết được cả câu chuyện. Nhưng em còn nhớ bí mật không? Thật ra chúng chỉ làm một việc, lặp đi lặp lại."
+        },
+        {
+          "pose": "think",
+          "text": "Em đã tự đóng vai cỗ máy, chọn từng từ trong bảng của nó. Vậy chatbot làm gì khi viết câu trả lời?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Nó đoán một từ tiếp theo có khả năng nhất, rồi từ tiếp nữa, từng từ một, dựa trên quy luật trong lượng văn bản cực lớn nó đã học. Vì vậy nó nói rất trôi chảy."
+        },
+        {
+          "pose": "think",
+          "text": "Nhưng trôi chảy không có nghĩa là đúng. Vì sao chatbot có thể nói điều sai mà nghe vẫn đúng?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Nó chọn những từ có khả năng xuất hiện, chứ không phải sự thật đã được kiểm tra. Nên em hãy luôn kiểm tra những câu trả lời quan trọng."
+        },
+        {
+          "pose": "talk",
+          "text": "Đây là ý chính. Chatbot là một cỗ máy đoán từ tiếp theo khổng lồ. Nó học từ nào thường đi sau từ nào từ lượng văn bản cực lớn. Vì vậy nó nói trôi chảy, và cũng vì vậy nó có thể nói rất chắc chắn dù sai. Hẹn gặp lại nhé!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    }
+  }
+}

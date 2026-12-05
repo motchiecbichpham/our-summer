@@ -1,0 +1,119 @@
+{
+  "lesson": "learning-from-examples",
+  "langs": {
+    "en": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Hi, it’s Pin! Do you remember the blips and the blops? They were new shapes from a made-up planet, and our machine had never seen a single one."
+        },
+        {
+          "pose": "think",
+          "text": "Nobody could write a rule for them, so you taught the machine another way. How does a machine learning program learn?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "It learns from examples. You showed it shapes with the right answer: this one is a blip, that one is a blop. Then it compared each new shape with the examples it knew."
+        },
+        {
+          "pose": "think",
+          "text": "But not just any examples. Why give a machine many different examples, and not the same kind again and again?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Different examples show what really matters, like the spikes, and what doesn’t, like the size. That’s how the machine finds the real pattern."
+        },
+        {
+          "pose": "talk",
+          "text": "Here’s the big idea. Machine learning means learning from examples. The machine compares each new thing with the examples it knows, and varied examples help it find the pattern that really matters. See you soon!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "fr": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Salut, c’est Pin ! Tu te souviens des blips et des blops ? C’étaient des formes d’une planète inventée, et notre machine n’en avait jamais vu une seule."
+        },
+        {
+          "pose": "think",
+          "text": "Personne ne pouvait écrire une règle pour elles, alors tu as appris à la machine autrement. Comment apprend un programme d’apprentissage automatique ?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Il apprend avec des exemples. Tu lui as montré des formes avec la bonne réponse : celle-ci est un blip, celle-là est un blop. Puis il a comparé chaque nouvelle forme avec les exemples qu’il connaissait."
+        },
+        {
+          "pose": "think",
+          "text": "Mais pas n’importe quels exemples. Pourquoi donner à une machine beaucoup d’exemples différents, et pas toujours le même genre ?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Des exemples différents montrent ce qui compte vraiment, comme les piquants, et ce qui ne compte pas, comme la taille. C’est comme ça que la machine trouve la vraie régularité."
+        },
+        {
+          "pose": "talk",
+          "text": "Voici la grande idée. L’apprentissage automatique, c’est apprendre avec des exemples. La machine compare chaque nouvelle chose avec ceux qu’elle connaît, et des exemples variés l’aident à trouver ce qui compte vraiment. À bientôt !"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "vi": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Chào em, mình là Pin đây! Em còn nhớ blip và blop không? Đó là những hình thù từ một hành tinh tưởng tượng, và máy của tụi mình chưa từng thấy cái nào."
+        },
+        {
+          "pose": "think",
+          "text": "Không ai viết được quy tắc cho chúng, nên em đã dạy máy theo một cách khác. Chương trình học máy học bằng cách nào?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Nó học từ ví dụ. Em cho nó xem các hình kèm đáp án đúng: hình này là blip, hình kia là blop. Rồi nó so sánh mỗi hình mới với những ví dụ nó đã biết."
+        },
+        {
+          "pose": "think",
+          "text": "Nhưng không phải ví dụ nào cũng được. Vì sao nên cho máy nhiều ví dụ khác nhau, chứ không phải mãi một kiểu?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Ví dụ khác nhau cho máy thấy điều gì thật sự quan trọng, như những cái gai, và điều gì không quan trọng, như kích thước. Nhờ vậy máy tìm ra quy luật thật."
+        },
+        {
+          "pose": "talk",
+          "text": "Đây là ý chính. Học máy là học từ ví dụ. Máy so sánh mỗi thứ mới với các ví dụ nó biết, và ví dụ đa dạng giúp nó tìm ra quy luật thật sự quan trọng. Hẹn gặp lại em nhé!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    }
+  }
+}

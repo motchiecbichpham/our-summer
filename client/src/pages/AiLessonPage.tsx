@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
-import { fetchAiLesson, postAiPrediction, postAiRecall } from '../api/aiBasics'
+import { fetchAiLesson, postAiPrediction } from '../api/aiBasics'
 import { NotFoundError } from '../api/caseStudies'
 import { type AiLessonDetail, type ContentLang } from '../api/types'
 import { useGatedStart } from '../auth/useGatedStart'
 import { aiCtaKey, aiModes, aiSkipKey } from '../components/aiBasics/aiDisplay'
+import { AiRecallBlock } from '../components/aiBasics/recap/AiRecallBlock'
 import { SignInGate } from '../components/auth/SignInGate'
 import { StorySection, StoryText } from '../components/caseStudies/detail/StorySection'
 import { skippedToday } from '../components/lab/learning/learningDisplay'
 import { PredictionCard, type GuessAnswer } from '../components/lab/learning/PredictionCard'
-import { RecallCard } from '../components/lab/learning/RecallCard'
 import { PageShell } from '../components/layout'
 import { Button, Callout } from '../components/ui'
 import { useI18n } from '../i18n'
@@ -187,12 +187,10 @@ function LessonLearning({ lesson, signedIn, finished, onSignIn }: LessonLearning
 
   return (
     <>
-      {recall && recallState !== 'skipped' && (
-        <RecallCard
-          slug={lesson.slug}
-          recall={recall}
+      {((recall && recallState !== 'skipped') || (!recall && lesson.recap?.replay)) && (
+        <AiRecallBlock
+          lesson={lesson}
           skipKey={skipKey}
-          submit={(round, answers, lang) => postAiRecall(lesson.slug, round, answers, lang)}
           onChecked={() => setRecallState('checked')}
           onSkipped={() => setRecallState('skipped')}
         />

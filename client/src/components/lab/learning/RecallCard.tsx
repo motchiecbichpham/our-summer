@@ -5,7 +5,8 @@ import { useI18n } from '../../../i18n'
 import { StarsCelebration } from '../../stars/StarsCelebration'
 import { Button } from '../../ui'
 import { ChoiceList } from './ChoiceList'
-import { allRight, daysUntil, skipToday, starsEarned } from './learningDisplay'
+import { skipToday, starsEarned } from './learningDisplay'
+import { recallOutcome } from './recallOutcome'
 
 type RecallCardProps = {
   slug: string
@@ -18,13 +19,15 @@ type RecallCardProps = {
   submit?: (round: RecallRound, answers: RecallAnswer[], lang: ContentLang) => Promise<RecallResult>
   /** Where "Skip for now" is kept; the slug by default (an AI lesson prefixes it, so it never meets a lab's). */
   skipKey?: string
+  /** Answers already given elsewhere (Pin's recap), by question id. */
+  initialAnswers?: Record<string, string>
 }
 
 /** "Remember it?" (docs/specs/lab-learning-loop.md, 4.4): 2 questions, Check or Skip for now. */
-export function RecallCard({ slug, recall, onChecked, onSkipped, submit, skipKey = slug }: RecallCardProps) {
+export function RecallCard({ slug, recall, onChecked, onSkipped, submit, skipKey = slug, initialAnswers }: RecallCardProps) {
   const { t, lang } = useI18n()
   const id = useId()
-  const [answers, setAnswers] = useState<Record<string, string>>({})
+  const [answers, setAnswers] = useState<Record<string, string>>(() => ({ ...initialAnswers }))
   const [checking, setChecking] = useState(false)
   const [error, setError] = useState(false)
   const [result, setResult] = useState<RecallResult | null>(null)
@@ -50,12 +53,7 @@ export function RecallCard({ slug, recall, onChecked, onSkipped, submit, skipKey
     onSkipped()
   }
 
-  const outcome = (r: RecallResult) => {
-    const stars = starsEarned(r)
-    if (r.nextDueAt === null) return stars > 0 ? t('learn.allRightLast', { stars }) : t('learn.lastCheck')
-    const n = daysUntil(r.nextDueAt, new Date())
-    return allRight(r) && stars > 0 ? t('learn.allRightNext', { stars, n }) : t('learn.notAllNext', { n })
-  }
+  const outcome = (r: RecallResult) => recallOutcome(t, r, new Date())
 
   return (
     <section className="case-section recall card" aria-labelledby={`${id}-title`}>

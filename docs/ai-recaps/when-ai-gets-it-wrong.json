@@ -1,0 +1,119 @@
+{
+  "lesson": "when-ai-gets-it-wrong",
+  "langs": {
+    "en": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Hi, it’s Pin! Remember our pet app? It was sure that every black cat was a dog. Was the app broken, or was something else wrong?"
+        },
+        {
+          "pose": "think",
+          "text": "The app learned from photos, and maybe those photos had black dogs but hardly any black cats. AI learns whatever patterns are in its data, even unfair ones. There’s a word for this. What is bias in AI?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Bias is when the data leaves some cases out, or shows them too little, so the AI is wrong or unfair about them. The black cats were simply missing."
+        },
+        {
+          "pose": "think",
+          "text": "So how could we fix a model like that?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Train it with fair examples of every kind, and then test it on every kind too: black cats, orange cats and white cats."
+        },
+        {
+          "pose": "talk",
+          "text": "Here’s the big idea. AI learns whatever patterns are in its data. If some groups are missing from the examples, it will be wrong about them. That’s called bias, and the fix is better, fairer data. Bye for now!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "fr": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Salut, c’est Pin ! Tu te souviens de notre appli d’animaux ? Elle était sûre que chaque chat noir était un chien. L’appli était-elle cassée, ou était-ce autre chose ?"
+        },
+        {
+          "pose": "think",
+          "text": "L’appli a appris avec des photos, et peut-être qu’il y avait des chiens noirs, mais presque aucun chat noir. L’IA apprend toutes les régularités de ses données, même injustes. Il y a un mot pour ça. Qu’est-ce qu’un biais en IA ?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Un biais, c’est quand les données oublient certains cas, ou les montrent trop peu, alors l’IA se trompe sur eux ou est injuste. Les chats noirs manquaient, tout simplement."
+        },
+        {
+          "pose": "think",
+          "text": "Alors, comment corriger un modèle comme celui-là ?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "On l’entraîne avec des exemples justes de toutes les sortes, puis on le teste aussi sur toutes les sortes : chats noirs, chats roux et chats blancs."
+        },
+        {
+          "pose": "talk",
+          "text": "Voici la grande idée. L’IA apprend toutes les régularités de ses données. Si des groupes manquent dans les exemples, elle se trompera sur eux. C’est un biais, et on le corrige avec des données meilleures et plus justes. À bientôt !"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "vi": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Chào em, mình là Pin đây! Em còn nhớ ứng dụng thú cưng không? Nó chắc chắn mọi con mèo đen đều là chó. Ứng dụng bị hỏng, hay có gì khác sai?"
+        },
+        {
+          "pose": "think",
+          "text": "Ứng dụng học từ ảnh, và có lẽ trong những ảnh đó có chó đen nhưng gần như không có mèo đen. AI học mọi quy luật có trong dữ liệu, kể cả quy luật bất công. Có một từ để gọi điều này. Thiên lệch trong AI là gì?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Thiên lệch là khi dữ liệu bỏ sót một số trường hợp, hoặc có quá ít, nên AI đoán sai hay bất công với chúng. Mèo đen đơn giản là bị thiếu."
+        },
+        {
+          "pose": "think",
+          "text": "Vậy làm sao sửa một mô hình như thế?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Dạy nó bằng ví dụ công bằng của mọi loại, rồi kiểm tra nó với mọi loại nữa: mèo đen, mèo cam và mèo trắng."
+        },
+        {
+          "pose": "talk",
+          "text": "Đây là ý chính. AI học mọi quy luật có trong dữ liệu. Nếu thiếu một số nhóm trong ví dụ, nó sẽ sai về họ. Đó là thiên lệch, và cách sửa là dữ liệu tốt hơn, công bằng hơn. Hẹn gặp lại nhé!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "lesson": "is-it-ai",
+  "langs": {
+    "en": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Hi, it’s Pin! Let’s look back at our first lesson. Your alarm clock and your video app both seem to decide things. But only one of them is AI."
+        },
+        {
+          "pose": "think",
+          "text": "The alarm clock follows one rule a person wrote: at seven o’clock, ring. It rings the same way every day. So what makes the video app different? What makes a program AI?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "AI learns patterns from examples. Your video app saw what lots of people chose, and now it guesses what you might like next. The alarm clock never learns anything."
+        },
+        {
+          "pose": "think",
+          "text": "Now try this one. Your music app keeps suggesting songs you end up loving. How did it get so good at that?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "It learned from what huge numbers of people listened to. That’s learning from examples, again!"
+        },
+        {
+          "pose": "talk",
+          "text": "So here’s the big idea. A normal program follows rules that a person wrote, step by step. An AI program learns patterns from lots of examples, then uses them on things it has never seen. See you next time!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "fr": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Salut, c’est Pin ! Revenons sur notre première leçon. Ton réveil et ton appli vidéo ont l’air de prendre des décisions. Mais un seul des deux est une IA."
+        },
+        {
+          "pose": "think",
+          "text": "Le réveil suit une règle écrite par une personne : à sept heures, sonne. Il sonne de la même façon chaque jour. Alors, qu’est-ce qui rend l’appli vidéo différente ? Qu’est-ce qui fait qu’un programme est une IA ?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Une IA apprend des régularités avec des exemples. Ton appli a vu ce que beaucoup de gens ont choisi, et maintenant elle devine ce qui pourrait te plaire. Le réveil, lui, n’apprend jamais rien."
+        },
+        {
+          "pose": "think",
+          "text": "Essaie celle-ci. Ton appli de musique te propose sans arrêt des chansons que tu finis par adorer. Comment est-elle devenue si douée ?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Elle a appris avec ce qu’énormément de gens ont écouté. C’est encore apprendre avec des exemples !"
+        },
+        {
+          "pose": "talk",
+          "text": "Voici la grande idée. Un programme normal suit des règles écrites par une personne, étape par étape. Une IA apprend des régularités avec beaucoup d’exemples, puis s’en sert pour des choses qu’elle n’a jamais vues. À la prochaine !"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "vi": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Chào em, mình là Pin đây! Cùng nhìn lại bài học đầu tiên nhé. Đồng hồ báo thức và ứng dụng video của em đều có vẻ biết tự quyết định. Nhưng chỉ một trong hai là AI thôi."
+        },
+        {
+          "pose": "think",
+          "text": "Đồng hồ báo thức làm theo một quy tắc do người viết: bảy giờ thì reo. Ngày nào nó cũng reo y như vậy. Vậy ứng dụng video khác ở chỗ nào? Điều gì làm một chương trình trở thành AI?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "AI học quy luật từ ví dụ. Ứng dụng video đã thấy rất nhiều người chọn gì, và giờ nó đoán xem em có thể thích gì tiếp theo. Còn đồng hồ báo thức thì chẳng bao giờ học được gì cả."
+        },
+        {
+          "pose": "think",
+          "text": "Thử câu này nhé. Ứng dụng nhạc cứ gợi ý những bài hát mà rồi em lại rất thích. Làm sao nó giỏi được như vậy?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Nó đã học từ những gì rất, rất nhiều người đã nghe. Lại là học từ ví dụ đấy!"
+        },
+        {
+          "pose": "talk",
+          "text": "Đây là ý chính. Chương trình thường làm theo quy tắc do người viết, từng bước một. AI thì học quy luật từ thật nhiều ví dụ, rồi dùng chúng cho những thứ nó chưa từng thấy. Hẹn gặp lại em nhé!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    }
+  }
+}

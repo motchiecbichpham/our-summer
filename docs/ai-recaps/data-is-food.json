@@ -1,0 +1,119 @@
+{
+  "lesson": "data-is-food",
+  "langs": {
+    "en": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Hi, it’s Pin! Remember our fruit sorter? It looked at an apple and said: tomato. Then it did the same with the next apple, and the next one."
+        },
+        {
+          "pose": "think",
+          "text": "It wasn’t joking, and nothing was broken. So why did the sorter call every apple a tomato at first?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "It had never seen an apple. A model can only use the examples it was given. Give it apples to learn from, and it can start to get them right."
+        },
+        {
+          "pose": "think",
+          "text": "That leads to a bigger question. What does an AI need to get better at a task?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "More examples, and good, varied ones. Data is the food an AI learns from."
+        },
+        {
+          "pose": "talk",
+          "text": "Here’s the big idea. An AI is only as good as its data. Too few examples, or examples of only one kind, and it makes mistakes on anything new. More good, varied data makes it better. See you next time!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "fr": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Salut, c’est Pin ! Tu te souviens de notre trieur de fruits ? Il regardait une pomme et disait : tomate. Puis pareil avec la pomme suivante, et la suivante."
+        },
+        {
+          "pose": "think",
+          "text": "Il ne plaisantait pas, et rien n’était cassé. Alors, pourquoi le trieur appelait-il les pommes des tomates au début ?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Il n’avait jamais vu de pomme. Un modèle ne peut utiliser que les exemples qu’on lui a donnés. Donne-lui des pommes pour apprendre, et il peut commencer à les reconnaître."
+        },
+        {
+          "pose": "think",
+          "text": "Ça mène à une question plus grande. De quoi une IA a-t-elle besoin pour progresser ?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "De plus d’exemples, bons et variés. Les données sont la nourriture avec laquelle une IA apprend."
+        },
+        {
+          "pose": "talk",
+          "text": "Voici la grande idée. Une IA ne vaut que ce que valent ses données. Trop peu d’exemples, ou d’une seule sorte, et elle se trompe sur tout ce qui est nouveau. Des données nombreuses et variées la rendent meilleure. À la prochaine !"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "vi": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Chào em, mình là Pin đây! Em còn nhớ máy phân loại quả không? Nó nhìn một quả táo và nói: cà chua. Rồi quả táo tiếp theo cũng vậy, và quả sau nữa."
+        },
+        {
+          "pose": "think",
+          "text": "Nó không đùa đâu, và cũng chẳng có gì bị hỏng. Vậy vì sao lúc đầu máy gọi táo là cà chua?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Nó chưa từng thấy quả táo nào. Một mô hình chỉ dùng được những ví dụ nó được cho. Cho nó táo để học, và nó có thể bắt đầu nhận ra đúng."
+        },
+        {
+          "pose": "think",
+          "text": "Điều đó dẫn tới một câu hỏi lớn hơn. AI cần gì để làm tốt hơn một việc?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Cần thêm ví dụ, những ví dụ tốt và đa dạng. Dữ liệu là thức ăn để AI học."
+        },
+        {
+          "pose": "talk",
+          "text": "Đây là ý chính. AI chỉ giỏi bằng dữ liệu của nó. Quá ít ví dụ, hay ví dụ chỉ một loại, nó sẽ sai với mọi thứ mới. Dữ liệu tốt và đa dạng giúp nó giỏi hơn. Hẹn gặp lại em nhé!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    }
+  }
+}

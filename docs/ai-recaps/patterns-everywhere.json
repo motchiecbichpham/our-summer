@@ -1,0 +1,119 @@
+{
+  "lesson": "patterns-everywhere",
+  "langs": {
+    "en": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Hi, it’s Pin! Your phone can find a face in a photo, but it has no eyes. So what is it looking at?"
+        },
+        {
+          "pose": "think",
+          "text": "Remember when you painted a picture one square at a time? Each square was a pixel. So, how does a computer store a black-and-white picture?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "As a grid of numbers: 1 for a filled pixel and 0 for an empty one. To a computer, every picture is numbers."
+        },
+        {
+          "pose": "think",
+          "text": "Now move the shape a little, or make it bigger. To you, it’s the same shape. But the numbers are all different. So why must an AI learn patterns, not exact numbers?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Because the same shape can be made of very different numbers. AI looks for patterns, like edges and shapes, that stay the same when the numbers change."
+        },
+        {
+          "pose": "talk",
+          "text": "Here’s the big idea. To a computer, a picture is a grid of numbers, one for each pixel. AI finds patterns in those numbers, like edges, shapes and faces, even when the exact numbers change. See you soon!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "fr": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Salut, c’est Pin ! Ton téléphone trouve un visage sur une photo, mais il n’a pas d’yeux. Alors, que regarde-t-il ?"
+        },
+        {
+          "pose": "think",
+          "text": "Tu te souviens quand tu as peint une image case par case ? Chaque case était un pixel. Alors, comment un ordinateur range-t-il une image en noir et blanc ?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Comme une grille de nombres : 1 pour un pixel rempli et 0 pour un pixel vide. Pour un ordinateur, chaque image, ce sont des nombres."
+        },
+        {
+          "pose": "think",
+          "text": "Maintenant, déplace la forme un peu, ou agrandis-la. Pour toi, c’est la même forme. Mais les nombres sont tous différents. Alors, pourquoi une IA doit-elle apprendre des formes, pas des nombres exacts ?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Parce que la même forme peut être faite de nombres très différents. L’IA cherche des motifs, comme des bords et des formes, qui restent pareils quand les nombres changent."
+        },
+        {
+          "pose": "talk",
+          "text": "Voici la grande idée. Pour un ordinateur, une image est une grille de nombres, un par pixel. L’IA trouve des motifs dans ces nombres, comme des bords, des formes ou des visages, même quand les nombres changent. À bientôt !"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "vi": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Chào em, mình là Pin đây! Điện thoại tìm được khuôn mặt trong ảnh, dù nó không có mắt. Vậy nó đang nhìn cái gì?"
+        },
+        {
+          "pose": "think",
+          "text": "Em còn nhớ lúc tô bức tranh từng ô một không? Mỗi ô là một điểm ảnh. Vậy máy tính lưu một bức ảnh đen trắng như thế nào?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Như một lưới số: số 1 cho điểm ảnh được tô, số 0 cho điểm ảnh trống. Với máy tính, bức ảnh nào cũng là những con số."
+        },
+        {
+          "pose": "think",
+          "text": "Giờ dịch hình đi một chút, hay phóng to nó lên. Với em, đó vẫn là cùng một hình. Nhưng các con số thì khác hết. Vậy vì sao AI phải học quy luật, không phải con số chính xác?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Vì cùng một hình có thể được tạo từ những con số rất khác nhau. AI tìm quy luật, như đường viền và hình dạng, những thứ vẫn giữ nguyên khi con số thay đổi."
+        },
+        {
+          "pose": "talk",
+          "text": "Đây là ý chính. Với máy tính, bức ảnh là một lưới số, mỗi điểm ảnh một số. AI tìm quy luật trong các con số đó, như đường viền, hình dạng và khuôn mặt, kể cả khi con số thay đổi. Hẹn gặp lại em nhé!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    }
+  }
+}

@@ -7,3 +7,6 @@ dist
 
 # graphify knowledge-graph output (generated)
 graphify-out/
+
+# Pin's recap audio waiting for review (docs/ai-recaps/README.md)
+docs/ai-recaps/voiced/

@@ -956,7 +956,33 @@ export type AiLessonDetail = {
   status: AiLessonStatus | null
   prediction: PredictionView | null
   recall: RecallView | null
+  /** Pin's recap in the request's language; null when that language has none (FR-2). */
+  recap: AiRecap | null
   next: { slug: string; title: string } | null
+}
+
+// --- Pin's recap (docs/specs/ai-lesson-recap.md) ---
+
+export const RECAP_POSES = ['talk', 'nod', 'point', 'think'] as const
+export type RecapPose = (typeof RECAP_POSES)[number]
+export type RecapCue = { at: number; pose: RecapPose }
+/** A caption line, in seconds from the start of the narration. */
+export type RecapCaption = { start: number; end: number; text: string }
+
+/** A recall question with its answer, for "Watch again", which is checked on the device (FR-6). */
+export type RecapReplayQuestion = RecallQuestion & { correctOptionId: string; why: string }
+
+export type AiRecap = {
+  durationSeconds: number
+  /** Seconds; stop N asks recall question N. */
+  stops: number[]
+  cues: RecapCue[]
+  captionsUrl: string
+  audioUrl: string
+  transcript: string
+  voice: 'ai'
+  /** Only on a finished lesson with no round due; null whenever a round is due, so no answer leaks (FR-5). */
+  replay: RecapReplayQuestion[] | null
 }
 
 export type AiPredictionResult = {

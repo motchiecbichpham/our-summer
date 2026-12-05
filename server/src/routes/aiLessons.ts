@@ -1,10 +1,13 @@
 import { Router, type NextFunction, type Request, type Response } from 'express'
 import { getUser, requireUser } from '../auth/sessionMiddleware.js'
 import { checkAiRecall, getLesson, listLessons, saveAiPrediction } from '../db/aiLessons.js'
+import { getRecapAudio, getRecapCaptions } from '../db/aiRecaps.js'
+import { toVtt } from '../recap/vtt.js'
 import { type PublicUser } from '../types/user.js'
 import { parsePrediction, parseRecall } from './learningInput.js'
 import { fieldErrors, sendError, UNSUPPORTED_MEDIA_TYPE } from './shared/errors.js'
 import { LANG_ERROR, parseLang, SLUG } from './shared/params.js'
+import { sendMedia } from './shared/sendMedia.js'
 
 /** `/api/ai-lessons`: the AI Basics list and lesson pages (public), and the guess and recall (signed in). */
 export const aiLessonsRouter = Router()
@@ -44,6 +47,46 @@ aiLessonsRouter.get('/:slug', async (req: Request, res: Response) => {
   const lesson = await getLesson(slug, getUser(res)?.id ?? null, lang)
   if (lesson) res.json(lesson)
   else sendError(res, 404, NOT_FOUND)
+})
+
+// --- Pin's recap media (public, docs/specs/ai-lesson-recap.md) ---
+
+const NO_RECAP = 'No recap in this language'
+
+/** The path's `:lang`: 400 when it isn't a content language (unlike `?lang=`, it has no default). */
+function readPathLang(req: Request, res: Response) {
+  const lang = parseLang(String(req.params.lang))
+  if (lang === null) sendError(res, 400, LANG_ERROR)
+  return lang
+}
+
+aiLessonsRouter.get('/:slug/recap/:lang/audio', async (req: Request, res: Response) => {
+  const slug = readSlug(req, res)
+  if (!slug) return
+  const lang = readPathLang(req, res)
+  if (!lang) return
+  const audio = await getRecapAudio(slug, lang)
+  if (audio) sendMedia(req, res, audio)
+  else sendError(res, 404, NO_RECAP)
+})
+
+aiLessonsRouter.get('/:slug/recap/:lang/captions', async (req: Request, res: Response) => {
+  const slug = readSlug(req, res)
+  if (!slug) return
+  const lang = readPathLang(req, res)
+  if (!lang) return
+  const found = await getRecapCaptions(slug, lang)
+  if (!found) {
+    sendError(res, 404, NO_RECAP)
+    return
+  }
+  const versioned = req.query.v === found.sha256.slice(0, 12)
+  res.set({
+    'Content-Type': 'text/vtt; charset=utf-8',
+    'Cache-Control': versioned ? 'public, max-age=31536000, immutable' : 'public, no-cache',
+    'X-Content-Type-Options': 'nosniff',
+  })
+  res.send(toVtt(found.captions))
 })
 
 // --- The learning loop (signed in, JSON) ---

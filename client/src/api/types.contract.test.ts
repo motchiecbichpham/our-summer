@@ -19,7 +19,7 @@ import type * as SPractice from '../../../server/src/types/practice'
 import type * as SSim from '../../../server/src/types/simulation'
 import type * as SStars from '../../../server/src/types/stars'
 import type * as SUser from '../../../server/src/types/user'
-import { AI_MODES as server_AI_MODES } from '../../../server/src/types/aiBasics'
+import { AI_MODES as server_AI_MODES, RECAP_POSES as server_RECAP_POSES } from '../../../server/src/types/aiBasics'
 import { COACH_RULES as server_COACH_RULES, RULE_KIND as server_RULE_KIND, COACH_POSES as server_COACH_POSES } from '../../../server/src/types/coach'
 import { HUB_SHELVES as server_HUB_SHELVES } from '../../../server/src/types/deviceHub'
 import {
@@ -132,6 +132,11 @@ describe('client API types', () => {
     expectTypeOf<C.AiLessonList>().toEqualTypeOf<SAi.AiLessonList>()
     expectTypeOf<C.AiLessonDetail>().toEqualTypeOf<SAi.AiLessonDetail>()
     expectTypeOf<C.AiPredictionResult>().toEqualTypeOf<SAi.AiPredictionResult>()
+    expectTypeOf<C.RecapPose>().toEqualTypeOf<SAi.RecapPose>()
+    expectTypeOf<C.RecapCue>().toEqualTypeOf<SAi.RecapCue>()
+    expectTypeOf<C.RecapCaption>().toEqualTypeOf<SAi.RecapCaption>()
+    expectTypeOf<C.RecapReplayQuestion>().toEqualTypeOf<SAi.RecapReplayQuestion>()
+    expectTypeOf<C.AiRecap>().toEqualTypeOf<SAi.AiRecap>()
     expectTypeOf<C.AiProgress>().toEqualTypeOf<SAi.AiProgress>()
     expectTypeOf<C.AiWhatIfView>().toEqualTypeOf<SAi.AiWhatIfView>()
     expectTypeOf<C.AiSessionLearning>().toEqualTypeOf<SAi.AiSessionLearning>()
@@ -216,6 +221,8 @@ describe('client API types', () => {
     expect(C.COACH_POSES).toEqual(server_COACH_POSES)
     expectTypeOf(C.COACH_POSES).toEqualTypeOf(server_COACH_POSES)
     expect(C.AI_MODES).toEqual(server_AI_MODES)
+    expect(C.RECAP_POSES).toEqual(server_RECAP_POSES)
+    expectTypeOf(C.RECAP_POSES).toEqualTypeOf(server_RECAP_POSES)
     expectTypeOf(C.AI_MODES).toEqualTypeOf(server_AI_MODES)
     expect(C.HUB_SHELVES).toEqual(server_HUB_SHELVES)
     expect(C.HUB_DRAFT_SHELVES).toEqual(server_HUB_DRAFT_SHELVES)

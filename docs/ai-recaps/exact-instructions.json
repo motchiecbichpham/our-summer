@@ -1,0 +1,119 @@
+{
+  "lesson": "exact-instructions",
+  "langs": {
+    "en": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Hi, it’s Pin! Remember our robot chef? We asked it to make a jam sandwich, and it tried to spread the jam with no knife."
+        },
+        {
+          "pose": "think",
+          "text": "Picking up the knife seemed too obvious to write down. So, why must a program list every single step?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "A computer does only what it is told. It can’t fill in the steps that seem obvious to you. If a step isn’t in the program, then for the robot, it doesn’t exist."
+        },
+        {
+          "pose": "think",
+          "text": "Order matters too. Imagine a breakfast robot. Its program says pour the milk, and only after that, open the bottle. What happens?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "The robot follows the order it was given. It tries to pour from a closed bottle, and it stops."
+        },
+        {
+          "pose": "talk",
+          "text": "Here’s the big idea. Computers and robots follow instructions exactly, in order. They can’t guess what you meant. Even AI runs on programs underneath, so clear, complete steps matter. Bye for now!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "fr": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Salut, c’est Pin ! Tu te souviens de notre robot cuisinier ? On lui a demandé une tartine de confiture, et il a voulu étaler la confiture sans couteau."
+        },
+        {
+          "pose": "think",
+          "text": "Prendre le couteau, ça semblait trop évident pour l’écrire. Alors, pourquoi un programme doit-il donner chaque étape ?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Un ordinateur fait seulement ce qu’on lui dit. Il ne peut pas ajouter les étapes qui te semblent évidentes. Si une étape n’est pas dans le programme, pour le robot, elle n’existe pas."
+        },
+        {
+          "pose": "think",
+          "text": "L’ordre compte aussi. Imagine un robot du petit-déjeuner. Son programme dit : verser le lait, et seulement après, ouvrir la bouteille. Que se passe-t-il ?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Le robot suit l’ordre qu’on lui a donné. Il essaie de verser avec la bouteille fermée, et il s’arrête."
+        },
+        {
+          "pose": "talk",
+          "text": "Voici la grande idée. Les ordinateurs et les robots suivent les instructions exactement, dans l’ordre. Ils ne devinent pas ce que tu voulais dire. Même l’IA tourne sur des programmes, alors des étapes claires et complètes, ça compte. À bientôt !"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    },
+    "vi": {
+      "lines": [
+        {
+          "pose": "talk",
+          "text": "Chào em, mình là Pin đây! Em còn nhớ rô-bốt đầu bếp không? Tụi mình nhờ nó làm bánh mì phết mứt, thế mà nó lại định phết mứt khi chẳng có dao."
+        },
+        {
+          "pose": "think",
+          "text": "Việc cầm dao có vẻ hiển nhiên quá nên không ai viết ra. Vậy vì sao chương trình phải ghi đủ từng bước?"
+        },
+        {
+          "stop": 1
+        },
+        {
+          "pose": "point",
+          "text": "Máy tính chỉ làm đúng những gì được bảo. Nó không tự thêm được những bước mà em thấy là hiển nhiên. Bước nào không có trong chương trình thì với rô-bốt, bước đó không hề tồn tại."
+        },
+        {
+          "pose": "think",
+          "text": "Thứ tự cũng quan trọng nữa. Hãy tưởng tượng một rô-bốt làm bữa sáng. Chương trình của nó ghi rót sữa, rồi sau đó mới mở chai. Chuyện gì sẽ xảy ra?"
+        },
+        {
+          "stop": 2
+        },
+        {
+          "pose": "nod",
+          "text": "Rô-bốt làm theo đúng thứ tự được giao. Nó cố rót sữa từ cái chai còn đóng, rồi dừng lại."
+        },
+        {
+          "pose": "talk",
+          "text": "Đây là ý chính. Máy tính và rô-bốt làm theo chỉ dẫn chính xác, theo thứ tự. Chúng không đoán được ý em. Ngay cả AI cũng chạy trên chương trình, nên các bước rõ ràng và đầy đủ rất quan trọng. Hẹn gặp lại nhé!"
+        }
+      ],
+      "review": {
+        "script": null,
+        "voice": null
+      }
+    }
+  }
+}
