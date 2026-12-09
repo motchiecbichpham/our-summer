@@ -182,10 +182,11 @@ export function useLabPlay({ session, again, whatIf, send }: PlayOptions) {
     [model, tx, t, prediction, saves, lastStep, whatIf, setPhase, setBench, send, coach, playReaction, finishWhatIf],
   )
 
+  // prettier-ignore
   return {
-    ...{ model, tx, slug, bench, benchRef, setBench, phase, phaseRef, setPhase, feedback, setFeedback, toast, setToast },
-    ...{ mistakes, reactionText, setReactionText, prediction, setPrediction, guessedAttempt, pendingAdd, whatIfResult },
-    ...{ finishShown, lastItem, saves, coach, perform, replay },
+    model, tx, slug, bench, benchRef, setBench, phase, phaseRef, setPhase, feedback, setFeedback, toast, setToast,
+    mistakes, reactionText, setReactionText, prediction, setPrediction, guessedAttempt, pendingAdd, whatIfResult,
+    finishShown, lastItem, saves, coach, perform, replay,
   }
 }
 
