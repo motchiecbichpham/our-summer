@@ -1163,6 +1163,8 @@ export const en = {
   "ai.fb.sentenceDone": "Sentence finished.",
   "ai.done.title": "Lesson done!",
   "ai.done.toLesson": "Back to the lesson",
+
+  "mobile.appName": "Our Summer",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -2342,6 +2344,8 @@ export const fr: Messages = {
   "ai.fb.sentenceDone": "Phrase terminée.",
   "ai.done.title": "Leçon terminée !",
   "ai.done.toLesson": "Retour à la leçon",
+
+  "mobile.appName": "Our Summer",
 };
 
 export const vi: Messages = {
@@ -3511,4 +3515,6 @@ export const vi: Messages = {
   "ai.fb.sentenceDone": "Xong một câu.",
   "ai.done.title": "Xong bài rồi!",
   "ai.done.toLesson": "Quay lại bài",
+
+  "mobile.appName": "Our Summer",
 };

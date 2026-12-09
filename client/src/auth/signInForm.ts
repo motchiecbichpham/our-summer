@@ -1,5 +1,5 @@
 import { type AgeGroup } from '../api/types'
-import { type MessageKey } from '../i18n'
+import { type MessageKey } from '../i18n/messages'
 
 export type SignInMode = 'sign-in' | 'sign-up'
 /** `ageGroup` is '' until the student picks one (sign-up only). */

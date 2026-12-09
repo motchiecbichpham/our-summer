@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# generated native folders and their builds
+/ios
+/android
+.kotlin/
+
+# Metro
+.metro-health-check*
+
+# signing
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+
+# local env files
+.env
+.env*.local
+
+# debug
+npm-debug.*
+
+# typescript
+*.tsbuildinfo
+
+.DS_Store

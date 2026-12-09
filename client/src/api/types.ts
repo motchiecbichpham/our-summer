@@ -603,6 +603,9 @@ export type AdminContentSummary = {
   updatedAt: string;
 };
 
+/** The two content kinds the admin edits, by their API path segment. Client-only: the server names its admin paths in `server/src/db/admin.ts` without a type. */
+export type AdminKind = "case-studies" | "experiments";
+
 export type AdminCoverImageType = "image/jpeg" | "image/png" | "image/webp" | "image/svg+xml";
 
 export type AdminCoverUpload = { type: AdminCoverImageType; data: string };

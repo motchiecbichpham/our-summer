@@ -4,9 +4,12 @@ import {
   type AdminContentSummary,
   type AdminExperiment,
   type AdminExperimentInput,
+  type AdminKind,
   type ApiErrorDetail,
 } from './types'
 import { fieldOf, readApiError } from './errors'
+
+export { type AdminKind }
 
 export class AdminError extends Error {
   readonly status: number
@@ -53,9 +56,6 @@ export async function request<T>(method: Method, path: string, body?: unknown, s
   }
   return (await res.json()) as T
 }
-
-/** The two content kinds the admin edits, by their API path. */
-export type AdminKind = 'case-studies' | 'experiments'
 
 export type AdminRecord<K extends AdminKind> = K extends 'case-studies' ? AdminCaseStudy : AdminExperiment
 export type AdminInput<K extends AdminKind> = K extends 'case-studies' ? AdminCaseStudyInput : AdminExperimentInput

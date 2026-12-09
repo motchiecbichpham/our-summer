@@ -1,5 +1,5 @@
 // Every in-app path built or read in more than one place.
-import { type AdminKind } from '../api/admin'
+import { type AdminKind } from '../api/types'
 
 /** The list page each kind is created and edited from, and its editor's paths under it. */
 export const ADMIN_BASE: Record<AdminKind, string> = { 'case-studies': '/case-studies', experiments: '/chemistry-lab' }

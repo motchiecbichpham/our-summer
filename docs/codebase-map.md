@@ -8,6 +8,7 @@ Where things live and how files are named. Start here if you are new; `CLAUDE.md
 |---|---|
 | `client/` | The React app (Vite, TypeScript, three.js) |
 | `server/` | The Express API and the SQL migrations and seeds |
+| `mobile/` | The Expo app (React Native, TypeScript, Expo Router); shares pure modules with `client/src` |
 | `docs/` | Specs (`specs/`), data model (`data-model/`), design system, content sources (`cases/`, `experiments/`, `life-science/`), 3D object designs (`3d-objects/`) |
 | `.claude/` | Claude Code agents, skills and project rules |
 
@@ -59,6 +60,16 @@ Layered by type, so each layer only calls the one below it.
 | `lib/` | Small helpers with no feature of their own: `paths.ts` (every in-app URL), `safeNext.ts`, `pagination.ts`, `listQuery.ts`, `ageGroups.ts`, `homeSuggestion.ts` |
 | `three/` | All three.js code, loaded as a lazy chunk; `three/lab/` is the 3D lab bench |
 | `styles/` | `tokens.css` and one stylesheet per area |
+
+## Mobile (`mobile/`)
+
+| Path | What it holds |
+|---|---|
+| `src/app/` | Expo Router screens: every file is a route, `_layout.tsx` sets the navigator. Nothing else lives here (tests and helpers would be bundled as routes) |
+| `src/shared/index.ts` | The one door into `client/src`: re-exports allow-listed pure modules through the `@shared/*` alias. `portability.test.ts` checks the allow-list and that those modules use no React, DOM or three.js |
+| `src/__tests__/` | Screen tests (Jest via `jest-expo`, `@testing-library/react-native`) |
+| `tsconfig.json`, `babel.config.js`, `metro.config.js`, `jest.config.js` | Each maps `@shared/*` to `../client/src/*`; Metro and Jest also resolve packages for shared files from `mobile/node_modules` |
+| `.env.example` | `EXPO_PUBLIC_API_URL`, the API the app talks to |
 
 ## Naming
 
