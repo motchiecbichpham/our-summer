@@ -36,6 +36,8 @@ const ALLOW_LIST = [
   'components/stars/starDisplay',
   'lib/profileRules',
   'auth/beforeSignOut',
+  'three/lab/benchTypes',
+  'embed/bridge',
 ]
 
 const FORBIDDEN = [`from 'react-dom'`, `from 'three'`, 'window.', 'document.', 'localStorage']

@@ -8,35 +8,9 @@ import { LAB_SPOT_AT } from './labSpots'
 import { ModelBuilder, disposeTree, readPalette, type Palette } from '../parts'
 import { ReactionEffect } from './effects'
 import { buildLabItem, type LabObject } from './items'
+import { type BenchContainer, type BenchView, type CameraView } from './benchTypes'
 
-export type BenchPlaced = {
-  key: string
-  /** The Device Hub object it is drawn with. */
-  hubDevice: string
-  /** A table spot, or the key of the surface it stands on. */
-  at: { spot: LabSpot } | { on: string }
-}
-
-export type BenchContainer = {
-  key: string
-  /** How full it is, from 0 to 1. */
-  fill: number
-  /** A `--color-3d-*` token for the mix's colour, or null. */
-  tint: string | null
-  /** Only powders inside: drawn as a heap rather than a liquid. */
-  powder: boolean
-  wrong: boolean
-}
-
-export type BenchView = {
-  placed: BenchPlaced[]
-  containers: BenchContainer[]
-  /** Spots and items that glow (possible targets while dragging). */
-  glow: string[]
-  highlight: string | null
-}
-
-export type CameraView = 'front' | 'top' | 'reset'
+export type { BenchContainer, BenchPlaced, BenchView, CameraView } from './benchTypes'
 
 export type LabBenchOptions = {
   reducedMotion: boolean
