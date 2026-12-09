@@ -1,4 +1,4 @@
-import { fireEvent, screen, testRouter, waitFor } from 'expo-router/testing-library'
+import { act, fireEvent, screen, testRouter, waitFor } from 'expo-router/testing-library'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Text } from 'react-native'
 
@@ -100,6 +100,29 @@ describe('Life Science list', () => {
     expect(screen.getByText('How a seed grows')).toBeTruthy()
     expect(urlsOf(fetchMock, '/api/life-science-courses')[1]).toContain('page=2')
     expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull()
+  })
+
+  it('fetches the next page once when Show more is pressed twice in the same tick', async () => {
+    let calls = 0
+    const fetchMock = await open('/life-science', {
+      [LIST]: () => {
+        calls += 1
+        return calls === 1
+          ? json(200, courseList([howASeedGrows, whereAnimalsLive], 1, 2, 3))
+          : json(200, courseList([howYourHeartPumps], 2, 2, 3))
+      },
+    })
+    await screen.findByText('How a seed grows')
+    const button = screen.getByRole('button', { name: 'Show more' })
+
+    await act(async () => {
+      fireEvent.press(button)
+      fireEvent.press(button)
+    })
+
+    expect(await screen.findByText('How your heart pumps')).toBeTruthy()
+    expect(screen.getAllByText('How your heart pumps')).toHaveLength(1)
+    expect(urlsOf(fetchMock, '/api/life-science-courses').filter((url) => url.includes('page=2'))).toHaveLength(1)
   })
 
   it('keeps the loaded courses and offers a retry when the next page fails', async () => {

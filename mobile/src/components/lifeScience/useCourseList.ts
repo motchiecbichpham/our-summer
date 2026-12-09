@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { ApiNetworkError } from '../../api/client'
 import { fetchCourses } from '../../api/lifeScience'
@@ -25,6 +25,17 @@ export function useCourseList(lang: ContentLang): { state: CourseListState; load
   const [failure, setFailure] = useState<Failure | null>(null)
   const [moreKey, setMoreKey] = useState<string | null>(null)
   const key = `${lang}:${attempt}`
+  // The next-page request in flight, if any. A ref, so two presses in the same tick see the first one.
+  const moreRequest = useRef<AbortController | null>(null)
+
+  // A new language or reload, or leaving the screen, drops the request for a page of the old list.
+  useEffect(() => {
+    return () => {
+      moreRequest.current?.abort()
+      moreRequest.current = null
+      setMoreKey(null)
+    }
+  }, [key])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -38,10 +49,12 @@ export function useCourseList(lang: ContentLang): { state: CourseListState; load
 
   const current = loaded?.key === key ? loaded : null
   const loadMore = useCallback(() => {
-    if (!current || current.page >= current.totalPages) return
+    if (!current || current.page >= current.totalPages || moreRequest.current) return
+    const controller = new AbortController()
+    moreRequest.current = controller
     setMoreKey(key)
     setFailure(null)
-    fetchCourses({ page: current.page + 1, pageSize: COURSES_PAGE_SIZE, lang })
+    fetchCourses({ page: current.page + 1, pageSize: COURSES_PAGE_SIZE, lang, signal: controller.signal })
       .then((p) =>
         setLoaded((prev) =>
           prev?.key === key
@@ -49,8 +62,15 @@ export function useCourseList(lang: ContentLang): { state: CourseListState; load
             : prev,
         ),
       )
-      .catch((err: unknown) => setFailure({ key, offline: err instanceof ApiNetworkError, during: 'more' }))
-      .finally(() => setMoreKey(null))
+      .catch((err: unknown) => {
+        if (!controller.signal.aborted) setFailure({ key, offline: err instanceof ApiNetworkError, during: 'more' })
+      })
+      .finally(() => {
+        // Only this request's own end clears the flag; an aborted one was already replaced or dropped.
+        if (moreRequest.current !== controller) return
+        moreRequest.current = null
+        setMoreKey(null)
+      })
   }, [current, key, lang])
 
   const reload = useCallback(() => {
