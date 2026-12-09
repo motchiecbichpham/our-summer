@@ -20,6 +20,7 @@ const ALLOW_LIST = [
   'lib/paths',
   'lib/ageGroups',
   'lib/homeSuggestion',
+  'lib/safeNext',
 ]
 
 const FORBIDDEN = [`from 'react-dom'`, `from 'three'`, 'window.', 'document.', 'localStorage']
