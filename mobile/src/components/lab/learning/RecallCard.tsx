@@ -3,12 +3,12 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { postRecall } from '../../../api/learning'
 import { useI18n } from '../../../i18n/useI18n'
-import { type RecallResult, type RecallView } from '../../../shared'
+import { allRight, daysUntil, starsEarned, type RecallResult, type RecallView } from '../../../shared'
 import { fontFamily } from '../../../theme/fonts'
 import { tokens } from '../../../theme/tokens'
 import { Button, Card, Pill } from '../../ui'
 import { ChoiceList } from './ChoiceList'
-import { allRight, daysUntil, skipToday, starsEarned } from './learningDisplay'
+import { skipToday } from './learningDisplay'
 
 type RecallCardProps = {
   slug: string

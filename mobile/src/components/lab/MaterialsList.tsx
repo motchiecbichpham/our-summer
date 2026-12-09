@@ -1,10 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
-import { type ExperimentDetailMaterial, type MaterialKind, type MessageKey } from '../../shared'
+import { amountText, splitMaterials, type ExperimentDetailMaterial, type MaterialKind, type MessageKey } from '../../shared'
 import { fontFamily } from '../../theme/fonts'
 import { tokens } from '../../theme/tokens'
-import { amountText, materialKinds, splitMaterials } from './labDisplay'
+import { materialKinds } from './labDisplay'
 
 const COLUMNS: { kind: MaterialKind; titleKey: MessageKey }[] = [
   { kind: 'ingredient', titleKey: 'experiment.ingredients' },

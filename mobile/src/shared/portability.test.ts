@@ -20,6 +20,8 @@ const ALLOW_LIST = [
   'lib/paths',
   'lib/ageGroups',
   'lib/homeSuggestion',
+  'lib/labText',
+  'lib/recallRules',
   'components/stars/starRules',
   'lib/safeNext',
   'auth/authErrorView',

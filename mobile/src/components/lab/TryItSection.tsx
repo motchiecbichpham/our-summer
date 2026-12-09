@@ -2,11 +2,10 @@ import { useRouter, type Href } from 'expo-router'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
-import { labPracticePath, type ExperimentDetail } from '../../shared'
+import { experimentProofKeys, labCtaLabelKey, labPracticePath, learnerLine, type ExperimentDetail } from '../../shared'
 import { fontFamily } from '../../theme/fonts'
 import { tokens } from '../../theme/tokens'
 import { Button, Card } from '../ui'
-import { labCtaLabelKey, learnerLine } from './labDisplay'
 
 /** "Try it first": what the lab offers, then the button into the virtual lab (docs/specs/experiment-detail.md, "Side bar: the CTA"). */
 export function TryItSection({ experiment }: { experiment: ExperimentDetail }) {
@@ -14,7 +13,7 @@ export function TryItSection({ experiment }: { experiment: ExperimentDetail }) {
   const router = useRouter()
   const count = experiment.materials.length
   const materialsKey = new Intl.PluralRules(lang).select(count) === 'one' ? 'labCta.materials_one' : 'labCta.materials_other'
-  const proof = learnerLine(experiment.learnerCount)
+  const proof = learnerLine(experiment.learnerCount, experimentProofKeys)
   const finished = experiment.myStatus === 'finished'
   // A finished lab starts over, as the web does (`?again=1`).
   const href = `${labPracticePath(experiment.slug)}${finished ? '?again=1' : ''}`

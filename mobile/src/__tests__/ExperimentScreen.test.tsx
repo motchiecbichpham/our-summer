@@ -5,7 +5,7 @@ import { Text } from 'react-native'
 
 import { installFakeApi, json, student, type Routes } from '../testing/fakeApi'
 import { experimentList, miniVolcano, volcanoDetail, volcanoRecall } from '../testing/labFixtures'
-import { localDay } from '../components/lab/learning/learningDisplay'
+import { localDay } from '../shared'
 import { openApp, resetSecureStore, storeToken } from '../testing/renderApp'
 
 jest.mock('@react-native-async-storage/async-storage', () =>

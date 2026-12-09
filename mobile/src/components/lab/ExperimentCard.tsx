@@ -3,12 +3,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
 import { CHEMISTRY_LAB_PATH } from '../../navigation/paths'
-import { type ExperimentSummary } from '../../shared'
+import { splitVisible, type ExperimentSummary } from '../../shared'
 import { fontFamily } from '../../theme/fonts'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
 import { Cover } from '../lifeScience/Cover'
 import { Card, Pill } from '../ui'
-import { materialKinds, splitVisible, topics } from './labDisplay'
+import { materialKinds, topics } from './labDisplay'
 
 /** One experiment in the list; the whole card opens it. */
 export function ExperimentCard({ experiment }: { experiment: ExperimentSummary }) {
