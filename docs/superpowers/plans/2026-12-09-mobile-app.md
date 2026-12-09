@@ -100,7 +100,7 @@ it('keeps the cookie flow unchanged without the header', async () => { /* sign-u
 ### Task 4: Scaffold `mobile/` and share pure modules
 
 **Files:**
-- Create: `mobile/` (Expo Router TypeScript template), `mobile/metro.config.js`, `mobile/tsconfig.json`, `mobile/babel.config.js`, `mobile/.env.example` (`EXPO_PUBLIC_API_URL=http://localhost:3000`)
+- Create: `mobile/` (Expo Router TypeScript template), `mobile/metro.config.js`, `mobile/tsconfig.json`, `mobile/babel.config.js`, `mobile/.env.example` (`EXPO_PUBLIC_API_URL=http://localhost:3001`)
 - Create: `mobile/src/shared/index.ts` (re-exports from `@shared/*`: the only door into `client/src`)
 - Test: `mobile/src/shared/portability.test.ts`
 - Modify: root `package.json` (`install:all`, `test`, `dev:mobile`), `docs/codebase-map.md` (add the `mobile/` table), `CLAUDE.md` (Commands and the mobile/shared rule)
