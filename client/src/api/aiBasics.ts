@@ -1,5 +1,6 @@
 // AI Basics (docs/specs/ai-basics.md, "API contracts"): the lesson list and pages, the guess and recall, and the
 // activity session.
+import { AiConflictError, type AiStateSave, type AiStateSaved } from './aiSave'
 import { NotFoundError } from './caseStudies'
 import { SignInRequiredError } from './practice'
 import {
@@ -8,24 +9,15 @@ import {
   type AiPredictionResult,
   type AiProgress,
   type AiSession,
-  type AiState,
   type ContentLang,
   type ProgressInfo,
   type RecallAnswer,
   type RecallResult,
   type RecallRound,
-  type StarResult,
   type WhatIfResult,
 } from './types'
 
-/** A save was refused because the lesson changed in another tab: `progress` is the saved one. */
-export class AiConflictError extends Error {
-  readonly progress: AiProgress
-  constructor(progress: AiProgress) {
-    super('The lesson changed in another tab')
-    this.progress = progress
-  }
-}
+export { AiConflictError, type AiStateSave, type AiStateSaved } from './aiSave'
 
 export class AiNotStartedError extends Error {}
 
@@ -80,9 +72,6 @@ export async function fetchAiSession(slug: string, lang: ContentLang, signal?: A
 export async function sendAiTick(slug: string, seconds: number): Promise<{ activeSeconds: number; stateVersion: number }> {
   return readJson(await post(`${practice(slug)}/session/tick`, { seconds }, { keepalive: true }))
 }
-
-export type AiStateSave = { stateVersion: number; state: AiState; seconds: number }
-export type AiStateSaved = { progress: AiProgress; done: boolean; stars?: StarResult }
 
 /** `stars` comes only with the save that finished the attempt; `lang` is the language of its titles. */
 export async function saveAiState(slug: string, body: AiStateSave, lang: ContentLang): Promise<AiStateSaved> {

@@ -1,7 +1,7 @@
 // The one door from the mobile app into client/src: mobile code imports shared code from here, never from
 // `@shared/*` directly. Every module below is pure TypeScript (no React, DOM or three.js); portability.test.ts
 // checks the allow-list and walks each module's imports. The rule modules are namespaced because their helpers
-// share names (`isDone`, `occupantOf`, `Outcome`).
+// share names (`isDone`, `occupantOf`, `Outcome`); `aiBoard` keeps its moves (`placeCard`, `checkNow`...) together.
 export * from '@shared/api/types'
 export * from '@shared/api/errors'
 export * from '@shared/i18n/messages'
@@ -10,6 +10,13 @@ export * as boardRules from '@shared/components/simulation/simulation'
 export * as kitSlugs from '@shared/three/kitSlugs'
 export * as labRules from '@shared/components/lab/practice/labBench'
 export * as aiRules from '@shared/components/aiBasics/aiRules'
+export * as aiBoard from '@shared/components/aiBasics/aiBoard'
+export * from '@shared/components/aiBasics/aiFeedback'
+export * from '@shared/components/aiBasics/aiSync'
+export * from '@shared/api/aiSave'
+export * from '@shared/lib/aiText'
+export * from '@shared/lib/syncLimits'
+export * from '@shared/components/simulation/activeTimer'
 export * from '@shared/auth/signInForm'
 export * from '@shared/lib/pagination'
 export * from '@shared/lib/paths'
