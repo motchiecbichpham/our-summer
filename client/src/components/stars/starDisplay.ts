@@ -1,6 +1,15 @@
 // What the Achievements page and the completion dialog show, from the stars API (docs/specs/achievements.md).
 // Pure, so the bar maths and the celebration steps are unit-tested.
-import { type StarLevel, type StarResult } from '../../api/types'
+import { type StarAwardKind, type StarLevel, type StarResult } from '../../api/types'
+import { type MessageKey } from '../../i18n/messages'
+
+/** The label of each kind of award, in the recent list and the celebration. */
+export const AWARD_KEYS: Record<StarAwardKind, MessageKey> = {
+  first: 'stars.award.first',
+  clean: 'stars.award.clean',
+  faster: 'stars.award.faster',
+  recall: 'stars.award.recall',
+}
 
 export type BadgeState = 'earned' | 'next' | 'locked'
 

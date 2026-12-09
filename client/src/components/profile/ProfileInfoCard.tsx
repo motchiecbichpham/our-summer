@@ -5,6 +5,7 @@ import { languages, useI18n, type LangCode, type MessageKey } from '../../i18n'
 import { AGE_GROUPS, ageLongLabel } from '../../lib/ageGroups'
 import { emailError, nicknameError, passwordError } from '../../auth/signInForm'
 import { Button, Card, Icon } from '../ui'
+import { currentPasswordError } from '../../lib/profileRules'
 import { profileErrorView } from './profileDisplay'
 
 export type RowId = 'nickname' | 'ageGroup' | 'email' | 'password' | 'language'
@@ -121,7 +122,7 @@ export function ProfileInfoCard({ profile, onChange, onSignedOut }: ProfileInfoC
                 label: t('profile.currentPassword'),
                 type: 'password',
                 autoComplete: 'current-password',
-                validate: requiredPassword,
+                validate: currentPasswordError,
                 errorField: 'currentPassword',
               },
             ]}
@@ -140,7 +141,7 @@ export function ProfileInfoCard({ profile, onChange, onSignedOut }: ProfileInfoC
                 label: t('profile.currentPassword'),
                 type: 'password',
                 autoComplete: 'current-password',
-                validate: requiredPassword,
+                validate: currentPasswordError,
                 errorField: 'currentPassword',
               },
               {
@@ -205,8 +206,6 @@ export function ProfileInfoCard({ profile, onChange, onSignedOut }: ProfileInfoC
     </Card>
   )
 }
-
-const requiredPassword = (value: string): MessageKey | undefined => (value ? undefined : 'profile.errCurrentRequired')
 
 type InfoRowProps = {
   id: RowId

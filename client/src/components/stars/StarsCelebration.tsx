@@ -1,10 +1,10 @@
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { getStars } from '../../api/stars'
-import { type StarAwardKind, type StarLevel, type StarResult } from '../../api/types'
-import { useI18n, type MessageKey } from '../../i18n'
+import { type StarLevel, type StarResult } from '../../api/types'
+import { useI18n } from '../../i18n'
 import { StarBar } from './StarBar'
-import { awardSteps, type Bar, celebrationOf, type LevelProgress } from './starDisplay'
+import { AWARD_KEYS, awardSteps, type Bar, celebrationOf, type LevelProgress } from './starDisplay'
 
 // The stars block of the completion dialogs (docs/specs/achievements.md, "Celebration in the completion dialog").
 // About 2.5 s: the stars count up, the level bar fills, and a level-up pops the new toy out of its box.
@@ -18,12 +18,7 @@ const REFILL_MS = 500
 const END_MS = 2500
 const CONFETTI = 18
 
-export const AWARD_KEYS: Record<StarAwardKind, MessageKey> = {
-  first: 'stars.award.first',
-  clean: 'stars.award.clean',
-  faster: 'stars.award.faster',
-  recall: 'stars.award.recall',
-}
+export { AWARD_KEYS }
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true

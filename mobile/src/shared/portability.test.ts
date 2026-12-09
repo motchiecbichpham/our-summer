@@ -32,6 +32,10 @@ const ALLOW_LIST = [
   'components/stars/starRules',
   'lib/safeNext',
   'auth/authErrorView',
+  'components/practice/practiceDisplay',
+  'components/stars/starDisplay',
+  'lib/profileRules',
+  'auth/beforeSignOut',
 ]
 
 const FORBIDDEN = [`from 'react-dom'`, `from 'three'`, 'window.', 'document.', 'localStorage']
