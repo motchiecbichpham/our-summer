@@ -1,8 +1,9 @@
 import { StyleSheet, Text } from 'react-native'
 
 import { ExperimentCard } from '../../../../components/lab/ExperimentCard'
-import { LabToolbar } from '../../../../components/lab/LabToolbar'
-import { hasFilters, useExperimentList, type ExperimentListApi } from '../../../../components/lab/useExperimentList'
+import { useExperimentList, type ExperimentListApi } from '../../../../components/lab/useExperimentList'
+import { FilterToolbar, type FilterToolbarLabels } from '../../../../components/lists/FilterToolbar'
+import { hasFilters } from '../../../../components/lists/useFilteredList'
 import { Button, EmptyState, ErrorState, Screen, Spinner } from '../../../../components/ui'
 import { useI18n } from '../../../../i18n/useI18n'
 import { fontFamily } from '../../../../theme/fonts'
@@ -10,6 +11,8 @@ import { tokens } from '../../../../theme/tokens'
 
 // The Chemistry Lab list (docs/specs/chemistry-lab-list.md): search, the Age group, Difficulty and Material filters,
 // an experiment per card, 12 a page with "Show more". The web keeps these in the URL; the app keeps them in the screen.
+
+const TOOLBAR_LABELS: FilterToolbarLabels = { searchLabel: 'lab.searchLabel', searchPlaceholder: 'lab.searchPlaceholder', optionsLabel: 'filters.material' }
 
 export default function ChemistryLabListScreen() {
   const { t, lang } = useI18n()
@@ -20,7 +23,7 @@ export default function ChemistryLabListScreen() {
         {t('nav.lab')}
       </Text>
       <Text style={styles.lead}>{t('lab.heading')}</Text>
-      <LabToolbar api={api} />
+      <FilterToolbar api={api} labels={TOOLBAR_LABELS} />
       <Body api={api} />
     </Screen>
   )

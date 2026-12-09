@@ -16,6 +16,14 @@ export function splitVisible<T>(items: T[], max = MAX_VISIBLE_ITEMS): { visible:
   return { visible: items.slice(0, max - 1), hidden: items.slice(max - 1) }
 }
 
+/** Splits a story text on blank lines into its paragraphs. */
+export function paragraphs(text: string): string[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+}
+
 export function splitMaterials<T extends { kind: MaterialKind }>(materials: T[]): { ingredients: T[]; equipment: T[] } {
   return {
     ingredients: materials.filter((m) => m.kind === 'ingredient'),

@@ -1,19 +1,22 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
-import { type AgeGroup, type MaterialOption, type MessageKey } from '../../shared'
+import { type AgeGroup, type MessageKey } from '../../shared'
 import { fontFamily } from '../../theme/fonts'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
 import { Button } from '../ui'
-import { MAX_QUERY_LENGTH, hasFilters, type ExperimentListApi, type LabFilterGroup } from './useExperimentList'
+import { MAX_QUERY_LENGTH, hasFilters, type FilterGroup, type FilteredListApi } from './useFilteredList'
 
 const AGES: readonly AgeGroup[] = ['primary', 'secondary', 'high_school']
 const DIFFICULTIES: readonly number[] = [1, 2, 3]
 
-type ChipGroup = { group: LabFilterGroup; label: string; options: { value: string | number; label: string }[]; selected: (string | number)[] }
+type ChipGroup = { group: FilterGroup; label: string; options: { value: string | number; label: string }[]; selected: (string | number)[] }
 
-const groupsFor = (api: ExperimentListApi, t: (key: MessageKey) => string): ChipGroup[] => {
-  const { filters, materials } = api
+/** What differs between lists: the search field's texts, and the label and options of the list's own group. */
+export type FilterToolbarLabels = { searchLabel: MessageKey; searchPlaceholder: MessageKey; optionsLabel: MessageKey }
+
+const groupsFor = (api: FilteredListApi<unknown, { slug: string; name: string }>, labels: FilterToolbarLabels, t: (key: MessageKey) => string): ChipGroup[] => {
+  const { filters, options } = api
   const groups: ChipGroup[] = [
     { group: 'ages', label: t('filters.age'), options: AGES.map((a) => ({ value: a, label: t(`ageGroup.${a}` as MessageKey) })), selected: filters.ages },
     {
@@ -23,20 +26,20 @@ const groupsFor = (api: ExperimentListApi, t: (key: MessageKey) => string): Chip
       selected: filters.difficulties,
     },
   ]
-  if (materials && materials.length > 0) {
-    groups.push({ group: 'materials', label: t('filters.material'), options: materials.map((m: MaterialOption) => ({ value: m.slug, label: m.name })), selected: filters.materials })
+  if (options && options.length > 0) {
+    groups.push({ group: 'options', label: t(labels.optionsLabel), options: options.map((o) => ({ value: o.slug, label: o.name })), selected: filters.options })
   }
   return groups
 }
 
-/** Search (after a pause in typing) and the Age group, Difficulty and Material filters, as toggle chips. */
-export function LabToolbar({ api }: { api: ExperimentListApi }) {
+/** Search (after a pause in typing) and the Age group, Difficulty and list-specific filters, as toggle chips. */
+export function FilterToolbar({ api, labels }: { api: FilteredListApi<unknown, { slug: string; name: string }>; labels: FilterToolbarLabels }) {
   const { t } = useI18n()
   return (
     <View style={styles.box}>
       <TextInput
-        accessibilityLabel={t('lab.searchLabel')}
-        placeholder={t('lab.searchPlaceholder')}
+        accessibilityLabel={t(labels.searchLabel)}
+        placeholder={t(labels.searchPlaceholder)}
         placeholderTextColor={tokens.color.muted}
         value={api.searchText}
         onChangeText={api.setSearchText}
@@ -44,7 +47,7 @@ export function LabToolbar({ api }: { api: ExperimentListApi }) {
         returnKeyType="search"
         style={styles.search}
       />
-      {groupsFor(api, t).map(({ group, label, options, selected }) => (
+      {groupsFor(api, labels, t).map(({ group, label, options, selected }) => (
         <View key={group} role="group" accessibilityLabel={label} style={styles.group}>
           <Text style={styles.groupLabel}>{label}</Text>
           <View style={styles.chips}>

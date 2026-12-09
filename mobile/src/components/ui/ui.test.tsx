@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native'
 import { Text } from 'react-native'
 
 import { DISABLED_OPACITY, tokens } from '../../theme/tokens'
-import { Button, Card, EmptyState, ErrorState, ListItem, Pill, Spinner } from './index'
+import { Button, Card, EmptyState, ErrorState, ListItem, Pill, Spinner, SvgImage } from './index'
 
 const flatStyle = (element: { props: { style?: unknown } }) =>
   Object.assign({}, ...[element.props.style].flat(Infinity).filter(Boolean)) as Record<string, unknown>
@@ -114,5 +114,18 @@ describe('Spinner', () => {
   it('names what is loading', async () => {
     await render(<Spinner label="Loading your first mission" />)
     expect(screen.getByRole('progressbar', { name: 'Loading your first mission' })).toBeTruthy()
+  })
+})
+
+describe('SvgImage', () => {
+  beforeEach(() => {
+    process.env.EXPO_PUBLIC_API_URL = 'http://api.test:3001'
+  })
+
+  it('is hidden from screen readers without a label, and an image with one', async () => {
+    const { rerender } = await render(<SvgImage url="/api/device-hub/dht22/images/top" size={64} />)
+    expect(screen.queryByRole('image')).toBeNull()
+    await rerender(<SvgImage url="/api/device-hub/dht22/images/top" size={64} label="DHT22, top" />)
+    expect(screen.getByRole('image', { name: 'DHT22, top' })).toBeTruthy()
   })
 })
