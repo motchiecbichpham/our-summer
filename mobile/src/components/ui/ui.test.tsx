@@ -37,6 +37,11 @@ describe('Button', () => {
     await render(<Button label="Skip" variant="ghost" onPress={() => {}} />)
     expect(flatStyle(screen.getByRole('button', { name: 'Skip' })).backgroundColor).toBe('transparent')
   })
+
+  it('reads out as expanded or collapsed when it folds something', async () => {
+    await render(<Button label="Show" expanded={false} onPress={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Show' })).toBeCollapsed()
+  })
 })
 
 describe('Card', () => {

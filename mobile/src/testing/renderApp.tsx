@@ -10,6 +10,8 @@ import TabsLayout from '../app/(tabs)/_layout'
 import AchievementsScreen from '../app/(tabs)/achievements/index'
 import * as learnLayout from '../app/(tabs)/(learn)/_layout'
 import HomeScreen from '../app/(tabs)/(learn)/learn'
+import ChemistryLabListScreen from '../app/(tabs)/(learn)/chemistry-lab/index'
+import ExperimentScreen from '../app/(tabs)/(learn)/chemistry-lab/[slug]/index'
 import LifeScienceListScreen from '../app/(tabs)/(learn)/life-science/index'
 import LifeScienceCourseScreen from '../app/(tabs)/(learn)/life-science/[slug]'
 import PracticeScreen from '../app/(tabs)/practice/index'
@@ -32,6 +34,8 @@ const ROUTES = {
   // The whole module, so the router sees its unstable_settings (Home under deep links).
   '(tabs)/(learn)/_layout': learnLayout,
   '(tabs)/(learn)/learn': HomeScreen,
+  '(tabs)/(learn)/chemistry-lab/index': ChemistryLabListScreen,
+  '(tabs)/(learn)/chemistry-lab/[slug]/index': ExperimentScreen,
   '(tabs)/(learn)/life-science/index': LifeScienceListScreen,
   '(tabs)/(learn)/life-science/[slug]': LifeScienceCourseScreen,
   '(tabs)/practice/index': PracticeScreen,

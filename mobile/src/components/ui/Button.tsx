@@ -12,6 +12,8 @@ export type ButtonProps = {
   /** `pop` (default): the primary green button. `ghost`: a quiet secondary one. */
   variant?: ButtonVariant
   disabled?: boolean
+  /** Set on a button that folds or unfolds something: read out as expanded or collapsed. */
+  expanded?: boolean
   /** Read out instead of `label` when the label alone is not enough. */
   accessibilityLabel?: string
   testID?: string
@@ -19,14 +21,14 @@ export type ButtonProps = {
 }
 
 /** The web `Button`: an ink outline; `pop` darkens and sinks a little while pressed. */
-export function Button({ label, onPress, variant = 'pop', disabled = false, accessibilityLabel, testID, style }: ButtonProps) {
+export function Button({ label, onPress, variant = 'pop', disabled = false, expanded, accessibilityLabel, testID, style }: ButtonProps) {
   // Kept in state rather than Pressable's style callback so the pressed look can be checked in render tests.
   const [pressed, setPressed] = useState(false)
   return (
     <Pressable
       role="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ disabled }}
+      accessibilityState={expanded === undefined ? { disabled } : { disabled, expanded }}
       disabled={disabled}
       onPress={onPress}
       onPressIn={() => setPressed(true)}
