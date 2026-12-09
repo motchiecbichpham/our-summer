@@ -1,3 +1,5 @@
+const expoPreset = require('jest-expo/jest-preset')
+
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo',
@@ -11,4 +13,8 @@ module.exports = {
   },
   // Shared client files get Babel helpers (`@babel/runtime/...`) that only this project's node_modules has.
   moduleDirectories: ['node_modules', '<rootDir>/node_modules'],
+  // jest-expo's list, plus @formatjs: the Intl polyfills (src/polyfills/intl.ts) ship as ES modules only.
+  transformIgnorePatterns: expoPreset.transformIgnorePatterns.map((pattern) =>
+    pattern.startsWith('/node_modules/(?!(') ? pattern.replace('/node_modules/(?!(', '/node_modules/(?!(@formatjs|') : pattern,
+  ),
 }

@@ -1,3 +1,6 @@
+// First, before any screen formats a date (Hermes may lack Intl.RelativeTimeFormat).
+import '../polyfills/intl'
+
 import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect, type ReactNode } from 'react'
