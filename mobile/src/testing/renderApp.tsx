@@ -10,8 +10,11 @@ import TabsLayout from '../app/(tabs)/_layout'
 import AchievementsScreen from '../app/(tabs)/achievements/index'
 import * as learnLayout from '../app/(tabs)/(learn)/_layout'
 import HomeScreen from '../app/(tabs)/(learn)/learn'
+import LifeScienceListScreen from '../app/(tabs)/(learn)/life-science/index'
+import LifeScienceCourseScreen from '../app/(tabs)/(learn)/life-science/[slug]'
 import PracticeScreen from '../app/(tabs)/practice/index'
 import ProfileScreen from '../app/(tabs)/profile/index'
+import NotFoundScreen from '../app/+not-found'
 import { SessionProvider } from '../auth/SessionProvider'
 import { TOKEN_KEY } from '../auth/tokenStore'
 import { I18nProvider } from '../i18n/I18nProvider'
@@ -29,9 +32,12 @@ const ROUTES = {
   // The whole module, so the router sees its unstable_settings (Home under deep links).
   '(tabs)/(learn)/_layout': learnLayout,
   '(tabs)/(learn)/learn': HomeScreen,
+  '(tabs)/(learn)/life-science/index': LifeScienceListScreen,
+  '(tabs)/(learn)/life-science/[slug]': LifeScienceCourseScreen,
   '(tabs)/practice/index': PracticeScreen,
   '(tabs)/achievements/index': AchievementsScreen,
   '(tabs)/profile/index': ProfileScreen,
+  '+not-found': NotFoundScreen,
 }
 
 type RouteComponents = Record<string, () => ReactNode>

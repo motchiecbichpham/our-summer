@@ -1166,6 +1166,7 @@ export const en = {
 
   "mobile.appName": "Our Summer",
   "mobile.retry": "Try again",
+  "mobile.loadMore": "Show more",
   "mobile.loading": "Loading",
   "mobile.offline": "Can't reach Our Summer. Check your connection and try again.",
   "mobile.tab.learn": "Learn",
@@ -2356,6 +2357,7 @@ export const fr: Messages = {
 
   "mobile.appName": "Our Summer",
   "mobile.retry": "Réessayer",
+  "mobile.loadMore": "Afficher plus",
   "mobile.loading": "Chargement",
   "mobile.offline": "Impossible de joindre Our Summer. Vérifie ta connexion et réessaie.",
   "mobile.tab.learn": "Apprendre",
@@ -3536,6 +3538,7 @@ export const vi: Messages = {
 
   "mobile.appName": "Our Summer",
   "mobile.retry": "Thử lại",
+  "mobile.loadMore": "Xem thêm",
   "mobile.loading": "Đang tải",
   "mobile.offline": "Không kết nối được với Our Summer. Hãy kiểm tra mạng rồi thử lại.",
   "mobile.tab.learn": "Học",
