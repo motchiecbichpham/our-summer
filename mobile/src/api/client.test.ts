@@ -56,6 +56,16 @@ describe('apiFetch', () => {
     expect((err as ApiRequestError).details[0].field).toBe('email')
   })
 
+  it('keeps the whole error body, for replies that carry more than the envelope', async () => {
+    const reply = { error: { code: 'stale_progress', message: 'Changed', details: [] }, progress: { stateVersion: 4 } }
+    fetchMock.mockResolvedValue(json(409, reply))
+
+    const err = await apiFetch('/api/ai-practice/is-it-ai/session/state', { method: 'POST', body: {} }).catch((e: unknown) => e)
+
+    expect((err as ApiRequestError).code).toBe('stale_progress')
+    expect((err as ApiRequestError).body).toEqual(reply)
+  })
+
   it('clears the session and reports signed-out on 401', async () => {
     await tokenStore.set('tok-123')
     const onUnauthorized = jest.fn()

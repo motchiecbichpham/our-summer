@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { postPrediction } from '../../../api/learning'
 import { useI18n } from '../../../i18n/useI18n'
-import { type PredictionView } from '../../../shared'
+import { type ContentLang, type PredictionResult, type PredictionView } from '../../../shared'
 import { fontFamily } from '../../../theme/fonts'
 import { tokens } from '../../../theme/tokens'
 import { Button } from '../../ui'
@@ -17,14 +17,19 @@ type PredictionCardProps = {
   phenomenon: string
   /** A "Remember it?" round is waiting above: the answer stays folded until it is checked or skipped. */
   folded: boolean
+  /** The card's title (default: the lab's "What happens and why"). */
+  title?: string
+  /** Saves the guess (default: the lab's). An AI lesson's reply is mapped onto the same result. */
+  submit?: (optionId: string, lang: ContentLang) => Promise<PredictionResult>
 }
 
 /**
  * "What happens and why" (docs/specs/lab-learning-loop.md, 4.1): the student locks in a guess, then sees their pick,
  * the right answer and the phenomenon. Finished without a guess: the answer is open.
  */
-export function PredictionCard({ slug, prediction, phenomenon: initialPhenomenon, folded }: PredictionCardProps) {
+export function PredictionCard({ slug, prediction, phenomenon: initialPhenomenon, folded, title, submit }: PredictionCardProps) {
   const { t, lang } = useI18n()
+  const heading = title ?? t('experiment.why')
   const [view, setView] = useState(prediction)
   const [phenomenon, setPhenomenon] = useState(initialPhenomenon)
   const [pick, setPick] = useState<string | null>(prediction.myGuess?.optionId ?? null)
@@ -37,7 +42,7 @@ export function PredictionCard({ slug, prediction, phenomenon: initialPhenomenon
     setSaving(true)
     setError(false)
     try {
-      const result = await postPrediction(slug, pick, lang)
+      const result = await (submit ?? ((id, l) => postPrediction(slug, id, l)))(pick, lang)
       setView({ ...view, myGuess: result.myGuess, correctOptionId: result.correctOptionId })
       setPhenomenon(result.phenomenon)
     } catch {
@@ -49,14 +54,14 @@ export function PredictionCard({ slug, prediction, phenomenon: initialPhenomenon
 
   if (folded) {
     return (
-      <Callout tone="insight" title={t('experiment.why')}>
+      <Callout tone="insight" title={heading}>
         <Text style={styles.text}>{t('learn.answerFolded')}</Text>
       </Callout>
     )
   }
 
   return (
-    <Callout tone="insight" title={t('experiment.why')}>
+    <Callout tone="insight" title={heading}>
       <ChoiceList
         legend={answered ? view.question : `${t('experiment.guessFirst')} ${view.question}`}
         options={view.options}

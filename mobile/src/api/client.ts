@@ -18,13 +18,16 @@ export class ApiRequestError extends Error {
   readonly status: number
   readonly code: string
   readonly details: ApiErrorDetail[]
+  /** The whole error body: some replies carry more than the envelope (an AI save's 409 has the saved `progress`). */
+  readonly body: unknown
 
-  constructor(status: number, code: string, message: string, details: ApiErrorDetail[]) {
+  constructor(status: number, code: string, message: string, details: ApiErrorDetail[], body: unknown = null) {
     super(message)
     this.name = 'ApiRequestError'
     this.status = status
     this.code = code
     this.details = details
+    this.body = body
   }
 }
 
@@ -77,13 +80,17 @@ export async function apiFetch<T>(path: string, init: ApiFetchInit = {}): Promis
 
   if (res.status === 204) return undefined as T
   if (!res.ok) {
+    const body: unknown = await res
+      .clone()
+      .json()
+      .catch(() => null)
     const error = await readApiError(res)
     // Only the token this request used is dropped: a newer sign-in may have replaced it while the request was in flight.
     if (res.status === 401 && resetSessionOn401 && token && (await tokenStore.get()) === token) {
       await tokenStore.clear()
       onUnauthorized?.()
     }
-    throw new ApiRequestError(res.status, error.code, error.message, error.details)
+    throw new ApiRequestError(res.status, error.code, error.message, error.details, body)
   }
   return (await res.json()) as T
 }

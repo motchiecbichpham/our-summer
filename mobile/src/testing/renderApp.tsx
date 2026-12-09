@@ -10,6 +10,8 @@ import TabsLayout from '../app/(tabs)/_layout'
 import AchievementsScreen from '../app/(tabs)/achievements/index'
 import * as learnLayout from '../app/(tabs)/(learn)/_layout'
 import HomeScreen from '../app/(tabs)/(learn)/learn'
+import AiBasicsScreen from '../app/(tabs)/(learn)/ai-basics/index'
+import AiLessonScreen from '../app/(tabs)/(learn)/ai-basics/[slug]/index'
 import ChemistryLabListScreen from '../app/(tabs)/(learn)/chemistry-lab/index'
 import ExperimentScreen from '../app/(tabs)/(learn)/chemistry-lab/[slug]/index'
 import LifeScienceListScreen from '../app/(tabs)/(learn)/life-science/index'
@@ -36,6 +38,8 @@ const ROUTES = {
   '(tabs)/(learn)/learn': HomeScreen,
   '(tabs)/(learn)/chemistry-lab/index': ChemistryLabListScreen,
   '(tabs)/(learn)/chemistry-lab/[slug]/index': ExperimentScreen,
+  '(tabs)/(learn)/ai-basics/index': AiBasicsScreen,
+  '(tabs)/(learn)/ai-basics/[slug]/index': AiLessonScreen,
   '(tabs)/(learn)/life-science/index': LifeScienceListScreen,
   '(tabs)/(learn)/life-science/[slug]': LifeScienceCourseScreen,
   '(tabs)/practice/index': PracticeScreen,

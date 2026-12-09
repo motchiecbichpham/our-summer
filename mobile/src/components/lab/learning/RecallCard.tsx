@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { postRecall } from '../../../api/learning'
 import { useI18n } from '../../../i18n/useI18n'
-import { allRight, daysUntil, starsEarned, type RecallResult, type RecallView } from '../../../shared'
+import { allRight, daysUntil, starsEarned, type ContentLang, type RecallAnswer, type RecallResult, type RecallView } from '../../../shared'
 import { fontFamily } from '../../../theme/fonts'
 import { tokens } from '../../../theme/tokens'
 import { Button, Card, Pill } from '../../ui'
@@ -17,10 +17,14 @@ type RecallCardProps = {
   onChecked: () => void
   /** Skipped for today: the card goes, and the answer below opens. */
   onSkipped: () => void
+  /** Where "Skip for now" is kept (default: the slug; an AI lesson's is `ai:<slug>`). */
+  skipKey?: string
+  /** Checks the answers (default: the lab's). */
+  submit?: (round: RecallView['round'], answers: RecallAnswer[], lang: ContentLang) => Promise<RecallResult>
 }
 
 /** "Remember it?" (docs/specs/lab-learning-loop.md, 4.4): 2 questions, Check or Skip for now. */
-export function RecallCard({ slug, recall, onChecked, onSkipped }: RecallCardProps) {
+export function RecallCard({ slug, recall, onChecked, onSkipped, skipKey = slug, submit }: RecallCardProps) {
   const { t, lang } = useI18n()
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [checking, setChecking] = useState(false)
@@ -34,7 +38,8 @@ export function RecallCard({ slug, recall, onChecked, onSkipped }: RecallCardPro
     setError(false)
     try {
       const answered = recall.questions.map((q) => ({ questionId: q.id, optionId: answers[q.id] ?? '' }))
-      setResult(await postRecall(slug, recall.round, answered, lang))
+      const send = submit ?? ((round, list, l) => postRecall(slug, round, list, l))
+      setResult(await send(recall.round, answered, lang))
       onChecked()
     } catch {
       setError(true)
@@ -44,7 +49,7 @@ export function RecallCard({ slug, recall, onChecked, onSkipped }: RecallCardPro
   }
 
   const skip = () => {
-    void skipToday(slug, recall.round, new Date())
+    void skipToday(skipKey, recall.round, new Date())
     onSkipped()
   }
 
