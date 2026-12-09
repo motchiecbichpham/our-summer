@@ -13,6 +13,8 @@ jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' 
 // The screens Home links to, built by later tasks: stubs here so the test can follow the links.
 const LINKED_SCREENS = {
   '(tabs)/(learn)/ai-basics/index': () => <Text>AI Basics screen</Text>,
+  '(tabs)/(learn)/case-studies/index': () => <Text>Case studies screen</Text>,
+  '(tabs)/(learn)/device-hub/index': () => <Text>Device hub screen</Text>,
   '(tabs)/(learn)/chemistry-lab/[slug]/practice': () => <Text>Practice screen</Text>,
 }
 
@@ -80,6 +82,17 @@ describe('Home', () => {
     expect(screen).toHavePathname(AI_BASICS_PATH)
     await testRouter.back()
     expect(screen).toHavePathname('/learn')
+  })
+
+  it('links to Case Studies and the Device hub', async () => {
+    await openHome({ 'GET /api/home': json(200, homeWith(null)) })
+    await fireEvent.press(await screen.findByRole('link', { name: 'Case Studies' }))
+    expect(await screen.findByText('Case studies screen')).toBeTruthy()
+    expect(screen).toHavePathname('/case-studies')
+    await testRouter.back()
+    await fireEvent.press(await screen.findByRole('link', { name: 'Device hub' }))
+    expect(await screen.findByText('Device hub screen')).toBeTruthy()
+    expect(screen).toHavePathname('/device-hub')
   })
 
   it('opens a web-shaped deep link on the Learn stack, with Home underneath', async () => {

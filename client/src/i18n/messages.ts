@@ -1175,6 +1175,7 @@ export const en = {
   "mobile.comingSoon.body": "You can already use it on the website.",
   "mobile.tour.achievementsBody": "Stars add up to levels. Each level wakes a new toy in your toy box. Peek at what's next in the Achievements tab.",
   "mobile.tour.exploreBody": "All the courses, labs and lessons are here, whenever you want more.",
+  "mobile.hub.intro": "Pick a part to see it from all six sides.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -2366,6 +2367,7 @@ export const fr: Messages = {
   "mobile.comingSoon.body": "Tu peux déjà l’utiliser sur le site web.",
   "mobile.tour.achievementsBody": "Les étoiles font monter de niveau. Chaque niveau réveille un nouveau jouet dans ta boîte. Jette un œil à la suite dans l’onglet Succès.",
   "mobile.tour.exploreBody": "Tous les cours, labos et leçons sont ici, quand tu en veux plus.",
+  "mobile.hub.intro": "Choisis une pièce pour la voir sous ses six faces.",
 };
 
 export const vi: Messages = {
@@ -3547,4 +3549,5 @@ export const vi: Messages = {
   "mobile.comingSoon.body": "Bạn đã có thể dùng trên trang web.",
   "mobile.tour.achievementsBody": "Sao cộng dồn thành cấp độ. Mỗi cấp độ đánh thức một đồ chơi mới trong hộp. Xem trước món tiếp theo ở thẻ Thành tích.",
   "mobile.tour.exploreBody": "Tất cả khóa học, bài lab và bài học đều ở đây, khi nào bạn muốn thêm.",
+  "mobile.hub.intro": "Chọn một bộ phận để xem đủ sáu mặt.",
 };
