@@ -78,4 +78,21 @@ describe('I18nProvider', () => {
     expect(screen.getByTestId('name').props.children).toBe(vi['mobile.appName'])
     expect(await AsyncStorage.getItem('os_lang')).toBe('vi')
   })
+
+  it('keeps an explicit setLang over a late stored read', async () => {
+    let release: (value: string | null) => void = () => {}
+    const pending = new Promise<string | null>((resolve) => {
+      release = resolve
+    })
+    jest.spyOn(AsyncStorage, 'getItem').mockReturnValueOnce(pending)
+    await renderProvider()
+    await act(async () => {
+      await setLangFromTree('vi')
+    })
+    await act(async () => {
+      release('fr')
+      await pending
+    })
+    expect(screen.getByTestId('lang').props.children).toBe('vi')
+  })
 })

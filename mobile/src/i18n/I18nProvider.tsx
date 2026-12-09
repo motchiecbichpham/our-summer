@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { getLocales } from 'expo-localization'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { isLangCode, translatorFor, type LangCode } from '../shared'
 import { I18nContext } from './context'
@@ -27,6 +27,8 @@ async function storedOrDeviceLang(): Promise<LangCode> {
 export function I18nProvider({ children, userLang }: Props) {
   const [lang, setLangState] = useState<LangCode>(userLang ?? 'en')
 
+  const explicitRef = useRef(false)
+
   useEffect(() => {
     if (userLang) {
       setLangState(userLang)
@@ -34,7 +36,7 @@ export function I18nProvider({ children, userLang }: Props) {
     }
     let cancelled = false
     void storedOrDeviceLang().then((next) => {
-      if (!cancelled) setLangState(next)
+      if (!cancelled && !explicitRef.current) setLangState(next)
     })
     return () => {
       cancelled = true
@@ -42,6 +44,7 @@ export function I18nProvider({ children, userLang }: Props) {
   }, [userLang])
 
   const setLang = useCallback(async (next: LangCode) => {
+    explicitRef.current = true
     setLangState(next)
     try {
       await AsyncStorage.setItem(LANG_STORAGE_KEY, next)
