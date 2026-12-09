@@ -8,8 +8,8 @@ import { Text } from 'react-native'
 import StartScreen from '../app/index'
 import TabsLayout from '../app/(tabs)/_layout'
 import AchievementsScreen from '../app/(tabs)/achievements/index'
-import LearnLayout from '../app/(tabs)/learn/_layout'
-import HomeScreen from '../app/(tabs)/learn/index'
+import * as learnLayout from '../app/(tabs)/(learn)/_layout'
+import HomeScreen from '../app/(tabs)/(learn)/learn'
 import PracticeScreen from '../app/(tabs)/practice/index'
 import ProfileScreen from '../app/(tabs)/profile/index'
 import { SessionProvider } from '../auth/SessionProvider'
@@ -26,8 +26,9 @@ const ROUTES = {
   index: StartScreen,
   'sign-in': () => <Text>Sign-in screen</Text>,
   '(tabs)/_layout': TabsLayout,
-  '(tabs)/learn/_layout': LearnLayout,
-  '(tabs)/learn/index': HomeScreen,
+  // The whole module, so the router sees its unstable_settings (Home under deep links).
+  '(tabs)/(learn)/_layout': learnLayout,
+  '(tabs)/(learn)/learn': HomeScreen,
   '(tabs)/practice/index': PracticeScreen,
   '(tabs)/achievements/index': AchievementsScreen,
   '(tabs)/profile/index': ProfileScreen,
@@ -35,7 +36,7 @@ const ROUTES = {
 
 type RouteComponents = Record<string, () => ReactNode>
 
-/** `stubs` adds routes the screen under test links to (`'(tabs)/learn/ai-basics/index': () => <Text>…</Text>`). */
+/** `stubs` adds routes the screen under test links to (`'(tabs)/(learn)/ai-basics/index': () => <Text>…</Text>`). */
 export const openApp = (initialUrl: string, stubs: RouteComponents = {}) =>
   renderRouter({ ...ROUTES, ...stubs }, { initialUrl, wrapper: Providers })
 

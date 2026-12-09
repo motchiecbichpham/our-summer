@@ -2,8 +2,8 @@ import { useRouter, type Href } from 'expo-router'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
-import { AI_BASICS_LEARN_PATH, CHEMISTRY_LAB_PATH, LIFE_SCIENCE_PATH } from '../../navigation/paths'
-import { type MessageKey } from '../../shared'
+import { CHEMISTRY_LAB_PATH, LIFE_SCIENCE_PATH } from '../../navigation/paths'
+import { AI_BASICS_PATH, type MessageKey } from '../../shared'
 import { fontFamily } from '../../theme/fonts'
 import { tokens } from '../../theme/tokens'
 import { ListItem } from '../ui'
@@ -11,7 +11,7 @@ import { ListItem } from '../ui'
 const LINKS: readonly { key: MessageKey; path: string }[] = [
   { key: 'nav.life', path: LIFE_SCIENCE_PATH },
   { key: 'nav.lab', path: CHEMISTRY_LAB_PATH },
-  { key: 'nav.ai', path: AI_BASICS_LEARN_PATH },
+  { key: 'nav.ai', path: AI_BASICS_PATH },
 ]
 
 /** Home's "Or look around": the Learn tab's sections. */

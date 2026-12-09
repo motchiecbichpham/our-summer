@@ -1,6 +1,7 @@
-import { fireEvent, screen, waitFor } from 'expo-router/testing-library'
+import { fireEvent, screen, testRouter, waitFor } from 'expo-router/testing-library'
 import { Text } from 'react-native'
 
+import { AI_BASICS_PATH, labPracticePath } from '../shared'
 import { homeWith, installFakeApi, json, rainbowMilk, student, type Routes } from '../testing/fakeApi'
 import { openApp, resetSecureStore, storeToken } from '../testing/renderApp'
 
@@ -11,8 +12,8 @@ jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' 
 
 // The screens Home links to, built by later tasks: stubs here so the test can follow the links.
 const LINKED_SCREENS = {
-  '(tabs)/learn/ai-basics/index': () => <Text>AI Basics screen</Text>,
-  '(tabs)/learn/chemistry-lab/[slug]/practice': () => <Text>Practice screen</Text>,
+  '(tabs)/(learn)/ai-basics/index': () => <Text>AI Basics screen</Text>,
+  '(tabs)/(learn)/chemistry-lab/[slug]/practice': () => <Text>Practice screen</Text>,
 }
 
 const openHome = async (routes: Routes) => {
@@ -42,7 +43,7 @@ describe('Home', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Start it →' }))
     expect(await screen.findByText('Practice screen')).toBeTruthy()
-    expect(screen).toHavePathname('/learn/chemistry-lab/rainbow-milk/practice')
+    expect(screen).toHavePathname('/chemistry-lab/rainbow-milk/practice')
   })
 
   it('says Continue, adds the note for an older student and hides the stars once finished', async () => {
@@ -72,11 +73,23 @@ describe('Home', () => {
     expect(await screen.findByText('Rainbow milk')).toBeTruthy()
   })
 
-  it('links to Life Science, Chemistry Lab and AI Basics on the Learn stack', async () => {
+  it('links to the Learn sections at the web path shapes, with Home under them for Back', async () => {
     await openHome({ 'GET /api/home': json(200, homeWith(null)) })
     await fireEvent.press(await screen.findByRole('link', { name: 'AI Basics' }))
     expect(await screen.findByText('AI Basics screen')).toBeTruthy()
-    expect(screen).toHavePathname('/learn/ai-basics')
+    expect(screen).toHavePathname(AI_BASICS_PATH)
+    await testRouter.back()
+    expect(screen).toHavePathname('/learn')
+  })
+
+  it('opens a web-shaped deep link on the Learn stack, with Home underneath', async () => {
+    await storeToken()
+    installFakeApi({ 'GET /api/auth/me': json(200, { user: student() }), 'GET /api/home': json(200, homeWith(null)) })
+    await openApp(labPracticePath('rainbow-milk'), LINKED_SCREENS)
+    expect(await screen.findByText('Practice screen')).toBeTruthy()
+    expect(screen).toHavePathname('/chemistry-lab/rainbow-milk/practice')
+    await testRouter.back()
+    expect(screen).toHavePathname('/learn')
   })
 
   it('asks an account with no age range, saves it and then shows the suggestion', async () => {

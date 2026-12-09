@@ -190,19 +190,19 @@ Each screen task has the same shape: write the screen test with `@testing-librar
 
 ### Task 9: Life Science
 
-**Files:** `mobile/app/(tabs)/learn/life-science/index.tsx`, `[slug].tsx`
+**Files:** `mobile/src/app/(tabs)/(learn)/life-science/index.tsx`, `[slug].tsx`
 **Specs:** `life-science-list.md`, `life-science-course-detail.md`
 **Extra test:** `'refetches with the new lang after a language switch'` (Review Focus 4)
 
 ### Task 10: Chemistry lab list and experiment detail
 
-**Files:** `mobile/app/(tabs)/learn/chemistry-lab/index.tsx`, `[slug]/index.tsx`, `mobile/src/components/lab/SafetyCallout.tsx`, `GuessCard.tsx`, `WhatIfResultCard.tsx`
+**Files:** `mobile/src/app/(tabs)/(learn)/chemistry-lab/index.tsx`, `[slug]/index.tsx`, `mobile/src/components/lab/SafetyCallout.tsx`, `GuessCard.tsx`, `WhatIfResultCard.tsx`
 **Specs:** `chemistry-lab-list.md`, `experiment-detail.md`, `lab-learning-loop.md` (predict, What if? and Remember it? work without the bench)
 **Extra test:** `'the safety callout is shown before the practice button'`
 
 ### Task 11: AI Basics
 
-**Files:** `mobile/app/(tabs)/learn/ai-basics/index.tsx`, `[slug]/index.tsx`, `[slug]/play.tsx`, `mobile/src/components/aiBasics/boards/{AiBoard,NextWordBoard,PixelsBoard,SequenceBoard,SortBoard,TrainBoard}.tsx`
+**Files:** `mobile/src/app/(tabs)/(learn)/ai-basics/index.tsx`, `[slug]/index.tsx`, `[slug]/play.tsx`, `mobile/src/components/aiBasics/boards/{AiBoard,NextWordBoard,PixelsBoard,SequenceBoard,SortBoard,TrainBoard}.tsx`
 **Spec:** `ai-basics.md`. Answers are checked with the shared `aiRules.ts`, the same as on web. Drag interactions use `react-native-gesture-handler`, and each board has a tap alternative for accessibility.
 **Extra tests:** one test per board, `'<Board> reports done exactly when aiRules.isDone is true'`, using the seeded lesson data from `server/db/seeds/042_ai-basics.sql` (copied into a fixture by a script that reads the seed, not written by hand).
 
@@ -214,7 +214,7 @@ Each screen task has the same shape: write the screen test with `@testing-librar
 
 ### Task 13: Case studies and Device Hub (read-only)
 
-**Files:** `mobile/app/(tabs)/learn/case-studies/index.tsx`, `[slug].tsx`, `mobile/app/(tabs)/learn/device-hub/index.tsx`, `[slug].tsx`
+**Files:** `mobile/src/app/(tabs)/(learn)/case-studies/index.tsx`, `[slug].tsx`, `mobile/src/app/(tabs)/(learn)/device-hub/index.tsx`, `[slug].tsx`
 **Specs:** `case-study-list.md`, `case-study-detail.md`, `case-study-search-filters.md`. The Device Hub shows only the published shelf, with no drafts. The 6 views come from the API's SVG URLs and are drawn with `SvgUri`.
 **Note:** no case studies are seeded right now, so the list shows the real empty state. Don't add fixture cases. The tests mock the API with the empty list, and with a case read from `docs/cases/` only through the real seed path if the seeds bring cases back.
 
@@ -247,7 +247,7 @@ Each screen task has the same shape: write the screen test with `@testing-librar
 
 ### Task 15: Mobile lab practice
 
-**Files:** `mobile/app/(tabs)/learn/chemistry-lab/[slug]/practice.tsx`, `mobile/src/components/lab/SceneView.tsx` (the WebView plus bridge), `LabBar.tsx`, `FeedbackBox.tsx`, `ItemSheet.tsx` (a bottom sheet that replaces `LabActionMenu`/`ItemTooltip`), `mobile/src/components/coach/CoachChat.tsx` (Pin, 2D, the same `/api` coach calls)
+**Files:** `mobile/src/app/(tabs)/(learn)/chemistry-lab/[slug]/practice.tsx`, `mobile/src/components/lab/SceneView.tsx` (the WebView plus bridge), `LabBar.tsx`, `FeedbackBox.tsx`, `ItemSheet.tsx` (a bottom sheet that replaces `LabActionMenu`/`ItemTooltip`), `mobile/src/components/coach/CoachChat.tsx` (Pin, 2D, the same `/api` coach calls)
 **Spec:** `experiment-practice.md`, `practice-hands-on.md`, `practice-coach.md`
 **Consumes:** `labBench.ts` (shared: `apply`, `isDone`, `menuOptions`, `benchErrors`…), the bridge from Task 14, and `fetchLabSession`/`saveBench`/`sendLabTick`/`restartLab` (mobile API port).
 **Tests:**

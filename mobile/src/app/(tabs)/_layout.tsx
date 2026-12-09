@@ -22,7 +22,7 @@ export default function TabsLayout() {
           tabBarIconStyle: { display: 'none' },
         }}
       >
-        <Tabs.Screen name="learn" options={{ title: t('mobile.tab.learn') }} />
+        <Tabs.Screen name="(learn)" options={{ title: t('mobile.tab.learn') }} />
         <Tabs.Screen name="practice/index" options={{ title: t('nav.practice') }} />
         <Tabs.Screen name="achievements/index" options={{ title: t('nav.achievements') }} />
         <Tabs.Screen name="profile/index" options={{ title: t('mobile.tab.profile') }} />

@@ -12,8 +12,7 @@ import { CoachMarks } from '../../../components/tour/CoachMarks'
 import { homeCoachSteps } from '../../../components/tour/coachSteps'
 import { ErrorState, Screen, Spinner } from '../../../components/ui'
 import { useI18n } from '../../../i18n/useI18n'
-import { homeSuggestionPath } from '../../../navigation/paths'
-import { type AgeGroup, type PublicUser } from '../../../shared'
+import { suggestionPath, type AgeGroup, type PublicUser } from '../../../shared'
 import { fontFamily } from '../../../theme/fonts'
 import { tokens } from '../../../theme/tokens'
 
@@ -76,7 +75,7 @@ function HomeBody({ state, onRetry, onPickAge, highlight }: HomeBodyProps) {
       <SuggestionCard
         suggestion={suggestion}
         highlight={highlight}
-        onStart={() => router.push(homeSuggestionPath(suggestion) as Href)}
+        onStart={() => router.push(suggestionPath(suggestion) as Href)}
       />
     </>
   )
