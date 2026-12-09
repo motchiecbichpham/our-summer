@@ -1,10 +1,10 @@
-import { fireEvent, screen, waitFor } from 'expo-router/testing-library'
+import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import { aiDetail, aiProgress, aiSession, correctOptionOf, seedLesson } from '../testing/aiSeed'
 import { installFakeApi, json, student, type Routes } from '../testing/fakeApi'
 import { openApp, resetSecureStore, storeToken } from '../testing/renderApp'
-import { type AiProgress, type AiSortActivity, type AiSortState, type StarResult } from '../shared'
+import { runBeforeSignOut, type AiProgress, type AiSortActivity, type AiSortState, type StarResult } from '../shared'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -181,6 +181,24 @@ describe('AI lesson play', () => {
 
     await waitFor(() => expect(screen).toHavePathname(`/ai-basics/${SLUG}`))
     await waitFor(() => expect(fetchMock.mock.calls.filter(([u]) => String(u).includes(`/api/ai-lessons/${SLUG}?`))).toHaveLength(2))
+  })
+
+  it('registers a flush so sign-out sends a move whose save failed', async () => {
+    let online = false
+    const answer = saves()
+    const fetchMock = await open({ [SESSION]: json(200, aiSession(SLUG)), [SAVE]: () => (online ? answer() : 'offline') })
+    await fireEvent.press(await screen.findByRole('button', { name: "Let's go" }))
+    const card = activity.cards[0]
+    if (!card) throw new Error('No cards')
+    await place(card)
+    await waitFor(() => expect(bodiesOf(fetchMock, SAVE)).toHaveLength(1))
+
+    online = true
+    await act(async () => {
+      await runBeforeSignOut()
+    })
+
+    expect(bodiesOf(fetchMock, SAVE)).toHaveLength(2)
   })
 
   it('shows Coming soon for a lesson without an activity', async () => {

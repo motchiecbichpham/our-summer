@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 import { fetchAiSession, saveAiState, sendAiTick } from '../../../api/aiBasics'
 import { ApiRequestError } from '../../../api/client'
 import { useI18n } from '../../../i18n/useI18n'
-import { AiSync, type AiProgress, type AiState, type AiSyncHandlers, type StarResult } from '../../../shared'
+import { AiSync, onBeforeSignOut, type AiProgress, type AiState, type AiSyncHandlers, type StarResult } from '../../../shared'
 import { useActiveTimer } from './useActiveTimer'
 
 const UNAUTHORIZED = 401
@@ -123,6 +123,9 @@ export function useAiSaves({ slug, initial, running, stateRef, onServer, setToas
     await timer.flush()
     await sync.save()
   }, [sync, timer])
+
+  // Signing out sends the time and the state still held here, while the token is valid (SessionProvider waits).
+  useEffect(() => onBeforeSignOut(flush), [flush])
 
   return { progress, stars, setStars, offline, seconds, save, flush, applyServer }
 }

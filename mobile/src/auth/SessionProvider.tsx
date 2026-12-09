@@ -2,13 +2,29 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { fetchMe, postSignIn, postSignOut, postSignUp } from '../api/auth'
 import { ApiNetworkError, ApiRequestError, setUnauthorizedHandler } from '../api/client'
-import { type PublicUser } from '../shared'
+import { runBeforeSignOut, type PublicUser } from '../shared'
 import { SessionContext, type AuthActions, type Session } from './sessionContext'
 import { tokenStore } from './tokenStore'
 
 const SIGNED_OUT: Session = { status: 'signed-out' }
 const OFFLINE: Session = { status: 'offline' }
 const signedIn = (user: PublicUser): Session => ({ status: 'signed-in', user })
+
+/** How long sign-out waits for screens to send what they still hold (AI time and state) before it goes on anyway. */
+export const BEFORE_SIGN_OUT_TIMEOUT_MS = 3000
+
+/** Runs the registered before-sign-out flushes (shared with the web), but never for longer than the timeout. */
+async function flushBeforeSignOut(): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, BEFORE_SIGN_OUT_TIMEOUT_MS)
+  })
+  try {
+    await Promise.race([runBeforeSignOut(), timeout])
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 /** Asks /me who the stored token belongs to. No token means signed-out without a request; an unknown token is dropped. */
 async function loadSession(signal?: AbortSignal): Promise<Session> {
@@ -51,6 +67,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signUp: (values) => start(postSignUp(values)),
       signIn: (values) => start(postSignIn(values)),
       signOut: async () => {
+        // While the token is still there, so the last saves are accepted.
+        await flushBeforeSignOut()
         try {
           await postSignOut()
         } catch {
@@ -59,6 +77,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           await tokenStore.clear()
           setSession(SIGNED_OUT)
         }
+      },
+      markSignedOut: async () => {
+        await tokenStore.clear()
+        setSession(SIGNED_OUT)
       },
       refresh: async () => {
         const next = await loadSession()

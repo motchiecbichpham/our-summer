@@ -2,8 +2,8 @@ import { act, render, screen, waitFor } from '@testing-library/react-native'
 import * as SecureStore from 'expo-secure-store'
 import { Text } from 'react-native'
 
-import { type AuthResponse, type PublicUser } from '../shared'
-import { SessionProvider } from './SessionProvider'
+import { onBeforeSignOut, type AuthResponse, type PublicUser } from '../shared'
+import { BEFORE_SIGN_OUT_TIMEOUT_MS, SessionProvider } from './SessionProvider'
 import { tokenStore } from './tokenStore'
 import { useAuth, useSession, type AuthActions } from './useSession'
 
@@ -146,6 +146,68 @@ describe('SessionProvider', () => {
       await expect(actions.signOut()).resolves.toBeUndefined()
     })
 
+    expect(store.__dump()).toEqual({})
+    expect(screen.getByText('signed-out')).toBeTruthy()
+  })
+
+  it('sign-out runs a registered flush before the token is cleared', async () => {
+    await tokenStore.set('old')
+    fetchMock.mockResolvedValueOnce(json(200, { user }))
+    await mount()
+    await waitFor(() => expect(screen.getByText('in:Mai')).toBeTruthy())
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+    const tokenDuringFlush: (string | null)[] = []
+    const unregister = onBeforeSignOut(async () => {
+      tokenDuringFlush.push(await tokenStore.get())
+    })
+
+    await act(async () => {
+      await actions.signOut()
+    })
+    unregister()
+
+    expect(tokenDuringFlush).toEqual(['old'])
+    expect(store.__dump()).toEqual({})
+    expect(screen.getByText('signed-out')).toBeTruthy()
+  })
+
+  it('sign-out never hangs on a flush that does not end', async () => {
+    jest.useFakeTimers()
+    try {
+      await tokenStore.set('old')
+      fetchMock.mockResolvedValueOnce(json(200, { user }))
+      await mount()
+      await waitFor(() => expect(screen.getByText('in:Mai')).toBeTruthy())
+      fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+      const unregister = onBeforeSignOut(() => new Promise<void>(() => {}))
+
+      let done = false
+      await act(async () => {
+        void actions.signOut().then(() => {
+          done = true
+        })
+        await jest.advanceTimersByTimeAsync(BEFORE_SIGN_OUT_TIMEOUT_MS)
+      })
+      unregister()
+
+      expect(done).toBe(true)
+      expect(store.__dump()).toEqual({})
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
+  it('markSignedOut forgets the token without calling the API (the account is gone)', async () => {
+    await tokenStore.set('old')
+    fetchMock.mockResolvedValueOnce(json(200, { user }))
+    await mount()
+    await waitFor(() => expect(screen.getByText('in:Mai')).toBeTruthy())
+
+    await act(async () => {
+      await actions.markSignedOut()
+    })
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(store.__dump()).toEqual({})
     expect(screen.getByText('signed-out')).toBeTruthy()
   })
