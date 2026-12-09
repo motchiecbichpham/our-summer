@@ -172,28 +172,45 @@ Coverage target: 80% on mobile logic (client, session, i18n, rules wiring).
 
 ## Release checklist
 
-Written at the end of the build (plan Task 17). Nothing below has been run: the Maestro and EAS CLIs were not used, no build exists and no device was tested.
+Written at the end of the build (plan Task 17). Nothing below has been run: the Maestro and EAS CLIs were not used, no build exists and no device was tested. Source: the build ledger (`.superpowers/sdd/2026-12-09-mobile-app/progress.md`).
 
-### Blockers before a public store release
+### Blockers
 
 - [ ] **Spec approval.** This spec is still Draft, awaiting approval.
 - [ ] **Parental consent flow** (accounts spec, "Before a public launch"). Until it exists, internal testing only. Track it on the Notion Product & Business roadmap.
-- [ ] **Store privacy labels.** Email and nickname, collected for the account and not linked to tracking. No tracking: `app.config.ts` has no `NSUserTrackingUsageDescription` and blocks `com.google.android.gms.permission.AD_ID`.
-- [ ] **Real art.** Replace the template icon, splash and adaptive icons in `mobile/assets/images/`.
-- [ ] **Confirm the bundle id.** `com.oursummer.app` (iOS `bundleIdentifier`, Android `package`) is provisional and cannot change after the first store upload.
-- [ ] **API host.** Replace `https://REPLACE-WITH-API-HOST` in `mobile/eas.json` (`EXPO_PUBLIC_API_URL`, in the development, preview and production profiles).
-- [ ] **Export compliance.** `ITSAppUsesNonExemptEncryption` is not set; answer it in App Store Connect (HTTPS only) or set it in `app.config.ts` once confirmed.
-- [ ] **Human review of the `fr` and `vi` translations** of every `mobile.*` key in `client/src/i18n/messages.ts`.
+- [ ] **Store privacy labels.** Email and nickname, collected for the account, not linked to tracking. `app.config.ts` has no `NSUserTrackingUsageDescription` and blocks `com.google.android.gms.permission.AD_ID`.
+- [ ] **Real art.** Replace the template icon, splash and adaptive icons in `mobile/assets/images/`; the splash colour `#208AEF` is not a token and goes with it.
+- [ ] **Bundle id.** `com.oursummer.app` (iOS `bundleIdentifier`, Android `package`) is provisional; it cannot change after the first store upload.
+- [ ] **API host.** Replace `https://REPLACE-WITH-API-HOST` in `mobile/eas.json` (all three profiles).
+- [ ] **Export compliance.** `ITSAppUsesNonExemptEncryption` is not set; answer it in App Store Connect (HTTPS only) or set it once confirmed.
+- [ ] **fr and vi review.** A person reviews every `mobile.*` key in `client/src/i18n/messages.ts`.
 
-### Device checks collected during the build
+### Decisions for the product owner
 
-- [ ] Frame rate of the 3D bench on one low-end Android phone (floor: 30 fps, open question 2); record it here.
-- [ ] WebGL in iOS WKWebView and Android WebView; taps reaching the canvas; `postMessage` delivery on Android; the bench coming back after backgrounding the app on iOS (lost WebGL context).
-- [ ] AI Basics Sort: drag to the bin and to take a card out; swipe to scroll the page without picking up a card.
-- [ ] AI Basics Pixels: the grid's edges (first and last cells reachable by touch).
-- [ ] The toy SVGs (Achievements toy box) render on both platforms.
-- [ ] Relative times ("2 minutes ago") in EN, FR and VI with Hermes `Intl.RelativeTimeFormat` and the polyfill.
-- [ ] A screen reader pass (VoiceOver, TalkBack), and a TestFlight and a Play internal build.
+- [ ] **Dark mode.** The web has a dark theme (`tokens.css` `data-theme=dark` and `prefers-color-scheme`); mobile v1 is light only (`userInterfaceStyle: 'light'`). Cost if wrong: dark-mode users see a light app.
+- [ ] **Admin token replayed as a cookie.** `requireAdmin` refuses bearer requests per request, so a mobile token sent as an `os_session` cookie would still pass. Enforcing it per session needs a transport column on `user_session` (a migration). Cost if wrong: an admin's stolen phone token could do admin work; risk is low (admin accounts only, token in secure store).
+- [ ] **Profile gap.** Mobile Profile omits age range, email change and the In progress card: add them to the Profile row of this spec, or build them.
+- [ ] **3D frame-rate floor** (open question 2): record the measured fps; below 30 fps, default to the 2D bench on that device class.
+
+### Device checks
+
+- [ ] Low-end Android phone: 3D bench frame rate (floor 30 fps); record it here.
+- [ ] WebGL in iOS WKWebView and Android WebView; taps reaching the canvas; `postMessage` delivery on Android.
+- [ ] iOS: the bench coming back after backgrounding (lost WebGL context, remount).
+- [ ] AI Basics Sort: hold-drag to a bin, swipe on a card still scrolls, the 250 ms hold feels right, the dragged card draws above the bins.
+- [ ] AI Basics Pixels: the grid's edges are reachable by touch.
+- [ ] Achievements: toy SVGs, the locked-toy tint, the failed-image empty frame.
+- [ ] Relative times in EN, FR and VI with Hermes `Intl.RelativeTimeFormat` and the polyfill.
+- [ ] Screen reader pass (VoiceOver, TalkBack); a TestFlight and a Play internal build.
+
+### Known follow-ups
+
+- [ ] **No 3D timeout (worth fixing).** If the scene never posts `ready` or `error`, a sighted user without a screen reader stays on "Loading 3D" with no 2D bench.
+- [ ] **Sign-out robustness.** If `tokenStore.clear()` throws, `signOut` and `markSignedOut` skip `setSession(SIGNED_OUT)`; use `try/finally`.
+- [ ] **Flaky server tests.** The `aiBasics` and `hubDrafts` integration tests flake in parallel root runs (they share one test database); both pass on rerun. Pre-existing.
+- [ ] **Maestro polish.** Escape the `+` in the "2 + 2" selector; the README should say a development build is needed for a local http server; `userInterfaceStyle: 'light'` on Android needs `expo-system-ui`; `js-yaml` is not a declared devDependency.
+- [ ] **Case studies.** Case device front views use doc slugs (404, empty frame) until cases return with hub slugs; case practice (Task 16) is deferred.
+- [ ] **Small items.** English flash before the stored language resolves; dead keys `mobile.comingSoon.title/body`; Delete account lacks danger styling; sign-in shows no offline notice; the lab list's search resets on back.
 
 ### Commands
 
@@ -202,7 +219,7 @@ Written at the end of the build (plan Task 17). Nothing below has been run: the 
 npm run db:migrate && npm run db:seed && npm run dev
 maestro test mobile/.maestro
 
-# Internal build for testers (log in with `eas login`, once `eas.json` has the API host)
+# Internal build for testers (`eas login` once; `eas.json` needs the API host first)
 cd mobile && eas build --profile preview --platform all
 ```
 
