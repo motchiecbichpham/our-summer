@@ -6,8 +6,7 @@ import { authErrorView } from '../auth/authErrors'
 import { useAuth, useSession } from '../auth/useSession'
 import { useI18n } from '../i18n/useI18n'
 import { fontFamily } from '../theme/fonts'
-import { layout } from '../theme/layout'
-import { tokens } from '../theme/tokens'
+import { DISABLED_OPACITY, MIN_TOUCH_TARGET, tokens } from '../theme/tokens'
 import {
   AGE_GROUPS,
   ageButtonKeys,
@@ -221,31 +220,31 @@ export default function SignInScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: tokens.color.bg },
-  content: { padding: layout.pad, gap: layout.gap },
-  tabs: { flexDirection: 'row', gap: layout.gap },
-  tab: { flex: 1, minHeight: layout.control, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.default, borderWidth: 1, borderColor: tokens.color.line },
+  content: { padding: tokens.space[5], gap: tokens.space[3] },
+  tabs: { flexDirection: 'row', gap: tokens.space[3] },
+  tab: { flex: 1, minHeight: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.default, borderWidth: 1, borderColor: tokens.color.line },
   tabOn: { backgroundColor: tokens.color.green, borderColor: tokens.color['green-2'] },
   tabText: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color.ink },
   title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   lead: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
-  field: { gap: layout.gap / 2 },
+  field: { gap: tokens.space[2] },
   label: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color.ink },
-  controlRow: { flexDirection: 'row', alignItems: 'center', gap: layout.gap / 2 },
-  input: { flex: 1, minHeight: layout.control, paddingHorizontal: layout.gap, borderRadius: tokens.radius.default, borderWidth: 1, borderColor: tokens.color['line-strong'], backgroundColor: tokens.color.raised, fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color.ink },
+  controlRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[2] },
+  input: { flex: 1, minHeight: MIN_TOUCH_TARGET, paddingHorizontal: tokens.space[3], borderRadius: tokens.radius.default, borderWidth: 1, borderColor: tokens.color['line-strong'], backgroundColor: tokens.color.raised, fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color.ink },
   inputInvalid: { borderColor: tokens.color.danger },
-  toggle: { minHeight: layout.control, justifyContent: 'center', paddingHorizontal: layout.gap / 2 },
+  toggle: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center', paddingHorizontal: tokens.space[2] },
   toggleText: { fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color.muted },
   hint: { fontFamily: fontFamily.regular, fontSize: tokens.font.sm, color: tokens.color.muted },
   error: { fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color.danger },
   link: { fontFamily: fontFamily.bold, fontSize: tokens.font.sm, color: tokens.color.ink },
-  ageRow: { flexDirection: 'row', gap: layout.gap },
-  ageChoice: { flex: 1, minHeight: layout.control, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.default, borderWidth: 1, borderColor: tokens.color['line-strong'], backgroundColor: tokens.color.raised },
+  ageRow: { flexDirection: 'row', gap: tokens.space[3] },
+  ageChoice: { flex: 1, minHeight: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.default, borderWidth: 1, borderColor: tokens.color['line-strong'], backgroundColor: tokens.color.raised },
   ageChoiceOn: { backgroundColor: tokens.color.green, borderColor: tokens.color['green-2'] },
   ageText: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color.ink },
-  notice: { padding: layout.gap, gap: layout.gap / 3, borderRadius: tokens.radius.default, borderWidth: 1, borderColor: tokens.color['red-tile-line'], backgroundColor: tokens.color['red-tile'] },
+  notice: { padding: tokens.space[3], gap: tokens.space[1], borderRadius: tokens.radius.default, borderWidth: 1, borderColor: tokens.color['red-tile-line'], backgroundColor: tokens.color['red-tile'] },
   noticeTitle: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color['red-ink'] },
   noticeBody: { fontFamily: fontFamily.regular, fontSize: tokens.font.base, color: tokens.color['red-ink'] },
-  submit: { minHeight: layout.control, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.default, backgroundColor: tokens.color.green },
-  submitOff: { opacity: 0.6 },
+  submit: { minHeight: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.default, backgroundColor: tokens.color.green },
+  submitOff: { opacity: DISABLED_OPACITY },
   submitText: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.md, color: tokens.color.ink },
 })
