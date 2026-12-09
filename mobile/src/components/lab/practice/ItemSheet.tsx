@@ -23,7 +23,7 @@ export function ItemSheet({ sheet, model, bench, tx, canLook, api }: ItemSheetPr
   const { ref, mode } = sheet
   const name = tx.refName(ref)
   return (
-    <View style={styles.sheet} testID="item-sheet" accessibilityViewIsModal={false}>
+    <View style={styles.sheet} testID="item-sheet">
       {mode.kind === 'menu' ? <Menu {...{ sheet, model, bench, tx, canLook, api }} /> : null}
       {mode.kind === 'pick' ? (
         <>

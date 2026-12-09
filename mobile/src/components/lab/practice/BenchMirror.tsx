@@ -5,14 +5,19 @@ import { type MirrorEntry } from '../../../shared'
 import { fontFamily } from '../../../theme/fonts'
 import { MIN_TOUCH_TARGET, tokens } from '../../../theme/tokens'
 
-type BenchMirrorProps = { entries: MirrorEntry[]; onOpen: (key: string) => void }
+type BenchMirrorProps = {
+  entries: MirrorEntry[]
+  onOpen: (key: string) => void
+  /** The scene failed: say why the list stands in for it. */
+  fallback: boolean
+}
 
-/** The 2D bench when the 3D scene can't run: each item with its place and contents, and each free spot. */
-export function BenchMirror({ entries, onOpen }: BenchMirrorProps) {
+/** The 2D bench, when the 3D scene can't run or can't be read: each item with its place and contents, and each free spot. */
+export function BenchMirror({ entries, onOpen, fallback }: BenchMirrorProps) {
   const { t } = useI18n()
   return (
     <View style={styles.box} testID="bench-mirror">
-      <Text style={styles.note}>{t('labPractice.noWebgl')}</Text>
+      {fallback ? <Text style={styles.note}>{t('labPractice.noWebgl')}</Text> : null}
       <Text role="heading" style={styles.title}>
         {t('labMirror.table')}
       </Text>

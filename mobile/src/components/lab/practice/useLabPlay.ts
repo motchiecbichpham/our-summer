@@ -13,14 +13,12 @@ import {
   labRules,
   labText,
   lastGoalStep,
-  reactionToPlay,
   touchedItem,
   type BenchSaveResult,
   type LabFact,
   type LabLearning,
   type LabPhase,
   type LabProgress,
-  type LabRef,
   type LabSession,
   type WhatIfResult,
   type WhatIfView,
@@ -28,6 +26,7 @@ import {
 import { useLabCoach, type CoachNotice } from '../../coach/useLabCoach'
 import { readReducedMotion } from './sceneSetup'
 import { RETRY_MS, useBenchSaves } from './useBenchSaves'
+import { useReactions } from './useReactions'
 import { type SceneCommand } from './useScene'
 
 /** The reaction plays fully before "What happened?". */
@@ -64,7 +63,6 @@ export function useLabPlay({ session, again, whatIf, send }: PlayOptions) {
   const [feedback, setFeedback] = useState<CoachNotice | null>(null)
   const [toast, setToast] = useState<string | null>(() => (!whatIf && isWelcomeBack(initial, again) ? t('labPractice.welcomeBack') : null))
   const [mistakes, setMistakes] = useState(initial.mistakes)
-  const [reactionText, setReactionText] = useState<string | null>(null)
   const [prediction, setPrediction] = useState<LabLearning['prediction']>(session.learning.prediction)
   const guessedAttempt = useRef<number | null>(session.learning.prediction?.guessedInAttempt ?? null)
   const pendingAdd = useRef<labRules.LabIntent | null>(null)
@@ -73,6 +71,7 @@ export function useLabPlay({ session, again, whatIf, send }: PlayOptions) {
   const finishShown = useRef(false)
   const lastItem = useRef<string | null>(null)
   const reduced = useRef(false)
+  const { reactionText, setReactionText, playReaction, replay } = useReactions(model, tx, benchRef, send)
 
   useEffect(() => {
     void readReducedMotion().then((value) => {
@@ -122,25 +121,6 @@ export function useLabPlay({ session, again, whatIf, send }: PlayOptions) {
     const id = setTimeout(() => setPhase('explain'), reduced.current ? 0 : FINISH_MS)
     return () => clearTimeout(id)
   }, [phase, setPhase])
-
-  const playReaction = useCallback(
-    (container: LabRef, before: labRules.ReactionState | null, next: LabFact[]) => {
-      const play = reactionToPlay(model, before, next, container)
-      if (!play) return
-      send({ type: 'effect', key: labRules.refKey(container), effect: play.reaction.effect, strength: play.strength, tint: play.tint, instant: false })
-      setReactionText(tx.effect(play))
-    },
-    [model, tx, send],
-  )
-
-  /** The reactions already in the containers, to draw again at their end state (a reload, a remount). */
-  const replay = useCallback((): SceneCommand[] => {
-    const now = benchRef.current
-    return labRules.placedWith(model, now, 'container').flatMap((c) => {
-      const play = reactionToPlay(model, null, now, c)
-      return play ? [{ type: 'effect' as const, key: labRules.refKey(c), effect: play.reaction.effect, strength: play.strength, tint: play.tint, instant: true }] : []
-    })
-  }, [model])
 
   const finishWhatIf = useCallback(
     (run: WhatIfRun, next: LabFact[]) => {
@@ -203,33 +183,9 @@ export function useLabPlay({ session, again, whatIf, send }: PlayOptions) {
   )
 
   return {
-    model,
-    tx,
-    slug,
-    bench,
-    benchRef,
-    setBench,
-    phase,
-    phaseRef,
-    setPhase,
-    feedback,
-    setFeedback,
-    toast,
-    setToast,
-    mistakes,
-    reactionText,
-    setReactionText,
-    prediction,
-    setPrediction,
-    guessedAttempt,
-    pendingAdd,
-    whatIfResult,
-    finishShown,
-    lastItem,
-    saves,
-    coach,
-    perform,
-    replay,
+    ...{ model, tx, slug, bench, benchRef, setBench, phase, phaseRef, setPhase, feedback, setFeedback, toast, setToast },
+    ...{ mistakes, reactionText, setReactionText, prediction, setPrediction, guessedAttempt, pendingAdd, whatIfResult },
+    ...{ finishShown, lastItem, saves, coach, perform, replay },
   }
 }
 

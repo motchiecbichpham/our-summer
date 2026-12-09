@@ -90,7 +90,7 @@ Non-functional
 - N1. Shared pure modules (`api/types`, `api/errors`, `i18n/messages`, `i18n/languages`, board, lab and AI rules, `signInForm`, `pagination`, `paths`, `ageGroups`, `homeSuggestion`, `three/kitSlugs`) are imported from `client/src` through `@shared/*`, never copied. A portability test keeps them free of DOM and three.js.
 - N2. No raw hex or hard-coded text in components; content images come only from API URLs.
 - N3. The device stores only the session token, interface language and onboarding/tour flags. The token is never logged or written to AsyncStorage.
-- N4. Lab scene on a low-end Android device: frame rate measured and recorded here (floor to be set, see Open questions).
+- N4. Lab scene on a low-end Android device: frame rate measured and recorded here (floor to be set, see Open questions). **Not measured yet:** the Task 15 build has no device run (open item, see Open questions 2).
 - N5. Public store release is blocked until the parental-consent flow in `accounts-sign-in.md` ("Before a public launch") exists. Internal testing (TestFlight, Play internal track) is allowed.
 
 ## 6. API contracts
@@ -103,7 +103,10 @@ No new endpoints. The server change is the session transport (plan Task 2), reco
 - `sessionToken(req): string | undefined` keeps its signature. New exports in `sessionMiddleware.ts`: `SESSION_TRANSPORT_HEADER = 'x-session-transport'` and `authVia(res): 'cookie' | 'bearer' | null` (set in `loadUser` as `res.locals.authVia`).
 - `requireAdmin` answers `403` ("Admin tools are only on the web", code `forbidden`) when `authVia(res) === 'bearer'`, even for an admin (plan Task 3).
 - Errors keep `{ error: { code, message, details } }` (see `api-errors.md`). Mobile `apiFetch` throws `ApiError { status, code, message, details }`, or `ApiNetworkError` when `fetch` rejects.
-- WebView bridge (not an HTTP API): `BRIDGE_VERSION = 1`; to the scene `bench`, `camera`, `effect`; from the scene `ready`, `pick`, `error`. The embed page needs no session and calls no API.
+- WebView bridge (not an HTTP API): `BRIDGE_VERSION = 1`; to the scene `setup`, `bench`, `camera`, `effect`, `flash`, `stir`, `clear`, `look`; from the scene `ready`, `pick`, `pick-spot`, `error` (`client/src/embed/bridge.ts`). The embed page needs no session and calls no API.
+  - The app loads `<API origin>/embed.html?theme=light` (the app is light-only). `originWhitelist` is that origin only, `onShouldStartLoadWithRequest` allows only that page, and a message is read only when `event.nativeEvent.url` is that page and it parses as a `FromScene` message (`mobile/src/components/lab/practice/sceneGuard.ts`). Note: react-native-webview hands a URL outside `originWhitelist` to the system browser rather than loading it; the embed page has no links.
+  - `setup` (the Device Hub models, roles and reduced motion) goes once per page load; it mounts the bench, and the embed remounts from it by itself after a lost WebGL context. On every `ready` the app sends the bench, the camera and the reactions already shown (`effect` with `instant: true`).
+  - `error` is final for the screen: the 2D bench list replaces the scene and later messages are ignored. A WebView load or HTTP error, or Android's render process going away, counts as `error`; iOS's content process ending reloads the page.
 
 ## 7. Edge cases
 
@@ -162,7 +165,7 @@ Coverage target: 80% on mobile logic (client, session, i18n, rules wiring).
 ## Open questions for approval
 
 1. **Parental consent timing.** Recommended: internal testing only until the consent flow exists; build the flow as a separate spec before any public store release. Alternative: build it before the first store submission as part of this work.
-2. **Low-end Android frame-rate floor for the 3D bench.** Recommended: 30 fps on a recent low-end device, measured in Task 15; below it, ship with the 2D bench as default on that device class. Alternative: 60 fps target, which likely forces `expo-gl`.
+2. **Low-end Android frame-rate floor for the 3D bench.** Recommended: 30 fps on a recent low-end device, measured in Task 15; below it, ship with the 2D bench as default on that device class. Alternative: 60 fps target, which likely forces `expo-gl`. **Open item (Task 15):** the screen is built and unit-tested, but the frame rate has not been measured: no device was available. Still to check on hardware: the frame rate on one low-end Android phone (record it here), WebGL in iOS WKWebView and Android WebView, taps reaching the canvas, `postMessage` delivery on Android (`document`), and the bench coming back after backgrounding the app on iOS (lost WebGL context).
 3. **Deep link scheme and web links.** Recommended: `oursummer://` only now; add https universal links when a public domain exists. Alternative: set up universal links now.
 4. **Case studies on mobile now.** Recommended: ship the read-only list and detail (empty today) so they appear when the seeds return. Alternative: hide the case studies entry until content exists.
 5. **Platforms for first internal build.** Recommended: iOS and Android together. Alternative: iOS first, Android after the WebView frame-rate check.

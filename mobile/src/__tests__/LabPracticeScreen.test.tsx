@@ -186,6 +186,16 @@ describe('lab practice: the scene and the bench', () => {
     expect(scene.posted()).toHaveLength(sent)
   })
 
+  it('shows the 2D bench next to the scene when a screen reader is on', async () => {
+    jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true)
+    await openLab(sessionWith(WITH_SODA))
+    await screen.findByText(t('labPractice.welcomeBack'))
+
+    expect(await screen.findByText(t('labMirror.table'))).toBeTruthy()
+    expect(screen.getByTestId('lab-scene')).toBeTruthy()
+    expect(screen.queryByText(t('labPractice.noWebgl'))).toBeNull()
+  })
+
   it('flashes a warning and shows it, without saving', async () => {
     const fetchMock = await openLab(sessionWith(SET_UP.slice(0, 2)), { [SAVE]: saves(3) })
     await screen.findByText(t('labPractice.welcomeBack'))

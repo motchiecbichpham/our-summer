@@ -1,12 +1,15 @@
 // Puts the lab together: the scene (WebView), the bench and its moves, the item sheet, and the steps around them.
 // The scene reads the bench and hands taps back through a ref, so it always sees the latest of each.
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { benchViewOf, type LabSession } from '../../../shared'
 import { useItemSheet } from './useItemSheet'
 import { useLabFlow } from './useLabFlow'
 import { useLabPlay, type WhatIfRun } from './useLabPlay'
 import { useScene, type SceneLink } from './useScene'
+
+/** How long what Pin points at glows (the web's coach focus). */
+const FOCUS_MS = 3000
 
 const NO_LINK: SceneLink = { view: () => ({ placed: [], containers: [], glow: [], highlight: null }), replay: () => [], pick: () => {}, pickSpot: () => {} }
 
@@ -19,8 +22,16 @@ export function useLabPractice({ session, again, whatIf, onAgainHandled, onExit 
   const sheet = useItemSheet(play, scene.send)
   const flow = useLabFlow({ play, send: scene.send, closeSheet: sheet.close, onAgainHandled, onExit })
 
-  // What Pin points at glows on the bench while nothing is open.
-  const highlight = sheet.sheet ? null : (play.coach.last?.focusKey ?? null)
+  // What Pin points at glows on the bench for a moment, while nothing is open.
+  const focusKey = play.coach.last?.focusKey ?? null
+  const [focus, setFocus] = useState<string | null>(null)
+  useEffect(() => {
+    setFocus(focusKey)
+    if (!focusKey) return
+    const id = setTimeout(() => setFocus(null), FOCUS_MS)
+    return () => clearTimeout(id)
+  }, [focusKey, play.coach.last])
+  const highlight = sheet.sheet ? null : focus
   const view = useMemo(() => benchViewOf(play.model, play.bench, sheet.glow, highlight), [play.model, play.bench, sheet.glow, highlight])
 
   useLayoutEffect(() => {

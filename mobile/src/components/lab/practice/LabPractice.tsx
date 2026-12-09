@@ -19,6 +19,7 @@ import { LabInfoModal, type LabInfo } from './LabInfoModal'
 import { SceneView } from './SceneView'
 import { Shelf } from './Shelf'
 import { useLabPractice } from './useLabPractice'
+import { useScreenReader } from './useScreenReader'
 import { type WhatIfRun } from './useLabPlay'
 
 const CAMERA_LABELS = { front: 'labPractice.viewFront', top: 'labPractice.viewTop', reset: 'labPractice.viewReset' } as const
@@ -42,12 +43,14 @@ export function LabPractice(props: LabPracticeProps) {
   const { t } = useI18n()
   const { scene, play, sheet, flow } = useLabPractice(props)
   const [info, setInfo] = useState<LabInfo>(null)
+  const screenReader = useScreenReader()
   const { model, bench, phase, coach, saves } = play
   const ticked = labRules.tickedSteps(model, bench, session.steps.length)
   const problems = labRules.problemCount(model, bench)
   const covered = phase !== 'playing' && phase !== 'finishing'
   const done = phase === 'done' || phase === 'explain'
 
+  const sceneShown = scene.status !== 'failed' && scene.origin !== null
   const mirrorOpen = (key: string) => (labRules.isSpot(key) ? sheet.tapSpot(key) : sheet.tapItem(labRules.parseRef(key)))
   const shown = coach.mode === 'off' ? play.feedback : null
 
@@ -75,9 +78,9 @@ export function LabPractice(props: LabPracticeProps) {
       ) : null}
       <Cover {...props} lab={{ play, flow }} />
       <View importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={covered} style={styles.main}>
-        {scene.status !== 'failed' && scene.origin ? (
+        {sceneShown ? (
           <>
-            <SceneView scene={{ ...scene, origin: scene.origin }} />
+            <SceneView scene={{ ...scene, origin: scene.origin as string }} />
             {scene.status === 'ready' ? (
               <View role="toolbar" accessibilityLabel={t('labPractice.viewsLabel')} style={styles.row}>
                 {(['front', 'top', 'reset'] as CameraView[]).map((v) => (
@@ -86,9 +89,8 @@ export function LabPractice(props: LabPracticeProps) {
               </View>
             ) : null}
           </>
-        ) : (
-          <BenchMirror entries={mirrorEntriesOf(model, bench, play.tx, t)} onOpen={mirrorOpen} />
-        )}
+        ) : null}
+        {!sceneShown || screenReader ? <BenchMirror entries={mirrorEntriesOf(model, bench, play.tx, t)} onOpen={mirrorOpen} fallback={!sceneShown} /> : null}
         {sheet.sheet ? <ItemSheet sheet={sheet.sheet} model={model} bench={bench} tx={play.tx} canLook={scene.status === 'ready'} api={sheet} /> : null}
         <FeedbackLine
           feedback={saves.offline ? { tone: 'warn', text: t('labPractice.offline') } : shown}

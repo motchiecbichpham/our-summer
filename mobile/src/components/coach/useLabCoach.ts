@@ -87,9 +87,6 @@ export function useLabCoach({ attempt, model, tx, stepCount, initialEnabled, pla
     [brain, mode, speak, notify],
   )
 
-  /** A notice that isn't a bench move. */
-  const say = useCallback((notice: CoachNotice) => (mode === 'off' ? undefined : notify(notice)), [mode, notify])
-
   const activity = useCallback(() => brain().activity(Date.now()), [brain])
 
   /** "Help me": a hint about `focusItem` (the item last touched), or the next missing step. */
@@ -110,8 +107,8 @@ export function useLabCoach({ attempt, model, tx, stepCount, initialEnabled, pla
   }, [])
 
   return useMemo(
-    () => ({ mode, enabled, lines, last: lines.at(-1) ?? null, outcome, say, activity, ask, setEnabled }),
-    [mode, enabled, lines, outcome, say, activity, ask, setEnabled],
+    () => ({ mode, enabled, lines, last: lines.at(-1) ?? null, outcome, activity, ask, setEnabled }),
+    [mode, enabled, lines, outcome, activity, ask, setEnabled],
   )
 }
 
