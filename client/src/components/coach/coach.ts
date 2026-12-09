@@ -1,4 +1,4 @@
-import { RULE_KIND, type CoachKind, type CoachRule, type Fact, type FactAction, type HintLevel } from '../../api/types'
+import { RULE_KIND, type CoachKind, type CoachPose, type CoachRule, type Fact, type FactAction, type HintLevel } from '../../api/types'
 import {
   applyIntent,
   errorFacts,
@@ -51,6 +51,14 @@ export type Decision = {
   focusKey: string | null
   guideButton: boolean
   cheer: 'half' | 'clean' | null
+}
+
+/** Pin's pose for a template message (the case board's and the lab's). */
+export function templatePose(d: Pick<Decision, 'kind' | 'rule' | 'level'>): CoachPose {
+  if (d.kind === 'warn') return 'shake'
+  if (d.kind === 'cheer') return 'hop'
+  if (d.rule === 'first_mistake') return 'nod'
+  return d.level >= 2 ? 'point' : 'think'
 }
 
 export function predictError(model: SimModel, board: Fact[], intent: Intent | null): Fact | null {

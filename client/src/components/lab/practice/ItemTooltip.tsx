@@ -1,14 +1,9 @@
-import { type LabItem } from '../../../api/types'
 import { useI18n } from '../../../i18n'
 import { materialKinds } from '../labDisplay'
 
-export type ItemTip = {
-  item: LabItem
-  name: string
-  measure: string | null
-  contents: { text: string; wrong: boolean }[] | null
-  place: string
-}
+import { type ItemTip } from './labPracticeRules'
+
+export type { ItemTip }
 
 /** Name and kind, what it is, its measure or contents, and its place. Never whether it is needed. */
 export function ItemTipBody({ tip }: { tip: ItemTip }) {

@@ -1,9 +1,11 @@
-import { type CoachPose, type CoachRequest, type Fact } from '../../api/types'
+import { type CoachRequest, type Fact } from '../../api/types'
 import { type MessageKey } from '../../i18n'
 import { format, type TranslateParams } from '../../i18n/languages'
 import { errorFacts, progressCount, type SimModel } from '../simulation/simulation'
 import { type SimText } from '../simulation/simText'
-import { familyOf, type Decision } from './coach'
+import { familyOf, templatePose, type Decision } from './coach'
+
+export { templatePose }
 
 const goalOf = (model: SimModel, d: Decision): Fact | null => (d.goalIndex === null ? null : (model.goal[d.goalIndex] ?? null))
 
@@ -45,12 +47,6 @@ export function templateKey(model: SimModel, d: Decision): MessageKey {
   }
 }
 
-export function templatePose(d: Pick<Decision, 'kind' | 'rule' | 'level'>): CoachPose {
-  if (d.kind === 'warn') return 'shake'
-  if (d.kind === 'cheer') return 'hop'
-  if (d.rule === 'first_mistake') return 'nod'
-  return d.level >= 2 ? 'point' : 'think'
-}
 
 export const fillText = (text: string, params: TranslateParams) => format(text, params)
 

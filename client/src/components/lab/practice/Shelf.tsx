@@ -1,9 +1,10 @@
 import { type PointerEvent as ReactPointerEvent } from 'react'
-import { type LabItem } from '../../../api/types'
 import { useI18n } from '../../../i18n'
 import { materialKinds } from '../labDisplay'
 
-export type ShelfTile = { item: LabItem; left: number; inUse: boolean }
+import { type ShelfTile } from './labPracticeRules'
+
+export type { ShelfTile }
 
 type ShelfProps = {
   tiles: ShelfTile[]

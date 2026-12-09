@@ -1,6 +1,7 @@
 import { useI18n } from '../../../i18n'
+import { type MirrorEntry } from './labPracticeRules'
 
-export type MirrorEntry = { key: string; label: string; wrong: boolean }
+export type { MirrorEntry }
 
 type BenchMirrorProps = {
   entries: MirrorEntry[]

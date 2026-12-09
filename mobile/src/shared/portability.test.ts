@@ -38,6 +38,13 @@ const ALLOW_LIST = [
   'auth/beforeSignOut',
   'three/lab/benchTypes',
   'embed/bridge',
+  'api/labSave',
+  'components/lab/practice/benchSync',
+  'components/lab/practice/labText',
+  'components/lab/practice/labPracticeRules',
+  'components/coach/coach',
+  'components/coach/labCoach',
+  'components/coach/labCoachText',
 ]
 
 const FORBIDDEN = [`from 'react-dom'`, `from 'three'`, 'window.', 'document.', 'localStorage']
