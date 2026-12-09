@@ -2,6 +2,7 @@ import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 
+import { I18nProvider } from '../i18n/I18nProvider'
 import { useAppFonts } from '../theme/fonts'
 
 void SplashScreen.preventAutoHideAsync()
@@ -15,5 +16,9 @@ export default function RootLayout() {
   }, [ready])
 
   if (!ready) return null
-  return <Stack screenOptions={{ headerShown: false }} />
+  return (
+    <I18nProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </I18nProvider>
+  )
 }

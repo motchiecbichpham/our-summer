@@ -1,14 +1,14 @@
 import { StyleSheet, Text, View } from 'react-native'
 
-import { en } from '../shared'
+import { useI18n } from '../i18n/useI18n'
 import { fontFamily } from '../theme/fonts'
 import { tokens } from '../theme/tokens'
 
-// Until the mobile i18n hook exists, the home screen reads the English name straight from the shared messages.
 export default function HomeScreen() {
+  const { t } = useI18n()
   return (
     <View style={styles.screen}>
-      <Text style={styles.title}>{en['mobile.appName']}</Text>
+      <Text style={styles.title}>{t('mobile.appName')}</Text>
     </View>
   )
 }
