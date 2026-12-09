@@ -68,5 +68,9 @@ export function requireAdmin(_req: Request, res: Response, next: NextFunction) {
     sendError(res, 403, 'Admins only')
     return
   }
+  if (authVia(res) === 'bearer') {
+    sendError(res, 403, 'Admin tools are only on the web')
+    return
+  }
   next()
 }

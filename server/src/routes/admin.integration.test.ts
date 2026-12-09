@@ -73,6 +73,27 @@ describe.skipIf(!testUrl)('admin CRUD against a test database', () => {
     expect((await server.get('/api/experiments/mini-volcano')).status).toBe(200)
   })
 
+  it('refuses admin routes for a bearer session, even for an admin', async () => {
+    const res = await server.post(
+      '/api/auth/sign-in',
+      { email: 'admin@gmail.com', password: 'password' },
+      { headers: { 'x-session-transport': 'bearer' } },
+    )
+    const { token } = res.body as { token: string }
+    const bearer = { headers: { authorization: `Bearer ${token}` } }
+
+    const refused = await server.get('/api/admin/case-studies', bearer)
+    expect(refused.status).toBe(403)
+    const error = (refused.body as ApiErrorBody).error
+    expect(error.code).toBe('forbidden')
+    expect(error.message).toBe('Admin tools are only on the web')
+    expect((await server.get('/api/admin/experiments', bearer)).status).toBe(403)
+  })
+
+  it('lets the same admin in with the cookie', async () => {
+    expect((await server.get('/api/admin/case-studies', { cookie: admin })).status).toBe(200)
+  })
+
   it('lists every experiment, and no case studies while none are seeded', async () => {
     const experiments = await server.get('/api/admin/experiments', { cookie: admin })
     expect((experiments.body as { items: AdminContentSummary[] }).items.map((i) => i.slug).sort()).toEqual([

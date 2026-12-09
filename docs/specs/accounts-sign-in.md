@@ -124,7 +124,8 @@ The integration test `beforeAll` that drops tables adds `user_session, app_user`
 The React Native app (`docs/specs/mobile-app.md`) has no cookie jar it can rely on, so it carries the same session as a bearer token. The web flow is unchanged.
 
 - **Getting a token:** `POST /api/auth/sign-up` and `POST /api/auth/sign-in` with the header `X-Session-Transport: bearer` set no cookie and answer `{ "user": PublicUser, "token": string }` (`AuthResponse`). Without the header the body stays `{ "user" }` and the cookie is set.
-- **Using it:** every `/api` request accepts `Authorization: Bearer <token>`. The scheme is case-insensitive and the token must be non-empty. A malformed header counts as no bearer token, and the request falls back to the cookie. A valid bearer token is checked before the cookie.
+- **Using it:** every `/api` request accepts `Authorization: Bearer <token>`. The scheme is case-insensitive and the token must be non-empty. A malformed header counts as no bearer token, and the request falls back to the cookie. A well-formed bearer token is used instead of the cookie, even if it is unknown; there is no fallback.
+- **Admin stays on the web:** a session that signed in with a bearer token gets `403` (`Admin tools are only on the web`) on `/api/admin`, even for an admin. The same admin with the cookie gets `200`.
 - **Same session:** the token is the same random value the cookie holds, stored hashed in `user_session` with the same 30-day lifetime. Sign-out with the token deletes that row; `/api/profile` (change password, sign out everywhere, delete) reads it through `sessionToken(req)`, so it works with either transport.
 - **Unknown token:** `/me` answers `200` with `{ "user": null }`. Nothing is cleared, since there is no cookie to clear.
 - **CSRF:** a bearer token is never sent by the browser by itself, so cross-site requests can't use it. The JSON content-type check stays.
