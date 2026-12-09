@@ -8,6 +8,7 @@ import { tokenStore } from './tokenStore'
 
 const SIGNED_OUT: Session = { status: 'signed-out' }
 const OFFLINE: Session = { status: 'offline' }
+const UNAUTHORIZED = 401
 const signedIn = (user: PublicUser): Session => ({ status: 'signed-in', user })
 
 /** How long sign-out waits for screens to send what they still hold (AI time and state) before it goes on anyway. */
@@ -26,19 +27,36 @@ async function flushBeforeSignOut(): Promise<void> {
   }
 }
 
-/** Asks /me who the stored token belongs to. No token means signed-out without a request; an unknown token is dropped. */
+const isUnauthorized = (err: unknown) => err instanceof ApiRequestError && err.status === UNAUTHORIZED
+
+/** Forgets the token, but never lets a failing store keep the user signed in on screen. The token is never logged. */
+async function clearToken(): Promise<void> {
+  try {
+    await tokenStore.clear()
+  } catch (err) {
+    console.error('Could not clear the stored session token', err instanceof Error ? err.message : err)
+  }
+}
+
+/**
+ * Asks /me who the stored token belongs to. No token means signed-out without a request; an unknown token is dropped.
+ * Only a 401 or `{ user: null }` signs out: any other failure (no network, a 5xx or 429 from a proxy during a deploy)
+ * is `offline`, with the token kept for the retry.
+ */
 async function loadSession(signal?: AbortSignal): Promise<Session> {
   if (!(await tokenStore.get())) return SIGNED_OUT
   try {
     const user = await fetchMe(signal)
     if (user) return signedIn(user)
-    await tokenStore.clear()
+    await clearToken()
+    return SIGNED_OUT
   } catch (err) {
-    if (err instanceof ApiNetworkError && !signal?.aborted) return OFFLINE
-    // A 401 was already handled by the client; anything else is a real fault and must not pass unseen.
-    if (!signal?.aborted && !(err instanceof ApiRequestError && err.status === 401)) console.error(err)
+    // A 401 was already handled by the client.
+    if (isUnauthorized(err)) return SIGNED_OUT
+    // Anything but a lost network is a real fault and must not pass unseen (the error never holds the token).
+    if (!signal?.aborted && !(err instanceof ApiNetworkError)) console.error(err)
+    return OFFLINE
   }
-  return SIGNED_OUT
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
@@ -48,7 +66,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setUnauthorizedHandler(() => setSession(SIGNED_OUT))
     const controller = new AbortController()
     void loadSession(controller.signal).then((next) => {
-      if (!controller.signal.aborted) setSession(next)
+      // A sign-in (or a 401) while /me was pending wins over this late answer.
+      if (!controller.signal.aborted) setSession((current) => (current.status === 'loading' ? next : current))
     })
     return () => {
       controller.abort()
@@ -74,17 +93,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         } catch {
           // The device forgets the session even when the server can't be told.
         } finally {
-          await tokenStore.clear()
+          await clearToken()
           setSession(SIGNED_OUT)
         }
       },
       markSignedOut: async () => {
-        await tokenStore.clear()
+        await clearToken()
         setSession(SIGNED_OUT)
       },
       refresh: async () => {
         const next = await loadSession()
-        // Losing the network doesn't sign a signed-in user out.
+        // Losing the network or a server hiccup doesn't sign a signed-in user out.
         setSession((current) => (next.status === 'offline' && current.status === 'signed-in' ? current : next))
       },
     }

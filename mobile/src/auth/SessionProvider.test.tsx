@@ -79,14 +79,70 @@ describe('SessionProvider', () => {
     expect(store.__dump()).toEqual({ os_session: 'stored' })
   })
 
-  it('does not hide a failure that is not a network error', async () => {
+  it('does not hide a failure that is not a network error, and keeps the token', async () => {
     await tokenStore.set('stored')
     delete process.env.EXPO_PUBLIC_API_URL
     const spy = jest.spyOn(console, 'error').mockImplementation()
     await mount()
-    await waitFor(() => expect(screen.getByText('signed-out')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('offline')).toBeTruthy())
     expect(spy).toHaveBeenCalled()
+    expect(JSON.stringify(spy.mock.calls)).not.toContain('stored')
+    expect(store.__dump()).toEqual({ os_session: 'stored' })
     spy.mockRestore()
+  })
+
+  it('a 503 from /me at launch is offline, and keeps the token', async () => {
+    await tokenStore.set('stored')
+    fetchMock.mockResolvedValue(json(503, { error: { code: 'unavailable', message: 'Down', details: [] } }))
+    const spy = jest.spyOn(console, 'error').mockImplementation()
+    await mount()
+    await waitFor(() => expect(screen.getByText('offline')).toBeTruthy())
+    expect(store.__dump()).toEqual({ os_session: 'stored' })
+    expect(JSON.stringify(spy.mock.calls)).not.toContain('stored')
+    spy.mockRestore()
+  })
+
+  it('a 503 from /me on refresh while signed in stays signed in', async () => {
+    await tokenStore.set('stored')
+    fetchMock.mockResolvedValueOnce(json(200, { user }))
+    await mount()
+    await waitFor(() => expect(screen.getByText('in:Mai')).toBeTruthy())
+    fetchMock.mockResolvedValueOnce(json(503, { error: { code: 'unavailable', message: 'Down', details: [] } }))
+    const spy = jest.spyOn(console, 'error').mockImplementation()
+
+    await act(async () => {
+      await actions.refresh()
+    })
+
+    expect(screen.getByText('in:Mai')).toBeTruthy()
+    expect(store.__dump()).toEqual({ os_session: 'stored' })
+    spy.mockRestore()
+  })
+
+  it('a slow /me at launch does not overwrite a sign-in made meanwhile', async () => {
+    await tokenStore.set('stored')
+    let answerMe: (res: Response) => void = () => {}
+    fetchMock.mockImplementation((url: string) =>
+      String(url).endsWith('/api/auth/me')
+        ? new Promise<Response>((resolve) => {
+            answerMe = resolve
+          })
+        : Promise.resolve(json(200, authResponse)),
+    )
+    await mount()
+    expect(screen.getByText('loading')).toBeTruthy()
+
+    await act(async () => {
+      await actions.signIn({ email: 'mai@example.com', password: 'secret-pass' })
+    })
+    expect(screen.getByText('in:Mai')).toBeTruthy()
+    // Sign-in revoked the old token, so the late /me answers 401.
+    await act(async () => {
+      answerMe(json(401, { error: { code: 'unauthorized', message: 'No', details: [] } }))
+    })
+
+    expect(screen.getByText('in:Mai')).toBeTruthy()
+    expect(store.__dump()).toEqual({ os_session: 'new-token' })
   })
 
   it('sign-in sends X-Session-Transport: bearer and stores the returned token', async () => {
@@ -195,6 +251,44 @@ describe('SessionProvider', () => {
     } finally {
       jest.useRealTimers()
     }
+  })
+
+  it('sign-out ends signed-out even when clearing the token throws, and does not log the token', async () => {
+    await tokenStore.set('old')
+    fetchMock.mockResolvedValueOnce(json(200, { user }))
+    await mount()
+    await waitFor(() => expect(screen.getByText('in:Mai')).toBeTruthy())
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+    const clear = jest.spyOn(tokenStore, 'clear').mockRejectedValueOnce(new Error('Keychain locked'))
+    const spy = jest.spyOn(console, 'error').mockImplementation()
+
+    await act(async () => {
+      await expect(actions.signOut()).resolves.toBeUndefined()
+    })
+
+    expect(screen.getByText('signed-out')).toBeTruthy()
+    expect(spy).toHaveBeenCalled()
+    expect(JSON.stringify(spy.mock.calls)).not.toContain('old')
+    clear.mockRestore()
+    spy.mockRestore()
+  })
+
+  it('markSignedOut ends signed-out even when clearing the token throws', async () => {
+    await tokenStore.set('old')
+    fetchMock.mockResolvedValueOnce(json(200, { user }))
+    await mount()
+    await waitFor(() => expect(screen.getByText('in:Mai')).toBeTruthy())
+    const clear = jest.spyOn(tokenStore, 'clear').mockRejectedValueOnce(new Error('Keychain locked'))
+    const spy = jest.spyOn(console, 'error').mockImplementation()
+
+    await act(async () => {
+      await expect(actions.markSignedOut()).resolves.toBeUndefined()
+    })
+
+    expect(screen.getByText('signed-out')).toBeTruthy()
+    expect(spy).toHaveBeenCalled()
+    clear.mockRestore()
+    spy.mockRestore()
   })
 
   it('markSignedOut forgets the token without calling the API (the account is gone)', async () => {
