@@ -33,7 +33,13 @@ function Body({ api }: { api: ExperimentListApi }) {
   if (state.kind === 'error') {
     return <ErrorState message={t(state.offline ? 'mobile.offline' : 'lab.errorBody')} onRetry={reload} />
   }
-  if (state.total === 0) return <EmptyState title={t(hasFilters(filters) ? 'lab.noMatches' : 'lab.empty')} />
+  if (state.total === 0) {
+    return hasFilters(filters) ? (
+      <EmptyState title={t('lab.noMatches')} action={{ label: t('cases.clearSearchAndFilters'), onPress: api.clearAll }} />
+    ) : (
+      <EmptyState title={t('lab.empty')} />
+    )
+  }
 
   const plural = new Intl.PluralRules(lang).select(state.total) === 'one' ? 'lab.count_one' : 'lab.count_other'
   return (

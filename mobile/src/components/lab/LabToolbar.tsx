@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
@@ -6,11 +5,8 @@ import { type AgeGroup, type MaterialOption, type MessageKey } from '../../share
 import { fontFamily } from '../../theme/fonts'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
 import { Button } from '../ui'
-import { hasFilters, type ExperimentListApi, type LabFilterGroup } from './useExperimentList'
+import { MAX_QUERY_LENGTH, hasFilters, type ExperimentListApi, type LabFilterGroup } from './useExperimentList'
 
-/** The web's search delay (`SEARCH_DELAY_MS` in client/src/components/lists/ListToolbar.tsx). */
-const SEARCH_DELAY_MS = 300
-const MAX_QUERY_LENGTH = 100
 const AGES: readonly AgeGroup[] = ['primary', 'secondary', 'high_school']
 const DIFFICULTIES: readonly number[] = [1, 2, 3]
 
@@ -36,22 +32,14 @@ const groupsFor = (api: ExperimentListApi, t: (key: MessageKey) => string): Chip
 /** Search (after a pause in typing) and the Age group, Difficulty and Material filters, as toggle chips. */
 export function LabToolbar({ api }: { api: ExperimentListApi }) {
   const { t } = useI18n()
-  const [text, setText] = useState(api.filters.q)
-  const { setQuery } = api
-
-  useEffect(() => {
-    const id = setTimeout(() => setQuery(text.trim().slice(0, MAX_QUERY_LENGTH)), SEARCH_DELAY_MS)
-    return () => clearTimeout(id)
-  }, [text, setQuery])
-
   return (
     <View style={styles.box}>
       <TextInput
         accessibilityLabel={t('lab.searchLabel')}
         placeholder={t('lab.searchPlaceholder')}
         placeholderTextColor={tokens.color.muted}
-        value={text}
-        onChangeText={setText}
+        value={api.searchText}
+        onChangeText={api.setSearchText}
         maxLength={MAX_QUERY_LENGTH}
         returnKeyType="search"
         style={styles.search}

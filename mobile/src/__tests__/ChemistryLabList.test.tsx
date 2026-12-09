@@ -95,6 +95,32 @@ describe('Chemistry lab list', () => {
     expect(q).toBe('zzz')
   })
 
+  it('clears the search and filters from the no-matches state', async () => {
+    await open('/chemistry-lab', {
+      [LIST]: () => {
+        const url = new URL(urlsOf(global.fetch as jest.Mock, '/api/experiments').at(-1) ?? '')
+        const filtered = url.searchParams.has('q') || url.searchParams.has('difficulty')
+        return json(200, filtered ? experimentList([], 1, 0, 0) : experimentList(ALL))
+      },
+    })
+    await screen.findByText('Mini volcano')
+    await fireEvent.press(screen.getByRole('button', { name: 'Advanced' }))
+    await fireEvent.changeText(screen.getByLabelText('Search experiments'), 'zzz')
+    await screen.findByText('No experiments match your search.')
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear search and filters' }))
+
+    expect(await screen.findByText('Mini volcano')).toBeTruthy()
+    expect(screen.getByLabelText('Search experiments').props.value).toBe('')
+    expect(screen.getByRole('button', { name: 'Advanced' })).not.toBeSelected()
+  })
+
+  it('shows no clear button when the list is empty without a search or filters', async () => {
+    await open('/chemistry-lab', { [LIST]: json(200, experimentList([], 1, 0, 0)) })
+    await screen.findByText('No experiments yet. Check back soon.')
+    expect(screen.queryByRole('button', { name: 'Clear search and filters' })).toBeNull()
+  })
+
   it('filters by difficulty and by material, and starts again from page 1', async () => {
     const fetchMock = await open('/chemistry-lab', { [LIST]: json(200, experimentList(ALL)) })
     await screen.findByText('Mini volcano')

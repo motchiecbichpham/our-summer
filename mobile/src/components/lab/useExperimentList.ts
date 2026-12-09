@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+
 import { fetchExperiments, fetchMaterials } from '../../api/experiments'
 import {
   type AgeGroup,
@@ -16,6 +17,10 @@ export type LabFilterGroup = Exclude<keyof LabFilters, 'q'>
 
 export const NO_FILTERS: LabFilters = { q: '', ages: [], difficulties: [], materials: [] }
 
+/** The web's search delay (`SEARCH_DELAY_MS` in client/src/components/lists/ListToolbar.tsx). */
+const SEARCH_DELAY_MS = 300
+export const MAX_QUERY_LENGTH = 100
+
 export const hasFilters = (f: LabFilters) => f.q !== '' || f.ages.length + f.difficulties.length + f.materials.length > 0
 
 const toggled = <T,>(values: T[], value: T): T[] => (values.includes(value) ? values.filter((v) => v !== value) : [...values, value])
@@ -23,12 +28,16 @@ const toggled = <T,>(values: T[], value: T): T[] => (values.includes(value) ? va
 export type ExperimentListApi = {
   state: PagedListState<ExperimentSummary>
   filters: LabFilters
+  /** What the search field shows; `filters.q` follows it after a pause in typing. */
+  searchText: string
+  setSearchText: (text: string) => void
   /** null until loaded, or when loading them failed (the list still works, without the Material filter). */
   materials: MaterialOption[] | null
-  setQuery: (q: string) => void
   /** Adds the value to the group's filter, or takes it off when already chosen. */
   toggle: (group: LabFilterGroup, value: string | number) => void
   clearFilters: () => void
+  /** The search and every filter. */
+  clearAll: () => void
   loadMore: () => void
   reload: () => void
 }
@@ -36,6 +45,7 @@ export type ExperimentListApi = {
 /** The experiments in `lang`, 12 a page, for the chosen search and filters; any change starts again from page 1. */
 export function useExperimentList(lang: ContentLang): ExperimentListApi {
   const [filters, setFilters] = useState<LabFilters>(NO_FILTERS)
+  const [searchText, setSearchText] = useState('')
   const [materials, setMaterials] = useState<MaterialOption[] | null>(null)
 
   const queryKey = useMemo(() => JSON.stringify([lang, filters]), [lang, filters])
@@ -62,7 +72,12 @@ export function useExperimentList(lang: ContentLang): ExperimentListApi {
     return () => controller.abort()
   }, [lang])
 
-  const setQuery = useCallback((q: string) => setFilters((f) => (f.q === q ? f : { ...f, q })), [])
+  useEffect(() => {
+    const q = searchText.trim().slice(0, MAX_QUERY_LENGTH)
+    const id = setTimeout(() => setFilters((f) => (f.q === q ? f : { ...f, q })), SEARCH_DELAY_MS)
+    return () => clearTimeout(id)
+  }, [searchText])
+
   const toggle = useCallback(
     (group: LabFilterGroup, value: string | number) =>
       setFilters((f) => ({ ...f, [group]: toggled<string | number>(f[group], value) })),
@@ -70,5 +85,10 @@ export function useExperimentList(lang: ContentLang): ExperimentListApi {
   )
   const clearFilters = useCallback(() => setFilters((f) => ({ ...NO_FILTERS, q: f.q })), [])
 
-  return { state, filters, materials, setQuery, toggle, clearFilters, loadMore, reload }
+  const clearAll = useCallback(() => {
+    setSearchText('')
+    setFilters(NO_FILTERS)
+  }, [])
+
+  return { state, filters, searchText, setSearchText, materials, toggle, clearFilters, clearAll, loadMore, reload }
 }
