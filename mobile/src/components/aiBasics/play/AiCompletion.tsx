@@ -37,7 +37,7 @@ export function AiCompletion({ session, progress, stars, onToLesson, onAgain, on
 }
 
 /** The stars this finish earned, by award (the web's celebration, without the animation). */
-function StarsLine({ stars }: { stars: StarResult }) {
+export function StarsLine({ stars }: { stars: StarResult }) {
   const { t } = useI18n()
   const earned = stars.awards.reduce((sum, a) => sum + a.stars, 0)
   if (earned === 0) return <Text style={styles.text}>{t('stars.none')}</Text>

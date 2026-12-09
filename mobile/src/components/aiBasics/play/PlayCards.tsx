@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
-import { type AiSessionLearning } from '../../../shared'
+import { type LearningGuess, type LearningOption } from '../../../shared'
 import { fontFamily } from '../../../theme/fonts'
 import { tokens } from '../../../theme/tokens'
 import { ChoiceList } from '../../lab/learning/ChoiceList'
@@ -24,9 +24,10 @@ export function IntroCard({ eyebrow, title, hook, intro, onGo }: { eyebrow: stri
   )
 }
 
-type Prediction = NonNullable<AiSessionLearning['prediction']>
+/** The AI lesson's and the lab's guess: the question, and a guess made before, if any. */
+type Prediction = { question: string; options: LearningOption[]; myGuess: LearningGuess | null }
 
-/** Before the key moment: the student commits to a guess; one made on the lesson page is already picked. */
+/** Before the key moment: the student commits to a guess; one made on the detail page is already picked. */
 export function GuessCard({ prediction, busy, onGuess }: { prediction: Prediction; busy: boolean; onGuess: (optionId: string) => void }) {
   const { t } = useI18n()
   const before = prediction.myGuess?.optionId ?? null

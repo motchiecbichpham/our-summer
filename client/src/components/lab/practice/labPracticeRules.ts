@@ -3,6 +3,7 @@
 // the web's LabPractice and the mobile app's lab screen share them (see mobile/src/shared/index.ts).
 import {
   type LabFact,
+  type LabGoal,
   type LabItem,
   type LabLearning,
   type LabProgress,
@@ -87,6 +88,9 @@ export const freeSpotNear = (bench: LabFact[]): LabSpot => NEAR_SPOTS.find((spot
 
 /** The 2D bench's free spots, in reading order. */
 export const MIRROR_SPOTS: LabSpot[] = ['table-left', 'table-centre', 'table-right', 'table-back-left', 'table-back-right']
+
+/** The last goal step: the guess is asked before its first add (docs/specs/lab-learning-loop.md, FR-4). */
+export const lastGoalStep = (goal: LabGoal[]): number | null => (goal.length === 0 ? null : Math.max(...goal.map((g) => g.step)))
 
 type GuessState = { prediction: LabLearning['prediction']; guessedAttempt: number | null; attempt: number; lastStep: number | null }
 

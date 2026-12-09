@@ -20,6 +20,7 @@ import DeviceHubScreen from '../app/(tabs)/(learn)/device-hub/index'
 import HubDeviceScreen from '../app/(tabs)/(learn)/device-hub/[slug]'
 import ChemistryLabListScreen from '../app/(tabs)/(learn)/chemistry-lab/index'
 import ExperimentScreen from '../app/(tabs)/(learn)/chemistry-lab/[slug]/index'
+import LabPracticeScreen from '../app/(tabs)/(learn)/chemistry-lab/[slug]/practice'
 import LifeScienceListScreen from '../app/(tabs)/(learn)/life-science/index'
 import LifeScienceCourseScreen from '../app/(tabs)/(learn)/life-science/[slug]'
 import PracticeScreen from '../app/(tabs)/practice/index'
@@ -50,6 +51,7 @@ const ROUTES = {
   '(tabs)/(learn)/device-hub/[slug]': HubDeviceScreen,
   '(tabs)/(learn)/chemistry-lab/index': ChemistryLabListScreen,
   '(tabs)/(learn)/chemistry-lab/[slug]/index': ExperimentScreen,
+  '(tabs)/(learn)/chemistry-lab/[slug]/practice': LabPracticeScreen,
   '(tabs)/(learn)/ai-basics/index': AiBasicsScreen,
   '(tabs)/(learn)/ai-basics/[slug]/index': AiLessonScreen,
   '(tabs)/(learn)/ai-basics/[slug]/play': AiPlayScreen,

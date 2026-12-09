@@ -6,7 +6,8 @@ import { useI18n } from '../../../i18n/useI18n'
 import { type AiActivity, type AiWhatIfView, type WhatIfResult } from '../../../shared'
 import { fontFamily } from '../../../theme/fonts'
 import { tokens } from '../../../theme/tokens'
-import { Button, Card } from '../../ui'
+import { WhatIfResultCard } from '../../lab/learning/WhatIfResultCard'
+import { Button } from '../../ui'
 import { AiBoard } from '../boards/AiBoard'
 
 type AiWhatIfProps = { slug: string; activity: AiActivity; whatIf: AiWhatIfView; guess: string; onExit: () => void }
@@ -20,7 +21,6 @@ const ignore = () => {}
 export function AiWhatIf({ slug, activity, whatIf, guess, onExit }: AiWhatIfProps) {
   const { t, lang } = useI18n()
   const [outcome, setOutcome] = useState<{ result: WhatIfResult | null; failed: boolean }>({ result: null, failed: false })
-  const text = (id: string | undefined) => whatIf.options.find((o) => o.id === id)?.text ?? ''
 
   useEffect(() => {
     let live = true
@@ -32,7 +32,6 @@ export function AiWhatIf({ slug, activity, whatIf, guess, onExit }: AiWhatIfProp
     }
   }, [slug, whatIf.id, guess, lang])
 
-  const { result, failed } = outcome
   return (
     <View style={styles.main}>
       <View style={styles.bar}>
@@ -42,24 +41,7 @@ export function AiWhatIf({ slug, activity, whatIf, guess, onExit }: AiWhatIfProp
         <Button label={t('learn.stop')} variant="ghost" onPress={onExit} />
       </View>
       {whatIf.state ? <AiBoard activity={activity} state={whatIf.state} onChange={ignore} readOnly /> : null}
-      <Card>
-        <Text role="heading" style={styles.title}>
-          {whatIf.label}
-        </Text>
-        <View accessibilityLiveRegion="polite" style={styles.main}>
-          <Text style={styles.strong}>
-            {t('learn.youGuessed', { option: text(guess) })} {result ? (result.correct ? '✓' : '✗') : ''}
-          </Text>
-          {result ? <Text style={styles.strong}>{t('learn.happened', { option: text(result.correctOptionId) })}</Text> : null}
-          {result ? <Text style={styles.text}>{result.why}</Text> : null}
-          {failed ? (
-            <Text role="alert" style={styles.error}>
-              {t('learn.whatIfSaveError')}
-            </Text>
-          ) : null}
-        </View>
-        <Button label={t('learn.backToResults')} onPress={onExit} />
-      </Card>
+      <WhatIfResultCard whatIf={whatIf} guessOptionId={guess} result={outcome.result} failed={outcome.failed} onBack={onExit} />
     </View>
   )
 }
@@ -67,8 +49,5 @@ export function AiWhatIf({ slug, activity, whatIf, guess, onExit }: AiWhatIfProp
 const styles = StyleSheet.create({
   main: { gap: tokens.space[3] },
   bar: { gap: tokens.space[2] },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
   strong: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
-  text: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
-  error: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color.danger },
 })

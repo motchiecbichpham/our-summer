@@ -2,18 +2,21 @@ import { useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
-import { type AiWhatIfView } from '../../../shared'
+import { type LearningOption } from '../../../shared'
 import { fontFamily } from '../../../theme/fonts'
 import { MIN_TOUCH_TARGET, tokens } from '../../../theme/tokens'
 import { ChoiceList } from '../../lab/learning/ChoiceList'
 import { Button } from '../../ui'
 
-type WhatIfPanelProps = { whatIfs: AiWhatIfView[]; onStart: (whatIf: AiWhatIfView, guessOptionId: string) => void }
+/** What the panel needs of a What if: the lab's and AI Basics' both have it. */
+export type WhatIfChoice = { id: string; label: string; question: string; options: LearningOption[]; done: boolean; myGuess: string | null }
+
+type WhatIfPanelProps<W extends WhatIfChoice> = { whatIfs: W[]; onStart: (whatIf: W, guessOptionId: string) => void }
 
 /** In the completion card: the What ifs, then the chosen one's question (docs/specs/lab-learning-loop.md, 4.3). */
-export function WhatIfPanel({ whatIfs, onStart }: WhatIfPanelProps) {
+export function WhatIfPanel<W extends WhatIfChoice>({ whatIfs, onStart }: WhatIfPanelProps<W>) {
   const { t } = useI18n()
-  const [chosen, setChosen] = useState<AiWhatIfView | null>(null)
+  const [chosen, setChosen] = useState<W | null>(null)
   const [pick, setPick] = useState<string | null>(null)
   if (whatIfs.length === 0) return null
   return (

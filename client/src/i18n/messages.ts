@@ -1176,6 +1176,12 @@ export const en = {
   "mobile.tour.achievementsBody": "Stars add up to levels. Each level wakes a new toy in your toy box. Peek at what's next in the Achievements tab.",
   "mobile.tour.exploreBody": "All the courses, labs and lessons are here, whenever you want more.",
   "mobile.hub.intro": "Pick a part to see it from all six sides.",
+  "mobile.lab.hint": "Tap something on the shelf or the bench to see what you can do with it.",
+  "mobile.lab.pickOnBench": "Tap it on the bench, or pick it here.",
+  "mobile.lab.inUse": "On the bench",
+  "mobile.lab.introBody": "Do the experiment with the things on the shelf. Tap a substance, then the container to add it to. Some things on the shelf aren’t needed. If a container turns red, empty and rinse it, and try again.",
+  "mobile.lab.always": "Always on the shelf: tap it to add it to a container",
+  "mobile.coach.empty": "Pin is watching. Tap “Help me” if you get stuck.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -2368,6 +2374,12 @@ export const fr: Messages = {
   "mobile.tour.achievementsBody": "Les étoiles font monter de niveau. Chaque niveau réveille un nouveau jouet dans ta boîte. Jette un œil à la suite dans l’onglet Succès.",
   "mobile.tour.exploreBody": "Tous les cours, labos et leçons sont ici, quand tu en veux plus.",
   "mobile.hub.intro": "Choisis une pièce pour la voir sous ses six faces.",
+  "mobile.lab.hint": "Touche un objet sur l’étagère ou le plan de travail pour voir ce que tu peux en faire.",
+  "mobile.lab.pickOnBench": "Touche-le sur le plan de travail, ou choisis-le ici.",
+  "mobile.lab.inUse": "Sur le plan de travail",
+  "mobile.lab.introBody": "Fais l’expérience avec ce qu’il y a sur l’étagère. Touche une substance, puis le récipient où l’ajouter. Certaines choses de l’étagère ne servent pas. Si un récipient devient rouge, vide-le et rince-le, puis réessaie.",
+  "mobile.lab.always": "Toujours sur l’étagère : touche-la pour l’ajouter dans un récipient",
+  "mobile.coach.empty": "Pin te regarde. Touche « Aide-moi » si tu bloques.",
 };
 
 export const vi: Messages = {
@@ -3550,4 +3562,10 @@ export const vi: Messages = {
   "mobile.tour.achievementsBody": "Sao cộng dồn thành cấp độ. Mỗi cấp độ đánh thức một đồ chơi mới trong hộp. Xem trước món tiếp theo ở thẻ Thành tích.",
   "mobile.tour.exploreBody": "Tất cả khóa học, bài lab và bài học đều ở đây, khi nào bạn muốn thêm.",
   "mobile.hub.intro": "Chọn một bộ phận để xem đủ sáu mặt.",
+  "mobile.lab.hint": "Chạm vào một món trên kệ hoặc trên bàn thí nghiệm để xem em có thể làm gì với nó.",
+  "mobile.lab.pickOnBench": "Chạm vào nó trên bàn thí nghiệm, hoặc chọn ở đây.",
+  "mobile.lab.inUse": "Đang ở trên bàn",
+  "mobile.lab.introBody": "Làm thí nghiệm với những món trên kệ. Chạm vào một chất, rồi chọn vật chứa để cho vào. Có vài món trên kệ không cần dùng. Nếu một vật chứa chuyển đỏ, hãy đổ đi và rửa sạch, rồi thử lại.",
+  "mobile.lab.always": "Luôn có trên kệ: chạm vào để cho vào một vật chứa",
+  "mobile.coach.empty": "Pin đang theo dõi. Chạm “Giúp mình” nếu em bị kẹt.",
 };
