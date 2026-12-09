@@ -4,6 +4,7 @@ import { renderRouter } from 'expo-router/testing-library'
 import * as SecureStore from 'expo-secure-store'
 import { type ReactNode } from 'react'
 import { Text } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import StartScreen from '../app/index'
 import TabsLayout from '../app/(tabs)/_layout'
@@ -12,6 +13,7 @@ import * as learnLayout from '../app/(tabs)/(learn)/_layout'
 import HomeScreen from '../app/(tabs)/(learn)/learn'
 import AiBasicsScreen from '../app/(tabs)/(learn)/ai-basics/index'
 import AiLessonScreen from '../app/(tabs)/(learn)/ai-basics/[slug]/index'
+import AiPlayScreen from '../app/(tabs)/(learn)/ai-basics/[slug]/play'
 import ChemistryLabListScreen from '../app/(tabs)/(learn)/chemistry-lab/index'
 import ExperimentScreen from '../app/(tabs)/(learn)/chemistry-lab/[slug]/index'
 import LifeScienceListScreen from '../app/(tabs)/(learn)/life-science/index'
@@ -24,9 +26,11 @@ import { TOKEN_KEY } from '../auth/tokenStore'
 import { I18nProvider } from '../i18n/I18nProvider'
 
 const Providers = ({ children }: { children: ReactNode }) => (
-  <SessionProvider>
-    <I18nProvider>{children}</I18nProvider>
-  </SessionProvider>
+  <GestureHandlerRootView>
+    <SessionProvider>
+      <I18nProvider>{children}</I18nProvider>
+    </SessionProvider>
+  </GestureHandlerRootView>
 )
 
 const ROUTES = {
@@ -40,6 +44,7 @@ const ROUTES = {
   '(tabs)/(learn)/chemistry-lab/[slug]/index': ExperimentScreen,
   '(tabs)/(learn)/ai-basics/index': AiBasicsScreen,
   '(tabs)/(learn)/ai-basics/[slug]/index': AiLessonScreen,
+  '(tabs)/(learn)/ai-basics/[slug]/play': AiPlayScreen,
   '(tabs)/(learn)/life-science/index': LifeScienceListScreen,
   '(tabs)/(learn)/life-science/[slug]': LifeScienceCourseScreen,
   '(tabs)/practice/index': PracticeScreen,

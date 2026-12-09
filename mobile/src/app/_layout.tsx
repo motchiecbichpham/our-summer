@@ -1,6 +1,8 @@
 import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect, type ReactNode } from 'react'
+import { StyleSheet } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { SessionProvider } from '../auth/SessionProvider'
 import { useSession } from '../auth/useSession'
@@ -26,10 +28,15 @@ export default function RootLayout() {
 
   if (!ready) return null
   return (
-    <SessionProvider>
-      <SessionLanguage>
-        <Stack screenOptions={{ headerShown: false }} />
-      </SessionLanguage>
-    </SessionProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <SessionProvider>
+        <SessionLanguage>
+          <Stack screenOptions={{ headerShown: false }} />
+        </SessionLanguage>
+      </SessionProvider>
+    </GestureHandlerRootView>
   )
 }
+
+// Gestures (the AI Basics Sort board's drag) need the root view around the whole app.
+const styles = StyleSheet.create({ root: { flex: 1 } })
