@@ -1,7 +1,7 @@
 import { ApiRequestError } from '../../../api/client'
 import { fetchAiLesson, fetchAiSession, startAiLesson } from '../../../api/aiBasics'
 import { type AiSession, type ContentLang } from '../../../shared'
-import { useLoad } from '../useLoad'
+import { useLoad } from '../../data/useLoad'
 
 const NOT_FOUND = 404
 

@@ -3,7 +3,7 @@ import { StyleSheet, Text } from 'react-native'
 
 import { fetchAiLesson } from '../../../../../api/aiBasics'
 import { AiLessonView } from '../../../../../components/aiBasics/AiLessonView'
-import { useFocusedLoad } from '../../../../../components/aiBasics/useLoad'
+import { useFocusedLoad } from '../../../../../components/data/useLoad'
 import { ErrorState, Screen, Spinner } from '../../../../../components/ui'
 import { useI18n } from '../../../../../i18n/useI18n'
 import { AI_BASICS_PATH } from '../../../../../shared'

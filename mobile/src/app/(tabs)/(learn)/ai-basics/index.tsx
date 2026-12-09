@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { fetchAiLessons } from '../../../../api/aiBasics'
 import { AiLessonCard } from '../../../../components/aiBasics/AiLessonCard'
-import { useFocusedLoad } from '../../../../components/aiBasics/useLoad'
+import { useFocusedLoad } from '../../../../components/data/useLoad'
 import { EmptyState, ErrorState, Screen, Spinner } from '../../../../components/ui'
 import { useI18n } from '../../../../i18n/useI18n'
 import { aiListProgress, type AiLessonSummary } from '../../../../shared'
