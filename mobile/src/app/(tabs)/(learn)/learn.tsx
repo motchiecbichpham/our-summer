@@ -1,5 +1,5 @@
-import { useRouter, type Href } from 'expo-router'
-import { useState } from 'react'
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router'
+import { useEffect, useState } from 'react'
 import { StyleSheet, Text } from 'react-native'
 
 import { markTourDone, updateProfile } from '../../../api/profile'
@@ -81,16 +81,30 @@ function HomeBody({ state, onRetry, onPickAge, highlight }: HomeBodyProps) {
   )
 }
 
-/** Runs the coach marks once Home is ready, while the account has never finished or skipped them. */
+/**
+ * Runs the coach marks once Home is ready, while the account has never finished or skipped them, or on demand with
+ * `?tour=1` (Profile's Take the tour, docs/specs/product-tour.md, "On demand"), even when they were done before.
+ */
 function useHomeTour(user: PublicUser, state: HomeState) {
   const { refresh } = useAuth()
+  const router = useRouter()
+  const { tour } = useLocalSearchParams<{ tour?: string }>()
+  const onDemand = tour === '1'
   const [index, setIndex] = useState(0)
   const [ended, setEnded] = useState(false)
   const ready = state.kind === 'ready' && state.home.ageGroup !== null
-  const steps = ready && !ended && user.tourDoneAt === null ? homeCoachSteps(state.home.suggestion) : null
+  const steps = ready && !ended && (onDemand || user.tourDoneAt === null) ? homeCoachSteps(state.home.suggestion) : null
+
+  // Home stays mounted in the Learn tab: a new request starts the tour again from its first step.
+  useEffect(() => {
+    if (!onDemand) return
+    setEnded(false)
+    setIndex(0)
+  }, [onDemand])
 
   const end = () => {
     setEnded(true)
+    if (onDemand) router.setParams({ tour: undefined })
     // Refresh so the session carries tourDoneAt. If saving fails the coach marks show again on the next
     // visit, which the spec accepts (product-tour.md, "Remembering it's done").
     markTourDone()

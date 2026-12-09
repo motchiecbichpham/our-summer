@@ -7,6 +7,9 @@ import { type MessageKey } from '../i18n/messages'
 /** The fields a profile error can name in `details` (server/src/routes/profileInput.ts). */
 export const PROFILE_ERROR_FIELDS: readonly ProfileErrorField[] = ['nickname', 'email', 'password', 'currentPassword', 'lang', 'ageGroup']
 
+/** The notice after deleting the account: web `location.state.notice` on /case-studies, mobile `?notice=` on Start. */
+export const ACCOUNT_DELETED_NOTICE = 'accountDeleted'
+
 export const initialOf = (nickname: string) => [...nickname.trim()][0] ?? '?'
 
 /** The current password is only checked for being there; the server checks it is right. */

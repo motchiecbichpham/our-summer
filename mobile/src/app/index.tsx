@@ -1,4 +1,4 @@
-import { Redirect, useRouter, type Href } from 'expo-router'
+import { Redirect, useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { OfflineState } from '../auth/OfflineState'
@@ -7,6 +7,7 @@ import { useSession } from '../auth/useSession'
 import { Button, Screen } from '../components/ui'
 import { useI18n } from '../i18n/useI18n'
 import { LEARN_PATH } from '../navigation/paths'
+import { ACCOUNT_DELETED_NOTICE } from '../shared'
 import { fontFamily } from '../theme/fonts'
 import { tokens } from '../theme/tokens'
 
@@ -27,8 +28,15 @@ export default function StartScreen() {
 function Welcome() {
   const { t } = useI18n()
   const router = useRouter()
+  // After deleting the account, Profile lands here with the notice (docs/specs/profile.md, "Delete my account").
+  const { notice } = useLocalSearchParams<{ notice?: string }>()
   return (
     <Screen>
+      {notice === ACCOUNT_DELETED_NOTICE ? (
+        <Text role="status" accessibilityLiveRegion="polite" style={styles.notice}>
+          {t('profile.deleted')}
+        </Text>
+      ) : null}
       <View style={styles.hero}>
         <Text role="heading" style={styles.title}>
           {t('start.welcomeTitle')}
@@ -49,4 +57,5 @@ const styles = StyleSheet.create({
   title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   body: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
   signIn: { gap: tokens.space[2] },
+  notice: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
 })

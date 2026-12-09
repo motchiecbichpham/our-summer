@@ -5,8 +5,7 @@ import { aiLessonPath, aiPlayPath, experimentPath, labPracticePath, practicePath
 
 export const IN_PROGRESS_LIMIT = 3
 
-/** `location.state.notice` after deleting the account; /case-studies shows a message for it. */
-export const ACCOUNT_DELETED_NOTICE = 'accountDeleted'
+export { ACCOUNT_DELETED_NOTICE } from '../../lib/profileRules'
 
 type Named = { slug: string; name: string }
 type Titled = { slug: string; title: string }
