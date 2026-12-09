@@ -1165,6 +1165,15 @@ export const en = {
   "ai.done.toLesson": "Back to the lesson",
 
   "mobile.appName": "Our Summer",
+  "mobile.retry": "Try again",
+  "mobile.loading": "Loading",
+  "mobile.offline": "Can't reach Our Summer. Check your connection and try again.",
+  "mobile.tab.learn": "Learn",
+  "mobile.tab.profile": "Profile",
+  "mobile.comingSoon.title": "Coming to this app soon",
+  "mobile.comingSoon.body": "You can already use it on the website.",
+  "mobile.tour.achievementsBody": "Stars add up to levels. Each level wakes a new toy in your toy box. Peek at what's next in the Achievements tab.",
+  "mobile.tour.exploreBody": "All the courses, labs and lessons are here, whenever you want more.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -2346,6 +2355,15 @@ export const fr: Messages = {
   "ai.done.toLesson": "Retour à la leçon",
 
   "mobile.appName": "Our Summer",
+  "mobile.retry": "Réessayer",
+  "mobile.loading": "Chargement",
+  "mobile.offline": "Impossible de joindre Our Summer. Vérifie ta connexion et réessaie.",
+  "mobile.tab.learn": "Apprendre",
+  "mobile.tab.profile": "Profil",
+  "mobile.comingSoon.title": "Bientôt dans l’app",
+  "mobile.comingSoon.body": "Tu peux déjà l’utiliser sur le site web.",
+  "mobile.tour.achievementsBody": "Les étoiles font monter de niveau. Chaque niveau réveille un nouveau jouet dans ta boîte. Jette un œil à la suite dans l’onglet Succès.",
+  "mobile.tour.exploreBody": "Tous les cours, labos et leçons sont ici, quand tu en veux plus.",
 };
 
 export const vi: Messages = {
@@ -3517,4 +3535,13 @@ export const vi: Messages = {
   "ai.done.toLesson": "Quay lại bài",
 
   "mobile.appName": "Our Summer",
+  "mobile.retry": "Thử lại",
+  "mobile.loading": "Đang tải",
+  "mobile.offline": "Không kết nối được với Our Summer. Hãy kiểm tra mạng rồi thử lại.",
+  "mobile.tab.learn": "Học",
+  "mobile.tab.profile": "Hồ sơ",
+  "mobile.comingSoon.title": "Sắp có trong ứng dụng",
+  "mobile.comingSoon.body": "Bạn đã có thể dùng trên trang web.",
+  "mobile.tour.achievementsBody": "Sao cộng dồn thành cấp độ. Mỗi cấp độ đánh thức một đồ chơi mới trong hộp. Xem trước món tiếp theo ở thẻ Thành tích.",
+  "mobile.tour.exploreBody": "Tất cả khóa học, bài lab và bài học đều ở đây, khi nào bạn muốn thêm.",
 };

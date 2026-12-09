@@ -1,0 +1,113 @@
+import { fireEvent, render, screen } from '@testing-library/react-native'
+import { Text } from 'react-native'
+
+import { DISABLED_OPACITY, tokens } from '../../theme/tokens'
+import { Button, Card, EmptyState, ErrorState, ListItem, Pill, Spinner } from './index'
+
+const flatStyle = (element: { props: { style?: unknown } }) =>
+  Object.assign({}, ...[element.props.style].flat(Infinity).filter(Boolean)) as Record<string, unknown>
+
+describe('Button', () => {
+  it('calls onPress when pressed', async () => {
+    const onPress = jest.fn()
+    await render(<Button label="Start it" onPress={onPress} />)
+    await fireEvent.press(screen.getByRole('button', { name: 'Start it' }))
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the pressed style while held', async () => {
+    await render(<Button label="Start it" onPress={() => {}} />)
+    const button = screen.getByRole('button', { name: 'Start it' })
+    expect(flatStyle(button).backgroundColor).toBe(tokens.color.green)
+    await fireEvent(button, 'pressIn')
+    expect(flatStyle(screen.getByRole('button', { name: 'Start it' })).backgroundColor).toBe(tokens.color['green-2'])
+  })
+
+  it('ignores presses and says so when disabled', async () => {
+    const onPress = jest.fn()
+    await render(<Button label="Start it" onPress={onPress} disabled />)
+    const button = screen.getByRole('button', { name: 'Start it' })
+    await fireEvent.press(button)
+    expect(onPress).not.toHaveBeenCalled()
+    expect(button).toBeDisabled()
+    expect(flatStyle(button).opacity).toBe(DISABLED_OPACITY)
+  })
+
+  it('has a quiet ghost variant', async () => {
+    await render(<Button label="Skip" variant="ghost" onPress={() => {}} />)
+    expect(flatStyle(screen.getByRole('button', { name: 'Skip' })).backgroundColor).toBe('transparent')
+  })
+})
+
+describe('Card', () => {
+  it('renders its eyebrow and children', async () => {
+    await render(
+      <Card eyebrow="Chemistry Lab">
+        <Text>Rainbow milk</Text>
+      </Card>,
+    )
+    expect(screen.getByText('Chemistry Lab')).toBeTruthy()
+    expect(screen.getByText('Rainbow milk')).toBeTruthy()
+  })
+
+  it('draws a ring when highlighted', async () => {
+    await render(<Card testID="card" highlighted><Text>x</Text></Card>)
+    expect(flatStyle(screen.getByTestId('card')).borderColor).toBe(tokens.color.ink)
+  })
+})
+
+describe('Pill', () => {
+  it('renders its label in the tone colour', async () => {
+    await render(<Pill label="Beginner" tone="green" testID="pill" />)
+    expect(screen.getByText('Beginner')).toBeTruthy()
+    expect(flatStyle(screen.getByTestId('pill')).backgroundColor).toBe(tokens.color.green)
+  })
+})
+
+describe('ListItem', () => {
+  it('is a link with its title and subtitle', async () => {
+    const onPress = jest.fn()
+    await render(<ListItem title="Chemistry Lab" subtitle="4 experiments" onPress={onPress} />)
+    expect(screen.getByText('4 experiments')).toBeTruthy()
+    await fireEvent.press(screen.getByRole('link', { name: /Chemistry Lab/ }))
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('EmptyState', () => {
+  it('shows the title and body, without an action by default', async () => {
+    await render(<EmptyState title="Nothing yet" body="Check back soon." />)
+    expect(screen.getByText('Nothing yet')).toBeTruthy()
+    expect(screen.getByText('Check back soon.')).toBeTruthy()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('shows an action when given one', async () => {
+    const onPress = jest.fn()
+    await render(<EmptyState title="Nothing yet" action={{ label: 'Look around', onPress }} />)
+    await fireEvent.press(screen.getByRole('button', { name: 'Look around' }))
+    expect(onPress).toHaveBeenCalled()
+  })
+})
+
+describe('ErrorState', () => {
+  it('shows the message and retries', async () => {
+    const onRetry = jest.fn()
+    await render(<ErrorState message="We couldn't load it." onRetry={onRetry} />)
+    expect(screen.getByRole('alert')).toHaveTextContent(/We couldn't load it\./)
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }))
+    expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+
+  it('takes its own retry label', async () => {
+    await render(<ErrorState message="Oops" onRetry={() => {}} retryLabel="Reload" />)
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy()
+  })
+})
+
+describe('Spinner', () => {
+  it('names what is loading', async () => {
+    await render(<Spinner label="Loading your first mission" />)
+    expect(screen.getByRole('progressbar', { name: 'Loading your first mission' })).toBeTruthy()
+  })
+})
