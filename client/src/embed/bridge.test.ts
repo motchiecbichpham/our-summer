@@ -28,9 +28,8 @@ const EVERY_MESSAGE: (ToScene | FromScene)[] = [
   { v: 1, type: 'camera', view: 'front' },
   { v: 1, type: 'camera', view: 'top' },
   { v: 1, type: 'camera', view: 'reset' },
-  { v: 1, type: 'effect', reaction: 'foam' },
-  { v: 1, type: 'react', key: 'bottle#1', effect: 'foam', strength: 'weak', tint: null, instant: false },
-  { v: 1, type: 'react', key: 'bottle#1', effect: 'foam', strength: 'full', tint: '--color-3d-lava', instant: true },
+  { v: 1, type: 'effect', key: 'bottle#1', effect: 'foam', strength: 'weak', tint: null, instant: false },
+  { v: 1, type: 'effect', key: 'bottle#1', effect: 'foam', strength: 'full', tint: '--color-3d-lava', instant: true },
   { v: 1, type: 'flash', keys: ['bottle#1', 'table-left'] },
   { v: 1, type: 'stir', key: 'bottle#1' },
   { v: 1, type: 'clear', keys: ['bottle#1'] },
@@ -49,7 +48,7 @@ describe('the scene bridge', () => {
     }
     const types = new Set(EVERY_MESSAGE.map((m) => m.type))
     expect(types).toEqual(
-      new Set(['setup', 'bench', 'camera', 'effect', 'react', 'flash', 'stir', 'clear', 'look', 'ready', 'pick', 'pick-spot', 'error']),
+      new Set(['setup', 'bench', 'camera', 'effect', 'flash', 'stir', 'clear', 'look', 'ready', 'pick', 'pick-spot', 'error']),
     )
   })
 
@@ -73,8 +72,10 @@ describe('the scene bridge', () => {
       { v: 1, type: 'bench', bench: { ...BENCH.bench, containers: [{ key: 'a#1', fill: '1', tint: null, powder: false, wrong: false }] } },
       { v: 1, type: 'camera', view: 'side' },
       { v: 1, type: 'effect' },
-      { v: 1, type: 'react', key: 'a#1', effect: 'boom', strength: 'full', tint: null, instant: false },
-      { v: 1, type: 'react', key: 'a#1', effect: 'foam', strength: 'loud', tint: null, instant: false },
+      { v: 1, type: 'effect', reaction: 'foam' },
+      { v: 1, type: 'effect', key: 'a#1', effect: 'boom', strength: 'full', tint: null, instant: false },
+      { v: 1, type: 'effect', key: 'a#1', effect: 'foam', strength: 'loud', tint: null, instant: false },
+      { v: 1, type: 'react', key: 'a#1', effect: 'foam', strength: 'full', tint: null, instant: false },
       { v: 1, type: 'flash', keys: [1] },
       { v: 1, type: 'stir' },
       { v: 1, type: 'clear', keys: 'a#1' },
@@ -88,6 +89,14 @@ describe('the scene bridge', () => {
       { v: 1, type: 'error' },
     ]
     for (const message of bad) expect(parseBridgeMessage(JSON.stringify(message))).toBeNull()
+  })
+
+  it('rejects an effect with any field missing', () => {
+    const effect = { v: 1, type: 'effect', key: 'a#1', effect: 'foam', strength: 'full', tint: null, instant: false }
+    for (const field of ['key', 'effect', 'strength', 'tint', 'instant']) {
+      const { [field as keyof typeof effect]: _gone, ...rest } = effect
+      expect(parseBridgeMessage(JSON.stringify(rest))).toBeNull()
+    }
   })
 
   it('rejects non-JSON', () => {

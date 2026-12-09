@@ -29,10 +29,8 @@ export type ToScene =
     }
   | { v: 1; type: 'bench'; bench: BenchView }
   | { v: 1; type: 'camera'; view: CameraView }
-  /** From the plan; it names no container, so the embed ignores it. Use `react` to play a reaction. */
-  | { v: 1; type: 'effect'; reaction: string }
-  /** Plays a reaction in a container, as `LabBench.react`. `instant` shows its end state. */
-  | { v: 1; type: 'react'; key: string; effect: LabEffect; strength: 'weak' | 'full'; tint: string | null; instant: boolean }
+  /** Plays a reaction in a container, as `LabBench.react`. `instant` shows its end state (a reload). */
+  | { v: 1; type: 'effect'; key: string; effect: LabEffect; strength: 'weak' | 'full'; tint: string | null; instant: boolean }
   /** Flashes items or spots red (a warning). */
   | { v: 1; type: 'flash'; keys: string[] }
   | { v: 1; type: 'stir'; key: string }
@@ -108,8 +106,7 @@ const CHECKS: Record<BridgeMessage['type'], (m: Fields) => boolean> = {
     isBoolean(m.reducedMotion),
   bench: (m) => isBenchView(m.bench),
   camera: (m) => isCameraView(m.view),
-  effect: (m) => isString(m.reaction),
-  react: (m) => isString(m.key) && isEffect(m.effect) && isStrength(m.strength) && isStringOrNull(m.tint) && isBoolean(m.instant),
+  effect: (m) => isString(m.key) && isEffect(m.effect) && isStrength(m.strength) && isStringOrNull(m.tint) && isBoolean(m.instant),
   flash: (m) => isStrings(m.keys),
   stir: (m) => isString(m.key),
   clear: (m) => isStrings(m.keys),
