@@ -1,5 +1,19 @@
 import { Stack } from 'expo-router'
+import * as SplashScreen from 'expo-splash-screen'
+import { useEffect } from 'react'
+
+import { useAppFonts } from '../theme/fonts'
+
+void SplashScreen.preventAutoHideAsync()
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useAppFonts()
+  const ready = fontsLoaded || fontError !== null
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync()
+  }, [ready])
+
+  if (!ready) return null
   return <Stack screenOptions={{ headerShown: false }} />
 }
