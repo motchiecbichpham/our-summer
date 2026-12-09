@@ -3,7 +3,8 @@ import { createContext } from 'react'
 import { type SignInValues, type SignUpValues } from '../api/auth'
 import { type PublicUser } from '../shared'
 
-export type Session = { status: 'loading' } | { status: 'signed-out' } | { status: 'signed-in'; user: PublicUser }
+/** `offline`: a token is stored but the server could not be reached; retry with `refresh()`. */
+export type Session = { status: 'loading' } | { status: 'offline' } | { status: 'signed-out' } | { status: 'signed-in'; user: PublicUser }
 
 export type AuthActions = {
   signUp: (values: SignUpValues) => Promise<PublicUser>

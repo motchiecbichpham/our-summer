@@ -56,12 +56,37 @@ describe('SessionProvider', () => {
     expect(store.__dump()).toEqual({})
   })
 
-  it('stays signed-out but keeps the token when /me cannot be reached', async () => {
+  it('is offline, not signed-out, and keeps the token when /me cannot be reached', async () => {
     await tokenStore.set('stored')
     fetchMock.mockRejectedValue(new TypeError('offline'))
     await mount()
-    await waitFor(() => expect(screen.getByText('signed-out')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('offline')).toBeTruthy())
     expect(store.__dump()).toEqual({ os_session: 'stored' })
+  })
+
+  it('refresh while signed in and offline stays signed in', async () => {
+    await tokenStore.set('stored')
+    fetchMock.mockResolvedValueOnce(json(200, { user }))
+    await mount()
+    await waitFor(() => expect(screen.getByText('in:Mai')).toBeTruthy())
+    fetchMock.mockRejectedValueOnce(new TypeError('offline'))
+
+    await act(async () => {
+      await actions.refresh()
+    })
+
+    expect(screen.getByText('in:Mai')).toBeTruthy()
+    expect(store.__dump()).toEqual({ os_session: 'stored' })
+  })
+
+  it('does not hide a failure that is not a network error', async () => {
+    await tokenStore.set('stored')
+    delete process.env.EXPO_PUBLIC_API_URL
+    const spy = jest.spyOn(console, 'error').mockImplementation()
+    await mount()
+    await waitFor(() => expect(screen.getByText('signed-out')).toBeTruthy())
+    expect(spy).toHaveBeenCalled()
+    spy.mockRestore()
   })
 
   it('sign-in sends X-Session-Transport: bearer and stores the returned token', async () => {

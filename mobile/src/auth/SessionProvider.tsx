@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { fetchMe, postSignIn, postSignOut, postSignUp } from '../api/auth'
-import { setUnauthorizedHandler } from '../api/client'
+import { ApiNetworkError, ApiRequestError, setUnauthorizedHandler } from '../api/client'
 import { type PublicUser } from '../shared'
 import { SessionContext, type AuthActions, type Session } from './sessionContext'
 import { tokenStore } from './tokenStore'
 
 const SIGNED_OUT: Session = { status: 'signed-out' }
+const OFFLINE: Session = { status: 'offline' }
 const signedIn = (user: PublicUser): Session => ({ status: 'signed-in', user })
 
 /** Asks /me who the stored token belongs to. No token means signed-out without a request; an unknown token is dropped. */
@@ -16,8 +17,10 @@ async function loadSession(signal?: AbortSignal): Promise<Session> {
     const user = await fetchMe(signal)
     if (user) return signedIn(user)
     await tokenStore.clear()
-  } catch {
-    // Unreachable server or a 401 (already handled by the client): signed-out for now; a network failure keeps the token.
+  } catch (err) {
+    if (err instanceof ApiNetworkError && !signal?.aborted) return OFFLINE
+    // A 401 was already handled by the client; anything else is a real fault and must not pass unseen.
+    if (!signal?.aborted && !(err instanceof ApiRequestError && err.status === 401)) console.error(err)
   }
   return SIGNED_OUT
 }
@@ -57,7 +60,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           setSession(SIGNED_OUT)
         }
       },
-      refresh: async () => setSession(await loadSession()),
+      refresh: async () => {
+        const next = await loadSession()
+        // Losing the network doesn't sign a signed-in user out.
+        setSession((current) => (next.status === 'offline' && current.status === 'signed-in' ? current : next))
+      },
     }
   }, [])
 

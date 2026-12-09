@@ -21,6 +21,7 @@ const ALLOW_LIST = [
   'lib/ageGroups',
   'lib/homeSuggestion',
   'lib/safeNext',
+  'auth/authErrorView',
 ]
 
 const FORBIDDEN = [`from 'react-dom'`, `from 'three'`, 'window.', 'document.', 'localStorage']

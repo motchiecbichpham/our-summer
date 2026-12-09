@@ -68,6 +68,21 @@ describe('apiFetch', () => {
     expect(onUnauthorized).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps a newer token when a late 401 answers a request made with an older one', async () => {
+    await tokenStore.set('token-A')
+    const onUnauthorized = jest.fn()
+    setUnauthorizedHandler(onUnauthorized)
+    fetchMock.mockImplementation(async () => {
+      await tokenStore.set('token-B')
+      return json(401, { error: { code: 'unauthorized', message: 'No', details: [] } })
+    })
+
+    await expect(apiFetch('/api/profile')).rejects.toBeInstanceOf(ApiRequestError)
+
+    expect(store.__dump()).toEqual({ os_session: 'token-B' })
+    expect(onUnauthorized).not.toHaveBeenCalled()
+  })
+
   it('keeps the token on a 401 when the call opts out (sign-in with a wrong password)', async () => {
     await tokenStore.set('tok-123')
     const onUnauthorized = jest.fn()

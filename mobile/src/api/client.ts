@@ -66,9 +66,10 @@ export async function apiFetch<T>(path: string, init: ApiFetchInit = {}): Promis
     ...extra,
   }
 
+  const url = assetUrl(path)
   let res: Response
   try {
-    res = await fetch(assetUrl(path), { method, signal, headers, body: hasBody ? JSON.stringify(body) : undefined })
+    res = await fetch(url, { method, signal, headers, body: hasBody ? JSON.stringify(body) : undefined })
   } catch (err) {
     if (signal?.aborted) throw err
     throw new ApiNetworkError(err instanceof Error ? err.message : 'Network error')
@@ -77,7 +78,8 @@ export async function apiFetch<T>(path: string, init: ApiFetchInit = {}): Promis
   if (res.status === 204) return undefined as T
   if (!res.ok) {
     const error = await readApiError(res)
-    if (res.status === 401 && resetSessionOn401) {
+    // Only the token this request used is dropped: a newer sign-in may have replaced it while the request was in flight.
+    if (res.status === 401 && resetSessionOn401 && token && (await tokenStore.get()) === token) {
       await tokenStore.clear()
       onUnauthorized?.()
     }

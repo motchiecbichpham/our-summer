@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { AuthError } from '../api/auth'
 import { authErrorView } from './authErrors'
+import { authErrorViewOf } from './authErrorView'
 
 describe('authErrorView', () => {
   it.each([
@@ -39,5 +40,13 @@ describe('authErrorView', () => {
     ['an unknown error', new Error('?')],
   ])('shows %s as the server-error callout', (_name, err) => {
     expect(authErrorView(err)).toEqual({ kind: 'callout', message: 'signin.errServer' })
+  })
+})
+
+describe('authErrorViewOf', () => {
+  it('maps a status and field to a view without any error class', () => {
+    expect(authErrorViewOf(422, 'email')).toEqual({ kind: 'field', field: 'email', message: 'signin.errEmail' })
+    expect(authErrorViewOf(401)).toEqual({ kind: 'callout', message: 'signin.errMismatch', clearPassword: true })
+    expect(authErrorViewOf(0)).toEqual({ kind: 'callout', message: 'signin.errServer' })
   })
 })
