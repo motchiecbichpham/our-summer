@@ -1,4 +1,4 @@
-import { fireEvent, screen, testRouter, waitFor } from 'expo-router/testing-library'
+import { act, fireEvent, screen, testRouter, waitFor } from 'expo-router/testing-library'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { type ReactNode } from 'react'
 import { Text } from 'react-native'
@@ -102,6 +102,20 @@ describe('Experiment detail', () => {
 
     expect(await screen.findByText('Practice screen')).toBeTruthy()
     expect(screen).toHavePathname('/chemistry-lab/mini-volcano/practice')
+  })
+
+  it('fetches the experiment again when shown again after the lab, and the button follows the new status', async () => {
+    let status: 'in_progress' | null = null
+    const fetchMock = await open({ [DETAIL]: () => json(200, volcanoDetail({ myStatus: status })) })
+    await fireEvent.press(await screen.findByRole('button', { name: START }))
+    expect(await screen.findByText('Practice screen')).toBeTruthy()
+    status = 'in_progress'
+
+    // Back, as the system back button does: the detail under the lab is shown again, not mounted anew.
+    await act(() => testRouter.back())
+
+    expect(await screen.findByRole('button', { name: 'Continue in the lab →' })).toBeTruthy()
+    expect(fetchMock.mock.calls.filter(([u]) => String(u).includes('/api/experiments/mini-volcano?'))).toHaveLength(2)
   })
 
   it('offers to continue or try again by the student status', async () => {

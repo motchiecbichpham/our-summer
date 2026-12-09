@@ -1,4 +1,4 @@
-import { fireEvent, screen, testRouter, waitFor } from 'expo-router/testing-library'
+import { act, fireEvent, screen, testRouter, waitFor } from 'expo-router/testing-library'
 import { Text } from 'react-native'
 
 import { AI_BASICS_PATH, labPracticePath } from '../shared'
@@ -46,6 +46,19 @@ describe('Home', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Start it →' }))
     expect(await screen.findByText('Practice screen')).toBeTruthy()
     expect(screen).toHavePathname('/chemistry-lab/rainbow-milk/practice')
+  })
+
+  it('fetches Home again when shown again after the lab, keeping the card on screen meanwhile', async () => {
+    let status: 'not_started' | 'in_progress' = 'not_started'
+    const fetchMock = await openHome({ 'GET /api/home': () => json(200, homeWith(rainbowMilk({ status }))) })
+    await fireEvent.press(await screen.findByRole('button', { name: 'Start it →' }))
+    expect(await screen.findByText('Practice screen')).toBeTruthy()
+    status = 'in_progress'
+
+    await act(() => testRouter.back())
+
+    expect(await screen.findByRole('button', { name: 'Continue →' })).toBeTruthy()
+    expect(callsTo(fetchMock, 'GET', '/api/home')).toHaveLength(2)
   })
 
   it('says Continue, adds the note for an older student and hides the stars once finished', async () => {

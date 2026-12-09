@@ -18,8 +18,8 @@ export type LoadApi<T> = {
 }
 
 /**
- * One GET, asked again when `key` changes (slug, language), on `reload` or `refresh`; a stale reply is aborted. The
- * AI Basics screens share it: the list, the lesson and the play session.
+ * One GET, asked again when `key` changes (slug, language), on `reload` or `refresh`; a stale reply is aborted. Shared
+ * by the content screens (AI Basics, the experiment, Home, Practice, Stars, the hubs) and the play sessions.
  */
 export function useLoad<T>(key: string, fetcher: (signal: AbortSignal) => Promise<T>): LoadApi<T> {
   const [attempt, setAttempt] = useState(0)
@@ -51,8 +51,9 @@ export function useLoad<T>(key: string, fetcher: (signal: AbortSignal) => Promis
 }
 
 /**
- * `useLoad` for a screen under others in the stack (the list, the lesson): it refreshes each time it is shown again
- * (back from the lesson or the activity), keeping its data on screen meanwhile. Not on the first focus.
+ * `useLoad` for a screen under others in the stack (a list, a lesson, the experiment, Home): it refreshes each time it
+ * is shown again (back from the lesson, the activity or the lab), keeping its data on screen meanwhile. Not on the
+ * first focus.
  */
 export function useFocusedLoad<T>(key: string, fetcher: (signal: AbortSignal) => Promise<T>): LoadApi<T> {
   const api = useLoad(key, fetcher)
