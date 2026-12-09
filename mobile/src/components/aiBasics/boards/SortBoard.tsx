@@ -17,6 +17,9 @@ export function SortBoard({ activity, state, onChange, readOnly }: BoardProps<Ai
   const report = useReport(activity, onChange)
   const [picked, setPicked] = useState<string | null>(null)
   const bins = useRef(new Map<string, HostInstance | null>())
+  // A drop lands after measuring the bins (async): it places on the latest state, never on the one it started with.
+  const stateRef = useRef(state)
+  stateRef.current = state
   const placedIn = (card: string) => state.placed.find((p) => p.card === card)?.bin ?? null
   const tray = activity.cards.filter((c) => placedIn(c.id) === null)
   const pickedCard = tray.find((c) => c.id === picked) ?? null
@@ -24,7 +27,7 @@ export function SortBoard({ activity, state, onChange, readOnly }: BoardProps<Ai
   const place = (card: string, bin: string) => {
     if (readOnly) return
     setPicked(null)
-    report(aiBoard.placeCard(state, card, bin))
+    report(aiBoard.placeCard(stateRef.current, card, bin))
   }
   const dropAt = (card: string, x: number, y: number) => {
     for (const [bin, view] of bins.current) {

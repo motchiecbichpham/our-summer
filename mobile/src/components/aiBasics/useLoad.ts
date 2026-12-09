@@ -1,3 +1,4 @@
+import { useFocusEffect } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { ApiNetworkError, ApiRequestError } from '../../api/client'
@@ -8,30 +9,60 @@ export type Load<T> = { kind: 'loading' } | { kind: 'notFound' } | { kind: 'erro
 
 type Result<T> = { key: string; load: Load<T> }
 
+export type LoadApi<T> = {
+  load: Load<T>
+  /** From scratch: the spinner, then the reply (Try again). */
+  reload: () => void
+  /** In the background: the data on screen stays until the new reply; a failed refresh keeps it. */
+  refresh: () => void
+}
+
 /**
- * One GET, asked again when `key` changes (slug, language) or on `reload`; a stale reply is aborted. The AI Basics
- * screens share it: the list, the lesson and the play session.
+ * One GET, asked again when `key` changes (slug, language), on `reload` or `refresh`; a stale reply is aborted. The
+ * AI Basics screens share it: the list, the lesson and the play session.
  */
-export function useLoad<T>(key: string, fetcher: (signal: AbortSignal) => Promise<T>): { load: Load<T>; reload: () => void } {
+export function useLoad<T>(key: string, fetcher: (signal: AbortSignal) => Promise<T>): LoadApi<T> {
   const [attempt, setAttempt] = useState(0)
+  const [refreshes, setRefreshes] = useState(0)
   const [result, setResult] = useState<Result<T> | null>(null)
   const current = `${key}:${attempt}`
-  // Read once per key: callers pass a fresh arrow on every render.
+  // Read once per request: callers pass a fresh arrow on every render.
   const fetcherRef = useRef(fetcher)
   fetcherRef.current = fetcher
+  const shown = useRef<Result<T> | null>(null)
+  shown.current = result
 
   useEffect(() => {
     const controller = new AbortController()
+    const hasData = shown.current?.key === current && shown.current.load.kind === 'ready'
     fetcherRef.current(controller.signal)
       .then((data) => setResult({ key: current, load: { kind: 'ready', data } }))
       .catch((err: unknown) => {
-        if (controller.signal.aborted) return
+        if (controller.signal.aborted || hasData) return
         const notFound = err instanceof ApiRequestError && err.status === NOT_FOUND
         setResult({ key: current, load: notFound ? { kind: 'notFound' } : { kind: 'error', offline: err instanceof ApiNetworkError } })
       })
     return () => controller.abort()
-  }, [current])
+  }, [current, refreshes])
 
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
-  return { load: result?.key === current ? result.load : { kind: 'loading' }, reload }
+  const refresh = useCallback(() => setRefreshes((n) => n + 1), [])
+  return { load: result?.key === current ? result.load : { kind: 'loading' }, reload, refresh }
+}
+
+/**
+ * `useLoad` for a screen under others in the stack (the list, the lesson): it refreshes each time it is shown again
+ * (back from the lesson or the activity), keeping its data on screen meanwhile. Not on the first focus.
+ */
+export function useFocusedLoad<T>(key: string, fetcher: (signal: AbortSignal) => Promise<T>): LoadApi<T> {
+  const api = useLoad(key, fetcher)
+  const { refresh } = api
+  const focused = useRef(false)
+  useFocusEffect(
+    useCallback(() => {
+      if (focused.current) refresh()
+      focused.current = true
+    }, [refresh]),
+  )
+  return api
 }

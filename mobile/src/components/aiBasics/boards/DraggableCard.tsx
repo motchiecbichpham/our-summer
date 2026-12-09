@@ -1,8 +1,14 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Pressable, StyleSheet } from 'react-native'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
 
 import { board } from './boardStyles'
+
+/**
+ * A drag starts only after holding the card this long, so a swipe that starts on a card still scrolls the screen
+ * (the board sits in the screen's ScrollView). A quick tap stays the tap path.
+ */
+export const DRAG_AFTER_HOLD_MS = 250
 
 type DraggableCardProps = {
   label: string
@@ -18,14 +24,18 @@ type DraggableCardProps = {
 /** A Sort card that can be tapped to pick it, or dragged onto a bin. */
 export function DraggableCard({ label, picked, disabled, onPick, onDrop, children }: DraggableCardProps) {
   const [offset, setOffset] = useState({ x: 0, y: 0 })
+  // The gesture may keep the callbacks it was created with: it reads the latest drop through a ref.
+  const dropRef = useRef(onDrop)
+  dropRef.current = onDrop
   const pan = usePanGesture({
     enabled: !disabled,
+    activateAfterLongPress: DRAG_AFTER_HOLD_MS,
     runOnJS: true,
     disableReanimated: true,
     onUpdate: (e) => setOffset({ x: e.translationX, y: e.translationY }),
     onDeactivate: (e) => {
       setOffset({ x: 0, y: 0 })
-      if (!e.canceled) onDrop(e.absoluteX, e.absoluteY)
+      if (!e.canceled) dropRef.current(e.absoluteX, e.absoluteY)
     },
   })
   const dragging = offset.x !== 0 || offset.y !== 0

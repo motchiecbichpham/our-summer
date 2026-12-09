@@ -1,10 +1,9 @@
-import { Link, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router'
-import { useCallback, useRef } from 'react'
+import { Link, useLocalSearchParams, type Href } from 'expo-router'
 import { StyleSheet, Text } from 'react-native'
 
 import { fetchAiLesson } from '../../../../../api/aiBasics'
 import { AiLessonView } from '../../../../../components/aiBasics/AiLessonView'
-import { useLoad } from '../../../../../components/aiBasics/useLoad'
+import { useFocusedLoad } from '../../../../../components/aiBasics/useLoad'
 import { ErrorState, Screen, Spinner } from '../../../../../components/ui'
 import { useI18n } from '../../../../../i18n/useI18n'
 import { AI_BASICS_PATH } from '../../../../../shared'
@@ -16,16 +15,9 @@ import { MIN_TOUCH_TARGET, tokens } from '../../../../../theme/tokens'
 export default function AiLessonScreen() {
   const { t, lang } = useI18n()
   const { slug } = useLocalSearchParams<{ slug: string }>()
-  const { load, reload } = useLoad(`${slug}:${lang}`, (signal) => fetchAiLesson(slug, lang, signal))
+  // Back from the activity, the status, guess and recall may have changed: it refreshes, keeping the page meanwhile.
+  const { load, reload } = useFocusedLoad(`${slug}:${lang}`, (signal) => fetchAiLesson(slug, lang, signal))
   const back = `← ${t('ai.lesson.back')}`
-  // Back from the activity, the status, guess and recall may have changed: ask again (not on the first focus).
-  const focused = useRef(false)
-  useFocusEffect(
-    useCallback(() => {
-      if (focused.current) reload()
-      focused.current = true
-    }, [reload]),
-  )
   return (
     <Screen>
       <Link href={AI_BASICS_PATH as Href} role="link" accessibilityLabel={back} style={styles.back}>

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from 'expo-router/testing-library'
+import { act, fireEvent, screen, testRouter, waitFor } from 'expo-router/testing-library'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Text } from 'react-native'
 
@@ -65,6 +65,24 @@ describe('AI Basics list', () => {
   it('shows the offline message when the network is down', async () => {
     await open('/ai-basics', { [LIST]: 'offline' })
     expect(await screen.findByText("Can't reach Our Summer. Check your connection and try again.")).toBeTruthy()
+  })
+
+  it('asks for the lessons again when the list is shown again', async () => {
+    let finished = false
+    const fetchMock = await open('/ai-basics', {
+      [LIST]: () => json(200, { data: allSummaries().map((l) => (finished && l.number === 4 ? { ...l, status: 'finished' as const } : l)) }),
+      [DETAIL]: json(200, aiDetail('data-is-food')),
+    })
+    expect(await screen.findByText('0 of 9 finished')).toBeTruthy()
+
+    await fireEvent.press(screen.getByRole('link', { name: 'Data is food for AI' }))
+    await screen.findByRole('heading', { name: 'Data is food for AI' })
+    finished = true
+    // Back, as the system back button does: the list under the lesson is shown again, not mounted anew.
+    await act(() => testRouter.back())
+
+    expect(await screen.findByText('1 of 9 finished')).toBeTruthy()
+    expect(fetchMock.mock.calls.filter(([u]) => String(u).includes('/api/ai-lessons?'))).toHaveLength(2)
   })
 
   it('opens a lesson from its card', async () => {

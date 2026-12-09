@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { fetchAiLessons } from '../../../../api/aiBasics'
 import { AiLessonCard } from '../../../../components/aiBasics/AiLessonCard'
-import { useLoad } from '../../../../components/aiBasics/useLoad'
+import { useFocusedLoad } from '../../../../components/aiBasics/useLoad'
 import { EmptyState, ErrorState, Screen, Spinner } from '../../../../components/ui'
 import { useI18n } from '../../../../i18n/useI18n'
 import { aiListProgress, type AiLessonSummary } from '../../../../shared'
@@ -14,7 +14,8 @@ import { tokens } from '../../../../theme/tokens'
 
 export default function AiBasicsScreen() {
   const { t, lang } = useI18n()
-  const { load, reload } = useLoad(lang, (signal) => fetchAiLessons(lang, signal))
+  // Back from a lesson, progress, status and recall chips may have changed: it refreshes, keeping the list meanwhile.
+  const { load, reload } = useFocusedLoad(lang, (signal) => fetchAiLessons(lang, signal))
   return (
     <Screen>
       <Text style={styles.eyebrow}>{t('nav.ai')}</Text>

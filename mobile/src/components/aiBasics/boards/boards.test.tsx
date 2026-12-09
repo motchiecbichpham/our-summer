@@ -2,6 +2,7 @@
 // "done" with every change, and that report must match the shared aiRules.isDone on the same state.
 import { fireEvent, render, screen, within } from '@testing-library/react-native'
 import { useState, type ComponentType } from 'react'
+import { StyleSheet } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { I18nProvider } from '../../../i18n/I18nProvider'
@@ -16,6 +17,7 @@ import {
   type AiTrainActivity,
 } from '../../../shared'
 import { aiActivity } from '../../../testing/aiSeed'
+import { MIN_TOUCH_TARGET } from '../../../theme/tokens'
 import { AiBoard } from './AiBoard'
 import { type BoardProps } from './boardProps'
 import { NextWordBoard } from './NextWordBoard'
@@ -144,6 +146,19 @@ describe('AI boards', () => {
     }
     await press('button', 'Check')
     expectReport(reports, activity, true)
+  })
+
+  it('PixelsBoard cells are at least the minimum touch target', async () => {
+    const activity = aiActivity('patterns-everywhere') as AiPixelsActivity
+    await play(PixelsBoard, activity)
+
+    const cells = screen.getAllByRole('checkbox')
+    expect(cells).toHaveLength(activity.width * activity.height)
+    for (const cell of cells) {
+      const style = StyleSheet.flatten(cell.props.style) as { minWidth?: number; minHeight?: number }
+      expect(style.minWidth).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
+      expect(style.minHeight).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
+    }
   })
 
   it('NextWordBoard reports done exactly when aiRules.isDone is true', async () => {
