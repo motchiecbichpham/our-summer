@@ -119,6 +119,17 @@ The integration test `beforeAll` that drops tables adds `user_session, app_user`
 - **Several devices:** each sign-in creates its own session row. Signing out ends only the current device's session.
 - **Cleanup:** each sign-up and sign-in also runs `delete from user_session where expires_at < now()`. The index makes this cheap.
 
+### Mobile sessions
+
+The React Native app (`docs/specs/mobile-app.md`) has no cookie jar it can rely on, so it carries the same session as a bearer token. The web flow is unchanged.
+
+- **Getting a token:** `POST /api/auth/sign-up` and `POST /api/auth/sign-in` with the header `X-Session-Transport: bearer` set no cookie and answer `{ "user": PublicUser, "token": string }` (`AuthResponse`). Without the header the body stays `{ "user" }` and the cookie is set.
+- **Using it:** every `/api` request accepts `Authorization: Bearer <token>`. The scheme is case-insensitive and the token must be non-empty. A malformed header counts as no bearer token, and the request falls back to the cookie. A valid bearer token is checked before the cookie.
+- **Same session:** the token is the same random value the cookie holds, stored hashed in `user_session` with the same 30-day lifetime. Sign-out with the token deletes that row; `/api/profile` (change password, sign out everywhere, delete) reads it through `sessionToken(req)`, so it works with either transport.
+- **Unknown token:** `/me` answers `200` with `{ "user": null }`. Nothing is cleared, since there is no cookie to clear.
+- **CSRF:** a bearer token is never sent by the browser by itself, so cross-site requests can't use it. The JSON content-type check stays.
+- **Code:** `sessionToken`, `loadUser`, `SESSION_TRANSPORT_HEADER` and `authVia(res): 'cookie' | 'bearer' | null` (which transport authenticated the request) are in `server/src/auth/sessionMiddleware.ts`.
+
 ### Cross-site requests (CSRF)
 
 - `SameSite=Lax` stops other sites from sending the cookie with POST requests.

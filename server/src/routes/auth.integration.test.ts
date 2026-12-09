@@ -219,6 +219,74 @@ describe.skipIf(!testUrl)('accounts against a test database', () => {
     expect((await server.post('/api/auth/sign-out', {})).status).toBe(204)
   })
 
+  describe('bearer transport', () => {
+    const bearerSignUp = () =>
+      server.post('/api/auth/sign-up', minh, { headers: { 'x-session-transport': 'bearer', 'x-forwarded-for': '10.0.0.1' } })
+    const tokenFrom = async () => ((await bearerSignUp()).body as { token: string }).token
+    const meWith = async (authorization: string) => {
+      const res = await server.get('/api/auth/me', { headers: { authorization } })
+      return { ...res, user: (res.body as { user: { email: string } | null }).user }
+    }
+
+    it('returns a token and sets no cookie when the bearer transport is asked for', async () => {
+      const res = await bearerSignUp()
+      expect(res.status).toBe(201)
+      expect(sessionCookie(res.setCookies)).toBeNull()
+      expect((res.body as { token: string }).token).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    })
+
+    it('returns a token from sign-in too', async () => {
+      await signUp()
+      const res = await server.post(
+        '/api/auth/sign-in',
+        { email: minh.email, password: minh.password },
+        { headers: { 'x-session-transport': 'bearer', 'x-forwarded-for': '10.0.0.1' } },
+      )
+      expect(res.status).toBe(200)
+      expect(sessionCookie(res.setCookies)).toBeNull()
+      expect((res.body as { token: string }).token).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    })
+
+    it('authenticates /me with Authorization: Bearer', async () => {
+      const token = await tokenFrom()
+      expect((await meWith(`Bearer ${token}`)).user?.email).toBe(minh.email)
+      expect((await meWith(`bearer ${token}`)).user?.email).toBe(minh.email)
+    })
+
+    it('treats a malformed Authorization header as no token', async () => {
+      const token = await tokenFrom()
+      for (const header of [token, `Basic ${token}`, 'Bearer', 'Bearer ', `Bearer${token}`]) {
+        expect((await meWith(header)).user).toBeNull()
+      }
+    })
+
+    it('falls back to the cookie when the Authorization header is malformed', async () => {
+      const cookie = sessionCookie((await signUp()).setCookies)!
+      const res = await server.get('/api/auth/me', { cookie, headers: { authorization: 'Basic abc' } })
+      expect((res.body as { user: { email: string } }).user.email).toBe(minh.email)
+    })
+
+    it('sign-out with a bearer token ends that session', async () => {
+      const token = await tokenFrom()
+      const out = await server.post('/api/auth/sign-out', {}, { headers: { authorization: `Bearer ${token}` } })
+      expect(out.status).toBe(204)
+      expect((await meWith(`Bearer ${token}`)).user).toBeNull()
+    })
+
+    it('an unknown bearer token is signed out, not an error, and clears no cookie', async () => {
+      const res = await server.get('/api/auth/me', { headers: { authorization: 'Bearer junk' } })
+      expect(res.status).toBe(200)
+      expect((res.body as { user: unknown }).user).toBeNull()
+      expect(res.setCookies).toEqual([])
+    })
+
+    it('keeps the cookie flow unchanged without the header', async () => {
+      const res = await signUp()
+      expect(sessionCookie(res.setCookies)).not.toBeNull()
+      expect(res.body).not.toHaveProperty('token')
+    })
+  })
+
   it.each(['text/plain', 'application/x-www-form-urlencoded', 'multipart/form-data; boundary=x'])(
     'AC7: a POST with %s is rejected with 415',
     async (contentType) => {
