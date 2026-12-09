@@ -1,0 +1,18 @@
+# Mini volcano (seeds/009 and 018): open the practice screen and put the bottle on the table from the shelf.
+# The 3D scene may not render on a CI device; the shelf and the 2D bench list work either way.
+appId: com.oursummer.app
+---
+- runFlow: subflows/sign-up.yaml
+- tapOn: Chemistry Lab
+- tapOn: Mini volcano
+- tapOn: Try it in the lab →
+- tapOn: Let's start →
+- extendedWaitUntil:
+    visible: Bottle or cup
+    timeout: 20000
+- tapOn: Bottle or cup
+- tapOn: Put down
+- tapOn: the table, on the left
+- assertVisible:
+    id: bench-mirror
+- assertVisible: Bottle or cup.*

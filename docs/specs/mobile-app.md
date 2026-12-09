@@ -169,3 +169,41 @@ Coverage target: 80% on mobile logic (client, session, i18n, rules wiring).
 3. **Deep link scheme and web links.** Recommended: `oursummer://` only now; add https universal links when a public domain exists. Alternative: set up universal links now.
 4. **Case studies on mobile now.** Recommended: ship the read-only list and detail (empty today) so they appear when the seeds return. Alternative: hide the case studies entry until content exists.
 5. **Platforms for first internal build.** Recommended: iOS and Android together. Alternative: iOS first, Android after the WebView frame-rate check.
+
+## Release checklist
+
+Written at the end of the build (plan Task 17). Nothing below has been run: the Maestro and EAS CLIs were not used, no build exists and no device was tested.
+
+### Blockers before a public store release
+
+- [ ] **Spec approval.** This spec is still Draft, awaiting approval.
+- [ ] **Parental consent flow** (accounts spec, "Before a public launch"). Until it exists, internal testing only. Track it on the Notion Product & Business roadmap.
+- [ ] **Store privacy labels.** Email and nickname, collected for the account and not linked to tracking. No tracking: `app.config.ts` has no `NSUserTrackingUsageDescription` and blocks `com.google.android.gms.permission.AD_ID`.
+- [ ] **Real art.** Replace the template icon, splash and adaptive icons in `mobile/assets/images/`.
+- [ ] **Confirm the bundle id.** `com.oursummer.app` (iOS `bundleIdentifier`, Android `package`) is provisional and cannot change after the first store upload.
+- [ ] **API host.** Replace `https://REPLACE-WITH-API-HOST` in `mobile/eas.json` (`EXPO_PUBLIC_API_URL`, in the development, preview and production profiles).
+- [ ] **Export compliance.** `ITSAppUsesNonExemptEncryption` is not set; answer it in App Store Connect (HTTPS only) or set it in `app.config.ts` once confirmed.
+- [ ] **Human review of the `fr` and `vi` translations** of every `mobile.*` key in `client/src/i18n/messages.ts`.
+
+### Device checks collected during the build
+
+- [ ] Frame rate of the 3D bench on one low-end Android phone (floor: 30 fps, open question 2); record it here.
+- [ ] WebGL in iOS WKWebView and Android WebView; taps reaching the canvas; `postMessage` delivery on Android; the bench coming back after backgrounding the app on iOS (lost WebGL context).
+- [ ] AI Basics Sort: drag to the bin and to take a card out; swipe to scroll the page without picking up a card.
+- [ ] AI Basics Pixels: the grid's edges (first and last cells reachable by touch).
+- [ ] The toy SVGs (Achievements toy box) render on both platforms.
+- [ ] Relative times ("2 minutes ago") in EN, FR and VI with Hermes `Intl.RelativeTimeFormat` and the polyfill.
+- [ ] A screen reader pass (VoiceOver, TalkBack), and a TestFlight and a Play internal build.
+
+### Commands
+
+```
+# Server with the real seeds, then the flows on a simulator or emulator with the app installed (mobile/.maestro/README.md)
+npm run db:migrate && npm run db:seed && npm run dev
+maestro test mobile/.maestro
+
+# Internal build for testers (log in with `eas login`, once `eas.json` has the API host)
+cd mobile && eas build --profile preview --platform all
+```
+
+The Maestro flows (`mobile/.maestro/`) are written but not yet run against a device; expect to adjust a selector on the first run.

@@ -1,0 +1,18 @@
+# AI Basics lesson 1 (Sort, seeds/042_ai-basics.sql): open it, start it, sort one card by tapping it, then a bin.
+appId: com.oursummer.app
+---
+- runFlow: subflows/sign-up.yaml
+- tapOn: AI Basics
+- tapOn: Is it AI or not?
+- tapOn: Start the lesson →
+- runFlow:
+    when:
+      visible: Let's go
+    commands:
+      - tapOn: Let's go
+- extendedWaitUntil:
+    visible: A calculator adding 2 + 2
+    timeout: 15000
+- tapOn: A calculator adding 2 + 2
+- tapOn: "Follows fixed rules: Put here"
+- assertVisible: A calculator adding 2 + 2, Right
