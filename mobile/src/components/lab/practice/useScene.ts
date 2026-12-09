@@ -1,7 +1,8 @@
 // The 3D bench in the WebView (docs/specs/mobile-app.md, "3D"): the app owns the state and the rules, the scene only
 // draws what it is sent and reports taps. Setup goes once per page load; on every `ready` (the first, and again after
-// a lost WebGL context comes back) the scene gets the bench, the camera and the reactions already shown. An `error`
-// is final for this screen: the 2D bench takes over and later messages are ignored.
+// a lost WebGL context comes back) the scene gets the bench, the camera and the reactions already shown. An `error`,
+// or no `ready` within SCENE_READY_TIMEOUT_MS of the page load, is final for this screen: the 2D bench takes over and
+// later messages are ignored.
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import type WebView from 'react-native-webview'
 
@@ -10,6 +11,9 @@ import { originOf } from './sceneGuard'
 import { buildSetup, type SceneSetup } from './sceneSetup'
 
 export type SceneStatus = 'loading' | 'ready' | 'failed'
+
+/** How long the page may take after it loads to say `ready`; after that the 2D bench takes over, as on `error`. */
+export const SCENE_READY_TIMEOUT_MS = 12000
 
 /** What the scene reads from the screen, through a ref so it always gets the latest. */
 export type SceneLink = {
@@ -64,6 +68,14 @@ export function useScene(items: LabItem[], link: RefObject<SceneLink>) {
   useEffect(() => {
     if (loads > 0 && setup && statusRef.current !== 'failed') webRef.current?.postMessage(JSON.stringify(setup))
   }, [loads, setup])
+
+  // A page that never says ready (a script that didn't load, a hung WebView, a newer bridge version) must not leave
+  // the learner on "Loading 3D": the timer ends with ready, a failure or unmount.
+  useEffect(() => {
+    if (loads === 0 || status !== 'loading') return
+    const timer = setTimeout(() => setStatus('failed'), SCENE_READY_TIMEOUT_MS)
+    return () => clearTimeout(timer)
+  }, [loads, status, setStatus])
 
   const showBench = useCallback(
     (view: BenchView) => {

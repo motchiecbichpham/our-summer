@@ -7,6 +7,16 @@ export function themeFromSearch(search: string): EmbedTheme {
   return new URLSearchParams(search).get('theme') === 'dark' ? 'dark' : 'light'
 }
 
+const BENIGN_WINDOW_ERROR = /ResizeObserver loop/
+
+/**
+ * A window `error` that is only a warning: Chromium (the Android WebView) reports "ResizeObserver loop completed with
+ * undelivered notifications" as an error event, which must not end the 3D scene.
+ */
+export function isBenignWindowError(message: string): boolean {
+  return BENIGN_WINDOW_ERROR.test(message)
+}
+
 /** How long a lost WebGL context may take to come back before the scene gives up. */
 export const RESTORE_WAIT_MS = 3000
 

@@ -5,7 +5,7 @@ import { type LabRef, type LabSpot } from '../api/types'
 import { isSpot, parseRef } from '../components/lab/practice/labBench'
 import type { LabBench } from '../three/lab/LabBench'
 import { BRIDGE_VERSION, parseBridgeMessage, type FromScene, type ToScene } from './bridge'
-import { themeFromSearch, watchContextLoss } from './embedPage'
+import { isBenignWindowError, themeFromSearch, watchContextLoss } from './embedPage'
 import './embed.css'
 
 declare global {
@@ -132,5 +132,8 @@ container.addEventListener('click', (e) => {
 })
 
 // A failure outside a handler (a render loop throw) still reaches the app. A lost WebGL context is a canvas
-// event, handled in watchLostContext.
-window.addEventListener('error', (e) => post({ v: BRIDGE_VERSION, type: 'error', message: e.message || 'The 3D scene failed' }))
+// event, handled in watchLostContext. ResizeObserver loop warnings are not failures.
+window.addEventListener('error', (e) => {
+  if (isBenignWindowError(e.message ?? '')) return
+  post({ v: BRIDGE_VERSION, type: 'error', message: e.message || 'The 3D scene failed' })
+})

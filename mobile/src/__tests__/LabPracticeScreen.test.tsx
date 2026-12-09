@@ -19,9 +19,10 @@ import {
   SET_UP,
   viewOf,
 } from '../testing/labScreen'
-import { trayHubDetail, volcanoItems } from '../testing/labSessionFixtures'
+import { trayHubDetail, volcanoItems, volcanoProgress } from '../testing/labSessionFixtures'
 import { resetSecureStore } from '../testing/renderApp'
 import { fromScene, scene, sentOf } from '../testing/scene'
+import { SCENE_READY_TIMEOUT_MS } from '../components/lab/practice/useScene'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -101,6 +102,41 @@ describe('lab practice: the scene and the bench', () => {
     expect(within(screen.getByTestId('item-sheet')).getByText('Actions for Bottle or cup')).toBeTruthy()
     // Without the scene there is nothing to look closer at.
     expect(within(screen.getByTestId('item-sheet')).queryByRole('button', { name: 'Look closer' })).toBeNull()
+  })
+
+  describe('when the scene never says ready', () => {
+    afterEach(() => jest.useRealTimers())
+
+    it('falls back to the 2D bench after SCENE_READY_TIMEOUT_MS', async () => {
+      await openLab(sessionWith(WITH_SODA))
+      await screen.findByText(t('labPractice.welcomeBack'))
+      jest.useFakeTimers()
+      await act(async () => scene.load())
+
+      await act(async () => jest.advanceTimersByTimeAsync(SCENE_READY_TIMEOUT_MS - 1))
+      expect(screen.getByTestId('lab-scene')).toBeTruthy()
+      await act(async () => jest.advanceTimersByTimeAsync(1))
+
+      expect(screen.queryByTestId('lab-scene')).toBeNull()
+      expect(screen.getByText(t('labMirror.table'))).toBeTruthy()
+      // Final, as after an error: a late ready changes nothing.
+      await act(async () => fromScene({ type: 'ready' }))
+      expect(screen.queryByTestId('lab-scene')).toBeNull()
+    })
+
+    it('keeps the 3D bench when ready comes before the timeout', async () => {
+      await openLab(sessionWith(WITH_SODA))
+      await screen.findByText(t('labPractice.welcomeBack'))
+      jest.useFakeTimers()
+      await act(async () => scene.load())
+      await act(async () => jest.advanceTimersByTimeAsync(SCENE_READY_TIMEOUT_MS / 2))
+      await act(async () => fromScene({ type: 'ready' }))
+
+      await act(async () => jest.advanceTimersByTimeAsync(SCENE_READY_TIMEOUT_MS * 2))
+
+      expect(screen.getByTestId('lab-scene')).toBeTruthy()
+      expect(screen.queryByText(t('labMirror.table'))).toBeNull()
+    })
   })
 
   it('ignores bridge messages that fail parseBridgeMessage', async () => {
@@ -194,6 +230,24 @@ describe('lab practice: the scene and the bench', () => {
     expect(await screen.findByText(t('labMirror.table'))).toBeTruthy()
     expect(screen.getByTestId('lab-scene')).toBeTruthy()
     expect(screen.queryByText(t('labPractice.noWebgl'))).toBeNull()
+  })
+
+  it('reloads the server bench when another device saved first (409 with its progress)', async () => {
+    const session = sessionWith(WITH_SODA)
+    const theirs = [...SET_UP, add('vinegar', 3, 1)]
+    const conflict = json(409, {
+      error: { code: 'stale_progress', message: 'changed', details: [] },
+      progress: volcanoProgress({ bench: theirs, benchVersion: 7, activeSeconds: 60 }),
+    })
+    const fetchMock = await openLab(session, { [SAVE]: conflict })
+    await screen.findByText(t('labPractice.welcomeBack'))
+    await sceneReady()
+
+    await fromShelf('Food colouring', 'Add a drop: Add to…', 'Bottle or cup')
+
+    expect(await screen.findByText(t('labPractice.reloaded'))).toBeTruthy()
+    expect(bodiesOf(fetchMock, SAVE)).toHaveLength(1)
+    await waitFor(() => expect(lastBench()).toEqual(viewOf(session, theirs)))
   })
 
   it('flashes a warning and shows it, without saving', async () => {

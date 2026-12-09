@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { RESTORE_WAIT_MS, themeFromSearch, watchContextLoss } from './embedPage'
+import { isBenignWindowError, RESTORE_WAIT_MS, themeFromSearch, watchContextLoss } from './embedPage'
 
 describe('the embed theme', () => {
   it('takes light or dark from the theme param', () => {
@@ -67,5 +67,18 @@ describe('a lost WebGL context', () => {
 
     expect(restored).not.toHaveBeenCalled()
     expect(gaveUp).not.toHaveBeenCalled()
+  })
+})
+
+describe('a window error', () => {
+  it('ignores the ResizeObserver loop messages browsers report as errors', () => {
+    expect(isBenignWindowError('ResizeObserver loop completed with undelivered notifications.')).toBe(true)
+    expect(isBenignWindowError('ResizeObserver loop limit exceeded')).toBe(true)
+  })
+
+  it('keeps every other error, and an empty message, as a real failure', () => {
+    for (const message of ['Uncaught TypeError: x is undefined', 'WebGL is not available', '', 'ResizeObserver is not defined']) {
+      expect(isBenignWindowError(message)).toBe(false)
+    }
   })
 })
