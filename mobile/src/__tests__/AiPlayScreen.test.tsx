@@ -174,13 +174,12 @@ describe('AI lesson play', () => {
     expect(screen.queryByRole('button', { name: card.label })).toBeNull()
   })
 
-  it('exits to the lesson page, which asks for the lesson again', async () => {
-    const fetchMock = await open({ [LESSON]: json(200, aiDetail(SLUG)), [SESSION]: json(200, aiSession(SLUG)) }, `/ai-basics/${SLUG}`)
+  it('exits to the Practice tab, as the web does', async () => {
+    await open({ [LESSON]: json(200, aiDetail(SLUG)), [SESSION]: json(200, aiSession(SLUG)), 'GET /api/practice': json(200, { items: [], counts: { all: 0, inProgress: 0, finished: 0 } }) }, `/ai-basics/${SLUG}`)
     await fireEvent.press(await screen.findByRole('button', { name: 'Start the lesson →' }))
     await fireEvent.press(await screen.findByRole('link', { name: 'Exit' }))
 
-    await waitFor(() => expect(screen).toHavePathname(`/ai-basics/${SLUG}`))
-    await waitFor(() => expect(fetchMock.mock.calls.filter(([u]) => String(u).includes(`/api/ai-lessons/${SLUG}?`))).toHaveLength(2))
+    await waitFor(() => expect(screen).toHavePathname('/practice'))
   })
 
   it('registers a flush so sign-out sends a move whose save failed', async () => {

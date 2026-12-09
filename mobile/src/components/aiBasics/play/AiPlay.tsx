@@ -15,13 +15,15 @@ type AiPlayProps = {
   session: AiSession
   again: boolean
   onAgainHandled: () => void
-  /** Back to the lesson page (exit, "Back to the lesson", or "Not now" on a restart opened from it). */
+  /** Back to where the student came from ("Back to the lesson", or "Not now" on a restart opened with ?again=1). */
   onLeave: () => void
+  /** The bar's Exit: the Practice tab, as the web's AiPlay (docs/specs/practice.md). */
+  onExit: () => void
   onWhatIf: (whatIf: AiWhatIfView, guessOptionId: string) => void
 }
 
 /** An AI lesson's activity (docs/specs/ai-basics.md, 4): the bar, a covering card when one is due, the board, the feedback. */
-export function AiPlay({ session, again, onAgainHandled, onLeave, onWhatIf }: AiPlayProps) {
+export function AiPlay({ session, again, onAgainHandled, onLeave, onExit, onWhatIf }: AiPlayProps) {
   const { t } = useI18n()
   const play = useAiPlay({ session, again, onAgainHandled, onLeave })
   const { activity, lesson } = session
@@ -35,7 +37,7 @@ export function AiPlay({ session, again, onAgainHandled, onLeave, onWhatIf }: Ai
         total={play.step.total}
         seconds={play.seconds}
         minutes={lesson.minutes}
-        onExit={onLeave}
+        onExit={onExit}
         onReset={play.phase === 'playing' ? play.openRestart : null}
       />
       {play.toast ? (

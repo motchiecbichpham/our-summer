@@ -5,3 +5,6 @@ export const LEARN_PATH = '/learn'
 // The web has no helper for the list pages; these are its routes.
 export const LIFE_SCIENCE_PATH = '/life-science'
 export const CHEMISTRY_LAB_PATH = '/chemistry-lab'
+
+// The Practice tab (docs/specs/practice.md): the AI play screen's Exit goes there, as on the web.
+export const PRACTICE_PATH = '/practice'

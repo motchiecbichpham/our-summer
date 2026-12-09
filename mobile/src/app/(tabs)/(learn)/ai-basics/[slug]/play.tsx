@@ -7,6 +7,7 @@ import { AiWhatIf } from '../../../../../components/aiBasics/play/AiWhatIf'
 import { useAiSession } from '../../../../../components/aiBasics/play/useAiSession'
 import { ErrorState, Screen, Spinner } from '../../../../../components/ui'
 import { useI18n } from '../../../../../i18n/useI18n'
+import { PRACTICE_PATH } from '../../../../../navigation/paths'
 import { AI_BASICS_PATH, aiLessonPath, type AiWhatIfView } from '../../../../../shared'
 import { fontFamily } from '../../../../../theme/fonts'
 import { MIN_TOUCH_TARGET, tokens } from '../../../../../theme/tokens'
@@ -25,6 +26,8 @@ export default function AiPlayScreen() {
     if (router.canGoBack()) router.back()
     else router.replace(aiLessonPath(slug) as Href)
   }, [router, slug])
+  // Exit leaves the activity for the Practice tab, as the web's AiPlay does; the lesson's own buttons go back.
+  const exit = useCallback(() => router.navigate(PRACTICE_PATH as Href), [router])
   const clearAgain = useCallback(() => router.setParams({ again: undefined }), [router])
   const exitWhatIf = useCallback(() => {
     // Back to the finished lesson, fresh from the server (the What if's ✓ included).
@@ -60,6 +63,7 @@ export default function AiPlayScreen() {
             again={again !== undefined}
             onAgainHandled={clearAgain}
             onLeave={leave}
+            onExit={exit}
             onWhatIf={(view, guess) => setWhatIf({ view, guess })}
           />
         )
