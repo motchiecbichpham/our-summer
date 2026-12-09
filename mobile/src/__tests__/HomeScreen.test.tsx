@@ -1,10 +1,138 @@
-import { render, screen } from '@testing-library/react-native'
+import { fireEvent, screen, waitFor } from 'expo-router/testing-library'
+import { Text } from 'react-native'
 
-import HomeScreen from '../app/index'
+import { homeWith, installFakeApi, json, rainbowMilk, student, type Routes } from '../testing/fakeApi'
+import { openApp, resetSecureStore, storeToken } from '../testing/renderApp'
 
-describe('HomeScreen', () => {
-  it('shows the app name read from the shared client messages', async () => {
-    await render(<HomeScreen />)
-    expect(screen.getByText('Our Summer')).toBeTruthy()
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+)
+jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }))
+
+// The screens Home links to, built by later tasks: stubs here so the test can follow the links.
+const LINKED_SCREENS = {
+  '(tabs)/learn/ai-basics/index': () => <Text>AI Basics screen</Text>,
+  '(tabs)/learn/chemistry-lab/[slug]/practice': () => <Text>Practice screen</Text>,
+}
+
+const openHome = async (routes: Routes) => {
+  await storeToken()
+  const fetchMock = installFakeApi({ 'GET /api/auth/me': json(200, { user: student() }), ...routes })
+  await openApp('/learn', LINKED_SCREENS)
+  await screen.findByText('Hi Mai!')
+  return fetchMock
+}
+
+const callsTo = (fetchMock: jest.Mock, method: string, path: string) =>
+  fetchMock.mock.calls.filter(([url, init]) => String(url).includes(path) && (init?.method ?? 'GET') === method)
+
+beforeEach(() => resetSecureStore())
+
+describe('Home', () => {
+  it('Home shows the suggestion from /api/home', async () => {
+    const fetchMock = await openHome({ 'GET /api/home': json(200, homeWith(rainbowMilk())) })
+
+    expect(await screen.findByText('Rainbow milk')).toBeTruthy()
+    expect(screen.getAllByText('Chemistry Lab')).toHaveLength(2) // the card's kind and the Learn link
+    expect(screen.getByText('Beginner')).toBeTruthy()
+    expect(screen.getByText('10 min')).toBeTruthy()
+    expect(screen.getByText('Finish it to earn ★ 100 Summer Stars, +50 with no mistakes.')).toBeTruthy()
+    expect(screen.queryByText('Made for younger students — a quick warm-up.')).toBeNull()
+    expect(callsTo(fetchMock, 'GET', '/api/home')[0][0]).toContain('lang=en')
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Start it →' }))
+    expect(await screen.findByText('Practice screen')).toBeTruthy()
+    expect(screen).toHavePathname('/learn/chemistry-lab/rainbow-milk/practice')
+  })
+
+  it('says Continue, adds the note for an older student and hides the stars once finished', async () => {
+    await openHome({
+      'GET /api/home': json(200, homeWith(rainbowMilk({ status: 'finished', matchesAgeGroup: false, needsAdult: true }), 'secondary')),
+    })
+    expect(await screen.findByRole('button', { name: 'Do it again →' })).toBeTruthy()
+    expect(screen.getByText('Made for younger students — a quick warm-up.')).toBeTruthy()
+    expect(screen.getByText('Needs an adult')).toBeTruthy()
+    expect(screen.queryByText(/Summer Stars/)).toBeNull()
+  })
+
+  it('shows the empty state when nothing is published', async () => {
+    await openHome({ 'GET /api/home': json(200, homeWith(null)) })
+    expect(await screen.findByText('New missions are on their way.')).toBeTruthy()
+  })
+
+  it('shows the error state with retry when the request fails', async () => {
+    let failing = true
+    await openHome({
+      'GET /api/home': () =>
+        failing ? json(500, { error: { code: 'internal', message: 'boom', details: [] } }) : json(200, homeWith(rainbowMilk())),
+    })
+    expect(await screen.findByText("We couldn't load your first mission.")).toBeTruthy()
+    failing = false
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('Rainbow milk')).toBeTruthy()
+  })
+
+  it('links to Life Science, Chemistry Lab and AI Basics on the Learn stack', async () => {
+    await openHome({ 'GET /api/home': json(200, homeWith(null)) })
+    await fireEvent.press(await screen.findByRole('link', { name: 'AI Basics' }))
+    expect(await screen.findByText('AI Basics screen')).toBeTruthy()
+    expect(screen).toHavePathname('/learn/ai-basics')
+  })
+
+  it('asks an account with no age range, saves it and then shows the suggestion', async () => {
+    let ageGroup: 'primary' | null = null
+    const fetchMock = await openHome({
+      'GET /api/auth/me': () => json(200, { user: student({ ageGroup }) }),
+      'GET /api/home': () => json(200, homeWith(ageGroup ? rainbowMilk() : null, ageGroup)),
+      'PATCH /api/profile': () => {
+        ageGroup = 'primary'
+        return json(200, { profile: { ...student(), ageGroup } })
+      },
+    })
+    await fireEvent.press(await screen.findByRole('button', { name: '6–10' }))
+    expect(await screen.findByText('Rainbow milk')).toBeTruthy()
+    expect(JSON.parse(callsTo(fetchMock, 'PATCH', '/api/profile')[0][1].body)).toEqual({ ageGroup: 'primary' })
+  })
+})
+
+describe('Home coach marks', () => {
+  it('run once for a new student, step by step, and save tourDoneAt when skipped', async () => {
+    const fetchMock = await openHome({
+      'GET /api/auth/me': json(200, { user: student({ tourDoneAt: null }) }),
+      'GET /api/home': json(200, homeWith(rainbowMilk())),
+      'POST /api/profile/tour': json(200, { profile: student() }),
+    })
+
+    expect(await screen.findByText('Your first mission')).toBeTruthy()
+    expect(screen.getByText('1 of 4')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Next →' }))
+    expect(screen.getByText('Summer Stars')).toBeTruthy()
+    expect(screen.getByText('2 of 4')).toBeTruthy()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Skip' }))
+    await waitFor(() => expect(callsTo(fetchMock, 'POST', '/api/profile/tour')).toHaveLength(1))
+    expect(JSON.parse(callsTo(fetchMock, 'POST', '/api/profile/tour')[0][1].body)).toEqual({})
+    expect(screen.queryByText('Summer Stars')).toBeNull()
+  })
+
+  it('skip the card steps when there is no suggestion and end on Let’s go', async () => {
+    await openHome({
+      'GET /api/auth/me': json(200, { user: student({ tourDoneAt: null }) }),
+      'GET /api/home': json(200, homeWith(null)),
+      'POST /api/profile/tour': json(200, { profile: student() }),
+    })
+    expect(await screen.findByText('Your toy box')).toBeTruthy()
+    expect(screen.getByText('1 of 2')).toBeTruthy()
+    await fireEvent.press(screen.getByRole('button', { name: 'Next →' }))
+    await fireEvent.press(screen.getByRole('button', { name: "Let's go" }))
+    await waitFor(() => expect(screen.queryByText('Everything else')).toBeNull())
+  })
+
+  it('do not run once tourDoneAt is set', async () => {
+    await openHome({ 'GET /api/home': json(200, homeWith(rainbowMilk())) })
+    await screen.findByText('Rainbow milk')
+    expect(screen.queryByText('Your first mission')).toBeNull()
   })
 })

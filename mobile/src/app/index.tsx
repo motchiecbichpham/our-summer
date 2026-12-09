@@ -1,19 +1,52 @@
+import { Redirect, useRouter, type Href } from 'expo-router'
 import { StyleSheet, Text, View } from 'react-native'
 
+import { OfflineState } from '../auth/OfflineState'
+import { SessionPending } from '../auth/SessionPending'
+import { useSession } from '../auth/useSession'
+import { Button, Screen } from '../components/ui'
 import { useI18n } from '../i18n/useI18n'
+import { LEARN_PATH } from '../navigation/paths'
 import { fontFamily } from '../theme/fonts'
 import { tokens } from '../theme/tokens'
 
-export default function HomeScreen() {
+// Start (docs/specs/home-onboarding.md, "Signed-out: welcome view"): visitors get the welcome and the account
+// buttons; a signed-in student goes straight to the Learn tab.
+
+const SIGN_UP_PATH = `/sign-in?mode=sign-up&next=${encodeURIComponent(LEARN_PATH)}`
+const SIGN_IN_PATH = `/sign-in?next=${encodeURIComponent(LEARN_PATH)}`
+
+export default function StartScreen() {
+  const session = useSession()
+  if (session.status === 'loading') return <SessionPending />
+  if (session.status === 'offline') return <OfflineState />
+  if (session.status === 'signed-in') return <Redirect href={LEARN_PATH as Href} />
+  return <Welcome />
+}
+
+function Welcome() {
   const { t } = useI18n()
+  const router = useRouter()
   return (
-    <View style={styles.screen}>
-      <Text style={styles.title}>{t('mobile.appName')}</Text>
-    </View>
+    <Screen>
+      <View style={styles.hero}>
+        <Text role="heading" style={styles.title}>
+          {t('start.welcomeTitle')}
+        </Text>
+        <Text style={styles.body}>{t('start.welcomeBody')}</Text>
+      </View>
+      <Button label={t('start.createAccount')} onPress={() => router.push(SIGN_UP_PATH as Href)} />
+      <View style={styles.signIn}>
+        <Text style={styles.body}>{t('start.haveAccount')}</Text>
+        <Button label={t('start.signIn')} variant="ghost" onPress={() => router.push(SIGN_IN_PATH as Href)} />
+      </View>
+    </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.color.bg },
-  title: { fontSize: tokens.font.xl, fontFamily: fontFamily.extraBold, color: tokens.color.ink },
+  hero: { gap: tokens.space[3], paddingTop: tokens.space[6] },
+  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
+  body: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
+  signIn: { gap: tokens.space[2] },
 })

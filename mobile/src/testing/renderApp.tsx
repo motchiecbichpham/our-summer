@@ -1,0 +1,45 @@
+// Renders the real app routes (Start, the tabs, Home) in Expo Router's in-memory router, inside the session and
+// i18n providers, so screen tests navigate as the app does. Sign-in is a stub: it has its own test.
+import { renderRouter } from 'expo-router/testing-library'
+import * as SecureStore from 'expo-secure-store'
+import { type ReactNode } from 'react'
+import { Text } from 'react-native'
+
+import StartScreen from '../app/index'
+import TabsLayout from '../app/(tabs)/_layout'
+import AchievementsScreen from '../app/(tabs)/achievements/index'
+import LearnLayout from '../app/(tabs)/learn/_layout'
+import HomeScreen from '../app/(tabs)/learn/index'
+import PracticeScreen from '../app/(tabs)/practice/index'
+import ProfileScreen from '../app/(tabs)/profile/index'
+import { SessionProvider } from '../auth/SessionProvider'
+import { TOKEN_KEY } from '../auth/tokenStore'
+import { I18nProvider } from '../i18n/I18nProvider'
+
+const Providers = ({ children }: { children: ReactNode }) => (
+  <SessionProvider>
+    <I18nProvider>{children}</I18nProvider>
+  </SessionProvider>
+)
+
+const ROUTES = {
+  index: StartScreen,
+  'sign-in': () => <Text>Sign-in screen</Text>,
+  '(tabs)/_layout': TabsLayout,
+  '(tabs)/learn/_layout': LearnLayout,
+  '(tabs)/learn/index': HomeScreen,
+  '(tabs)/practice/index': PracticeScreen,
+  '(tabs)/achievements/index': AchievementsScreen,
+  '(tabs)/profile/index': ProfileScreen,
+}
+
+type RouteComponents = Record<string, () => ReactNode>
+
+/** `stubs` adds routes the screen under test links to (`'(tabs)/learn/ai-basics/index': () => <Text>…</Text>`). */
+export const openApp = (initialUrl: string, stubs: RouteComponents = {}) =>
+  renderRouter({ ...ROUTES, ...stubs }, { initialUrl, wrapper: Providers })
+
+/** Stores a session token, as after signing in on an earlier launch. */
+export const storeToken = () => SecureStore.setItemAsync(TOKEN_KEY, 'tok')
+
+export const resetSecureStore = () => (SecureStore as unknown as { __reset: () => void }).__reset()
