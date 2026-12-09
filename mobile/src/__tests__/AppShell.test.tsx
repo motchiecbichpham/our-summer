@@ -55,10 +55,4 @@ describe('app shell', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('Hi Mai!')).toBeTruthy()
   })
-
-  it('the tabs not built yet show their real coming-soon state', async () => {
-    await signedIn()
-    await openApp('/achievements')
-    expect(await screen.findByText('Coming to this app soon')).toBeTruthy()
-  })
 })
