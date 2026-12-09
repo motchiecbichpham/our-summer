@@ -14,6 +14,10 @@ import HomeScreen from '../app/(tabs)/(learn)/learn'
 import AiBasicsScreen from '../app/(tabs)/(learn)/ai-basics/index'
 import AiLessonScreen from '../app/(tabs)/(learn)/ai-basics/[slug]/index'
 import AiPlayScreen from '../app/(tabs)/(learn)/ai-basics/[slug]/play'
+import CaseStudyListScreen from '../app/(tabs)/(learn)/case-studies/index'
+import CaseStudyScreen from '../app/(tabs)/(learn)/case-studies/[slug]'
+import DeviceHubScreen from '../app/(tabs)/(learn)/device-hub/index'
+import HubDeviceScreen from '../app/(tabs)/(learn)/device-hub/[slug]'
 import ChemistryLabListScreen from '../app/(tabs)/(learn)/chemistry-lab/index'
 import ExperimentScreen from '../app/(tabs)/(learn)/chemistry-lab/[slug]/index'
 import LifeScienceListScreen from '../app/(tabs)/(learn)/life-science/index'
@@ -40,6 +44,10 @@ const ROUTES = {
   // The whole module, so the router sees its unstable_settings (Home under deep links).
   '(tabs)/(learn)/_layout': learnLayout,
   '(tabs)/(learn)/learn': HomeScreen,
+  '(tabs)/(learn)/case-studies/index': CaseStudyListScreen,
+  '(tabs)/(learn)/case-studies/[slug]': CaseStudyScreen,
+  '(tabs)/(learn)/device-hub/index': DeviceHubScreen,
+  '(tabs)/(learn)/device-hub/[slug]': HubDeviceScreen,
   '(tabs)/(learn)/chemistry-lab/index': ChemistryLabListScreen,
   '(tabs)/(learn)/chemistry-lab/[slug]/index': ExperimentScreen,
   '(tabs)/(learn)/ai-basics/index': AiBasicsScreen,
