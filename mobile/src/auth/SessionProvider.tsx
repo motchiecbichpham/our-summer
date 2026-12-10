@@ -4,7 +4,7 @@ import { fetchMe, postSignIn, postSignOut, postSignUp } from '../api/auth'
 import { ApiNetworkError, ApiRequestError, setUnauthorizedHandler } from '../api/client'
 import { runBeforeSignOut, type PublicUser } from '../shared'
 import { SessionContext, type AuthActions, type Session } from './sessionContext'
-import { tokenStore } from './tokenStore'
+import { clearTokenSafely, tokenStore } from './tokenStore'
 
 const SIGNED_OUT: Session = { status: 'signed-out' }
 const OFFLINE: Session = { status: 'offline' }
@@ -30,14 +30,6 @@ async function flushBeforeSignOut(): Promise<void> {
 const isUnauthorized = (err: unknown) => err instanceof ApiRequestError && err.status === UNAUTHORIZED
 
 /** Forgets the token, but never lets a failing store keep the user signed in on screen. The token is never logged. */
-async function clearToken(): Promise<void> {
-  try {
-    await tokenStore.clear()
-  } catch (err) {
-    console.error('Could not clear the stored session token', err instanceof Error ? err.message : err)
-  }
-}
-
 /**
  * Asks /me who the stored token belongs to. No token means signed-out without a request; an unknown token is dropped.
  * Only a 401 or `{ user: null }` signs out: any other failure (no network, a 5xx or 429 from a proxy during a deploy)
@@ -48,7 +40,7 @@ async function loadSession(signal?: AbortSignal): Promise<Session> {
   try {
     const user = await fetchMe(signal)
     if (user) return signedIn(user)
-    await clearToken()
+    await clearTokenSafely()
     return SIGNED_OUT
   } catch (err) {
     // A 401 was already handled by the client.
@@ -93,12 +85,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         } catch {
           // The device forgets the session even when the server can't be told.
         } finally {
-          await clearToken()
+          await clearTokenSafely()
           setSession(SIGNED_OUT)
         }
       },
       markSignedOut: async () => {
-        await clearToken()
+        await clearTokenSafely()
         setSession(SIGNED_OUT)
       },
       refresh: async () => {

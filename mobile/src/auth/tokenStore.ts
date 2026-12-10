@@ -20,3 +20,12 @@ export const tokenStore = {
     await SecureStore.deleteItemAsync(TOKEN_KEY)
   },
 }
+
+/** Clears the token but never throws: a failing store is logged (never the token) so the caller can still sign out. */
+export async function clearTokenSafely(): Promise<void> {
+  try {
+    await tokenStore.clear()
+  } catch (err) {
+    console.error('Could not clear the stored session token', err instanceof Error ? err.message : err)
+  }
+}

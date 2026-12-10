@@ -78,6 +78,22 @@ describe('apiFetch', () => {
     expect(onUnauthorized).toHaveBeenCalledTimes(1)
   })
 
+  it('still reports signed-out and throws the API error on 401 when the token cannot be cleared', async () => {
+    await tokenStore.set('tok-123')
+    const onUnauthorized = jest.fn()
+    setUnauthorizedHandler(onUnauthorized)
+    const clearSpy = jest.spyOn(tokenStore, 'clear').mockRejectedValueOnce(new Error('keychain locked'))
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    fetchMock.mockResolvedValue(json(401, { error: { code: 'unauthorized', message: 'No', details: [] } }))
+
+    await expect(apiFetch('/api/profile')).rejects.toBeInstanceOf(ApiRequestError)
+
+    expect(onUnauthorized).toHaveBeenCalledTimes(1)
+    expect(errorSpy).toHaveBeenCalledWith('Could not clear the stored session token', 'keychain locked')
+    clearSpy.mockRestore()
+    errorSpy.mockRestore()
+  })
+
   it('keeps a newer token when a late 401 answers a request made with an older one', async () => {
     await tokenStore.set('token-A')
     const onUnauthorized = jest.fn()

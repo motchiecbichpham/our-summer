@@ -1,5 +1,5 @@
 // The one door from the mobile app to the Express /api: adds the bearer token, sends JSON, reads the error envelope.
-import { tokenStore } from '../auth/tokenStore'
+import { clearTokenSafely, tokenStore } from '../auth/tokenStore'
 import { readApiError, type ApiErrorDetail } from '../shared'
 
 export const SESSION_TRANSPORT_HEADER = 'X-Session-Transport'
@@ -87,7 +87,7 @@ export async function apiFetch<T>(path: string, init: ApiFetchInit = {}): Promis
     const error = await readApiError(res)
     // Only the token this request used is dropped: a newer sign-in may have replaced it while the request was in flight.
     if (res.status === 401 && resetSessionOn401 && token && (await tokenStore.get()) === token) {
-      await tokenStore.clear()
+      await clearTokenSafely()
       onUnauthorized?.()
     }
     throw new ApiRequestError(res.status, error.code, error.message, error.details, body)
