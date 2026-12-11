@@ -14,6 +14,7 @@ let dir = ''
 beforeAll(async () => {
   dir = mkdtempSync(path.join(tmpdir(), 'client-dist-'))
   writeFileSync(path.join(dir, 'index.html'), '<p>app</p>')
+  writeFileSync(path.join(dir, 'embed.html'), '<p>embed</p>')
   mkdirSync(path.join(dir, 'assets'))
   writeFileSync(path.join(dir, 'assets', 'a.js'), 'console.log(1)')
 
@@ -43,6 +44,15 @@ describe('serving the built client', () => {
     const res = await fetch(`${base}/experiments/mini-volcano`, { headers: { Accept: 'text/html' } })
     expect(res.status).toBe(200)
     expect(await res.text()).toContain('<p>app</p>')
+  })
+
+  it('serves the 3D embed page itself, not index.html', async () => {
+    const res = await fetch(`${base}/embed.html`, { headers: { Accept: 'text/html' } })
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toMatch(/text\/html/)
+    const body = await res.text()
+    expect(body).toContain('<p>embed</p>')
+    expect(body).not.toContain('<p>app</p>')
   })
 
   it('keeps the JSON 404 for an unknown API path', async () => {

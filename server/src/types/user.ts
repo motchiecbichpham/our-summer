@@ -14,6 +14,9 @@ export type PublicUser = {
   isAdmin: boolean
 }
 
+/** Body of sign-up and sign-in sent with `X-Session-Transport: bearer` (docs/specs/accounts-sign-in.md, Mobile sessions). */
+export type AuthResponse = { user: PublicUser; token: string }
+
 export type AuthErrorField = 'nickname' | 'email' | 'password' | 'ageGroup'
 
 export type Profile = PublicUser & { createdAt: string }

@@ -15,7 +15,7 @@ import {
 } from '../../../api/types'
 import { onBeforeSignOut } from '../../../auth/beforeSignOut'
 import { useAuth } from '../../../auth/useSession'
-import { useI18n, type MessageKey } from '../../../i18n'
+import { useI18n } from '../../../i18n'
 import type { BenchView, CameraView, LabBench } from '../../../three/lab/LabBench'
 import { CoachCorner } from '../../coach/CoachCorner'
 import { useLabCoach } from '../../coach/useLabCoach'
@@ -26,27 +26,21 @@ import { SafetyCallout } from '../detail/SafetyCallout'
 import { GuessCard } from '../learning/GuessCard'
 import { lastGoalStep } from '../learning/learningDisplay'
 import { WhatIfResultCard } from '../learning/WhatIfResultCard'
-import { BenchMirror, type MirrorEntry } from './BenchMirror'
+import { BenchMirror } from './BenchMirror'
 import { BenchSync, type BenchSyncHandlers } from './benchSync'
 import { ItemTooltip, ItemTipBody, type ItemTip } from './ItemTooltip'
 import { LabActionMenu, type LabMenuItem } from './LabActionMenu'
 import { LabBar } from './LabBar'
 import {
-  addActionFor,
-  addsIn,
-  allRefs,
   apply,
-  contentsOf,
   hasRole,
   initialBench,
   isDone,
   isPlaced,
   isSpot,
-  isWrong,
   itemOf,
   leadReaction,
   menuOptions,
-  occupantOf,
   onShelf,
   parseRef,
   pickTargets,
@@ -56,24 +50,42 @@ import {
   refKey,
   sameRef,
   tickedSteps,
-  tintOf,
   toPlaceTarget,
-  totalIn,
   type LabIntent,
   type LabModel,
   type MenuAction,
   type ReactionState,
   whatIfOutcome,
 } from './labBench'
+import {
+  benchViewOf,
+  contentLines,
+  firstPhase,
+  freeSpotNear,
+  guessComesFirst,
+  guessOutcome,
+  isWelcomeBack,
+  itemTipOf,
+  labModelOf,
+  menuLabel,
+  mirrorEntriesOf,
+  reactionToPlay,
+  shelfRef as shelfRefOf,
+  shelfTilesOf,
+  targetLabel,
+  touchedItem,
+  unitsIn,
+  type LabPhase,
+} from './labPracticeRules'
 import { LabCompletionDialog } from './LabCompletionDialog'
 import { LabDialog } from './LabDialog'
 import { LabIntro } from './LabIntro'
 import { labText } from './labText'
-import { Shelf, type ShelfTile } from './Shelf'
+import { Shelf } from './Shelf'
 import { StepsPanel, type ContentsView } from './StepsPanel'
 import { WhatHappenedCard } from './WhatHappenedCard'
 
-type Phase = 'intro' | 'restart' | 'guess' | 'playing' | 'finishing' | 'explain' | 'done'
+type Phase = LabPhase
 type Point = { x: number; y: number }
 
 const NO_HANDLERS: BenchSyncHandlers = {
@@ -92,14 +104,6 @@ const DRAG_THRESHOLD = 6
 const POUR_MS = 600
 const FINISH_MS = 2600
 const SHELF = 'shelf'
-
-const unitsIn = (bench: LabFact[], container: LabRef, substance: string) =>
-  addsIn(bench, container).find((f) => f.subject.item === substance)?.units ?? 0
-
-const freeSpotNear = (bench: LabFact[]) =>
-  (['table-right', 'table-left', 'table-back-right', 'table-back-left', 'table-centre'] as const).find(
-    (spot) => !occupantOf(bench, { spot }),
-  ) ?? 'table-right'
 
 type Menu = {
   ref: LabRef
@@ -146,10 +150,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
   const navigate = useNavigate()
   const { slug } = session.experiment
 
-  const model: LabModel = useMemo(
-    () => ({ items: session.items, start: session.start, goal: session.goal, reactions: session.reactions }),
-    [session],
-  )
+  const model: LabModel = useMemo(() => labModelOf(session), [session])
   const tx = useMemo(() => labText(t, lang, model), [t, lang, model])
 
   const initialProgress = session.progress
@@ -163,27 +164,13 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
     setBenchState(next)
   }, [])
   const [mistakes, setMistakes] = useState(initialProgress.mistakes)
-  const [phase, setPhase] = useState<Phase>(() =>
-    whatIf
-      ? 'playing'
-      : again
-      ? 'restart'
-      : initialProgress.attemptFinishedAt
-        ? 'done'
-        : initialProgress.bench === null && initialProgress.activeSeconds === 0
-          ? 'intro'
-          : 'playing',
-  )
+  const [phase, setPhase] = useState<Phase>(() => firstPhase(initialProgress, again, !!whatIf))
   const phaseRef = useRef(phase)
   useEffect(() => {
     phaseRef.current = phase
   }, [phase])
   const [feedback, setFeedback] = useState<FeedbackView>(null)
-  const [toast, setToast] = useState<string | null>(() =>
-    !again && !initialProgress.attemptFinishedAt && (initialProgress.bench !== null || initialProgress.activeSeconds > 0)
-      ? t('labPractice.welcomeBack')
-      : null,
-  )
+  const [toast, setToast] = useState<string | null>(() => (isWelcomeBack(initialProgress, again) ? t('labPractice.welcomeBack') : null))
   const [offline, setOffline] = useState(false)
   const [restartPending, setRestartPending] = useState(false)
   const [stepsOpen, setStepsOpen] = useState(false)
@@ -375,12 +362,10 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
 
   const playReaction = useCallback(
     (container: LabRef, before: ReactionState | null, next: LabFact[], instant = false) => {
-      const after = leadReaction(model, next, container)
-      if (!after) return
-      // Reactions use up their inputs: the same one again plays weaker.
-      const strength = before && before.reaction === after.reaction && before.strength === after.strength ? 'weak' : after.strength
-      benchApiRef.current?.react(refKey(container), after.reaction.effect, strength, after.tint, instant)
-      setReactionText(tx.effect({ ...after, strength }))
+      const play = reactionToPlay(model, before, next, container)
+      if (!play) return
+      benchApiRef.current?.react(refKey(container), play.reaction.effect, play.strength, play.tint, instant)
+      setReactionText(tx.effect(play))
     },
     [model, tx],
   )
@@ -390,12 +375,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
       if (phaseRef.current !== 'playing') return 'ignored'
       if (
         !whatIf &&
-        intent.kind === 'add' &&
-        prediction &&
-        guessedAttempt.current !== progress.attempt &&
-        model.goal.some(
-          (g) => g.action === 'add' && g.step === lastStep && g.subject === intent.substance && g.target === intent.container.item,
-        )
+        guessComesFirst(model, intent, { prediction, guessedAttempt: guessedAttempt.current, attempt: progress.attempt, lastStep })
       ) {
         // The first add of the last step: ask for the guess first, then do the add.
         pendingAdd.current = intent
@@ -406,8 +386,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
       const before = benchRef.current
       const outcome = apply(model, before, intent)
       if (outcome.kind === 'ignored') return 'ignored'
-      lastItemRef.current =
-        intent.kind === 'add' ? intent.substance : intent.kind === 'place' || intent.kind === 'put_back' ? intent.item.item : intent.container.item
+      lastItemRef.current = touchedItem(intent)
       if (outcome.kind === 'warning') {
         const notice = { tone: 'warn' as const, text: tx.warning(outcome.warning) }
         setFeedback(notice)
@@ -516,8 +495,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
     [setHand, coach],
   )
 
-  const shelfRef = (slug: string): LabRef =>
-    onShelf(model, bench, slug)[0] ?? allRefs(model).find((r) => r.item === slug) ?? { item: slug, instance: 1 }
+  const shelfRef = (slug: string): LabRef => shelfRefOf(model, bench, slug)
 
   const openFromShelf = (slug: string, tile: HTMLElement) => {
     if (suppressClick.current) {
@@ -854,34 +832,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
     }
   }, [model])
 
-  const view: BenchView = useMemo(
-    () => ({
-      placed: bench.flatMap((f) =>
-        f.action === 'place'
-          ? [
-              {
-                key: refKey(f.subject),
-                hubDevice: itemOf(model, f.subject.item)?.hubDevice ?? f.subject.item,
-                at: 'spot' in f.target ? { spot: f.target.spot } : { on: refKey(f.target) },
-              },
-            ]
-          : [],
-      ),
-      containers: placedWith(model, bench, 'container').map((c) => {
-        const lines = contentsOf(model, bench, c)
-        return {
-          key: refKey(c),
-          fill: totalIn(bench, c) / (itemOf(model, c.item)?.capacity ?? 1),
-          tint: tintOf(model, bench, c),
-          powder: lines.length > 0 && lines.every((l) => itemOf(model, l.item)?.form === 'powder'),
-          wrong: isWrong(model, bench, c),
-        }
-      }),
-      glow,
-      highlight,
-    }),
-    [model, bench, glow, highlight],
-  )
+  const view: BenchView = useMemo(() => benchViewOf(model, bench, glow, highlight), [model, bench, glow, highlight])
 
   useEffect(() => {
     benchApi?.setState(view)
@@ -1015,37 +966,14 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
   const contents: ContentsView = shown
     ? {
         name: tx.inline(shown.item),
-        lines: contentsOf(model, bench, shown).map((l) => ({
-          key: l.item,
-          text: `${tx.name(l.item)} · ${tx.amountOf(l.item, l.units)}`,
-          wrong: l.wrong,
-        })),
+        lines: contentLines(model, bench, shown, tx),
         reaction: leadReaction(model, bench, shown) ? reactionText : null,
       }
     : null
 
-  const tiles: ShelfTile[] = model.items.map((item) => ({
-    item,
-    left: item.roles.includes('substance') ? 1 : onShelf(model, bench, item.slug).length,
-    inUse: !item.roles.includes('substance') && allRefs(model).some((r) => r.item === item.slug && isPlaced(bench, r)),
-  }))
+  const tiles = shelfTilesOf(model, bench)
 
-  const tipFor = (key: string): ItemTip | null => {
-    const ref = parseRef(key)
-    const item = itemOf(model, ref.item)
-    if (!item) return null
-    const substance = item.roles.includes('substance')
-    return {
-      item,
-      name: tx.refName(ref),
-      measure: item.measure ? tx.name(item.measure) : null,
-      contents:
-        item.roles.includes('container') && isPlaced(bench, ref)
-          ? contentsOf(model, bench, ref).map((l) => ({ text: `${tx.name(l.item)} · ${tx.amountOf(l.item, l.units)}`, wrong: l.wrong }))
-          : null,
-      place: substance ? t('labTip.always') : tx.placeOfRef(bench, ref),
-    }
-  }
+  const tipFor = (key: string): ItemTip | null => itemTipOf(model, bench, key, tx, t)
 
   const shelfHover = (slugKey: string | null, tile: HTMLElement | null, immediate: boolean) => {
     window.clearTimeout(hoverTimer.current)
@@ -1059,25 +987,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
     else hoverTimer.current = window.setTimeout(show, HOVER_DELAY_MS)
   }
 
-  const mirrorEntries: MirrorEntry[] = [
-    ...allRefs(model)
-      .filter((r) => isPlaced(bench, r))
-      .map((r) => {
-        const lines = hasRole(model, r.item, 'container') ? contentsOf(model, bench, r) : []
-        const reaction = lines.length ? leadReaction(model, bench, r) : null
-        const state = [
-          tx.placeOfRef(bench, r),
-          lines.length ? t('labMirror.holds', { contents: lines.map((l) => `${tx.inline(l.item)} ${tx.amountOf(l.item, l.units)}${l.wrong ? ` (${t('labSteps.wrong')})` : ''}`).join(', ') }) : null,
-          reaction ? tx.effect(reaction) : null,
-        ]
-          .filter(Boolean)
-          .join('; ')
-        return { key: refKey(r), label: t('labMirror.item', { name: tx.refName(r), state }), wrong: isWrong(model, bench, r) }
-      }),
-    ...(['table-left', 'table-centre', 'table-right', 'table-back-left', 'table-back-right'] as const)
-      .filter((spot) => !occupantOf(bench, { spot }))
-      .map((spot) => ({ key: spot, label: t('labMirror.spot', { spot: t(`labSpot.${spot}` as MessageKey) }), wrong: false })),
-  ]
+  const mirrorEntries = mirrorEntriesOf(model, bench, tx, t)
 
   const mirrorOpen = (key: string, button: HTMLElement) => {
     if (menu?.mode.kind === 'pick') {
@@ -1116,10 +1026,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
     if (menu.mode.kind === 'pick') {
       const action = menu.mode.action
       const targets = pickTargets(model, bench, ref, action).map(
-        (x): LabMenuItem => ({
-          id: x.key,
-          label: isSpot(x.key) ? t(`labSpot.${x.key}` as MessageKey) : tx.refName(parseRef(x.key)),
-        }),
+        (x): LabMenuItem => ({ id: x.key, label: targetLabel(t, tx, x.key) }),
       )
       return {
         title: name,
@@ -1131,15 +1038,10 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
         },
       }
     }
-    const item = itemOf(model, ref.item)
     const options = menuOptions(model, bench, ref, webgl === 'ready')
-    const labelOf = (id: MenuAction) => {
-      if (id === 'add') return `${t(`labAction.${addActionFor(item?.unit ?? null)}` as MessageKey)}: ${t('labAction.add')}`
-      return t(`labAction.${id}` as MessageKey)
-    }
     return {
       title: t('labMenu.label', { name }),
-      mode: { kind: 'menu' as const, items: options.map((o) => ({ id: o.id, label: labelOf(o.id) })) },
+      mode: { kind: 'menu' as const, items: options.map((o) => ({ id: o.id, label: menuLabel(t, model, ref, o.id) })) },
     }
   })()
 
@@ -1301,14 +1203,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
             ) : (
               <WhatHappenedCard
                 phenomenon={session.experiment.phenomenon}
-                guess={
-                  prediction?.myGuess && prediction.guessedInAttempt === progress.attempt
-                    ? {
-                        text: prediction.options.find((o) => o.id === prediction.myGuess?.optionId)?.text ?? '',
-                        correct: prediction.myGuess.correct,
-                      }
-                    : null
-                }
+                guess={guessOutcome(prediction, progress.attempt)}
                 onNext={() => setPhase('done')}
               />
             )}

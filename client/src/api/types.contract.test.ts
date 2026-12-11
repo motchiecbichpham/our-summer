@@ -180,6 +180,7 @@ describe('client API types', () => {
     expectTypeOf<C.HomeSuggestion>().toEqualTypeOf<SHome.HomeSuggestion>()
     expectTypeOf<C.HomeResponse>().toEqualTypeOf<SHome.HomeResponse>()
     expectTypeOf<C.AuthErrorField>().toEqualTypeOf<SUser.AuthErrorField>()
+    expectTypeOf<C.AuthResponse>().toEqualTypeOf<SUser.AuthResponse>()
     expectTypeOf<C.Profile>().toEqualTypeOf<SUser.Profile>()
     expectTypeOf<C.ProfileErrorField>().toEqualTypeOf<SUser.ProfileErrorField>()
     expectTypeOf<C.JsonValue>().toEqualTypeOf<SAdmin.JsonValue>()

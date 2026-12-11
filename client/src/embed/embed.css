@@ -1,0 +1,31 @@
+/* The renderer-only page the mobile app shows in a WebView: the bench fills the screen, nothing else. */
+@import '../styles/tokens.css';
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.embed {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+
+.embed__bench {
+  position: fixed;
+  inset: 0;
+}
+
+.embed__bench .lab-bench__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}

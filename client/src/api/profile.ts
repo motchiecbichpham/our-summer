@@ -1,5 +1,6 @@
 import { type AgeGroup, type Profile, type ProfileErrorField } from './types'
 import { fieldOf, readApiError } from './errors'
+import { PROFILE_ERROR_FIELDS } from '../lib/profileRules'
 
 export class ProfileError extends Error {
   readonly status: number
@@ -13,7 +14,6 @@ export class ProfileError extends Error {
   }
 }
 
-const FIELDS: readonly ProfileErrorField[] = ['nickname', 'email', 'password', 'currentPassword', 'lang', 'ageGroup']
 
 async function request<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   let res: Response
@@ -32,7 +32,7 @@ async function request<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?:
   if (res.status === 204) return undefined as T
   if (!res.ok) {
     const error = await readApiError(res)
-    throw new ProfileError(res.status, error.message, fieldOf(error, FIELDS))
+    throw new ProfileError(res.status, error.message, fieldOf(error, PROFILE_ERROR_FIELDS))
   }
   return (await res.json()) as T
 }

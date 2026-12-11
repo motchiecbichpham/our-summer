@@ -1,12 +1,11 @@
 import { ProfileError } from '../../api/profile'
-import { type ProfileErrorField, type ProgressInfo } from '../../api/types'
-import { type MessageKey } from '../../i18n'
+import { type ProgressInfo } from '../../api/types'
+import { profileErrorOf, type ProfileErrorView } from '../../lib/profileRules'
 import { aiLessonPath, aiPlayPath, experimentPath, labPracticePath, practicePath } from '../../lib/paths'
 
 export const IN_PROGRESS_LIMIT = 3
 
-/** `location.state.notice` after deleting the account; /case-studies shows a message for it. */
-export const ACCOUNT_DELETED_NOTICE = 'accountDeleted'
+export { ACCOUNT_DELETED_NOTICE } from '../../lib/profileRules'
 
 type Named = { slug: string; name: string }
 type Titled = { slug: string; title: string }
@@ -70,28 +69,9 @@ export function pickInProgress(items: readonly ProfilePracticeItem[], limit = IN
     .map(toInProgressRow)
 }
 
-export const initialOf = (nickname: string) => [...nickname.trim()][0] ?? '?'
-
-export type ProfileErrorView =
-  | { kind: 'field'; field: ProfileErrorField; message: MessageKey }
-  | { kind: 'form'; message: MessageKey }
-  | { kind: 'signed-out' }
-
-const FIELD_MESSAGES: Record<ProfileErrorField, MessageKey> = {
-  nickname: 'signin.errNickname',
-  email: 'signin.errEmail',
-  password: 'signin.errPassword',
-  currentPassword: 'profile.errCurrentRequired',
-  lang: 'profile.errServer',
-  ageGroup: 'signin.errAge',
-}
+export { initialOf, type ProfileErrorView } from '../../lib/profileRules'
 
 export function profileErrorView(err: unknown): ProfileErrorView {
   if (!(err instanceof ProfileError)) return { kind: 'form', message: 'profile.errServer' }
-  if (err.status === 401) return { kind: 'signed-out' }
-  if (err.status === 422 && err.field) return { kind: 'field', field: err.field, message: FIELD_MESSAGES[err.field] }
-  if (err.status === 403 && err.field) return { kind: 'field', field: err.field, message: 'profile.errWrongPassword' }
-  if (err.status === 409) return { kind: 'field', field: 'email', message: 'signin.errEmailTaken' }
-  if (err.status === 429) return { kind: 'form', message: 'signin.errTooMany' }
-  return { kind: 'form', message: 'profile.errServer' }
+  return profileErrorOf(err.status, err.field)
 }

@@ -1,7 +1,7 @@
 // The lab's words: item names, amounts with their units, places, and the message for every warning, error and
 // reaction. Built from item names and interface strings only (goal rows and reactions hold no text).
 import { type LabFact, type LabPlaceTarget, type LabRef, type LabUnit } from '../../../api/types'
-import { type MessageKey } from '../../../i18n'
+import { type MessageKey } from '../../../i18n/messages'
 import { type TranslateParams } from '../../../i18n/languages'
 import { itemOf, placeOf, type LabError, type LabModel, type LabWarning, type ReactionState } from './labBench'
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { I18nContext } from './context'
-import { initialLang, LANG_STORAGE_KEY, translatorFor, type LangCode } from './languages'
+import { translatorFor, type LangCode } from './languages'
+import { initialLang, LANG_STORAGE_KEY } from './storedLang'
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<LangCode>(initialLang)

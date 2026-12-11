@@ -1,8 +1,10 @@
 import { BoardConflictError, type BoardSave } from '../../api/simulation'
 import { type Fact, type SessionProgress, type StarResult } from '../../api/types'
+import { MAX_SECONDS_PER_SAVE } from '../../lib/syncLimits'
+
+export { MAX_SECONDS_PER_SAVE }
 
 /** The server caps one save at 3600 s and 100 mistakes; anything above waits for the next save. */
-export const MAX_SECONDS_PER_SAVE = 3600
 export const MAX_MISTAKES_PER_SAVE = 100
 
 export type SaveResult = { progress: SessionProgress; done: boolean; stars?: StarResult }

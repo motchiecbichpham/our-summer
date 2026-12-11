@@ -1,0 +1,21 @@
+# Sign up, sign out, then sign back in with the same account.
+appId: com.oursummer.app
+---
+- runFlow: subflows/sign-up.yaml
+- tapOn: Profile
+- scrollUntilVisible:
+    element: Sign out
+- tapOn: Sign out
+- tapOn: Sign in
+- tapOn:
+    text: Email
+- inputText: ${output.email}
+- tapOn:
+    text: Password
+- inputText: e2e-password-1
+- hideKeyboard
+- tapOn: Sign in →
+- extendedWaitUntil:
+    visible: Chemistry Lab
+    timeout: 20000
+- assertVisible: AI Basics

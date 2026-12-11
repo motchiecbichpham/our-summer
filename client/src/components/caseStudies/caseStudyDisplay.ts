@@ -1,8 +1,9 @@
 import { type AgeGroup, type CaseDomain, type CaseStudyDevice, type DeviceKind } from '../../api/types'
 import { type MessageKey } from '../../i18n'
+import { MAX_VISIBLE_ITEMS } from '../../lib/labText'
 import { type PillTone } from '../ui'
 
-export const MAX_VISIBLE_DEVICES = 4
+export const MAX_VISIBLE_DEVICES = MAX_VISIBLE_ITEMS
 
 export const deviceKinds: Record<DeviceKind, { labelKey: MessageKey; tone: PillTone; symbol: string }> = {
   sensor: { labelKey: 'deviceKind.sensor', tone: 'mint', symbol: '●' },
@@ -20,10 +21,7 @@ export const domains: Record<CaseDomain, { labelKey: MessageKey; tone: PillTone 
   environment: { labelKey: 'domain.environment', tone: 'mint' },
 }
 
-export function splitDevices<T>(devices: T[], max = MAX_VISIBLE_DEVICES): { visible: T[]; hidden: T[] } {
-  if (devices.length <= max) return { visible: devices, hidden: [] }
-  return { visible: devices.slice(0, max - 1), hidden: devices.slice(max - 1) }
-}
+export { splitVisible as splitDevices } from '../../lib/labText'
 
 export function deviceLabel(device: CaseStudyDevice) {
   return device.quantity > 1 ? `${device.name} ×${device.quantity}` : device.name

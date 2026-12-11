@@ -1,0 +1,10 @@
+# Change the language on Profile and see French on the tab bar and the profile.
+appId: com.oursummer.app
+---
+- runFlow: subflows/sign-up.yaml
+- tapOn: Profile
+- tapOn: Edit Language
+- tapOn: Français
+- tapOn: Save
+- assertVisible: Apprendre
+- assertVisible: Profil

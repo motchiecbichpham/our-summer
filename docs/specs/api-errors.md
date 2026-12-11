@@ -26,7 +26,7 @@ Specs written before this format show error bodies as `{ "error": "<text>", "fie
 |---|---|---|
 | `400` | `bad_request` | Broken JSON, or a query or path parameter the API doesn't accept (`lang=de`, `page=0`, `age=adult`) |
 | `401` | `unauthorized` | Not signed in, or a wrong email or password at sign-in |
-| `403` | `forbidden` | Signed in but not an admin, or a wrong current password |
+| `403` | `forbidden` | Signed in but not an admin, an admin on a bearer (mobile) session calling `/api/admin` (`Admin tools are only on the web`), or a wrong current password |
 | `404` | `not_found` | Unknown, malformed or draft slug; unknown `/api/*` path |
 | `409` | `conflict` | A taken email or slug, a design already running, a draft in the wrong state |
 | `409` | `not_started` | A practice or lab call before `start` |

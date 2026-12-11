@@ -7,7 +7,7 @@ import { type LabSession, type WhatIfView } from '../api/types'
 import { RequireSession } from '../auth/RequireSession'
 import { useAuth } from '../auth/useSession'
 import { LabPractice } from '../components/lab/practice/LabPractice'
-import { whatIfRules } from '../components/lab/practice/labBench'
+import { whatIfRemoved, whatIfSession } from '../components/lab/practice/labPracticeRules'
 import { PageShell } from '../components/layout'
 import { useI18n } from '../i18n'
 import { experimentPath } from '../lib/paths'
@@ -89,9 +89,7 @@ function LabLoader({ slug }: { slug: string }) {
 
   if (load.status === 'ready' && load.session.goal.length > 0 && whatIf && changedSession) {
     const { session } = load
-    const removed = [...whatIf.view.remove, ...whatIf.view.swap.map((x) => x.from)].map(
-      (item) => session.items.find((i) => i.slug === item)?.name ?? item,
-    )
+    const removed = whatIfRemoved(session, whatIf.view)
     return (
       <PageShell activeNavId="lab" sideNav={false}>
         <main className="mission-page">
@@ -164,12 +162,4 @@ function LabLoader({ slug }: { slug: string }) {
       </main>
     </PageShell>
   )
-}
-
-/** A What if's session: the changed rules on a fresh bench, with nothing of the real attempt. */
-function whatIfSession(session: LabSession, view: WhatIfView): LabSession {
-  return {
-    ...whatIfRules(session, view),
-    progress: { ...session.progress, bench: null, activeSeconds: 0, mistakes: 0, attemptFinishedAt: null },
-  }
 }

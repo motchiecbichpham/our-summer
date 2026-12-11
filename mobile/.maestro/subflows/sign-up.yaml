@@ -1,0 +1,29 @@
+# Signs up a fresh student and lands on Learn, with the coach marks skipped.
+# The email is unique per run, so no flow shares an account with another.
+appId: com.oursummer.app
+---
+- launchApp:
+    clearState: true
+- evalScript: ${output.email = 'e2e+' + Date.now() + '@example.com'}
+- tapOn: Create an account
+- tapOn:
+    text: Nickname
+- inputText: Maestro
+- tapOn: 6–10
+- tapOn:
+    text: Email
+- inputText: ${output.email}
+- tapOn:
+    text: Password
+- inputText: e2e-password-1
+- hideKeyboard
+- tapOn: Create account →
+- extendedWaitUntil:
+    visible: Chemistry Lab
+    timeout: 20000
+# The first visit runs the coach marks; they cover Learn until skipped.
+- runFlow:
+    when:
+      visible: Skip
+    commands:
+      - tapOn: Skip

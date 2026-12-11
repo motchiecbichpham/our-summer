@@ -1,6 +1,6 @@
 // Pin's words on the lab bench: the template and its values for each `LabDecision`. Cheers and poses are the case
 // coach's (`coachText.ts`). The lab has no server rewording yet: every message is a template.
-import { type MessageKey } from '../../i18n'
+import { type MessageKey } from '../../i18n/messages'
 import { type TranslateParams } from '../../i18n/languages'
 import { type LabModel } from '../lab/practice/labBench'
 import { type LabText } from '../lab/practice/labText'

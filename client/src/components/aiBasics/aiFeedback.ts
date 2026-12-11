@@ -9,7 +9,7 @@ import {
   type AiState,
   type AiTrainState,
 } from '../../api/types'
-import { type MessageKey } from '../../i18n'
+import { type MessageKey } from '../../i18n/messages'
 import { runProgram, scoreOf } from './aiRules'
 
 export type AiFeedback = { tone: 'error' | 'warn' | 'ok'; key: MessageKey; values: Record<string, string | number> }

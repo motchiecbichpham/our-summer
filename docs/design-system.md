@@ -76,5 +76,5 @@ Always use tokens (`var(--color-…)`) instead of hex values, so the theme can c
 ## Still to decide
 
 - Our own brand colours and logo (the current values match the reference site).
-- Icon set (the components use text symbols for now).
+- Icon set (the web components use text symbols for now; the mobile tab bar uses Ionicons from `@expo/vector-icons`, outline when unselected and filled when selected, in `mobile/src/components/ui/TabIcon.tsx`).
 - Styling for the 3D scene: materials and lighting that match the paper look.

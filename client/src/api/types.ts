@@ -205,6 +205,9 @@ export type PublicUser = {
 
 export type AuthErrorField = "nickname" | "email" | "password" | "ageGroup";
 
+/** Body of sign-up and sign-in sent with `X-Session-Transport: bearer` (docs/specs/accounts-sign-in.md, Mobile sessions). */
+export type AuthResponse = { user: PublicUser; token: string };
+
 export type Profile = PublicUser & { createdAt: string };
 
 export type ProfileErrorField = AuthErrorField | "currentPassword" | "lang";
@@ -599,6 +602,9 @@ export type AdminContentSummary = {
   status: ContentStatus;
   updatedAt: string;
 };
+
+/** The two content kinds the admin edits, by their API path segment. Client-only: the server names its admin paths in `server/src/db/admin.ts` without a type. */
+export type AdminKind = "case-studies" | "experiments";
 
 export type AdminCoverImageType = "image/jpeg" | "image/png" | "image/webp" | "image/svg+xml";
 

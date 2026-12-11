@@ -1,6 +1,6 @@
-import { AiConflictError, type AiStateSave, type AiStateSaved } from '../../api/aiBasics'
+import { AiConflictError, type AiStateSave, type AiStateSaved } from '../../api/aiSave'
 import { type AiProgress, type AiState } from '../../api/types'
-import { MAX_SECONDS_PER_SAVE } from '../lab/practice/benchSync'
+import { MAX_SECONDS_PER_SAVE } from '../../lib/syncLimits'
 
 export type AiSyncHandlers = {
   /** Sends one save. Throws `AiConflictError` on a 409 with the server's progress. */

@@ -1,5 +1,5 @@
 import { type AgeGroup } from '../api/types'
-import { type MessageKey } from '../i18n'
+import { type MessageKey } from '../i18n/messages'
 
 // Age range labels (docs/specs/home-onboarding.md, "Age range labels"). The group names reuse the lists' keys.
 
