@@ -31,8 +31,20 @@ describe('app shell', () => {
     await openApp('/')
     expect(await screen.findByText('Hi Mai!')).toBeTruthy()
     expect(screen).toHavePathname('/learn')
-    expect(screen.getByText('Learn')).toBeTruthy()
-    expect(screen.getByText('Achievements')).toBeTruthy()
+    expect(screen.getByLabelText(/^Learn/)).toBeTruthy()
+    expect(screen.getByLabelText(/^Achievements/)).toBeTruthy()
+  })
+
+  it('the tab bar shows an icon per tab, named for screen readers, with no text labels', async () => {
+    await signedIn()
+    await openApp('/')
+    expect(await screen.findByText('Hi Mai!')).toBeTruthy()
+
+    for (const [tab, name] of [['learn', 'Learn'], ['practice', 'Practice'], ['achievements', 'Achievements'], ['profile', 'Profile']]) {
+      expect(screen.getAllByTestId(`tab-icon-${tab}`, { includeHiddenElements: true }).length).toBeGreaterThan(0)
+      expect(screen.getByLabelText(new RegExp(`^${name}`))).toBeTruthy()
+      expect(screen.queryByText(name)).toBeNull()
+    }
   })
 
   it('a protected route redirects to sign-in with next', async () => {

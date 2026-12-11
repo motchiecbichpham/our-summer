@@ -88,6 +88,7 @@ describe('Chemistry lab list', () => {
       },
     })
     await screen.findByText('Mini volcano')
+    await fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
 
     await fireEvent.changeText(screen.getByLabelText('Search experiments'), 'zzz')
 
@@ -104,6 +105,7 @@ describe('Chemistry lab list', () => {
       },
     })
     await screen.findByText('Mini volcano')
+    await fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
     await fireEvent.press(screen.getByRole('button', { name: 'Advanced' }))
     await fireEvent.changeText(screen.getByLabelText('Search experiments'), 'zzz')
     await screen.findByText('No experiments match your search.')
@@ -124,6 +126,7 @@ describe('Chemistry lab list', () => {
   it('filters by difficulty and by material, and starts again from page 1', async () => {
     const fetchMock = await open('/chemistry-lab', { [LIST]: json(200, experimentList(ALL)) })
     await screen.findByText('Mini volcano')
+    await fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
 
     await fireEvent.press(screen.getByRole('button', { name: 'Intermediate' }))
     await waitFor(() => expect(urlsOf(fetchMock, '/api/experiments').at(-1)).toContain('difficulty=2'))
@@ -140,6 +143,7 @@ describe('Chemistry lab list', () => {
   it('still lists experiments when the materials fail to load', async () => {
     await open('/chemistry-lab', { [LIST]: json(200, experimentList(ALL)), [MATERIALS]: SERVER_ERROR })
     expect(await screen.findByText('Mini volcano')).toBeTruthy()
+    await fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
     expect(screen.queryByRole('button', { name: 'Vinegar' })).toBeNull()
   })
 

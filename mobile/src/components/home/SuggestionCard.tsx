@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Image, StyleSheet, Text, View } from 'react-native'
+import { Image } from 'expo-image'
+import { StyleSheet, Text, View } from 'react-native'
 
 import { assetUrl } from '../../api/client'
 import { useI18n } from '../../i18n/useI18n'
@@ -40,11 +41,12 @@ export function SuggestionCard({ suggestion, onStart, highlight }: SuggestionCar
   return (
     <Card eyebrow={t(suggestion.kind === 'experiment' ? 'nav.lab' : 'nav.cases')} highlighted={highlight === 'suggestion'}>
       {suggestion.coverImageUrl && !coverFailed ? (
-        // Decorative: the title names the item.
+        // Decorative: the title names the item. expo-image, as covers are often SVG (React Native's Image can't draw them).
         <Image
           accessible={false}
           source={{ uri: assetUrl(suggestion.coverImageUrl) }}
           style={styles.cover}
+          contentFit="cover"
           onError={() => setCoverFailed(true)}
         />
       ) : null}

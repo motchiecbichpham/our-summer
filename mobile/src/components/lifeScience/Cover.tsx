@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Image, StyleSheet, Text, View } from 'react-native'
+import { Image } from 'expo-image'
+import { StyleSheet, Text, View } from 'react-native'
 
 import { assetUrl } from '../../api/client'
 import { fontFamily } from '../../theme/fonts'
@@ -8,7 +9,10 @@ import { tokens } from '../../theme/tokens'
 // The covers are 1280x720 (docs/specs/life-science-list.md, "Card cover").
 const COVER_ASPECT_RATIO = 16 / 9
 
-/** A course cover; if the image fails, its alt text shows on a neutral background (spec E-4). */
+/**
+ * A cover (course, experiment, case); if the image fails, its alt text shows on a neutral background (spec E-4).
+ * expo-image, not React Native's Image: most covers are SVG, which React Native's Image cannot draw.
+ */
 export function Cover({ url, alt }: { url: string; alt: string }) {
   const [failed, setFailed] = useState(false)
   if (failed) {
@@ -24,6 +28,7 @@ export function Cover({ url, alt }: { url: string; alt: string }) {
       accessibilityLabel={alt}
       source={{ uri: assetUrl(url) }}
       style={styles.cover}
+      contentFit="cover"
       onError={() => setFailed(true)}
     />
   )

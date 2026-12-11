@@ -1,6 +1,7 @@
 import { Redirect, useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import { useRef, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { authErrorView } from '../auth/authErrors'
 import { useAuth, useSession } from '../auth/useSession'
@@ -177,44 +178,46 @@ export default function SignInScreen() {
   const submitKey: MessageKey = signUp ? (pending ? 'signin.pendingUp' : 'signin.submitUp') : pending ? 'signin.pendingIn' : 'signin.submitIn'
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <View style={styles.tabs} role="tablist">
-        {(['sign-in', 'sign-up'] as const).map((m) => (
-          <Pressable
-            key={m}
-            role="tab"
-            accessibilityState={{ selected: mode === m, disabled: pending }}
-            disabled={pending}
-            onPress={() => switchMode(m)}
-            style={[styles.tab, mode === m ? styles.tabOn : null]}
-          >
-            <Text style={styles.tabText}>{t(m === 'sign-in' ? 'signin.tabSignIn' : 'signin.tabSignUp')}</Text>
-          </Pressable>
-        ))}
-      </View>
-
-      <Text role="heading" style={styles.title}>
-        {t(signUp ? 'signin.startTitle' : 'signin.welcome')}
-      </Text>
-      <Text style={styles.lead}>{t(signUp ? 'signin.startBody' : 'signin.welcomeBody')}</Text>
-
-      {signUp && textField('nickname', t('signin.nickname'), t('signin.nicknameHint'))}
-      {signUp && ageField()}
-      {textField('email', t('signin.email'))}
-      {textField('password', t('signin.password'), signUp ? t('signin.passwordHint') : undefined)}
-
-      {notice && (
-        <View style={styles.notice} accessibilityLiveRegion="polite">
-          <Text style={styles.noticeTitle}>{t(signUp ? 'signin.errTitleUp' : 'signin.errTitleIn')}</Text>
-          <Text style={styles.noticeBody}>{t(notice)}</Text>
+    <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']} testID="signin-screen">
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View style={styles.tabs} role="tablist">
+          {(['sign-in', 'sign-up'] as const).map((m) => (
+            <Pressable
+              key={m}
+              role="tab"
+              accessibilityState={{ selected: mode === m, disabled: pending }}
+              disabled={pending}
+              onPress={() => switchMode(m)}
+              style={[styles.tab, mode === m ? styles.tabOn : null]}
+            >
+              <Text style={styles.tabText}>{t(m === 'sign-in' ? 'signin.tabSignIn' : 'signin.tabSignUp')}</Text>
+            </Pressable>
+          ))}
         </View>
-      )}
 
-      <Pressable role="button" onPress={() => void submit()} disabled={pending} style={[styles.submit, pending ? styles.submitOff : null]}>
-        <Text style={styles.submitText}>{t(submitKey)}</Text>
-      </Pressable>
-      {signUp && <Text style={styles.hint}>{t('signin.privacy')}</Text>}
-    </ScrollView>
+        <Text role="heading" style={styles.title}>
+          {t(signUp ? 'signin.startTitle' : 'signin.welcome')}
+        </Text>
+        <Text style={styles.lead}>{t(signUp ? 'signin.startBody' : 'signin.welcomeBody')}</Text>
+
+        {signUp && textField('nickname', t('signin.nickname'), t('signin.nicknameHint'))}
+        {signUp && ageField()}
+        {textField('email', t('signin.email'))}
+        {textField('password', t('signin.password'), signUp ? t('signin.passwordHint') : undefined)}
+
+        {notice && (
+          <View style={styles.notice} accessibilityLiveRegion="polite">
+            <Text style={styles.noticeTitle}>{t(signUp ? 'signin.errTitleUp' : 'signin.errTitleIn')}</Text>
+            <Text style={styles.noticeBody}>{t(notice)}</Text>
+          </View>
+        )}
+
+        <Pressable role="button" onPress={() => void submit()} disabled={pending} style={[styles.submit, pending ? styles.submitOff : null]}>
+          <Text style={styles.submitText}>{t(submitKey)}</Text>
+        </Pressable>
+        {signUp && <Text style={styles.hint}>{t('signin.privacy')}</Text>}
+      </ScrollView>
+    </SafeAreaView>
   )
 }
 

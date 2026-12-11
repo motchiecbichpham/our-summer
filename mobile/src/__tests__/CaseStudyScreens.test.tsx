@@ -89,6 +89,7 @@ describe('Case study list', () => {
       },
     })
     await screen.findByText('Fresh air for exam summer')
+    await fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
 
     await fireEvent.press(screen.getByRole('button', { name: 'Gas sensor' }))
     await fireEvent.changeText(screen.getByLabelText('Search case studies'), 'zzz')
@@ -109,6 +110,7 @@ describe('Case study list', () => {
   it('filters by age group and difficulty, and starts again from page 1', async () => {
     const fetchMock = await open('/case-studies', { [LIST]: json(200, caseList([hanoiStudyRoom])) })
     await screen.findByText('Fresh air for exam summer')
+    await fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
 
     await fireEvent.press(screen.getByRole('button', { name: 'Secondary' }))
     await fireEvent.press(screen.getByRole('button', { name: 'Beginner' }))
@@ -124,6 +126,7 @@ describe('Case study list', () => {
   it('still lists case studies when the devices fail to load', async () => {
     await open('/case-studies', { [LIST]: json(200, caseList([hanoiStudyRoom])), [DEVICES]: SERVER_ERROR })
     expect(await screen.findByText('Fresh air for exam summer')).toBeTruthy()
+    await fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
     expect(screen.queryByRole('button', { name: 'Gas sensor' })).toBeNull()
   })
 

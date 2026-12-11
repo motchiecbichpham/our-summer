@@ -48,6 +48,12 @@ beforeEach(() => {
 })
 
 describe('SignInScreen', () => {
+  it('keeps the mode tabs below the status bar and Dynamic Island (top safe area)', async () => {
+    await mount()
+    const frame = screen.getByTestId('signin-screen')
+    expect(frame.props.edges).toMatchObject({ top: 'additive', left: 'additive', right: 'additive' })
+  })
+
   it('shows the field error under the field the API names', async () => {
     await mount()
     fetchMock.mockResolvedValueOnce(
