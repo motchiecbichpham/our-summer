@@ -105,6 +105,7 @@ No new endpoints. The server change is the session transport (plan Task 2), reco
 - Errors keep `{ error: { code, message, details } }` (see `api-errors.md`). Mobile `apiFetch` throws `ApiError { status, code, message, details }`, or `ApiNetworkError` when `fetch` rejects.
 - WebView bridge (not an HTTP API): `BRIDGE_VERSION = 1`; to the scene `setup`, `bench`, `camera`, `effect`, `flash`, `stir`, `clear`, `look`; from the scene `ready`, `pick`, `pick-spot`, `error` (`client/src/embed/bridge.ts`). The embed page needs no session and calls no API.
   - The app loads `<API origin>/embed.html?theme=light` (the app is light-only). `originWhitelist` is that origin only, `onShouldStartLoadWithRequest` allows only that page, and a message is read only when `event.nativeEvent.url` is that page and it parses as a `FromScene` message (`mobile/src/components/lab/practice/sceneGuard.ts`). Note: react-native-webview hands a URL outside `originWhitelist` to the system browser rather than loading it; the embed page has no links.
+  - Layout: the bench sticks to the top while the screen scrolls; opening an item scrolls to it, with the item sheet right below, and a card over the bench scrolls back to the top (`useBenchInView.ts`). Shelf tiles show each item's Device Hub front-right view. In local development `npm run dev:server:mobile` serves the embed page.
   - `setup` (the Device Hub models, roles and reduced motion) goes once per page load; it mounts the bench, and the embed remounts from it by itself after a lost WebGL context. On every `ready` the app sends the bench, the camera and the reactions already shown (`effect` with `instant: true`).
   - `error` is final for the screen: the 2D bench list replaces the scene and later messages are ignored. A WebView load or HTTP error, or Android's render process going away, counts as `error`; iOS's content process ending reloads the page.
 
@@ -195,7 +196,8 @@ Written at the end of the build (plan Task 17). Nothing below has been run: the 
 ### Device checks
 
 - [ ] Low-end Android phone: 3D bench frame rate (floor 30 fps); record it here.
-- [ ] WebGL in iOS WKWebView and Android WebView; taps reaching the canvas; `postMessage` delivery on Android.
+- [x] iOS simulator (iPhone 16, iOS 18.4, Expo Go, 2026-12-13): WebGL in WKWebView, the bridge both ways, picking an item with a scripted click on the canvas, resume, and the reactions of all four labs.
+- [ ] A finger tap on the canvas on a real iPhone; WebGL, taps and `postMessage` delivery in Android WebView.
 - [ ] iOS: the bench coming back after backgrounding (lost WebGL context, remount).
 - [ ] AI Basics Sort: hold-drag to a bin, swipe on a card still scrolls, the 250 ms hold feels right, the dragged card draws above the bins.
 - [ ] AI Basics Pixels: the grid's edges are reachable by touch.

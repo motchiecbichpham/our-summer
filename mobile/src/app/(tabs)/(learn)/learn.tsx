@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter, type Href } from 'expo-router'
+import { useIsFocused, useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { StyleSheet, Text } from 'react-native'
 
@@ -93,7 +93,9 @@ function useHomeTour(user: PublicUser, state: HomeState) {
   const [index, setIndex] = useState(0)
   const [ended, setEnded] = useState(false)
   const ready = state.kind === 'ready' && state.home.ageGroup !== null
-  const steps = ready && !ended && (onDemand || user.tourDoneAt === null) ? homeCoachSteps(state.home.suggestion) : null
+  // The marks are a modal over the whole app: they wait while a screen opened by a link covers Home.
+  const focused = useIsFocused()
+  const steps = ready && focused && !ended && (onDemand || user.tourDoneAt === null) ? homeCoachSteps(state.home.suggestion) : null
 
   // Home stays mounted in the Learn tab: a new request starts the tour again from its first step.
   useEffect(() => {

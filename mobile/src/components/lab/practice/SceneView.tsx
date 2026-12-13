@@ -8,7 +8,7 @@ import { embedUrl, isEmbedPage, sceneMessage } from './sceneGuard'
 import { type SceneApi } from './useScene'
 
 /** The bench's height on a phone: room for the table, with the shelf and the sheet below. */
-export const SCENE_HEIGHT = 320
+export const SCENE_HEIGHT = 280
 
 /**
  * The 3D bench: /embed.html of the API server in a WebView, locked to that page. Only its bridge messages are read,
@@ -41,6 +41,10 @@ export function SceneView({ scene }: { scene: SceneApi & { origin: string } }) {
         javaScriptCanOpenWindowsAutomatically={false}
         allowFileAccess={false}
         mixedContentMode="never"
+        // The bench fills its page: a swipe over it scrolls the screen, not the page.
+        scrollEnabled={false}
+        bounces={false}
+        overScrollMode="never"
         style={styles.web}
       />
       {scene.status === 'loading' ? (

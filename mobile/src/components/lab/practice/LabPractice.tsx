@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
 import { guessOutcome, labRules, mirrorEntriesOf, shelfTilesOf, type CameraView, type LabSession, type WhatIfView } from '../../../shared'
@@ -18,12 +18,15 @@ import { LabCompletion } from './LabCompletion'
 import { LabInfoModal, type LabInfo } from './LabInfoModal'
 import { SceneView } from './SceneView'
 import { Shelf } from './Shelf'
+import { useBenchInView } from './useBenchInView'
 import { useLabPractice } from './useLabPractice'
 import { useScreenReader } from './useScreenReader'
 import { type WhatIfRun } from './useLabPlay'
 
 const CAMERA_LABELS = { front: 'labPractice.viewFront', top: 'labPractice.viewTop', reset: 'labPractice.viewReset' } as const
 const NUDGE_MISTAKES = 3
+/** The scene's place among the scroll view's children: it sticks to the top once reached. */
+const SCENE_INDEX = 1
 
 export type LabPracticeProps = {
   session: LabSession
@@ -52,44 +55,56 @@ export function LabPractice(props: LabPracticeProps) {
 
   const sceneShown = scene.status !== 'failed' && scene.origin !== null
   const mirrorOpen = (key: string) => (labRules.isSpot(key) ? sheet.tapSpot(key) : sheet.tapItem(labRules.parseRef(key)))
+  const { scrollRef, onSceneLayout } = useBenchInView({ covered, sheet: sheet.sheet })
+  const hidden = { importantForAccessibility: covered ? 'no-hide-descendants' : 'auto', accessibilityElementsHidden: covered } as const
   const shown = coach.mode === 'off' ? play.feedback : null
 
   return (
-    <View style={styles.main}>
-      <LabBar
-        name={session.experiment.name}
-        ticked={ticked.size}
-        total={session.steps.length}
-        seconds={done ? saves.progress.activeSeconds : saves.seconds}
-        estimatedMinutes={session.experiment.estimatedMinutes}
-        nudgeSteps={coach.mode !== 'on' && play.mistakes >= NUDGE_MISTAKES && problems > 0}
-        onExit={props.onExit}
-        onSteps={() => setInfo('steps')}
-        onSafety={() => setInfo('safety')}
-        coachEnabled={coach.enabled}
-        onToggleCoach={() => void coach.setEnabled(!coach.enabled)}
-        onReset={phase === 'playing' || phase === 'done' ? flow.openRestart : null}
-        whatIf={whatIf ? { label: whatIf.view.label, removed: whatIf.removed, onStop: whatIf.onExit } : null}
-      />
-      {play.toast ? (
-        <Text role="status" accessibilityLiveRegion="polite" style={styles.note}>
-          {play.toast}
-        </Text>
-      ) : null}
-      <Cover {...props} lab={{ play, flow }} />
-      <View importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={covered} style={styles.main}>
+    <ScrollView
+      ref={scrollRef}
+      testID="lab-scroll"
+      contentContainerStyle={styles.screen}
+      stickyHeaderIndices={sceneShown ? [SCENE_INDEX] : undefined}
+      keyboardShouldPersistTaps="handled"
+    >
+      <View style={styles.main}>
+        <LabBar
+          name={session.experiment.name}
+          ticked={ticked.size}
+          total={session.steps.length}
+          seconds={done ? saves.progress.activeSeconds : saves.seconds}
+          estimatedMinutes={session.experiment.estimatedMinutes}
+          nudgeSteps={coach.mode !== 'on' && play.mistakes >= NUDGE_MISTAKES && problems > 0}
+          onExit={props.onExit}
+          onSteps={() => setInfo('steps')}
+          onSafety={() => setInfo('safety')}
+          coachEnabled={coach.enabled}
+          onToggleCoach={() => void coach.setEnabled(!coach.enabled)}
+          onReset={phase === 'playing' || phase === 'done' ? flow.openRestart : null}
+          whatIf={whatIf ? { label: whatIf.view.label, removed: whatIf.removed, onStop: whatIf.onExit } : null}
+        />
+        {play.toast ? (
+          <Text role="status" accessibilityLiveRegion="polite" style={styles.note}>
+            {play.toast}
+          </Text>
+        ) : null}
+        <Cover {...props} lab={{ play, flow }} />
+      </View>
+      <View {...hidden} onLayout={onSceneLayout} style={sceneShown ? styles.scene : null}>
         {sceneShown ? (
           <>
             <SceneView scene={{ ...scene, origin: scene.origin as string }} />
             {scene.status === 'ready' ? (
-              <View role="toolbar" accessibilityLabel={t('labPractice.viewsLabel')} style={styles.row}>
+              <View role="toolbar" accessibilityLabel={t('labPractice.viewsLabel')} style={styles.views}>
                 {(['front', 'top', 'reset'] as CameraView[]).map((v) => (
-                  <Button key={v} label={t(CAMERA_LABELS[v])} variant="ghost" onPress={() => scene.setCamera(v)} />
+                  <Button key={v} label={t(CAMERA_LABELS[v])} variant="ghost" onPress={() => scene.setCamera(v)} style={styles.view} />
                 ))}
               </View>
             ) : null}
           </>
         ) : null}
+      </View>
+      <View {...hidden} style={styles.main}>
         {!sceneShown || screenReader ? <BenchMirror entries={mirrorEntriesOf(model, bench, play.tx, t)} onOpen={mirrorOpen} fallback={!sceneShown} /> : null}
         {sheet.sheet ? <ItemSheet sheet={sheet.sheet} model={model} bench={bench} tx={play.tx} canLook={scene.status === 'ready'} api={sheet} /> : null}
         <FeedbackLine
@@ -100,7 +115,7 @@ export function LabPractice(props: LabPracticeProps) {
         {phase === 'playing' ? <CoachChat coach={coach} onHelp={() => coach.ask(sheet.sheet?.ref.item ?? play.lastItem.current)} /> : null}
       </View>
       <LabInfoModal info={info} session={session} ticked={ticked} problems={problems} onClose={() => setInfo(null)} />
-    </View>
+    </ScrollView>
   )
 }
 
@@ -142,6 +157,10 @@ function Cover({ session, whatIf, onExit, onToExperiment, onWhatIf, lab }: Cover
 
 const styles = StyleSheet.create({
   main: { gap: tokens.space[3] },
-  row: { flexDirection: 'row', gap: tokens.space[2] },
+  screen: { paddingHorizontal: tokens.space[4], paddingBottom: tokens.space[4] },
+  // Opaque, so what scrolls under the stuck bench doesn't show around it.
+  scene: { paddingVertical: tokens.space[2], backgroundColor: tokens.color.bg },
+  views: { position: 'absolute', right: tokens.space[2], bottom: tokens.space[4], flexDirection: 'row', gap: tokens.space[1] },
+  view: { paddingHorizontal: tokens.space[2], backgroundColor: tokens.color.raised },
   note: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color['ink-2'] },
 })

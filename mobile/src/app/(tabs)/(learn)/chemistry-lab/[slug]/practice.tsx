@@ -35,7 +35,7 @@ export default function LabPracticeScreen() {
   const changed = useMemo(() => (session && whatIf ? whatIfSession(session, whatIf.view) : null), [session, whatIf])
 
   return (
-    <Screen>
+    <Screen scroll={!(session && session.goal.length > 0)}>
       {load.kind === 'loading' ? <Spinner label={t('labPractice.loading')} /> : null}
       {load.kind === 'notFound' ? (
         <>

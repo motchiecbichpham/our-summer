@@ -2,6 +2,7 @@ import 'dotenv/config'
 import { createApp } from './app.js'
 import { pool } from './db/pool.js'
 import { sweepInterruptedDrafts } from './hubAgent/drafts.js'
+import { missingSceneNotice } from './routes/client.js'
 import { createShutdown, installProcessHandlers } from './lifecycle.js'
 
 const port = process.env.PORT || 3001
@@ -12,6 +13,9 @@ sweepInterruptedDrafts()
     if (count) console.log(`Marked ${count} interrupted Device Hub design${count === 1 ? '' : 's'} as failed`)
   })
   .catch((err: unknown) => console.error('Could not sweep interrupted Device Hub designs', err))
+
+const sceneNotice = missingSceneNotice(process.env.CLIENT_DIST)
+if (sceneNotice) console.warn(sceneNotice)
 
 const server = createApp().listen(port, () => console.log(`Server listening on :${port}`))
 
