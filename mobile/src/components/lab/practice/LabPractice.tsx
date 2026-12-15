@@ -60,7 +60,7 @@ export function LabPractice(props: LabPracticeProps) {
   const ghostDevice = drag.ghost ? labRules.itemOf(model, drag.ghost.slug)?.hubDevice : undefined
 
   return (
-    <View style={styles.root}>
+    <View ref={dragStart.screenBox} collapsable={false} style={styles.root}>
       <ScrollView
         ref={scrollRef}
         testID="lab-scroll"
@@ -117,7 +117,7 @@ export function LabPractice(props: LabPracticeProps) {
         </View>
         <LabInfoModal info={info} session={session} ticked={ticked} problems={problems} onClose={() => setInfo(null)} />
       </ScrollView>
-      {drag.ghost && ghostDevice ? <DragGhost ghost={drag.ghost} hubDevice={ghostDevice} /> : null}
+      {drag.ghost && ghostDevice ? <DragGhost ghost={drag.ghost} hubDevice={ghostDevice} origin={dragStart.origin} /> : null}
     </View>
   )
 }

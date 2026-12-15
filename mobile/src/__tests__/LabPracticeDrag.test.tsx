@@ -24,10 +24,12 @@ jest.mock('expo-localization', () => ({
 }))
 
 const t = translatorFor('en')
-/** Where the bench and the shelf row are on screen (Jest has no layout). */
+/** Where the bench, the shelf row and the lab screen are on screen (Jest has no layout). */
 const AREAS = {
   bench: { x: 16, y: 100, width: 300, height: 280 },
   shelf: { x: 16, y: 520, width: 300, height: 120 },
+  /** The lab screen itself starts under the app's header. */
+  screen: { x: 0, y: 80, width: 332, height: 700 },
 }
 const ON_SHELF = { absoluteX: 60, absoluteY: 560 }
 const OVER_BOTTLE = { absoluteX: 166, absoluteY: 240 }
@@ -75,6 +77,16 @@ describe('lab practice: drag and drop', () => {
 
     expect(lastBench()?.glow).toEqual(['bottle-or-cup#1'])
     expect(lastBench()?.highlight).toBe('bottle-or-cup#1')
+  })
+
+  it("draws the dragged item under the finger, in the screen's own coordinates", async () => {
+    await openReady()
+
+    await dragSodaOverBottle()
+
+    const style = screen.getByTestId('lab-drag-ghost').props.style
+    const flat = Object.assign({}, ...[style].flat(Infinity).filter(Boolean))
+    expect({ left: flat.left, top: flat.top }).toEqual({ left: 166 - 32, top: 240 - 80 - 32 })
   })
 
   it('adds a substance dropped on the bottle, saves it and opens its stepper', async () => {
