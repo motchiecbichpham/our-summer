@@ -37,7 +37,7 @@ Main flows:
 - **Launch:** splash, read token from secure store, `GET /api/auth/me`. Signed out: Start. Signed in: Learn tab (or the deep-link target).
 - **Sign-in:** form (same fields and rules as web) sends `X-Session-Transport: bearer`, stores the returned token, goes to `next` or Learn.
 - **Expired session:** any 401 clears the token and returns to sign-in with `next` set to the current route. No retry loop.
-- **Lab practice:** Experiment detail, safety callout, Practice, scene in a WebView, tap an item to open the item sheet, actions saved to the server session, resume on reopen.
+- **Lab practice:** Experiment detail, safety callout, Practice, scene in a WebView, tap an item to open the item sheet or hold and drag it as on the web (from the shelf or the bench, a liquid held over a container pours; design: `docs/superpowers/specs/2026-12-15-mobile-lab-drag-design.md`), actions saved to the server session, resume on reopen.
 
 ## 4. UX/UI design and states
 
@@ -52,7 +52,7 @@ Screens follow the web specs; this spec only records what differs on a phone. De
 | Home | Learn `/` | `home-page.md`, `product-tour.md` | Tour becomes short native coach marks; `tourDoneAt` saved through the profile call |
 | Life Science | Learn `/life-science`, `/:slug` | `life-science-list.md`, `life-science-course-detail.md` | Stacked cards |
 | Chemistry lab | Learn `/chemistry-lab`, `/:slug` | `chemistry-lab-list.md`, `experiment-detail.md`, `lab-learning-loop.md` | Safety callout shown before the practice button |
-| Lab practice | `/chemistry-lab/:slug/practice` | `experiment-practice.md`, `practice-hands-on.md`, `practice-coach.md` | 3D in a WebView; bottom item sheet replaces hover menu; 2D bench list fallback |
+| Lab practice | `/chemistry-lab/:slug/practice` | `experiment-practice.md`, `practice-hands-on.md`, `practice-coach.md` | 3D in a WebView; bottom item sheet replaces hover menu; hold-to-drag with the web's drop rules (`labDrag.ts`), tap stays the alternative, off with a screen reader; 2D bench list fallback |
 | AI Basics | Learn `/ai-basics`, `/:slug`, `/:slug/play` | `ai-basics.md` | Gesture drag with a tap alternative on every board |
 | Practice | Practice `/practice` | `practice.md` | List of what the learner can practise |
 | Achievements | `/achievements` | `achievements.md` | Same rules, same data |
@@ -103,7 +103,7 @@ No new endpoints. The server change is the session transport (plan Task 2), reco
 - `sessionToken(req): string | undefined` keeps its signature. New exports in `sessionMiddleware.ts`: `SESSION_TRANSPORT_HEADER = 'x-session-transport'` and `authVia(res): 'cookie' | 'bearer' | null` (set in `loadUser` as `res.locals.authVia`).
 - `requireAdmin` answers `403` ("Admin tools are only on the web", code `forbidden`) when `authVia(res) === 'bearer'`, even for an admin (plan Task 3).
 - Errors keep `{ error: { code, message, details } }` (see `api-errors.md`). Mobile `apiFetch` throws `ApiError { status, code, message, details }`, or `ApiNetworkError` when `fetch` rejects.
-- WebView bridge (not an HTTP API): `BRIDGE_VERSION = 1`; to the scene `setup`, `bench`, `camera`, `effect`, `flash`, `stir`, `clear`, `look`; from the scene `ready`, `pick`, `pick-spot`, `error` (`client/src/embed/bridge.ts`). The embed page needs no session and calls no API.
+- WebView bridge (not an HTTP API): `BRIDGE_VERSION = 1`; to the scene `setup`, `bench`, `camera`, `effect`, `flash`, `stir`, `clear`, `look`, `probe` (what is under a point, while dragging); from the scene `ready`, `pick`, `pick-spot`, `error`, `probe-result` (the key under that point, answering the latest probe only) (`client/src/embed/bridge.ts`). The embed page needs no session and calls no API.
   - The app loads `<API origin>/embed.html?theme=light` (the app is light-only). `originWhitelist` is that origin only, `onShouldStartLoadWithRequest` allows only that page, and a message is read only when `event.nativeEvent.url` is that page and it parses as a `FromScene` message (`mobile/src/components/lab/practice/sceneGuard.ts`). Note: react-native-webview hands a URL outside `originWhitelist` to the system browser rather than loading it; the embed page has no links.
   - Layout: the bench sticks to the top while the screen scrolls; opening an item scrolls to it, with the item sheet right below, and a card over the bench scrolls back to the top (`useBenchInView.ts`). Shelf tiles show each item's Device Hub front-right view. In local development `npm run dev:server:mobile` serves the embed page.
   - `setup` (the Device Hub models, roles and reduced motion) goes once per page load; it mounts the bench, and the embed remounts from it by itself after a lost WebGL context. On every `ready` the app sends the bench, the camera and the reactions already shown (`effect` with `instant: true`).
@@ -198,6 +198,7 @@ Written at the end of the build (plan Task 17). Nothing below has been run: the 
 - [ ] Low-end Android phone: 3D bench frame rate (floor 30 fps); record it here.
 - [x] iOS simulator (iPhone 16, iOS 18.4, Expo Go, 2026-12-13): WebGL in WKWebView, the bridge both ways, picking an item with a scripted click on the canvas, resume, and the reactions of all four labs.
 - [ ] A finger tap on the canvas on a real iPhone; WebGL, taps and `postMessage` delivery in Android WebView.
+- [ ] Lab drag on a real iPhone and an Android phone: hold-drag a shelf tile onto the bench, pour a liquid, drag a bench item back to the shelf; a swipe on the shelf still scrolls, a quick tap still opens the item sheet.
 - [ ] iOS: the bench coming back after backgrounding (lost WebGL context, remount).
 - [ ] AI Basics Sort: hold-drag to a bin, swipe on a card still scrolls, the 250 ms hold feels right, the dragged card draws above the bins.
 - [ ] AI Basics Pixels: the grid's edges are reachable by touch.
