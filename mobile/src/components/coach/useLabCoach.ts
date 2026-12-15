@@ -89,6 +89,17 @@ export function useLabCoach({ attempt, model, tx, stepCount, initialEnabled, pla
 
   const activity = useCallback(() => brain().activity(Date.now()), [brain])
 
+  /** A notice that isn't a bench move (a substance dropped next to a container), as on the web. */
+  const say = useCallback(
+    (notice: CoachNotice) => {
+      if (mode !== 'off') notify(notice)
+    },
+    [mode, notify],
+  )
+
+  /** Pin keeps quiet about idling while a drag runs. */
+  const setGesture = useCallback((on: boolean) => brain().setGesture(on), [brain])
+
   /** "Help me": a hint about `focusItem` (the item last touched), or the next missing step. */
   const ask = useCallback(
     (focusItem: string | null) => {
@@ -107,8 +118,8 @@ export function useLabCoach({ attempt, model, tx, stepCount, initialEnabled, pla
   }, [])
 
   return useMemo(
-    () => ({ mode, enabled, lines, last: lines.at(-1) ?? null, outcome, activity, ask, setEnabled }),
-    [mode, enabled, lines, outcome, activity, ask, setEnabled],
+    () => ({ mode, enabled, lines, last: lines.at(-1) ?? null, outcome, activity, say, setGesture, ask, setEnabled }),
+    [mode, enabled, lines, outcome, activity, say, setGesture, ask, setEnabled],
   )
 }
 
