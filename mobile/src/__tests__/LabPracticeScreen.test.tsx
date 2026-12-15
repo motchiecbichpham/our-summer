@@ -27,6 +27,11 @@ import { SCENE_READY_TIMEOUT_MS } from '../components/lab/practice/useScene'
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 )
+jest.mock('expo-image', () => {
+  const { View } = jest.requireActual('react-native')
+  const { createElement } = jest.requireActual('react')
+  return { Image: (props: object) => createElement(View, { ...props, testID: 'expo-image' }) }
+})
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }))
 
 const t = translatorFor('en')
@@ -49,6 +54,28 @@ describe('lab practice: the scene and the bench', () => {
     expect(screen.getByText('Step 1 of 3')).toBeTruthy()
     await sceneReady()
     expect(lastBench()).toEqual(viewOf(session, WITH_SODA))
+  })
+
+  it('draws each shelf item with its Device Hub picture', async () => {
+    await openLab(sessionWith(WITH_SODA))
+    await screen.findByText(t('labPractice.welcomeBack'))
+
+    const pictures = within(screen.getByTestId('lab-shelf')).getAllByTestId('expo-image', { includeHiddenElements: true })
+
+    const urls = pictures.map((p) => JSON.stringify(p.props.source))
+    expect(urls).toHaveLength(volcanoItems.length)
+    volcanoItems.forEach((item, i) => expect(urls[i]).toContain(`${API_URL}/api/device-hub/${item.hubDevice}/images/front-right`))
+  })
+
+  it('keeps the bench stuck to the top only while the 3D scene is shown', async () => {
+    await openLab(sessionWith(WITH_SODA))
+    await screen.findByText(t('labPractice.welcomeBack'))
+    await sceneReady()
+    expect(screen.getByTestId('lab-scroll').props.stickyHeaderIndices).toEqual([1])
+
+    await act(async () => fromScene({ type: 'error', message: 'WebGL is not available' }))
+
+    expect(screen.getByTestId('lab-scroll').props.stickyHeaderIndices).toBeUndefined()
   })
 
   it('a pick from the scene opens the item sheet with labBench.menuOptions', async () => {

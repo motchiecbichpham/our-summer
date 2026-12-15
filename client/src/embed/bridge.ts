@@ -2,7 +2,8 @@
 // the mobile app shares it through mobile/src/shared/index.ts. Every message is JSON with the protocol version `v`;
 // a message of another version, an unknown type or a missing field parses to null and is ignored.
 //
-// The scene only draws what it is told and reports what was tapped; every rule stays with the app.
+// The scene only draws what it is told, reports what was tapped and says what is under a point; every rule stays
+// with the app.
 import {
   LAB_EFFECTS,
   LAB_ROLES,
@@ -38,6 +39,8 @@ export type ToScene =
   | { v: 1; type: 'clear'; keys: string[] }
   /** Flies the camera to an item ("Look closer"). */
   | { v: 1; type: 'look'; key: string }
+  /** Asks what is under a point of the page (a drag in the app); answered with `probe-result` and the same `id`. */
+  | { v: 1; type: 'probe'; id: number; x: number; y: number }
 
 /** From the scene to the app. */
 export type FromScene =
@@ -49,6 +52,8 @@ export type FromScene =
   | { v: 1; type: 'pick-spot'; spot: LabSpot }
   /** WebGL or the scene failed: the app shows its 2D bench instead. */
   | { v: 1; type: 'error'; message: string }
+  /** The item key or spot under a probed point, or null. */
+  | { v: 1; type: 'probe-result'; id: number; key: string | null }
 
 export type BridgeMessage = ToScene | FromScene
 
@@ -111,10 +116,12 @@ const CHECKS: Record<BridgeMessage['type'], (m: Fields) => boolean> = {
   stir: (m) => isString(m.key),
   clear: (m) => isStrings(m.keys),
   look: (m) => isString(m.key),
+  probe: (m) => Number.isInteger(m.id) && isNumber(m.x) && isNumber(m.y),
   ready: () => true,
   pick: (m) => isRef(m.ref),
   'pick-spot': (m) => isSpot(m.spot),
   error: (m) => isString(m.message),
+  'probe-result': (m) => Number.isInteger(m.id) && isStringOrNull(m.key),
 }
 
 const isMessageType = (x: unknown): x is BridgeMessage['type'] => typeof x === 'string' && Object.prototype.hasOwnProperty.call(CHECKS, x)

@@ -36,19 +36,15 @@ import {
   hasRole,
   initialBench,
   isDone,
-  isPlaced,
   isSpot,
   itemOf,
   leadReaction,
   menuOptions,
-  onShelf,
   parseRef,
   pickTargets,
   placedWith,
-  placeOf,
   problemCount,
   refKey,
-  sameRef,
   tickedSteps,
   toPlaceTarget,
   type LabIntent,
@@ -61,7 +57,6 @@ import {
   benchViewOf,
   contentLines,
   firstPhase,
-  freeSpotNear,
   guessComesFirst,
   guessOutcome,
   isWelcomeBack,
@@ -78,6 +73,7 @@ import {
   type LabPhase,
 } from './labPracticeRules'
 import { LabCompletionDialog } from './LabCompletionDialog'
+import { canDrag, dragTargets as dragTargetsOf, dropPlan, pours, POUR_MS, SHELF, type DragSource } from './labDrag'
 import { LabDialog } from './LabDialog'
 import { LabIntro } from './LabIntro'
 import { labText } from './labText'
@@ -101,9 +97,7 @@ const THUMB = { width: 96, height: 72 }
 const HOVER_DELAY_MS = 300
 const TOAST_MS = 4000
 const DRAG_THRESHOLD = 6
-const POUR_MS = 600
 const FINISH_MS = 2600
-const SHELF = 'shelf'
 
 type Menu = {
   ref: LabRef
@@ -116,7 +110,7 @@ type Menu = {
 }
 
 type Press = {
-  source: { kind: 'shelf'; slug: string } | { kind: 'bench'; key: string }
+  source: DragSource
   x: number
   y: number
   id: number
@@ -579,62 +573,25 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
     setPouring(null)
   }, [])
 
-  const dragTargets = useCallback(
-    (source: Press['source']): string[] => {
-      const b = benchRef.current
-      if (source.kind === 'shelf' && hasRole(model, source.slug, 'substance')) {
-        return placedWith(model, b, 'container').map(refKey)
-      }
-      const ref = source.kind === 'shelf' ? onShelf(model, b, source.slug)[0] : parseRef(source.key)
-      if (!ref) return []
-      const keys = pickTargets(model, b, ref, 'place').map((x) => x.key)
-      if (hasRole(model, ref.item, 'stirrer')) keys.push(...placedWith(model, b, 'container').map(refKey))
-      if (source.kind === 'bench') keys.push(SHELF)
-      return keys
-    },
-    [model],
-  )
+  const dragTargets = useCallback((source: DragSource): string[] => dragTargetsOf(model, benchRef.current, source), [model])
 
   const drop = useCallback(
-    (source: Press['source'], over: string | null, poured: number) => {
-      const b = benchRef.current
-      if (!over) return
-      if (source.kind === 'shelf' && hasRole(model, source.slug, 'substance')) {
-        if (over === SHELF) return
-        if (isSpot(over) || !hasRole(model, parseRef(over).item, 'container')) {
+    (source: DragSource, over: string | null, poured: number) => {
+      const plan = dropPlan(model, benchRef.current, source, over, poured)
+      switch (plan.kind) {
+        case 'warn': {
           const notice = { tone: 'warn' as const, text: t('labWarn.into_container') }
           setFeedback(notice)
           coach.say(notice)
           return
         }
-        const container = parseRef(over)
-        const pours = itemOf(model, source.slug)?.unit === 'splash'
-        if (pours && poured > 0) return
-        addOne(source.slug, container, !pours)
-        return
-      }
-      const ref = source.kind === 'shelf' ? onShelf(model, b, source.slug)[0] : parseRef(source.key)
-      if (!ref) return
-      if (over === SHELF) {
-        if (source.kind === 'bench') perform({ kind: 'put_back', item: ref })
-        return
-      }
-      if (!isSpot(over)) {
-        const target = parseRef(over)
-        if (sameRef(target, ref)) return
-        if (hasRole(model, target.item, 'container') && hasRole(model, ref.item, 'stirrer')) {
-          if (!isPlaced(b, ref)) perform({ kind: 'place', item: ref, target: { spot: freeSpotNear(b) } })
-          perform({ kind: 'stir', container: target })
+        case 'add':
+          addOne(plan.substance, plan.container, plan.keepInHand)
           return
-        }
-        // Dropping onto something that stands on a surface means onto that surface.
-        const on = placeOf(b, target)
-        if (!hasRole(model, target.item, 'surface') && on && 'item' in on) {
-          perform({ kind: 'place', item: ref, target: on })
+        case 'intents':
+          for (const intent of plan.intents) perform(intent)
           return
-        }
       }
-      perform({ kind: 'place', item: ref, target: toPlaceTarget(over) })
     },
     [model, perform, addOne, t, coach],
   )
@@ -665,7 +622,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
       if (!p || e.pointerId !== p.id) return
       if (!p.dragging && Math.hypot(e.clientX - p.x, e.clientY - p.y) > DRAG_THRESHOLD) {
         if (phaseRef.current !== 'playing') return
-        if (p.source.kind === 'shelf' && !hasRole(model, p.source.slug, 'substance') && !onShelf(model, benchRef.current, p.source.slug)[0]) {
+        if (!canDrag(model, benchRef.current, p.source)) {
           pressRef.current = null
           return
         }
@@ -683,9 +640,8 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
       setGhost({ slug: slugOf, x: at.x, y: at.y, over })
       setHighlight(over)
       // Pouring: a liquid held over a container pours one unit every 0.6 s.
-      const pours = p.source.kind === 'shelf' && itemOf(model, p.source.slug)?.unit === 'splash'
       const overContainer = !!over && !isSpot(over) && over !== SHELF && hasRole(model, parseRef(over).item, 'container')
-      if (pours && p.source.kind === 'shelf') {
+      if (pours(model, p.source) && p.source.kind === 'shelf') {
         const substance = p.source.slug
         if (overContainer && over !== p.over) {
           stopPour()
@@ -754,7 +710,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
     [listeners],
   )
 
-  const startPress = (source: Press['source'], e: { clientX: number; clientY: number; pointerId: number }) => {
+  const startPress = (source: DragSource, e: { clientX: number; clientY: number; pointerId: number }) => {
     if (phaseRef.current !== 'playing') return
     coach.activity()
     lastItemRef.current = source.kind === 'shelf' ? source.slug : parseRef(source.key).item
