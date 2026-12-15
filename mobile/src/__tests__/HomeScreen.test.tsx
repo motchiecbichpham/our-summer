@@ -97,15 +97,11 @@ describe('Home', () => {
     expect(screen).toHavePathname('/learn')
   })
 
-  it('links to Case Studies and the Device hub', async () => {
+  it('hides Case Studies and the Device hub while the IoT lab is rebuilt', async () => {
     await openHome({ 'GET /api/home': json(200, homeWith(null)) })
-    await fireEvent.press(await screen.findByRole('link', { name: 'Case Studies' }))
-    expect(await screen.findByText('Case studies screen')).toBeTruthy()
-    expect(screen).toHavePathname('/case-studies')
-    await testRouter.back()
-    await fireEvent.press(await screen.findByRole('link', { name: 'Device hub' }))
-    expect(await screen.findByText('Device hub screen')).toBeTruthy()
-    expect(screen).toHavePathname('/device-hub')
+    expect(await screen.findByRole('link', { name: 'Life Science' })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'Case Studies' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Device hub' })).toBeNull()
   })
 
   it('opens a web-shaped deep link on the Learn stack, with Home underneath', async () => {
@@ -167,6 +163,21 @@ describe('Home coach marks', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Next →' }))
     await fireEvent.press(screen.getByRole('button', { name: "Let's go" }))
     await waitFor(() => expect(screen.queryByText('Everything else')).toBeNull())
+  })
+
+  it('wait while a linked screen covers Home, then run when the student comes back', async () => {
+    await storeToken()
+    installFakeApi({
+      'GET /api/auth/me': json(200, { user: student({ tourDoneAt: null }) }),
+      'GET /api/home': json(200, homeWith(rainbowMilk())),
+    })
+    await openApp(labPracticePath('rainbow-milk'), LINKED_SCREENS)
+    expect(await screen.findByText('Practice screen')).toBeTruthy()
+    await waitFor(() => expect(screen.queryByText('Your first mission')).toBeNull())
+
+    await testRouter.back()
+
+    expect(await screen.findByText('Your first mission')).toBeTruthy()
   })
 
   it('do not run once tourDoneAt is set', async () => {

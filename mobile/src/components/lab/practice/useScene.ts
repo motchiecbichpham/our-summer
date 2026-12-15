@@ -40,6 +40,8 @@ export function useScene(items: LabItem[], link: RefObject<SceneLink>) {
   const [loads, setLoads] = useState(0)
   const camera = useRef<CameraView>('reset')
   const shownView = useRef<BenchView | null>(null)
+  /** The latest probe: only its answer is handed on (a drag moves on faster than older answers come back). */
+  const lastProbe = useRef<{ id: number; onKey: (key: string | null) => void }>({ id: 0, onKey: () => {} })
 
   const post = useCallback((message: SceneCommand) => {
     webRef.current?.postMessage(JSON.stringify({ v: BRIDGE_VERSION, ...message }))
@@ -107,9 +109,23 @@ export function useScene(items: LabItem[], link: RefObject<SceneLink>) {
           return
         case 'pick-spot':
           if (statusRef.current === 'ready') link.current.pickSpot(message.spot)
+          return
+        case 'probe-result':
+          if (message.id === lastProbe.current.id) lastProbe.current.onKey(message.key)
       }
     },
     [link, post, setStatus],
+  )
+
+  /** Asks the scene what is under a point of the WebView; `onKey` gets the answer, unless a newer probe was sent. */
+  const probe = useCallback(
+    (x: number, y: number, onKey: (key: string | null) => void) => {
+      if (statusRef.current !== 'ready') return
+      const id = lastProbe.current.id + 1
+      lastProbe.current = { id, onKey }
+      post({ type: 'probe', id, x, y })
+    },
+    [post],
   )
 
   const setCamera = useCallback(
@@ -127,6 +143,7 @@ export function useScene(items: LabItem[], link: RefObject<SceneLink>) {
     send,
     showBench,
     setCamera,
+    probe,
     onMessage,
     onLoadEnd: useCallback(() => setLoads((n) => n + 1), []),
     fail: useCallback(() => setStatus('failed'), [setStatus]),

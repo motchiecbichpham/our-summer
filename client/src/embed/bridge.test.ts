@@ -38,6 +38,9 @@ const EVERY_MESSAGE: (ToScene | FromScene)[] = [
   { v: 1, type: 'pick', ref: { item: 'plastic-bottle', instance: 1 } },
   { v: 1, type: 'pick-spot', spot: 'table-left' },
   { v: 1, type: 'error', message: 'WebGL is not available' },
+  { v: 1, type: 'probe', id: 7, x: 120.5, y: 64 },
+  { v: 1, type: 'probe-result', id: 7, key: 'bottle-or-cup#1' },
+  { v: 1, type: 'probe-result', id: 8, key: null },
 ]
 
 describe('the scene bridge', () => {
@@ -48,7 +51,7 @@ describe('the scene bridge', () => {
     }
     const types = new Set(EVERY_MESSAGE.map((m) => m.type))
     expect(types).toEqual(
-      new Set(['setup', 'bench', 'camera', 'effect', 'flash', 'stir', 'clear', 'look', 'ready', 'pick', 'pick-spot', 'error']),
+      new Set(['setup', 'bench', 'camera', 'effect', 'flash', 'stir', 'clear', 'look', 'ready', 'pick', 'pick-spot', 'error', 'probe', 'probe-result']),
     )
   })
 
@@ -87,6 +90,11 @@ describe('the scene bridge', () => {
       { v: 1, type: 'pick', ref: { item: 'a', instance: 1.5 } },
       { v: 1, type: 'pick-spot', spot: 'roof' },
       { v: 1, type: 'error' },
+      { v: 1, type: 'probe', id: 1.5, x: 1, y: 1 },
+      { v: 1, type: 'probe', id: 1, x: 'a', y: 1 },
+      { v: 1, type: 'probe', id: 1, x: 1 },
+      { v: 1, type: 'probe-result', id: 1, key: 3 },
+      { v: 1, type: 'probe-result', key: null },
     ]
     for (const message of bad) expect(parseBridgeMessage(JSON.stringify(message))).toBeNull()
   })

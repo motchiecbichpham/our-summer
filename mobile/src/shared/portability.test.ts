@@ -42,6 +42,7 @@ const ALLOW_LIST = [
   'components/lab/practice/benchSync',
   'components/lab/practice/labText',
   'components/lab/practice/labPracticeRules',
+  'components/lab/practice/labDrag',
   'components/coach/coach',
   'components/coach/labCoach',
   'components/coach/labCoachText',

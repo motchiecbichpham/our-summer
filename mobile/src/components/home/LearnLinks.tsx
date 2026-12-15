@@ -2,7 +2,7 @@ import { useRouter, type Href } from 'expo-router'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
-import { CASE_STUDIES_PATH, CHEMISTRY_LAB_PATH, DEVICE_HUB_PATH, LIFE_SCIENCE_PATH } from '../../navigation/paths'
+import { CHEMISTRY_LAB_PATH, LIFE_SCIENCE_PATH } from '../../navigation/paths'
 import { AI_BASICS_PATH, type MessageKey } from '../../shared'
 import { fontFamily } from '../../theme/fonts'
 import { tokens } from '../../theme/tokens'
@@ -11,9 +11,10 @@ import { ListItem } from '../ui'
 const LINKS: readonly { key: MessageKey; path: string }[] = [
   { key: 'nav.life', path: LIFE_SCIENCE_PATH },
   { key: 'nav.lab', path: CHEMISTRY_LAB_PATH },
-  { key: 'nav.cases', path: CASE_STUDIES_PATH },
+  // Hidden while the IoT lab is rebuilt (no case studies are seeded); the screens stay at /case-studies and /device-hub.
+  // { key: 'nav.cases', path: CASE_STUDIES_PATH },
   { key: 'nav.ai', path: AI_BASICS_PATH },
-  { key: 'nav.hub', path: DEVICE_HUB_PATH },
+  // { key: 'nav.hub', path: DEVICE_HUB_PATH },
 ]
 
 /** Home's "Or look around": the Learn tab's sections. */

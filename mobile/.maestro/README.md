@@ -5,7 +5,7 @@ End-to-end flows for the mobile app: `sign-in`, `ai-lesson`, `lab-practice` and 
 ## Prerequisites
 
 - [Maestro](https://maestro.mobile.dev) installed (`curl -fsSL "https://get.maestro.mobile.dev" | bash`).
-- The API running locally with the real seeds: `npm run db:migrate && npm run db:seed`, then `npm run dev` from the repo root (port 3001). Use a development database: the flows create accounts.
+- The API running locally with the real seeds: `npm run db:migrate && npm run db:seed`, then `npm run dev:server:mobile` from the repo root (port 3001; it also serves the 3D bench). Use a development database: the flows create accounts.
 - A build of the app (development or preview) installed on an iOS simulator or an Android emulator, with `EXPO_PUBLIC_API_URL` pointing at the server: `http://localhost:3001` for the iOS simulator, `http://10.0.2.2:3001` for the Android emulator.
 - English as the device language: the flows match the English interface text.
 

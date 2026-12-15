@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import express from 'express'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { serveClient } from './client.js'
+import { missingSceneNotice, serveClient } from './client.js'
 import { apiNotFound, errorHandler } from './shared/errors.js'
 
 let base = ''
@@ -66,5 +66,21 @@ describe('serving the built client', () => {
     const res = await fetch(`${base}/missing.png`, { headers: { Accept: 'image/png' } })
     expect(res.status).toBe(404)
     expect(await res.text()).not.toContain('<p>app</p>')
+  })
+})
+
+describe('the startup notice for the mobile 3D bench', () => {
+  it('says nothing when the built embed page is there', () => {
+    expect(missingSceneNotice(dir)).toBeNull()
+  })
+
+  it('names the command to run when no client folder is set', () => {
+    expect(missingSceneNotice(undefined)).toContain('npm run dev:server:mobile')
+    expect(missingSceneNotice('')).toContain('npm run dev:server:mobile')
+  })
+
+  it('names the folder that has no embed page', () => {
+    const empty = path.join(dir, 'assets')
+    expect(missingSceneNotice(empty)).toContain(empty)
   })
 })

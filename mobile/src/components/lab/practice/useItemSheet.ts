@@ -74,6 +74,15 @@ export function useItemSheet(play: LabPlay, send: (message: SceneCommand) => voi
     [perform, phaseRef, model, benchRef, send, close, setSheet],
   )
 
+  /** After a substance was dragged in: the stepper for that container, to add more (the web keeps it in hand). */
+  const openStepper = useCallback(
+    (substance: string, container: LabRef) => {
+      setSheet({ ref: shelfRef(model, benchRef.current, substance), mode: { kind: 'stepper', container } })
+      setGlow([])
+    },
+    [model, benchRef, setSheet],
+  )
+
   /** The stepper's "Add one more". */
   const more = useCallback(() => {
     const current = sheetRef.current
@@ -100,7 +109,7 @@ export function useItemSheet(play: LabPlay, send: (message: SceneCommand) => voi
     [choose],
   )
 
-  return { sheet, glow, open, openShelf, close, choose, more, tapItem, tapSpot }
+  return { sheet, glow, open, openShelf, openStepper, close, choose, more, tapItem, tapSpot }
 }
 
 export type ItemSheetApi = ReturnType<typeof useItemSheet>

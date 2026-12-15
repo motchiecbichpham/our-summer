@@ -40,11 +40,13 @@ describe('scene guard', () => {
     })
     expect(sceneMessage(page, '{"v":1,"type":"pick-spot","spot":"table-left"}', ORIGIN)?.type).toBe('pick-spot')
     expect(sceneMessage(page, '{"v":1,"type":"error","message":"no WebGL"}', ORIGIN)?.type).toBe('error')
+    expect(sceneMessage(page, '{"v":1,"type":"probe-result","id":2,"key":"tray#1"}', ORIGIN)).toEqual({ v: 1, type: 'probe-result', id: 2, key: 'tray#1' })
     // From another page or origin.
     expect(sceneMessage('https://evil.example/embed.html', '{"v":1,"type":"ready"}', ORIGIN)).toBeNull()
     expect(sceneMessage(undefined, '{"v":1,"type":"ready"}', ORIGIN)).toBeNull()
     // A message the app sends to the scene, echoed back.
     expect(sceneMessage(page, '{"v":1,"type":"look","key":"tray#1"}', ORIGIN)).toBeNull()
+    expect(sceneMessage(page, '{"v":1,"type":"probe","id":1,"x":1,"y":1}', ORIGIN)).toBeNull()
     // Not a bridge message.
     expect(sceneMessage(page, 'hello', ORIGIN)).toBeNull()
     expect(sceneMessage(page, '{"v":2,"type":"ready"}', ORIGIN)).toBeNull()
