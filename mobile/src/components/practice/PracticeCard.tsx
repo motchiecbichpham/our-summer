@@ -2,9 +2,10 @@ import { useRouter, type Href } from 'expo-router'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
-import { relativeTime, shortDate, type PracticeItem } from '../../shared'
+import { aiModes, relativeTime, shortDate, type PracticeItem } from '../../shared'
 import { fontFamily } from '../../theme/fonts'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
+import { Cover, COVER_ASPECT_RATIO } from '../lifeScience/Cover'
 import { Button, Card, Pill } from '../ui'
 import { practiceItemView } from './practiceItem'
 
@@ -21,6 +22,7 @@ export function PracticeCard({ item }: { item: PracticeItem }) {
 
   return (
     <Card>
+      <PracticeCover item={item} />
       <Text style={styles.type}>{t(view.typeKey)}</Text>
       {detailPath ? (
         <Pressable role="link" accessibilityLabel={view.title} onPress={() => go(detailPath)} style={styles.titleLink}>
@@ -59,7 +61,34 @@ export function PracticeCard({ item }: { item: PracticeItem }) {
   )
 }
 
+/**
+ * The item's cover, as on the web's Practice cards: an experiment's or a case study's image; an AI lesson has none, so
+ * its number and mode emoji (the web's AI lesson cover).
+ */
+function PracticeCover({ item }: { item: PracticeItem }) {
+  if (item.type === 'experiment') return <Cover url={item.experiment.coverImage.url} alt={item.experiment.coverImage.alt} />
+  if (item.type === 'case_study') return <Cover url={item.caseStudy.coverImage.url} alt={item.caseStudy.coverImage.alt} />
+  return (
+    <View testID="practice-ai-cover" style={styles.aiCover} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <Text style={styles.aiNumber}>{item.aiLesson.number}</Text>
+      <Text style={styles.aiEmoji}>{aiModes[item.aiLesson.mode].emoji}</Text>
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
+  aiCover: {
+    width: '100%',
+    aspectRatio: COVER_ASPECT_RATIO,
+    borderRadius: tokens.radius.default,
+    backgroundColor: tokens.color['bg-2'],
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: tokens.space[3],
+  },
+  aiNumber: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
+  aiEmoji: { fontSize: tokens.font.xl },
   type: { fontFamily: fontFamily.bold, fontSize: tokens.font.sm, color: tokens.color.muted },
   titleLink: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center' },
   title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },

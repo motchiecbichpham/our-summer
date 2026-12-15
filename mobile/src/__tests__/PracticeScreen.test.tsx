@@ -12,6 +12,11 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 )
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }))
+jest.mock('expo-image', () => {
+  const { View } = jest.requireActual('react-native')
+  const { createElement } = jest.requireActual('react')
+  return { Image: (props: object) => createElement(View, { ...props, testID: 'expo-image' }) }
+})
 
 const LIST = 'GET /api/practice'
 const SERVER_ERROR = json(500, { error: { code: 'internal', message: 'boom', details: [] } })
@@ -73,6 +78,16 @@ describe('Practice list', () => {
     expect(screen.getByRole('link', { name: 'Remember it? Is it AI or not?' })).toBeTruthy()
     expect(screen.getByRole('tab', { name: 'All 2' })).toBeTruthy()
     expect(String(fetchMock.mock.calls.find(([u]) => String(u).includes('/api/practice'))?.[0])).toContain('lang=en')
+  })
+
+  it('shows each experiment with its cover, and each AI lesson with its number and mode, as on the web', async () => {
+    await open({ [LIST]: json(200, listOf([volcano, isItAi])) })
+
+    const cover = await screen.findByLabelText(miniVolcano.coverImage.alt)
+    expect(JSON.stringify(cover.props.source)).toContain(miniVolcano.coverImage.url)
+    const aiCover = screen.getByTestId('practice-ai-cover', { includeHiddenElements: true })
+    expect(aiCover).toBeTruthy()
+    expect(screen.getByText(String(isItAi.type === 'ai_lesson' ? isItAi.aiLesson.number : ''), { includeHiddenElements: true })).toBeTruthy()
   })
 
   it('shows the empty state when the list is empty', async () => {

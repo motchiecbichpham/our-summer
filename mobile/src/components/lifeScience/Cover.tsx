@@ -7,7 +7,7 @@ import { fontFamily } from '../../theme/fonts'
 import { tokens } from '../../theme/tokens'
 
 // The covers are 1280x720 (docs/specs/life-science-list.md, "Card cover").
-const COVER_ASPECT_RATIO = 16 / 9
+export const COVER_ASPECT_RATIO = 16 / 9
 
 /**
  * A cover (course, experiment, case); if the image fails, its alt text shows on a neutral background (spec E-4).
