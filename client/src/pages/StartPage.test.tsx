@@ -28,7 +28,9 @@ describe('StartPage', () => {
     const html = render(<MainNav activeId="home" />)
     expect(mainNavItems[0]).toMatchObject({ id: 'home', to: '/' })
     expect(mainNavItems[1]).toMatchObject({ id: 'life', to: '/life-science' })
-    expect(mainNavItems[2].id).toBe('cases')
+    // Case studies and the Device Hub are hidden while the IoT lab is rebuilt.
+    expect(mainNavItems.map((i) => i.id)).not.toEqual(expect.arrayContaining(['cases']))
+    expect(mainNavItems.map((i) => i.id)).not.toEqual(expect.arrayContaining(['hub']))
     expect(html).toContain('<span>Life Science</span>')
     expect(html).toMatch(/^<nav[^>]*><a class="nav__item btn--pop is-active" aria-current="page" href="\/"/)
     expect(html).toContain('<span>Home</span>')
