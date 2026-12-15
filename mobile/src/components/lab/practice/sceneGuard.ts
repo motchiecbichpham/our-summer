@@ -10,7 +10,7 @@ const URL_PARTS = /^(https?:\/\/[^/?#]+)(.*)$/i
 /** The embed page itself, with any query or fragment. */
 const EMBED_REST = /^\/embed\.html(?:[?#].*)?$/
 
-const FROM_SCENE = new Set<string>(['ready', 'pick', 'pick-spot', 'error'] satisfies FromScene['type'][])
+const FROM_SCENE = new Set<string>(['ready', 'pick', 'pick-spot', 'error', 'probe-result'] satisfies FromScene['type'][])
 
 /** The origin of an address (the API's, a page's), or null when it isn't an http(s) URL. */
 export function originOf(url: string | undefined): string | null {

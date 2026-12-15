@@ -100,10 +100,14 @@ function handle(message: ToScene) {
     case 'look':
       bench?.lookAt(message.key)
       return
+    case 'probe':
+      // The bench fills the page, so a point of the page is a client point.
+      post({ v: BRIDGE_VERSION, type: 'probe-result', id: message.id, key: bench?.pick(message.x, message.y) ?? null })
+      return
   }
 }
 
-const TO_SCENE = new Set<string>(['setup', 'bench', 'camera', 'effect', 'flash', 'stir', 'clear', 'look'])
+const TO_SCENE = new Set<string>(['setup', 'bench', 'camera', 'effect', 'flash', 'stir', 'clear', 'look', 'probe'])
 
 function receive(event: Event) {
   const data = (event as MessageEvent).data
