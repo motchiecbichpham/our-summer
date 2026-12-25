@@ -1,6 +1,6 @@
 import { CHEMISTRY_LAB_PATH, LIFE_SCIENCE_PATH } from '../../navigation/paths'
 import { AI_BASICS_PATH } from '../../shared'
-import { initialOf } from './HomeHeader'
+import { initialOf } from '../ui'
 import { inRowsOfTwo, LEARN_CATEGORIES } from './categories'
 
 describe('LEARN_CATEGORIES (T-2)', () => {

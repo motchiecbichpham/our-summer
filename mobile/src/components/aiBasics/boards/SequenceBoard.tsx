@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
 import { aiBoard, aiRules, type AiSequenceActivity } from '../../../shared'
-import { Button } from '../../ui'
+import { Button, Icon, type IconName } from '../../ui'
 import { type BoardProps, useReport } from './boardProps'
 import { board } from './boardStyles'
 
@@ -51,9 +51,9 @@ export function SequenceBoard({ activity, state, onChange, readOnly }: BoardProp
             </Text>
             {readOnly ? null : (
               <View style={board.row}>
-                <Tool text="↑" label={t('ai.seq.up', { step: label(id) })} disabled={i === 0} onPress={() => report(aiBoard.moveStep(state, i, -1))} />
-                <Tool text="↓" label={t('ai.seq.down', { step: label(id) })} disabled={i === state.program.length - 1} onPress={() => report(aiBoard.moveStep(state, i, 1))} />
-                <Tool text="✕" label={t('ai.seq.remove', { step: label(id) })} onPress={() => report(aiBoard.removeStep(state, i))} />
+                <Tool icon="arrowUp" label={t('ai.seq.up', { step: label(id) })} disabled={i === 0} onPress={() => report(aiBoard.moveStep(state, i, -1))} />
+                <Tool icon="arrowDown" label={t('ai.seq.down', { step: label(id) })} disabled={i === state.program.length - 1} onPress={() => report(aiBoard.moveStep(state, i, 1))} />
+                <Tool icon="remove" label={t('ai.seq.remove', { step: label(id) })} onPress={() => report(aiBoard.removeStep(state, i))} />
               </View>
             )}
           </View>
@@ -82,9 +82,9 @@ export function SequenceBoard({ activity, state, onChange, readOnly }: BoardProp
   )
 }
 
-type ToolProps = { text: string; label: string; disabled?: boolean; onPress: () => void }
+type ToolProps = { icon: IconName; label: string; disabled?: boolean; onPress: () => void }
 
-function Tool({ text, label, disabled = false, onPress }: ToolProps) {
+function Tool({ icon, label, disabled = false, onPress }: ToolProps) {
   return (
     <Pressable
       role="button"
@@ -94,9 +94,7 @@ function Tool({ text, label, disabled = false, onPress }: ToolProps) {
       onPress={onPress}
       style={[board.tile, disabled ? board.disabled : null]}
     >
-      <Text style={board.strong} aria-hidden>
-        {text}
-      </Text>
+      <Icon name={icon} />
     </Pressable>
   )
 }

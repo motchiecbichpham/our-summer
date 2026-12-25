@@ -4,6 +4,7 @@ import { useI18n } from '../../../i18n/useI18n'
 import { formatDuration } from '../../../shared'
 import { fontFamily } from '../../../theme/fonts'
 import { MIN_TOUCH_TARGET, tokens } from '../../../theme/tokens'
+import { IconText } from '../../ui'
 
 type PlayBarProps = {
   title: string
@@ -25,11 +26,11 @@ export function PlayBar({ title, done, total, seconds, minutes, onExit, onReset 
     <View style={styles.bar}>
       <View style={styles.row}>
         <Pressable role="link" accessibilityLabel={t('sim.exitShort')} onPress={onExit} style={styles.tool}>
-          <Text style={styles.strong}>{t('sim.exit')}</Text>
+          <IconText text={t('sim.exit')} style={styles.strong} />
         </Pressable>
         {onReset ? (
           <Pressable role="button" accessibilityLabel={t('ai.play.reset')} onPress={onReset} style={styles.tool}>
-            <Text style={styles.strong}>↺ {t('ai.play.reset')}</Text>
+            <IconText icon="reset" text={t('ai.play.reset')} style={styles.strong} />
           </Pressable>
         ) : null}
       </View>
@@ -44,9 +45,9 @@ export function PlayBar({ title, done, total, seconds, minutes, onExit, onReset 
             <View style={{ flex: total - done }} />
           </View>
         </View>
-        <Text role="timer" accessibilityLabel={`${t('ai.play.timerLabel')}: ${time}`} style={styles.text}>
-          ⏱ {time} / {t('sim.estimate', { n: minutes })}
-        </Text>
+        <View role="timer" accessible accessibilityLabel={`${t('ai.play.timerLabel')}: ${time}`}>
+          <IconText icon="timer" text={`${time} / ${t('sim.estimate', { n: minutes })}`} style={styles.text} />
+        </View>
       </View>
     </View>
   )

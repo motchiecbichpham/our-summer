@@ -205,7 +205,7 @@ describe('Case study detail', () => {
       [DETAIL]: json(200, hanoiDetail()),
       [LIST]: json(200, caseList([hanoiStudyRoom])),
     })
-    await fireEvent.press(await screen.findByRole('link', { name: '← All case studies' }))
+    await fireEvent.press(await screen.findByRole('link', { name: 'All case studies' }))
     expect(await screen.findByText('1 case study')).toBeTruthy()
   })
 })

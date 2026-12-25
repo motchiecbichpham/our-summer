@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useEffect, useState, type ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
@@ -7,7 +6,7 @@ import { useI18n } from '../../i18n/useI18n'
 import { currentPasswordError, languages, nicknameError, passwordError, type MessageKey, type Profile } from '../../shared'
 import { fontFamily } from '../../theme/fonts'
 import { tokens } from '../../theme/tokens'
-import { Button, Card } from '../ui'
+import { Card, Icon, IconButton, type IconName } from '../ui'
 import { FieldsForm } from './FieldsForm'
 import { LanguageForm } from './LanguageForm'
 
@@ -16,14 +15,13 @@ import { LanguageForm } from './LanguageForm'
 
 type RowId = 'nickname' | 'email' | 'password' | 'language'
 type RowStatus = { row: RowId; message: MessageKey }
-type IconName = keyof typeof Ionicons.glyphMap
 
 /** Each row's icon on its own colour tile (the mockup's blue, amber, pink and green, as the app's pastel tokens). */
 const ROW_ICONS: Record<RowId, { name: IconName; tile: string }> = {
-  nickname: { name: 'person-outline', tile: tokens.color.blue },
-  email: { name: 'mail-outline', tile: tokens.color.amber },
-  password: { name: 'lock-closed-outline', tile: tokens.color.red },
-  language: { name: 'globe-outline', tile: tokens.color.green },
+  nickname: { name: 'user', tile: tokens.color.blue },
+  email: { name: 'mail', tile: tokens.color.amber },
+  password: { name: 'lock', tile: tokens.color.red },
+  language: { name: 'globe', tile: tokens.color.green },
 }
 const ICON_TILE = 44
 const ROW_ICON_SIZE = 22
@@ -87,11 +85,11 @@ export function ProfileInfoCard({ profile, onChange }: ProfileInfoCardProps) {
     ),
   }
 
-  const rows: { id: RowId; label: MessageKey; value: string; action: MessageKey | null }[] = [
-    { id: 'nickname', label: 'profile.nickname', value: profile.nickname, action: 'profile.edit' },
-    { id: 'email', label: 'profile.email', value: profile.email, action: null },
-    { id: 'password', label: 'profile.password', value: '••••••••', action: 'profile.change' },
-    { id: 'language', label: 'profile.language', value: languageName, action: 'profile.edit' },
+  const rows: { id: RowId; label: MessageKey; value: string; editable: boolean }[] = [
+    { id: 'nickname', label: 'profile.nickname', value: profile.nickname, editable: true },
+    { id: 'email', label: 'profile.email', value: profile.email, editable: false },
+    { id: 'password', label: 'profile.password', value: '••••••••', editable: true },
+    { id: 'language', label: 'profile.language', value: languageName, editable: true },
   ]
 
   return (
@@ -99,7 +97,7 @@ export function ProfileInfoCard({ profile, onChange }: ProfileInfoCardProps) {
       <View style={styles.header}>
         <Text style={styles.eyebrow}>{t('profile.infoTitle')}</Text>
         <View style={styles.privateNote}>
-          <Ionicons name="lock-closed-outline" size={LOCK_ICON_SIZE} color={tokens.color.muted} aria-hidden />
+          <Icon name="lock" size={LOCK_ICON_SIZE} color={tokens.color.muted} />
           <Text style={styles.private}>{t('profile.private')}</Text>
         </View>
       </View>
@@ -109,19 +107,14 @@ export function ProfileInfoCard({ profile, onChange }: ProfileInfoCardProps) {
           <View key={row.id} style={styles.row}>
             <View style={styles.view}>
               <View style={[styles.tile, { backgroundColor: ROW_ICONS[row.id].tile }]} aria-hidden>
-                <Ionicons name={ROW_ICONS[row.id].name} size={ROW_ICON_SIZE} color={tokens.color.ink} />
+                <Icon name={ROW_ICONS[row.id].name} size={ROW_ICON_SIZE} />
               </View>
               <View style={styles.text}>
                 <Text style={styles.label}>{t(row.label)}</Text>
                 {editing ? null : <Text style={styles.value}>{row.value}</Text>}
               </View>
-              {row.action && !editing ? (
-                <Button
-                  label={t(row.action)}
-                  accessibilityLabel={t('profile.editField', { field: t(row.label) })}
-                  variant="ghost"
-                  onPress={() => edit(row.id)}
-                />
+              {row.editable && !editing ? (
+                <IconButton icon="edit" accessibilityLabel={t('profile.editField', { field: t(row.label) })} onPress={() => edit(row.id)} />
               ) : null}
             </View>
             {editing ? forms[row.id as Exclude<RowId, 'email'>] : null}

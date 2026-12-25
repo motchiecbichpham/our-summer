@@ -1,9 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { PinPicture } from '../brand/PinPicture'
 import { SceneHero } from '../brand/SceneHero'
-import { fontFamily } from '../../theme/fonts'
+import { Avatar } from '../ui'
 import { tokens } from '../../theme/tokens'
 
 /** The scene's height below the status bar: the hills and Pin, then the sheet's rounded edge. */
@@ -13,8 +13,6 @@ const PIN_WIDTH = 92
 const AVATAR_SIZE = 104
 /** The sheet-coloured ring that lifts the circle off the scene. */
 const AVATAR_RING = 6
-/** The initial fills the circle, as on the mockup: larger than the biggest text token. */
-const INITIAL_SCALE = 1.6
 
 /** The top of Profile: the meadow under the status bar, with Pin standing on the hills at the right. */
 export function ProfileHero() {
@@ -28,13 +26,11 @@ export function ProfileHero() {
   )
 }
 
-/** The nickname's first letter in a green circle; it rises out of the sheet over the scene. Decorative. */
-export function ProfileAvatar({ initial }: { initial: string }) {
+/** The shared avatar, large, on a sheet-coloured ring; it rises out of the sheet over the scene. */
+export function ProfileAvatar({ nickname }: { nickname: string }) {
   return (
-    <View style={styles.ring} aria-hidden>
-      <View style={styles.avatar}>
-        <Text style={styles.initial}>{initial}</Text>
-      </View>
+    <View style={styles.ring}>
+      <Avatar nickname={nickname} size={AVATAR_SIZE} />
     </View>
   )
 }
@@ -53,14 +49,4 @@ const styles = StyleSheet.create({
     padding: AVATAR_RING,
     backgroundColor: tokens.color.sheet,
   },
-  avatar: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: AVATAR_SIZE / 2,
-    borderWidth: 2,
-    borderColor: tokens.color.ink,
-    backgroundColor: tokens.color.green,
-  },
-  initial: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl * INITIAL_SCALE, color: tokens.color.ink },
 })

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, testRouter, waitFor } from 'expo-router/testing-library'
+import { act, fireEvent, screen, testRouter, waitFor, within } from 'expo-router/testing-library'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Text } from 'react-native'
 
@@ -219,7 +219,9 @@ describe('Life Science course', () => {
       [LIST]: json(200, courseList([howASeedGrows])),
     })
     await screen.findByRole('heading', { name: 'How a seed grows' })
-    await fireEvent.press(screen.getByRole('link', { name: '← Back to Life Science' }))
+    // The fixed bar above the content: back, then the course's title.
+    expect(within(screen.getByTestId('screen-header')).getByText('How a seed grows')).toBeTruthy()
+    await fireEvent.press(screen.getByRole('link', { name: 'Back to Life Science' }))
 
     expect(await screen.findByText('1 course')).toBeTruthy()
     expect(screen).toHavePathname('/life-science')

@@ -10,6 +10,8 @@ module.exports = {
     '^@shared/(.*)$': '<rootDir>/../client/src/$1',
     // See the file: the shipped Reanimated mock throws under Jest, and gesture handler reads it.
     '^react-native-reanimated/mock$': '<rootDir>/src/testing/reanimatedMock.js',
+    // The icon set (src/components/ui/Icon.tsx): its CommonJS build, as Jest skips transforming the .mjs one.
+    '^lucide-react-native$': '<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js',
   },
   // Shared client files get Babel helpers (`@babel/runtime/...`) that only this project's node_modules has.
   moduleDirectories: ['node_modules', '<rootDir>/node_modules'],

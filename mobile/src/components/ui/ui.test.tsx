@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native'
 import { Text } from 'react-native'
 
 import { DISABLED_OPACITY, tokens } from '../../theme/tokens'
-import { Button, Card, EmptyState, ErrorState, ListItem, Pill, Spinner, SvgImage } from './index'
+import { Avatar, Button, Card, EmptyState, ErrorState, IconButton, ListItem, Pill, Spinner, SvgImage } from './index'
 
 const flatStyle = (element: { props: { style?: unknown } }) =>
   Object.assign({}, ...[element.props.style].flat(Infinity).filter(Boolean)) as Record<string, unknown>
@@ -127,5 +127,40 @@ describe('SvgImage', () => {
     expect(screen.queryByRole('image')).toBeNull()
     await rerender(<SvgImage url="/api/device-hub/dht22/images/top" size={64} label="DHT22, top" />)
     expect(screen.getByRole('image', { name: 'DHT22, top' })).toBeTruthy()
+  })
+})
+
+describe('Avatar', () => {
+  it('shows the upper-cased first letter at the given size, hidden from screen readers', async () => {
+    await render(<Avatar nickname=" mai" size={48} />)
+    expect(screen.queryByText('M')).toBeNull()
+    expect(screen.getByText('M', { includeHiddenElements: true })).toBeTruthy()
+    const circle = screen.getByTestId('avatar', { includeHiddenElements: true })
+    expect(flatStyle(circle)).toMatchObject({ width: 48, height: 48, borderRadius: 24, backgroundColor: tokens.color.amber })
+  })
+
+  it('looks the same at every size but the size', async () => {
+    await render(
+      <>
+        <Avatar nickname="a" size={48} />
+        <Avatar nickname="a" size={104} />
+      </>,
+    )
+    const [small, large] = screen.getAllByTestId('avatar', { includeHiddenElements: true }).map(flatStyle)
+    expect({ ...small, width: 0, height: 0, borderRadius: 0 }).toEqual({ ...large, width: 0, height: 0, borderRadius: 0 })
+  })
+})
+
+describe('IconButton', () => {
+  it('is named by its label and calls onPress', async () => {
+    const onPress = jest.fn()
+    await render(<IconButton icon="edit" accessibilityLabel="Edit Nickname" onPress={onPress} />)
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit Nickname' }))
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it('can be a link', async () => {
+    await render(<IconButton icon="back" role="link" accessibilityLabel="Back" onPress={() => {}} />)
+    expect(screen.getByRole('link', { name: 'Back' })).toBeTruthy()
   })
 })

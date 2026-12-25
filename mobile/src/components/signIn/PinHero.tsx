@@ -1,9 +1,9 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useI18n } from '../../i18n/useI18n'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
+import { Icon } from '../ui'
 import { PinPicture } from '../brand/PinPicture'
 import { SceneHero } from '../brand/SceneHero'
 import { type SceneName } from '../brand/sceneArt'
@@ -35,7 +35,7 @@ export function PinHero({ scene, size, bubble, onBack }: PinHeroProps) {
         testID="signin-back"
         style={[styles.back, { top: insets.top + tokens.space[2] }]}
       >
-        <Ionicons name="chevron-back" size={BACK_ICON_SIZE} color={tokens.color.ink} />
+        <Icon name="back" size={BACK_ICON_SIZE} />
       </Pressable>
       {/* Pin stands on the hills, above the sheet's rounded edge; the bubble speaks from its left. */}
       <View style={styles.row}>

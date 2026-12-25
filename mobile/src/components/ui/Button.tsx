@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native'
+import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
 
 import { fontFamily } from '../../theme/fonts'
 import { DISABLED_OPACITY, MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
+import { IconText, type IconName } from './Icon'
 
 export type ButtonVariant = 'pop' | 'ghost'
 
@@ -14,6 +15,8 @@ export type ButtonProps = {
   disabled?: boolean
   /** Set on a button that folds or unfolds something: read out as expanded or collapsed. */
   expanded?: boolean
+  /** An icon before the label. A label's own ← / → are drawn as arrow icons. */
+  icon?: IconName
   /** Read out instead of `label` when the label alone is not enough. */
   accessibilityLabel?: string
   testID?: string
@@ -21,7 +24,7 @@ export type ButtonProps = {
 }
 
 /** The web `Button`: an ink outline; `pop` darkens and sinks a little while pressed. */
-export function Button({ label, onPress, variant = 'pop', disabled = false, expanded, accessibilityLabel, testID, style }: ButtonProps) {
+export function Button({ label, onPress, variant = 'pop', disabled = false, expanded, icon, accessibilityLabel, testID, style }: ButtonProps) {
   // Kept in state rather than Pressable's style callback so the pressed look can be checked in render tests.
   const [pressed, setPressed] = useState(false)
   return (
@@ -42,7 +45,7 @@ export function Button({ label, onPress, variant = 'pop', disabled = false, expa
         style,
       ]}
     >
-      <Text style={[styles.label, variant === 'pop' ? styles.popLabel : null]}>{label}</Text>
+      <IconText text={label} icon={icon} style={[styles.label, variant === 'pop' ? styles.popLabel : null]} />
     </Pressable>
   )
 }

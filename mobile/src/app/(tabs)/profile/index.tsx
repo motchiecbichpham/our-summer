@@ -12,7 +12,7 @@ import { SceneSheet } from '../../../components/brand/SceneSheet'
 import { Button, ErrorState, Screen, Spinner } from '../../../components/ui'
 import { useI18n } from '../../../i18n/useI18n'
 import { LEARN_PATH } from '../../../navigation/paths'
-import { ACCOUNT_DELETED_NOTICE, initialOf, shortDate, type Profile } from '../../../shared'
+import { ACCOUNT_DELETED_NOTICE, shortDate, type Profile } from '../../../shared'
 import { fontFamily } from '../../../theme/fonts'
 import { tokens } from '../../../theme/tokens'
 
@@ -71,7 +71,7 @@ function ProfileBody({ profile, onEdited }: { profile: Profile; onEdited: (profi
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <ProfileHero />
         <SceneSheet>
-          <ProfileAvatar initial={initialOf(profile.nickname)} />
+          <ProfileAvatar nickname={profile.nickname} />
           <View style={styles.head}>
             <Text role="heading" style={styles.name}>
               {profile.nickname}

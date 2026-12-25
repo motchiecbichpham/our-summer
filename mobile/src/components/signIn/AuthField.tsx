@@ -1,11 +1,10 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { type ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native'
 
 import { fontFamily } from '../../theme/fonts'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
+import { Icon, type IconName } from '../ui'
 
-type IconName = keyof typeof Ionicons.glyphMap
 
 const ICON_SIZE = 18
 
@@ -38,7 +37,7 @@ export function AuthField({ label, icon, value, onChangeText, name, editable, er
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <View style={[styles.control, error ? styles.invalid : null]}>
-        <Ionicons name={icon} size={ICON_SIZE} color={tokens.color.muted} aria-hidden importantForAccessibility="no" />
+        <Icon name={icon} size={ICON_SIZE} color={tokens.color.muted} />
         <TextInput
           accessibilityLabel={label}
           style={styles.input}
@@ -68,7 +67,7 @@ function EyeToggle({ secret }: { secret: SecretToggle }) {
   const label = secret.shown ? secret.hideLabel : secret.showLabel
   return (
     <Pressable role="button" accessibilityLabel={label} accessibilityState={{ selected: secret.shown }} onPress={secret.onToggle} style={styles.eye}>
-      <Ionicons name={secret.shown ? 'eye-off-outline' : 'eye-outline'} size={ICON_SIZE + 2} color={tokens.color['ink-2']} />
+      <Icon name={secret.shown ? 'hide' : 'show'} size={ICON_SIZE + 2} color={tokens.color['ink-2']} />
     </Pressable>
   )
 }
