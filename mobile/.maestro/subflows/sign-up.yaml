@@ -19,7 +19,7 @@ appId: com.oursummer.app
 - hideKeyboard
 - tapOn: Create account →
 - extendedWaitUntil:
-    visible: Chemistry Lab
+    visible: "Chemistry Lab.*"
     timeout: 20000
 # The first visit runs the coach marks; they cover Learn until skipped.
 - runFlow:

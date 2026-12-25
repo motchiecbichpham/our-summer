@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 460" width="390" height="460">
+  <!-- The rainbow behind Pin on sign-in. Tokens from client/src/styles/tokens.css; rendered by tools/render-art.sh. -->
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c9e0"/><stop offset="0.75" stop-color="#d6e5f6"/></linearGradient></defs>
+<rect width="390" height="460" fill="url(#sky)"/>
+<g transform="translate(70 110) scale(1.0)" fill="#fbf7f1"><ellipse cx="0" cy="0" rx="34" ry="14"/><circle cx="-12" cy="-10" r="14"/><circle cx="8" cy="-16" r="18"/><circle cx="26" cy="-6" r="11"/></g>
+<g transform="translate(320 90) scale(0.9)" fill="#fbf7f1"><ellipse cx="0" cy="0" rx="34" ry="14"/><circle cx="-12" cy="-10" r="14"/><circle cx="8" cy="-16" r="18"/><circle cx="26" cy="-6" r="11"/></g>
+<path d="M25 330 A170 170 0 0 1 365 330" fill="none" stroke="#ebbcb3" stroke-width="16"/>
+<path d="M41 330 A154 154 0 0 1 349 330" fill="none" stroke="#fbe5bd" stroke-width="16"/>
+<path d="M57 330 A138 138 0 0 1 333 330" fill="none" stroke="#a6d38b" stroke-width="16"/>
+<path d="M73 330 A122 122 0 0 1 317 330" fill="none" stroke="#a9c9e0" stroke-width="16"/>
+<path d="M120 64 Q120 70 126 70 Q120 70 120 76 Q120 70 114 70 Q120 70 120 64 Z" fill="#fbf7f1"/>
+<path d="M270 55 Q270 60 275 60 Q270 60 270 65 Q270 60 265 60 Q270 60 270 55 Z" fill="#fbf7f1"/>
+<path d="M360 185 Q360 190 365 190 Q360 190 360 195 Q360 190 355 190 Q360 190 360 185 Z" fill="#fbf7f1"/>
+<path d="M0 340 C97.5 290 214.50000000000003 330 390 300 V460 H0 Z" fill="#b2d491"/>
+<path d="M0 370 C117.0 330 273.0 390 390 350 V460 H0 Z" fill="#a9d37f"/>
+<g transform="translate(28 350) scale(1.1)"><rect x="-4" y="0" width="8" height="26" rx="3" fill="#c99b6a"/><circle cx="0" cy="-14" r="24" fill="#5fae6a"/><circle cx="-8" cy="-22" r="9" fill="#a9d37f" opacity="0.8"/></g>
+<g transform="translate(362 345) scale(1.1)"><rect x="-4" y="0" width="8" height="26" rx="3" fill="#c99b6a"/><circle cx="0" cy="-14" r="24" fill="#5fae6a"/><circle cx="-8" cy="-22" r="9" fill="#a9d37f" opacity="0.8"/></g>
+</svg>

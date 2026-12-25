@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <!-- Chemistry Lab cover: a flask of red cabbage juice with foam and bubbles, beside a test tube. Tokens from client/src/styles/tokens.css. -->
+  <g stroke="#1d1b18" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="120" cy="216" rx="78" ry="7" fill="#f2b53c" stroke="none" opacity="0.45"/>
+    <!-- bubbles -->
+    <circle cx="96" cy="34" r="9" fill="#f7f3ea"/>
+    <circle cx="124" cy="20" r="6" fill="#f7f3ea"/>
+    <circle cx="112" cy="52" r="5" fill="#f7f3ea"/>
+    <!-- flask -->
+    <path d="M96 62 H128 V100 L170 196 Q174 210 160 210 H64 Q50 210 54 196 L96 100 Z" fill="#fbf8f1"/>
+    <path d="M74 152 H150 L170 196 Q174 210 160 210 H64 Q50 210 54 196 Z" fill="#7b4f9e"/>
+    <path d="M74 152 q12 -10 24 0 t26 0 t26 0" fill="#f7f3ea"/>
+    <circle cx="90" cy="182" r="5" fill="#e77fa6" stroke-width="3"/>
+    <circle cx="122" cy="192" r="4" fill="#e77fa6" stroke-width="3"/>
+    <rect x="90" y="54" width="44" height="12" rx="4" fill="#fbf7f1"/>
+    <path d="M110 108 v28" stroke="#fbf7f1" stroke-width="5" opacity="0.8"/>
+    <!-- test tube -->
+    <g transform="translate(184 92) rotate(14)">
+      <path d="M-12 0 V86 a12 12 0 0 0 24 0 V0" fill="#fbf8f1"/>
+      <path d="M-12 46 V86 a12 12 0 0 0 24 0 V46 Z" fill="#e77fa6"/>
+      <rect x="-17" y="-8" width="34" height="10" rx="3" fill="#fbf7f1"/>
+    </g>
+  </g>
+</svg>

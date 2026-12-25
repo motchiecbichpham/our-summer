@@ -8,10 +8,12 @@ import { StyleSheet } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { SessionProvider } from '../auth/SessionProvider'
+import { LaunchSplash } from '../components/splash/LaunchSplash'
 import { useSession } from '../auth/useSession'
 import { I18nProvider } from '../i18n/I18nProvider'
 import { useAppFonts } from '../theme/fonts'
 
+// The native splash stays until the fonts load; then the in-app splash (LaunchSplash) takes over with the same picture.
 void SplashScreen.preventAutoHideAsync()
 
 /** The signed-in user's preferred language wins over the stored and device language. */
@@ -35,6 +37,8 @@ export default function RootLayout() {
       <SessionProvider>
         <SessionLanguage>
           <Stack screenOptions={{ headerShown: false }} />
+          {/* Over the app until the session is known (docs/specs/mobile-splash-login-home.md, FR-1). */}
+          <LaunchSplash />
         </SessionLanguage>
       </SessionProvider>
     </GestureHandlerRootView>

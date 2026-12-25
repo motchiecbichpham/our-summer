@@ -2,7 +2,7 @@
 appId: com.oursummer.app
 ---
 - runFlow: subflows/sign-up.yaml
-- tapOn: AI Basics
+- tapOn: "AI Basics.*"
 - tapOn: Is it AI or not?
 - tapOn: Start the lesson →
 - runFlow:

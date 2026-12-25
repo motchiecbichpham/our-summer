@@ -3,6 +3,10 @@ import { type ExpoConfig } from 'expo/config'
 // The app's identity and native settings. The bundle id is provisional: confirm it before the first store build.
 const BUNDLE_ID = 'com.oursummer.app'
 
+// The `blue` token (the scene's sky behind Pin) and SPLASH_PIN_WIDTH (src/theme/tokens.ts, src/components/splash/splashArt.ts): this file can't import app code.
+export const SPLASH_BACKGROUND = '#d6e5f6'
+export const SPLASH_PIN_WIDTH = 200
+
 const config: ExpoConfig = {
   name: 'Our Summer',
   slug: 'our-summer',
@@ -35,11 +39,13 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     [
+      // The native splash: Pin on the sky colour, where the in-app splash then draws the scene around it
+      // (src/components/splash/; docs/specs/mobile-splash-login-home.md, FR-2). splash.test.ts checks these values.
       'expo-splash-screen',
       {
-        backgroundColor: '#208AEF',
-        image: './assets/images/splash-icon.png',
-        imageWidth: 76,
+        backgroundColor: SPLASH_BACKGROUND,
+        image: './assets/images/pin@3x.png',
+        imageWidth: SPLASH_PIN_WIDTH,
       },
     ],
     'expo-font',

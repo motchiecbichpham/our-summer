@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, testRouter, waitFor } from 'expo-router/testing-library'
+import { type ReactNode } from 'react'
 import { Text } from 'react-native'
 
 import { AI_BASICS_PATH, labPracticePath } from '../shared'
@@ -18,10 +19,10 @@ const LINKED_SCREENS = {
   '(tabs)/(learn)/chemistry-lab/[slug]/practice': () => <Text>Practice screen</Text>,
 }
 
-const openHome = async (routes: Routes) => {
+const openHome = async (routes: Routes, stubs: Record<string, () => ReactNode> = {}) => {
   await storeToken()
   const fetchMock = installFakeApi({ 'GET /api/auth/me': json(200, { user: student() }), ...routes })
-  await openApp('/learn', LINKED_SCREENS)
+  await openApp('/learn', { ...LINKED_SCREENS, ...stubs })
   await screen.findByText('Hi Mai!')
   return fetchMock
 }
@@ -36,7 +37,7 @@ describe('Home', () => {
     const fetchMock = await openHome({ 'GET /api/home': json(200, homeWith(rainbowMilk())) })
 
     expect(await screen.findByText('Rainbow milk')).toBeTruthy()
-    expect(screen.getAllByText('Chemistry Lab')).toHaveLength(2) // the card's kind and the Learn link
+    expect(screen.getByText("Today's mission")).toBeTruthy()
     expect(screen.getByText('Beginner')).toBeTruthy()
     expect(screen.getByText('10 min')).toBeTruthy()
     expect(screen.getByText('Finish it to earn ★ 100 Summer Stars, +50 with no mistakes.')).toBeTruthy()
@@ -90,7 +91,7 @@ describe('Home', () => {
 
   it('links to the Learn sections at the web path shapes, with Home under them for Back', async () => {
     await openHome({ 'GET /api/home': json(200, homeWith(null)) })
-    await fireEvent.press(await screen.findByRole('link', { name: 'AI Basics' }))
+    await fireEvent.press(await screen.findByRole('link', { name: /^AI Basics/ }))
     expect(await screen.findByText('AI Basics screen')).toBeTruthy()
     expect(screen).toHavePathname(AI_BASICS_PATH)
     await testRouter.back()
@@ -99,9 +100,9 @@ describe('Home', () => {
 
   it('hides Case Studies and the Device hub while the IoT lab is rebuilt', async () => {
     await openHome({ 'GET /api/home': json(200, homeWith(null)) })
-    expect(await screen.findByRole('link', { name: 'Life Science' })).toBeTruthy()
-    expect(screen.queryByRole('link', { name: 'Case Studies' })).toBeNull()
-    expect(screen.queryByRole('link', { name: 'Device hub' })).toBeNull()
+    expect(await screen.findByRole('link', { name: /^Life Science/ })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: /^Case Studies/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^Device hub/ })).toBeNull()
   })
 
   it('opens a web-shaped deep link on the Learn stack, with Home underneath', async () => {
@@ -127,6 +128,63 @@ describe('Home', () => {
     await fireEvent.press(await screen.findByRole('button', { name: '6–10' }))
     expect(await screen.findByText('Rainbow milk')).toBeTruthy()
     expect(JSON.parse(callsTo(fetchMock, 'PATCH', '/api/profile')[0][1].body)).toEqual({ ageGroup: 'primary' })
+  })
+})
+
+describe('Home layout (docs/specs/mobile-splash-login-home.md)', () => {
+  type Rendered = { children?: (Rendered | string)[] | null } | string | null
+  /** The given texts in the order they render. */
+  const textOrder = (...texts: string[]) => {
+    const found: string[] = []
+    const walk = (node: Rendered | Rendered[]) => {
+      if (Array.isArray(node)) return node.forEach(walk)
+      if (typeof node === 'string') return void (texts.includes(node) && !found.includes(node) && found.push(node))
+      node?.children?.forEach(walk)
+    }
+    walk(screen.toJSON() as Rendered | Rendered[])
+    return found
+  }
+
+  it('shows the greeting, the Today’s mission banner, then the Categories grid, in that order (AC-5, T-3)', async () => {
+    await openHome({ 'GET /api/home': json(200, homeWith(rainbowMilk())) })
+    expect(await screen.findByText('Rainbow milk')).toBeTruthy()
+    expect(screen.getByText("Let's learn something!")).toBeTruthy()
+    expect(screen.getByText('M', { includeHiddenElements: true })).toBeTruthy() // the first-letter badge, hidden from screen readers
+    expect(textOrder('Hi Mai!', "Today's mission", 'Categories')).toEqual(['Hi Mai!', "Today's mission", 'Categories'])
+  })
+
+  it('with no age range, the age question replaces the banner and the grid still shows (T-3)', async () => {
+    await openHome({
+      'GET /api/auth/me': json(200, { user: student({ ageGroup: null }) }),
+      'GET /api/home': json(200, homeWith(null, null)),
+    })
+    expect(await screen.findByText("How old are you? We'll pick a first mission that fits.")).toBeTruthy()
+    expect(screen.queryByText("Today's mission")).toBeNull()
+    expect(screen.getByText('Categories')).toBeTruthy()
+  })
+
+  it('lists 3 cards with a cover, name and subtitle; Chemistry Lab opens its list (AC-6)', async () => {
+    await openHome({ 'GET /api/home': json(200, homeWith(null)) }, { '(tabs)/(learn)/chemistry-lab/index': () => <Text>Chemistry Lab list</Text> })
+    const cards = await screen.findAllByRole('link', { name: /, / })
+    expect(cards.map((card) => card.props.accessibilityLabel)).toEqual([
+      'Life Science, Plants, animals and you',
+      'Chemistry Lab, Kitchen experiments',
+      'AI Basics, How machines learn',
+    ])
+    expect(screen.getAllByTestId(/^category-cover-/, { includeHiddenElements: true })).toHaveLength(3)
+
+    await fireEvent.press(screen.getByRole('link', { name: /^Chemistry Lab/ }))
+    expect(await screen.findByText('Chemistry Lab list')).toBeTruthy()
+    expect(screen).toHavePathname('/chemistry-lab')
+  })
+
+  it('a cover that can’t be shown leaves its tinted tile and the name (AC-7, T-5)', async () => {
+    await openHome({ 'GET /api/home': json(200, homeWith(null)) })
+    const cover = await screen.findByTestId('category-cover-amber', { includeHiddenElements: true })
+    await fireEvent(cover, 'error')
+    expect(screen.queryByTestId('category-cover-amber', { includeHiddenElements: true })).toBeNull()
+    expect(screen.getAllByTestId(/^category-cover-/, { includeHiddenElements: true })).toHaveLength(2)
+    expect(screen.getByRole('link', { name: /^Chemistry Lab/ })).toBeTruthy()
   })
 })
 

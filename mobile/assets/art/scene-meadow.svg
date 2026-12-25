@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 460" width="390" height="460">
+  <!-- The meadow behind Pin on welcome and create account. Tokens from client/src/styles/tokens.css; rendered by tools/render-art.sh. -->
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c9e0"/><stop offset="0.75" stop-color="#d6e5f6"/></linearGradient></defs>
+<rect width="390" height="460" fill="url(#sky)"/>
+<path d="M195 -60 L1380 128 L1350 266 Z" fill="#fbf7f1" opacity="0.22"/>
+<path d="M195 -60 L1166 645 L1076 755 Z" fill="#fbf7f1" opacity="0.22"/>
+<path d="M195 -60 L740 1009 L610 1066 Z" fill="#fbf7f1" opacity="0.22"/>
+<path d="M195 -60 L195 1140 L54 1132 Z" fill="#fbf7f1" opacity="0.22"/>
+<path d="M195 -60 L-350 1009 L-472 938 Z" fill="#fbf7f1" opacity="0.22"/>
+<path d="M195 -60 L-776 645 L-852 526 Z" fill="#fbf7f1" opacity="0.22"/>
+<g transform="translate(70 120) scale(1.1)" fill="#fbf7f1"><ellipse cx="0" cy="0" rx="34" ry="14"/><circle cx="-12" cy="-10" r="14"/><circle cx="8" cy="-16" r="18"/><circle cx="26" cy="-6" r="11"/></g>
+<g transform="translate(300 80) scale(0.9)" fill="#fbf7f1"><ellipse cx="0" cy="0" rx="34" ry="14"/><circle cx="-12" cy="-10" r="14"/><circle cx="8" cy="-16" r="18"/><circle cx="26" cy="-6" r="11"/></g>
+<g transform="translate(330 210) scale(0.7)" fill="#fbf7f1"><ellipse cx="0" cy="0" rx="34" ry="14"/><circle cx="-12" cy="-10" r="14"/><circle cx="8" cy="-16" r="18"/><circle cx="26" cy="-6" r="11"/></g>
+<path d="M150 54 Q150 60 156 60 Q150 60 150 66 Q150 60 144 60 Q150 60 150 54 Z" fill="#fbf7f1"/>
+<path d="M250 145 Q250 150 255 150 Q250 150 250 155 Q250 150 245 150 Q250 150 250 145 Z" fill="#fbf7f1"/>
+<path d="M40 196 Q40 200 44 200 Q40 200 40 204 Q40 200 36 200 Q40 200 40 196 Z" fill="#fbf7f1"/>
+<path d="M360 135 Q360 140 365 140 Q360 140 360 145 Q360 140 355 140 Q360 140 360 135 Z" fill="#fbf7f1"/>
+<g transform="translate(50 250) scale(0.9)"><path d="M-3 0 L-6 120 H6 L3 0 Z" fill="#fbf7f1"/><path d="M0 0 L-4 -46 Q0 -54 4 -46 Z" fill="#fbf7f1" transform="rotate(15)"/><path d="M0 0 L-4 -46 Q0 -54 4 -46 Z" fill="#fbf7f1" transform="rotate(135)"/><path d="M0 0 L-4 -46 Q0 -54 4 -46 Z" fill="#fbf7f1" transform="rotate(255)"/><circle r="5" fill="#f2b53c"/></g>
+<path d="M0 340 C97.5 290 214.50000000000003 330 390 300 V460 H0 Z" fill="#b2d491"/>
+<path d="M0 370 C117.0 330 273.0 390 390 350 V460 H0 Z" fill="#a9d37f"/>
+<g transform="translate(30 360) scale(1.1)"><rect x="-4" y="0" width="8" height="26" rx="3" fill="#c99b6a"/><circle cx="0" cy="-14" r="24" fill="#5fae6a"/><circle cx="-8" cy="-22" r="9" fill="#a9d37f" opacity="0.8"/></g>
+<g transform="translate(360 340) scale(1.0)"><rect x="-4" y="0" width="8" height="26" rx="3" fill="#c99b6a"/><circle cx="0" cy="-14" r="24" fill="#5fae6a"/><circle cx="-8" cy="-22" r="9" fill="#a9d37f" opacity="0.8"/></g>
+<g transform="translate(335 372) scale(0.8)"><rect x="-4" y="0" width="8" height="26" rx="3" fill="#c99b6a"/><circle cx="0" cy="-14" r="24" fill="#5fae6a"/><circle cx="-8" cy="-22" r="9" fill="#a9d37f" opacity="0.8"/></g>
+</svg>
