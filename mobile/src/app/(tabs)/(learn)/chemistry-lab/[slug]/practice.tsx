@@ -1,15 +1,15 @@
-import { Link, useLocalSearchParams, useRouter, type Href } from 'expo-router'
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
 import { StyleSheet, Text } from 'react-native'
 
 import { LabPractice } from '../../../../../components/lab/practice/LabPractice'
 import { useLabSession } from '../../../../../components/lab/practice/useLabSession'
-import { ErrorState, Screen, Spinner } from '../../../../../components/ui'
+import { ErrorState, NavLink, Screen, Spinner } from '../../../../../components/ui'
 import { useI18n } from '../../../../../i18n/useI18n'
 import { CHEMISTRY_LAB_PATH, PRACTICE_PATH } from '../../../../../navigation/paths'
 import { experimentPath, whatIfRemoved, whatIfSession, type WhatIfView } from '../../../../../shared'
 import { fontFamily } from '../../../../../theme/fonts'
-import { MIN_TOUCH_TARGET, tokens } from '../../../../../theme/tokens'
+import { tokens } from '../../../../../theme/tokens'
 
 // The virtual lab (docs/specs/experiment-practice.md), or "Coming soon" for an experiment without one. `?again=1` (from a
 // finished experiment) opens on "Start again?". A What if (docs/specs/lab-learning-loop.md, 4.3) runs here too.
@@ -40,7 +40,7 @@ export default function LabPracticeScreen() {
       {load.kind === 'notFound' ? (
         <>
           <Text style={styles.message}>{t('experiment.notFound')}</Text>
-          <BackLink href={CHEMISTRY_LAB_PATH} label={`← ${t('lab.backToList')}`} />
+          <NavLink href={CHEMISTRY_LAB_PATH} label={`← ${t('lab.backToList')}`} />
         </>
       ) : null}
       {load.kind === 'error' ? <ErrorState message={t(load.offline ? 'mobile.offline' : 'labPractice.errorTitle')} onRetry={reload} /> : null}
@@ -49,7 +49,7 @@ export default function LabPracticeScreen() {
           <Text role="heading" style={styles.title}>
             {t('caseStudy.comingSoon')}
           </Text>
-          <BackLink href={experimentPath(slug)} label={t('signin.backToExperiment')} />
+          <NavLink href={experimentPath(slug)} label={t('signin.backToExperiment')} />
         </>
       ) : null}
       {session && session.goal.length > 0 ? (
@@ -81,16 +81,7 @@ export default function LabPracticeScreen() {
   )
 }
 
-function BackLink({ href, label }: { href: string; label: string }) {
-  return (
-    <Link href={href as Href} role="link" accessibilityLabel={label} style={styles.back}>
-      {label}
-    </Link>
-  )
-}
-
 const styles = StyleSheet.create({
   title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   message: { fontFamily: fontFamily.medium, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
-  back: { minHeight: MIN_TOUCH_TARGET, paddingVertical: tokens.space[3], fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
 })

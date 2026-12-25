@@ -5,7 +5,7 @@ import { useI18n } from '../../i18n/useI18n'
 import { experimentProofKeys, labCtaLabelKey, labPracticePath, learnerLine, type ExperimentDetail } from '../../shared'
 import { fontFamily } from '../../theme/fonts'
 import { tokens } from '../../theme/tokens'
-import { Button, Card } from '../ui'
+import { Button, Card, IconText } from '../ui'
 
 /** "Try it first": what the lab offers, then the button into the virtual lab (docs/specs/experiment-detail.md, "Side bar: the CTA"). */
 export function TryItSection({ experiment }: { experiment: ExperimentDetail }) {
@@ -26,9 +26,9 @@ export function TryItSection({ experiment }: { experiment: ExperimentDetail }) {
       <Text style={styles.text}>{t('experiment.tryFirstText')}</Text>
       <Text style={styles.text}>{t('labCta.lead')}</Text>
       <View style={styles.facts}>
-        <Text style={styles.fact}>⏱ {t('cta.minutes', { n: experiment.estimatedMinutes })}</Text>
-        <Text style={styles.fact}>● {t(materialsKey, { n: count })}</Text>
-        <Text style={styles.fact}>✦ {t('labCta.kitchen')}</Text>
+        <IconText icon="timer" text={t('cta.minutes', { n: experiment.estimatedMinutes })} style={styles.fact} />
+        <IconText icon="materials" text={t(materialsKey, { n: count })} style={styles.fact} />
+        <IconText icon="kitchen" text={t('labCta.kitchen')} style={styles.fact} />
       </View>
       <Text style={styles.fact}>{t(proof.key, proof.n === undefined ? undefined : { n: new Intl.NumberFormat(lang).format(proof.n) })}</Text>
       <Button label={t(labCtaLabelKey(experiment.myStatus))} variant={finished ? 'ghost' : 'pop'} onPress={() => router.push(href as Href)} />

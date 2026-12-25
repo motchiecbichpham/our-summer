@@ -1,13 +1,13 @@
-import { Link, useRouter, type Href } from 'expo-router'
+import { useRouter, type Href } from 'expo-router'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
 import { aiCtaKey, aiLessonPath, aiModes, aiPlayPath, type AiLessonDetail } from '../../shared'
 import { fontFamily } from '../../theme/fonts'
-import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
+import { tokens } from '../../theme/tokens'
 import { AnswerText } from '../lab/AnswerText'
 import { Callout } from '../lab/Callout'
-import { Button } from '../ui'
+import { Button, NavLink } from '../ui'
 import { AiLessonLearning } from './AiLessonLearning'
 
 /** An AI lesson (docs/specs/ai-basics.md, 4): the puzzle, the way into the activity, the guess and the big idea. */
@@ -39,9 +39,7 @@ export function AiLessonView({ lesson }: { lesson: AiLessonDetail }) {
       )}
       <AiLessonLearning key={`${lesson.slug}:${lang}`} lesson={lesson} />
       {lesson.next && next ? (
-        <Link href={aiLessonPath(lesson.next.slug) as Href} role="link" accessibilityLabel={next} style={styles.next}>
-          {next}
-        </Link>
+        <NavLink href={aiLessonPath(lesson.next.slug)} label={next} />
       ) : null}
     </View>
   )
@@ -53,5 +51,4 @@ const styles = StyleSheet.create({
   title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   summary: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
   soon: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.muted },
-  next: { minHeight: MIN_TOUCH_TARGET, paddingVertical: tokens.space[3], fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
 })

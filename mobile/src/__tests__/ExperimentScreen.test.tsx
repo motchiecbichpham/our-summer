@@ -154,7 +154,7 @@ describe('Experiment detail', () => {
   it('goes back to the list', async () => {
     await open({ [DETAIL]: json(200, volcanoDetail()), 'GET /api/experiments': json(200, experimentList([miniVolcano])), 'GET /api/materials': json(200, { items: [] }) })
     await screen.findByRole('heading', { name: 'Mini volcano' })
-    await fireEvent.press(screen.getByRole('link', { name: '← Back to the Chemistry Lab' }))
+    await fireEvent.press(screen.getByRole('link', { name: 'Back to the Chemistry Lab' }))
 
     expect(await screen.findByText('1 experiment')).toBeTruthy()
     expect(screen).toHavePathname('/chemistry-lab')

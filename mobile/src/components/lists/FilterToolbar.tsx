@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 
@@ -6,7 +5,7 @@ import { useI18n } from '../../i18n/useI18n'
 import { type AgeGroup, type MessageKey } from '../../shared'
 import { fontFamily } from '../../theme/fonts'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
-import { Button } from '../ui'
+import { Button, Icon } from '../ui'
 import { MAX_QUERY_LENGTH, hasFilters, type FilterGroup, type FilteredListApi, type ListFilters } from './useFilteredList'
 
 const AGES: readonly AgeGroup[] = ['primary', 'secondary', 'high_school']
@@ -61,7 +60,7 @@ export function FilterToolbar({ api, labels }: { api: Api; labels: FilterToolbar
         onPress={() => setOpen(!open)}
         style={[styles.iconButton, open || count > 0 ? styles.iconButtonOn : null]}
       >
-        <Ionicons testID="filters-icon" name={open ? 'options' : 'options-outline'} size={FILTER_ICON_SIZE} color={tokens.color.ink} />
+        <Icon testID="filters-icon" name="filters" size={FILTER_ICON_SIZE} bold={open} />
         {count > 0 ? (
           <View style={styles.badge}>
             <Text testID="filters-count" style={styles.badgeText}>

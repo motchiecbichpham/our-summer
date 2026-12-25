@@ -85,11 +85,11 @@ function SignInFields({ form }: { form: Form }) {
     <>
       {view.asksProfile ? (
         <>
-          <AuthField name="nickname" label={t('signin.nickname')} icon="person-outline" value={form.values.nickname} onChangeText={(v) => form.update('nickname', v)} editable={editable} error={errorText('nickname')} hint={t('signin.nicknameHint')} autoComplete="nickname" autoCapitalize="words" />
+          <AuthField name="nickname" label={t('signin.nickname')} icon="user" value={form.values.nickname} onChangeText={(v) => form.update('nickname', v)} editable={editable} error={errorText('nickname')} hint={t('signin.nicknameHint')} autoComplete="nickname" autoCapitalize="words" />
           <AgeChips value={form.values.ageGroup} onChange={(v: AgeGroup) => form.update('ageGroup', v)} disabled={form.pending} error={errorText('ageGroup')} />
         </>
       ) : null}
-      <AuthField name="email" label={t('signin.email')} icon="mail-outline" value={form.values.email} onChangeText={(v) => form.update('email', v)} editable={editable} error={errorText('email')} keyboardType="email-address" autoComplete="email">
+      <AuthField name="email" label={t('signin.email')} icon="mail" value={form.values.email} onChangeText={(v) => form.update('email', v)} editable={editable} error={errorText('email')} keyboardType="email-address" autoComplete="email">
         {form.errorOf('email') === 'signin.errEmailTaken' ? (
           <TextLink label={t('signin.signInInstead')} onPress={() => form.switchMode('sign-in')} style={styles.start} />
         ) : null}
@@ -97,7 +97,7 @@ function SignInFields({ form }: { form: Form }) {
       <AuthField
         name="password"
         label={t('signin.password')}
-        icon="lock-closed-outline"
+        icon="lock"
         value={form.values.password}
         onChangeText={(v) => form.update('password', v)}
         editable={editable}

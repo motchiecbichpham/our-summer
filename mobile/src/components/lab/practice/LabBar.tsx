@@ -4,6 +4,7 @@ import { useI18n } from '../../../i18n/useI18n'
 import { formatDuration } from '../../../shared'
 import { fontFamily } from '../../../theme/fonts'
 import { MIN_TOUCH_TARGET, tokens } from '../../../theme/tokens'
+import { IconText, type IconName } from '../../ui'
 
 type LabBarProps = {
   name: string
@@ -44,9 +45,9 @@ export function LabBar(props: LabBarProps) {
       <View style={styles.facts}>
         <Text style={styles.text}>{progress}</Text>
         {whatIf ? null : (
-          <Text role="timer" accessibilityLabel={`${t('labPractice.timerLabel')}: ${time}`} style={styles.text}>
-            ⏱ {time} / {t('sim.estimate', { n: props.estimatedMinutes })}
-          </Text>
+          <View role="timer" accessible accessibilityLabel={`${t('labPractice.timerLabel')}: ${time}`}>
+            <IconText icon="timer" text={`${time} / ${t('sim.estimate', { n: props.estimatedMinutes })}`} style={styles.text} />
+          </View>
         )}
       </View>
       {whatIf ? (
@@ -58,14 +59,15 @@ export function LabBar(props: LabBarProps) {
       {props.nudgeSteps ? <Text style={styles.nudge}>{t('labPractice.stuck')}</Text> : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tools}>
         <Tool label={t('sim.exit')} name={t('sim.exitShort')} onPress={props.onExit} role="link" />
-        <Tool label={`☰ ${t('labPractice.steps')}`} name={t('labPractice.steps')} onPress={props.onSteps} />
-        <Tool label={`⚠ ${t('labPractice.safety')}`} name={t('labPractice.safety')} onPress={props.onSafety} />
-        {props.onReset && !whatIf ? <Tool label={`↺ ${t('labPractice.reset')}`} name={t('labPractice.reset')} onPress={props.onReset} /> : null}
+        <Tool icon="steps" label={t('labPractice.steps')} name={t('labPractice.steps')} onPress={props.onSteps} />
+        <Tool icon="safety" label={t('labPractice.safety')} name={t('labPractice.safety')} onPress={props.onSafety} />
+        {props.onReset && !whatIf ? <Tool icon="reset" label={t('labPractice.reset')} name={t('labPractice.reset')} onPress={props.onReset} /> : null}
         {whatIf ? (
           <Tool label={t('learn.stop')} name={t('learn.stop')} onPress={whatIf.onStop} />
         ) : (
           <Tool
-            label={`${props.coachEnabled ? '●' : '○'} ${t('coach.setting')}`}
+            icon={props.coachEnabled ? 'switchOn' : 'switchOff'}
+            label={t('coach.setting')}
             name={props.coachEnabled ? t('coach.settingOn') : t('coach.settingOff')}
             onPress={props.onToggleCoach}
           />
@@ -75,10 +77,12 @@ export function LabBar(props: LabBarProps) {
   )
 }
 
-function Tool({ label, name, onPress, role = 'button' }: { label: string; name: string; onPress: () => void; role?: 'button' | 'link' }) {
+type ToolProps = { label: string; name: string; onPress: () => void; icon?: IconName; role?: 'button' | 'link' }
+
+function Tool({ label, name, onPress, icon, role = 'button' }: ToolProps) {
   return (
     <Pressable role={role} accessibilityLabel={name} onPress={onPress} style={styles.tool}>
-      <Text style={styles.strong}>{label}</Text>
+      <IconText icon={icon} text={label} style={styles.strong} />
     </Pressable>
   )
 }

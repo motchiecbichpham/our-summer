@@ -226,7 +226,7 @@ None.
 - Q: Intro carousel? · A: Not now · Impact: 2
 - Q: API changes? · A: None; the spec is UI only · Impact: 6
 - Default: the suggestion becomes the banner (the reference's "Daily Challenge"), with stars instead of XP.
-- Default: the avatar is a first-letter badge, since accounts have no picture.
+- Default: the avatar is a first-letter badge, since accounts have no picture. Home and Profile draw the same `Avatar` (amber, ink ring, upper-cased letter); only the size differs (48 on Home, 104 on Profile).
 - Default: no bell or notifications.
 - Q: How close to follow the second reference (splash, welcome, sign-in, create account)? · A: Follow its layout and scenes; keep today's font, button border, field style and ink links; scene colours are existing tokens; the splash shows no words · Impact: 4, 5, 8
 - Default: the welcome screen keeps its title and body, in a sheet under Pin's scene; "I already have an account" replaces "I already have one → Sign in".
