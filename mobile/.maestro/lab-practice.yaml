@@ -3,7 +3,7 @@
 appId: com.oursummer.app
 ---
 - runFlow: subflows/sign-up.yaml
-- tapOn: Chemistry Lab
+- tapOn: "Chemistry Lab.*"
 - tapOn: Mini volcano
 - tapOn: Try it in the lab →
 - tapOn: Let's start →

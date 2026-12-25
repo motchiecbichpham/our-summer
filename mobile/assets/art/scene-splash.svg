@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844">
+  <!-- The splash: the meadow with a path up to Pin. Tokens from client/src/styles/tokens.css; rendered by tools/render-art.sh. -->
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c9e0"/><stop offset="0.50" stop-color="#d6e5f6"/></linearGradient></defs>
+<rect width="390" height="844" fill="url(#sky)"/>
+<path d="M195 -80 L1380 108 L1355 226 Z" fill="#fbf7f1" opacity="0.22"/>
+<path d="M195 -80 L1211 558 L1142 658 Z" fill="#fbf7f1" opacity="0.22"/>
+<path d="M195 -80 L878 906 L775 970 Z" fill="#fbf7f1" opacity="0.22"/>
+<path d="M195 -80 L436 1096 L316 1114 Z" fill="#fbf7f1" opacity="0.22"/>
+<path d="M195 -80 L-46 1096 L-163 1065 Z" fill="#fbf7f1" opacity="0.22"/>
+<path d="M195 -80 L-488 906 L-584 832 Z" fill="#fbf7f1" opacity="0.22"/>
+<path d="M195 -80 L-821 558 L-880 453 Z" fill="#fbf7f1" opacity="0.22"/>
+<g transform="translate(80 160) scale(1.2)" fill="#fbf7f1"><ellipse cx="0" cy="0" rx="34" ry="14"/><circle cx="-12" cy="-10" r="14"/><circle cx="8" cy="-16" r="18"/><circle cx="26" cy="-6" r="11"/></g>
+<g transform="translate(300 120) scale(1.0)" fill="#fbf7f1"><ellipse cx="0" cy="0" rx="34" ry="14"/><circle cx="-12" cy="-10" r="14"/><circle cx="8" cy="-16" r="18"/><circle cx="26" cy="-6" r="11"/></g>
+<g transform="translate(250 330) scale(0.6)" fill="#fbf7f1"><ellipse cx="0" cy="0" rx="34" ry="14"/><circle cx="-12" cy="-10" r="14"/><circle cx="8" cy="-16" r="18"/><circle cx="26" cy="-6" r="11"/></g>
+<path d="M150 84 Q150 90 156 90 Q150 90 150 96 Q150 90 144 90 Q150 90 150 84 Z" fill="#fbf7f1"/>
+<path d="M240 195 Q240 200 245 200 Q240 200 240 205 Q240 200 235 200 Q240 200 240 195 Z" fill="#fbf7f1"/>
+<path d="M50 296 Q50 300 54 300 Q50 300 50 304 Q50 300 46 300 Q50 300 50 296 Z" fill="#fbf7f1"/>
+<path d="M370 255 Q370 260 375 260 Q370 260 370 265 Q370 260 365 260 Q370 260 370 255 Z" fill="#fbf7f1"/>
+<g transform="translate(70 420) scale(1.0)"><path d="M-3 0 L-6 120 H6 L3 0 Z" fill="#fbf7f1"/><path d="M0 0 L-4 -46 Q0 -54 4 -46 Z" fill="#fbf7f1" transform="rotate(15)"/><path d="M0 0 L-4 -46 Q0 -54 4 -46 Z" fill="#fbf7f1" transform="rotate(135)"/><path d="M0 0 L-4 -46 Q0 -54 4 -46 Z" fill="#fbf7f1" transform="rotate(255)"/><circle r="5" fill="#f2b53c"/></g>
+<path d="M0 470 C100 420 260 450 390 400 V844 H0 Z" fill="#b2d491"/>
+<path d="M0 520 C120 480 280 520 390 470 V844 H0 Z" fill="#a9d37f"/>
+<path d="M210 548 C330 600 320 650 220 690 C100 740 120 800 250 844" fill="none" stroke="#c99b6a" stroke-width="64" stroke-linecap="round"/>
+<path d="M210 548 C330 600 320 650 220 690 C100 740 120 800 250 844" fill="none" stroke="#f6e6c9" stroke-width="54" stroke-linecap="round"/>
+<path d="M210 548 C330 600 320 650 220 690 C100 740 120 800 250 844" fill="none" stroke="#fbf7f1" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+<g transform="translate(40 600) scale(1.3)"><rect x="-4" y="0" width="8" height="26" rx="3" fill="#c99b6a"/><circle cx="0" cy="-14" r="24" fill="#5fae6a"/><circle cx="-8" cy="-22" r="9" fill="#a9d37f" opacity="0.8"/></g>
+<g transform="translate(355 560) scale(1.1)"><rect x="-4" y="0" width="8" height="26" rx="3" fill="#c99b6a"/><circle cx="0" cy="-14" r="24" fill="#5fae6a"/><circle cx="-8" cy="-22" r="9" fill="#a9d37f" opacity="0.8"/></g>
+<g transform="translate(370 760) scale(1.3)"><rect x="-4" y="0" width="8" height="26" rx="3" fill="#c99b6a"/><circle cx="0" cy="-14" r="24" fill="#5fae6a"/><circle cx="-8" cy="-22" r="9" fill="#a9d37f" opacity="0.8"/></g>
+<g transform="translate(30 790) scale(1.2)"><rect x="-4" y="0" width="8" height="26" rx="3" fill="#c99b6a"/><circle cx="0" cy="-14" r="24" fill="#5fae6a"/><circle cx="-8" cy="-22" r="9" fill="#a9d37f" opacity="0.8"/></g>
+<g transform="translate(330 470) scale(0.8)"><rect x="-4" y="0" width="8" height="26" rx="3" fill="#c99b6a"/><circle cx="0" cy="-14" r="24" fill="#5fae6a"/><circle cx="-8" cy="-22" r="9" fill="#a9d37f" opacity="0.8"/></g>
+</svg>

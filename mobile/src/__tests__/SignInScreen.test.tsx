@@ -1,5 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import * as SecureStore from 'expo-secure-store'
+import { type ReactNode } from 'react'
+import { StyleSheet } from 'react-native'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import SignInScreen from '../app/sign-in'
 import { SessionProvider } from '../auth/SessionProvider'
@@ -11,10 +14,12 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }))
 
 const mockReplace = jest.fn()
+const mockBack = jest.fn()
+let mockCanGoBack = false
 let mockParams: Record<string, string> = {}
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
-  useRouter: () => ({ replace: mockReplace }),
+  useRouter: () => ({ replace: mockReplace, back: mockBack, canGoBack: () => mockCanGoBack }),
   Redirect: ({ href }: { href: string }) => {
     mockReplace(href)
     return null
@@ -27,20 +32,27 @@ const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 const user = { id: 1, nickname: 'Mai', email: 'mai@example.com', preferredLang: 'en', isAdmin: false, ageGroup: 'primary' }
 
-const mount = async () => {
-  await render(
+// A phone with a status bar 47 pt tall: expo-router gives the app this provider at its root.
+const TOP_INSET = 47
+const METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: TOP_INSET, left: 0, right: 0, bottom: 34 } }
+const Providers = ({ children }: { children: ReactNode }) => (
+  <SafeAreaProvider initialMetrics={METRICS}>
     <I18nProvider>
-      <SessionProvider>
-        <SignInScreen />
-      </SessionProvider>
-    </I18nProvider>,
-  )
+      <SessionProvider>{children}</SessionProvider>
+    </I18nProvider>
+  </SafeAreaProvider>
+)
+
+const mount = async () => {
+  await render(<SignInScreen />, { wrapper: Providers })
   await screen.findByText('Welcome back')
 }
 
 beforeEach(() => {
   store.__reset()
   mockReplace.mockReset()
+  mockBack.mockReset()
+  mockCanGoBack = false
   mockParams = {}
   fetchMock.mockReset()
   global.fetch = fetchMock as unknown as typeof fetch
@@ -48,10 +60,10 @@ beforeEach(() => {
 })
 
 describe('SignInScreen', () => {
-  it('keeps the mode tabs below the status bar and Dynamic Island (top safe area)', async () => {
+  it('runs the scene under the status bar but keeps Back below it and the Dynamic Island', async () => {
     await mount()
-    const frame = screen.getByTestId('signin-screen')
-    expect(frame.props.edges).toMatchObject({ top: 'additive', left: 'additive', right: 'additive' })
+    expect(screen.getByTestId('signin-screen').props.edges).toMatchObject({ top: 'off', left: 'additive', right: 'additive' })
+    expect(StyleSheet.flatten(screen.getByTestId('signin-back').props.style).top).toBeGreaterThanOrEqual(TOP_INSET)
   })
 
   it('shows the field error under the field the API names', async () => {
@@ -90,13 +102,7 @@ describe('SignInScreen', () => {
 
   it('creates an account with the age group and goes to a safe next path', async () => {
     mockParams = { mode: 'sign-up', next: '/experiments/mini-volcano' }
-    await render(
-      <I18nProvider>
-        <SessionProvider>
-          <SignInScreen />
-        </SessionProvider>
-      </I18nProvider>,
-    )
+    await render(<SignInScreen />, { wrapper: Providers })
     await screen.findByText('Start your first mission')
     fetchMock.mockResolvedValueOnce(json(201, { user, token: 'tok' }))
     await fireEvent.changeText(screen.getByLabelText('Nickname'), ' Mai ')
@@ -119,5 +125,68 @@ describe('SignInScreen', () => {
     await fireEvent.changeText(screen.getByLabelText('Password'), 'secret-pass')
     await fireEvent.press(screen.getByRole('button', { name: 'Sign in →' }))
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/'))
+  })
+
+  it('shows Pin’s bubble and no mode tabs; the bottom link switches to create account and clears errors (AC-4)', async () => {
+    await mount()
+    expect(screen.getByText('Hi again!')).toBeTruthy()
+    expect(screen.queryByRole('tab')).toBeNull()
+    expect(screen.queryByLabelText('Nickname')).toBeNull()
+    await fireEvent.press(screen.getByRole('button', { name: 'Sign in →' }))
+    expect(await screen.findByTestId('signin-email-error')).toBeTruthy()
+
+    expect(screen.getByText('New here?')).toBeTruthy()
+    await fireEvent.press(screen.getByRole('button', { name: 'Create an account' }))
+
+    expect(screen.getByText("Hi, I'm Pin!")).toBeTruthy()
+    expect(screen.getByText('Start your first mission')).toBeTruthy()
+    expect(screen.getByLabelText('Nickname')).toBeTruthy()
+    expect(screen.getAllByRole('radio')).toHaveLength(3)
+    expect(screen.queryByTestId('signin-email-error')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Forgot it?' })).toBeNull()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }))
+    expect(screen.getByText('Welcome back')).toBeTruthy()
+  })
+
+  it('locks the form and says Signing in… while waiting, then opens next (AC-2)', async () => {
+    mockParams = { next: '/learn' }
+    await mount()
+    let answer: (response: Response) => void = () => undefined
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => (answer = resolve)))
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'mai@example.com')
+    await fireEvent.changeText(screen.getByLabelText('Password'), 'secret-pass')
+    await fireEvent.press(screen.getByRole('button', { name: 'Sign in →' }))
+
+    expect(await screen.findByRole('button', { name: 'Signing in…' })).toBeTruthy()
+    expect(screen.getByLabelText('Email').props.editable).toBe(false)
+    expect(screen.getByLabelText('Password').props.editable).toBe(false)
+
+    answer(json(200, { user, token: 'tok' }))
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/learn'))
+  })
+
+  it('the eye shows and hides the password, named for screen readers', async () => {
+    await mount()
+    expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(true)
+    await fireEvent.press(screen.getByRole('button', { name: 'Show password' }))
+    expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(false)
+    expect(screen.getByRole('button', { name: 'Hide password' })).toBeTruthy()
+  })
+
+  it('Forgot? says password reset is coming soon', async () => {
+    await mount()
+    expect(screen.queryByText('Coming soon')).toBeNull()
+    await fireEvent.press(screen.getByRole('button', { name: 'Forgot it?' }))
+    expect(screen.getByText('Coming soon')).toBeTruthy()
+  })
+
+  it('Back goes back, or to the start when there is nothing behind', async () => {
+    await mount()
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }))
+    expect(mockReplace).toHaveBeenCalledWith('/')
+    mockCanGoBack = true
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }))
+    expect(mockBack).toHaveBeenCalledTimes(1)
   })
 })

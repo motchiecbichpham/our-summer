@@ -2,7 +2,7 @@
 // Keys are the CSS names without `--` and the group prefix (`--color-surface` is `color.surface`;
 // the `--text-*` sizes are `font.*`, bare `--radius` is `radius.default`). Pixels are numbers; rem would convert with a base of 16
 // (none is used yet). `space` is `--space-1`..`--space-6`. Only what lists, cards, buttons, pills, forms, states and tab bars need:
-// no `--color-3d-*` (the WebView reads those from CSS), shadows or motion. Add more with a screen.
+// of the `--color-3d-*` only the scenes' sky (the WebView reads the rest from CSS); no shadows or motion. Add more with a screen.
 export const tokens = {
   color: {
     bg: '#f4ebe0',
@@ -21,6 +21,7 @@ export const tokens = {
     'green-2': '#b2d491',
     violet: '#e7ddf5',
     amber: '#fbe5bd',
+    blue: '#d6e5f6',
     red: '#f8d5cf',
     'red-tile': '#fbebe7',
     'red-tile-line': '#ebbcb3',
@@ -29,6 +30,8 @@ export const tokens = {
     success: '#2f8a43',
     'success-ink': '#1f3b1c',
     track: '#b9b0a3',
+    // The scenes' sky (docs/specs/mobile-splash-login-home.md): the top of the gradient, behind the art where it ends.
+    '3d-liquid': '#a9c9e0',
   },
   space: { 1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32 },
   radius: { sm: 8, default: 12, lg: 14 } as Record<string, number>,

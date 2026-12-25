@@ -69,7 +69,7 @@ describe('Profile', () => {
     await open()
     expect(await screen.findByText('Member since Nov 21, 2026')).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Mai' })).toBeTruthy()
-    expect(screen.getByText('🔒 Only you can see this.')).toBeTruthy()
+    expect(screen.getByText('Only you can see this.')).toBeTruthy()
     expect(screen.getByText('mai@example.com')).toBeTruthy()
     expect(screen.getByText('English')).toBeTruthy()
   })

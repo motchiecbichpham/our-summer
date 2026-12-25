@@ -6,11 +6,11 @@ import { useI18n } from '../../i18n/useI18n'
 import { currentPasswordError } from '../../shared'
 import { fontFamily } from '../../theme/fonts'
 import { tokens } from '../../theme/tokens'
-import { Button, Card } from '../ui'
+import { Card, TextLink } from '../ui'
 import { FieldsForm } from './FieldsForm'
 
 /**
- * "Delete my account" (docs/specs/profile.md): a quiet button under the info card that opens an in-app confirmation
+ * "Delete my account" (docs/specs/profile.md): a quiet link under Sign out that opens an in-app confirmation
  * with the password, Cancel and Delete. `onDeleted` runs once the server deleted the account.
  */
 export function DeleteAccount({ onDeleted }: { onDeleted: () => Promise<void> }) {
@@ -18,7 +18,7 @@ export function DeleteAccount({ onDeleted }: { onDeleted: () => Promise<void> })
   const [confirming, setConfirming] = useState(false)
 
   if (!confirming) {
-    return <Button label={t('profile.deleteButton')} variant="ghost" onPress={() => setConfirming(true)} style={styles.open} />
+    return <TextLink label={t('profile.deleteButton')} onPress={() => setConfirming(true)} style={styles.open} />
   }
   return (
     <Card highlighted>
@@ -42,7 +42,7 @@ export function DeleteAccount({ onDeleted }: { onDeleted: () => Promise<void> })
 }
 
 const styles = StyleSheet.create({
-  open: { alignSelf: 'flex-start' },
+  open: { alignSelf: 'center' },
   title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.danger },
   body: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
 })

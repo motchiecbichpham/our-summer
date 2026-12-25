@@ -1,12 +1,14 @@
 import { useRouter, type Href } from 'expo-router'
 import { useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { getProfile } from '../../../api/profile'
 import { useAuth } from '../../../auth/useSession'
 import { useLoad } from '../../../components/data/useLoad'
 import { DeleteAccount } from '../../../components/profile/DeleteAccount'
+import { ProfileAvatar, ProfileHero } from '../../../components/profile/ProfileHero'
 import { ProfileInfoCard } from '../../../components/profile/ProfileInfoCard'
+import { SceneSheet } from '../../../components/brand/SceneSheet'
 import { Button, ErrorState, Screen, Spinner } from '../../../components/ui'
 import { useI18n } from '../../../i18n/useI18n'
 import { LEARN_PATH } from '../../../navigation/paths'
@@ -19,8 +21,6 @@ import { tokens } from '../../../theme/tokens'
 
 /** Home runs the coach marks on demand with this (docs/specs/product-tour.md, "On demand"). */
 const TOUR_PATH = `${LEARN_PATH}?tour=1`
-/** The initial's circle: the web's larger profile-page__avatar (profile.css). */
-const AVATAR_SIZE = 60
 
 export default function ProfileScreen() {
   const { t } = useI18n()
@@ -28,13 +28,13 @@ export default function ProfileScreen() {
   const [edited, setEdited] = useState<Profile | null>(null)
   const profile = edited ?? (load.kind === 'ready' ? load.data : null)
 
+  if (profile) return <ProfileBody profile={profile} onEdited={setEdited} />
   return (
     <Screen>
       {load.kind === 'loading' ? <Spinner label={t('profile.loading')} /> : null}
       {load.kind === 'error' || load.kind === 'notFound' ? (
         <ErrorState message={t(load.kind === 'error' && load.offline ? 'mobile.offline' : 'profile.errorTitle')} onRetry={reload} />
       ) : null}
-      {profile ? <ProfileBody profile={profile} onEdited={setEdited} /> : null}
     </Screen>
   )
 }
@@ -65,41 +65,34 @@ function ProfileBody({ profile, onEdited }: { profile: Profile; onEdited: (profi
     router.replace(`/?notice=${ACCOUNT_DELETED_NOTICE}` as Href)
   }
 
+  // The meadow and Pin on top, the avatar rising out of the sheet, then the name, My info and the account actions.
   return (
-    <>
-      <View style={styles.head}>
-        <View style={styles.avatar} aria-hidden>
-          <Text style={styles.initial}>{initialOf(profile.nickname)}</Text>
-        </View>
-        <View style={styles.headText}>
-          <Text role="heading" style={styles.name}>
-            {profile.nickname}
-          </Text>
-          <Text style={styles.since}>{t('profile.memberSince', { date: shortDate(profile.createdAt, lang) })}</Text>
-        </View>
-      </View>
-      <ProfileInfoCard profile={profile} onChange={onChange} />
-      <Button label={t('tour.take')} variant="ghost" onPress={() => router.navigate(TOUR_PATH as Href)} />
-      <Button label={t('profile.signOut')} onPress={() => void onSignOut()} disabled={signingOut} />
-      <DeleteAccount onDeleted={onDeleted} />
-    </>
+    <View style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ProfileHero />
+        <SceneSheet>
+          <ProfileAvatar initial={initialOf(profile.nickname)} />
+          <View style={styles.head}>
+            <Text role="heading" style={styles.name}>
+              {profile.nickname}
+            </Text>
+            <Text style={styles.since}>{t('profile.memberSince', { date: shortDate(profile.createdAt, lang) })}</Text>
+          </View>
+          <ProfileInfoCard profile={profile} onChange={onChange} />
+          <Button label={t('tour.take')} variant="ghost" onPress={() => router.navigate(TOUR_PATH as Href)} style={styles.tour} />
+          <Button label={t('profile.signOut')} onPress={() => void onSignOut()} disabled={signingOut} />
+          <DeleteAccount onDeleted={onDeleted} />
+        </SceneSheet>
+      </ScrollView>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[3] },
-  avatar: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: tokens.color.green,
-    borderWidth: 1,
-    borderColor: tokens.color.ink,
-  },
-  initial: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
-  headText: { flex: 1, gap: tokens.space[1] },
-  name: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
-  since: { fontFamily: fontFamily.regular, fontSize: tokens.font.base, color: tokens.color.muted },
+  screen: { flex: 1, backgroundColor: tokens.color.sheet },
+  content: { flexGrow: 1 },
+  head: { alignItems: 'center', gap: tokens.space[1], marginBottom: tokens.space[2] },
+  name: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink, textAlign: 'center' },
+  since: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color.muted, textAlign: 'center' },
+  tour: { marginTop: tokens.space[2] },
 })

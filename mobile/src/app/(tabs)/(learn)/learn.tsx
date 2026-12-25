@@ -5,7 +5,8 @@ import { StyleSheet, Text } from 'react-native'
 import { markTourDone, updateProfile } from '../../../api/profile'
 import { useAuth, useSession } from '../../../auth/useSession'
 import { AgeQuestion } from '../../../components/home/AgeQuestion'
-import { LearnLinks } from '../../../components/home/LearnLinks'
+import { CategoryGrid } from '../../../components/home/CategoryGrid'
+import { HomeHeader } from '../../../components/home/HomeHeader'
 import { SuggestionCard } from '../../../components/home/SuggestionCard'
 import { useHome, type HomeState } from '../../../components/home/useHome'
 import { CoachMarks } from '../../../components/tour/CoachMarks'
@@ -16,8 +17,9 @@ import { suggestionPath, type AgeGroup, type PublicUser } from '../../../shared'
 import { fontFamily } from '../../../theme/fonts'
 import { tokens } from '../../../theme/tokens'
 
-// Home, the Learn tab's first screen: one suggested mission picked by age range, then the Learn sections
-// (docs/specs/home-onboarding.md), with the coach marks the first time (docs/specs/product-tour.md).
+// Home, the Learn tab's first screen (docs/specs/mobile-splash-login-home.md): the greeting, the suggested mission
+// picked by age range as a banner (docs/specs/home-onboarding.md), then the Learn sections as a grid of covers, with
+// the coach marks the first time (docs/specs/product-tour.md).
 
 export default function HomeScreen() {
   const session = useSession()
@@ -26,7 +28,7 @@ export default function HomeScreen() {
 }
 
 function Home({ user }: { user: PublicUser }) {
-  const { t, lang } = useI18n()
+  const { lang } = useI18n()
   const { refresh } = useAuth()
   const { state, reload } = useHome(lang)
   const tour = useHomeTour(user, state)
@@ -44,11 +46,9 @@ function Home({ user }: { user: PublicUser }) {
 
   return (
     <Screen>
-      <Text role="heading" style={styles.greeting}>
-        {t('start.greeting', { name: user.nickname })}
-      </Text>
+      <HomeHeader nickname={user.nickname} />
       <HomeBody state={state} onRetry={reload} onPickAge={saveAge} highlight={tour.target} />
-      <LearnLinks highlighted={tour.target === 'explore'} />
+      <CategoryGrid highlighted={tour.target === 'explore'} />
       {tour.steps ? <CoachMarks steps={tour.steps} index={tour.index} onIndexChange={tour.setIndex} onEnd={tour.end} /> : null}
     </Screen>
   )
@@ -70,14 +70,7 @@ function HomeBody({ state, onRetry, onPickAge, highlight }: HomeBodyProps) {
   if (!ageGroup) return <AgeQuestion onPick={onPickAge} />
   if (!suggestion) return <Text style={styles.lead}>{t('start.empty')}</Text>
   return (
-    <>
-      <Text style={styles.lead}>{t('start.lead')}</Text>
-      <SuggestionCard
-        suggestion={suggestion}
-        highlight={highlight}
-        onStart={() => router.push(suggestionPath(suggestion) as Href)}
-      />
-    </>
+    <SuggestionCard suggestion={suggestion} highlight={highlight} onStart={() => router.push(suggestionPath(suggestion) as Href)} />
   )
 }
 
@@ -118,6 +111,5 @@ function useHomeTour(user: PublicUser, state: HomeState) {
 }
 
 const styles = StyleSheet.create({
-  greeting: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   lead: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
 })

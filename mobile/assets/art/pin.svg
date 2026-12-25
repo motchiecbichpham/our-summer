@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -200 370 475" width="370" height="475">
+  <!-- Pin, the coach, as one static 2D drawing built from the Butter Bot shapes (client/src/three/kits/butterBot.ts).
+       Colours are tokens from client/src/styles/tokens.css. Source of assets/images/pin*.png (tools/render-art.sh). -->
+  <g stroke="#1d1b18" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- floor shadow -->
+    <ellipse cx="0" cy="262" rx="132" ry="9" fill="#ddd3c5" stroke="none"/>
+
+    <!-- left arm, hanging (blue arm, raised hand) -->
+    <rect x="-114" y="-12" width="20" height="168" rx="6" fill="#d6e5f6"/>
+    <path d="M-114 150 h58 v14 h-58 z" fill="#fbf7f1"/>
+    <rect x="-66" y="134" width="11" height="22" rx="3" fill="#fbf7f1"/>
+
+    <!-- right arm, waving -->
+    <g transform="rotate(-162 104 -8)">
+      <rect x="94" y="-12" width="20" height="168" rx="6" fill="#d6e5f6"/>
+      <path d="M114 150 h-58 v14 h58 z" fill="#fbf7f1"/>
+      <rect x="55" y="134" width="11" height="22" rx="3" fill="#fbf7f1"/>
+    </g>
+
+    <!-- treads -->
+    <rect x="-126" y="196" width="50" height="64" rx="14" fill="#2b2824"/>
+    <rect x="76" y="196" width="50" height="64" rx="14" fill="#2b2824"/>
+    <g stroke="#6f6961" stroke-width="3">
+      <path d="M-118 212 h34 M-118 226 h34 M-118 240 h34"/>
+      <path d="M84 212 h34 M84 226 h34 M84 240 h34"/>
+    </g>
+
+    <!-- base -->
+    <rect x="-78" y="202" width="156" height="52" rx="10" fill="#fbf7f1"/>
+    <path d="M-70 218 h140" stroke="#c6bbac" stroke-width="2.5"/>
+    <rect x="-16" y="229" width="32" height="10" rx="5" fill="#d0683a" stroke-width="3"/>
+
+    <!-- neck -->
+    <rect x="-18" y="40" width="36" height="164" rx="6" fill="#d6e5f6"/>
+    <circle cx="0" cy="186" r="6" fill="#d0683a" stroke-width="3"/>
+
+    <!-- antennas, on their mount -->
+    <rect x="-27" y="-150" width="10" height="40" rx="4" fill="#fbe5bd"/>
+    <circle cx="-22" cy="-156" r="8" fill="#fbe5bd"/>
+    <rect x="-3" y="-140" width="10" height="30" rx="4" fill="#d0683a"/>
+    <circle cx="2" cy="-146" r="8" fill="#d0683a"/>
+    <rect x="-40" y="-114" width="60" height="16" rx="4" fill="#fbf7f1"/>
+
+    <!-- ears -->
+    <rect x="-98" y="-30" width="26" height="32" rx="6" fill="#f2b53c"/>
+    <rect x="72" y="-30" width="26" height="32" rx="6" fill="#f2b53c"/>
+
+    <!-- head -->
+    <rect x="-76" y="-102" width="152" height="152" rx="18" fill="#fbf7f1"/>
+    <rect x="44" y="-110" width="14" height="10" rx="3" fill="#8f2a22" stroke-width="3"/>
+
+    <!-- the camera eye in its ring -->
+    <circle cx="0" cy="-30" r="52" fill="#6f6961"/>
+    <circle cx="0" cy="-30" r="39" fill="#34302b" stroke="none"/>
+    <circle cx="0" cy="-30" r="23" fill="#6f8fb3" stroke="none"/>
+    <circle cx="-9" cy="-40" r="6" fill="#fbf7f1" stroke="none"/>
+
+    <!-- cheeks and smile -->
+    <ellipse cx="-56" cy="28" rx="10" ry="6" fill="#f8d5cf" stroke="none"/>
+    <ellipse cx="56" cy="28" rx="10" ry="6" fill="#f8d5cf" stroke="none"/>
+    <path d="M-15 30 h30 q0 14 -15 14 q-15 0 -15 -14 z" fill="#8f2a22" stroke-width="4"/>
+    <path d="M-8 40 q8 -5 16 0 q-3 4 -8 4 q-5 0 -8 -4 z" fill="#e77fa6" stroke="none"/>
+
+    <!-- chest port under the head -->
+    <rect x="-26" y="50" width="52" height="12" rx="3" fill="#34302b" stroke-width="3"/>
+  </g>
+</svg>

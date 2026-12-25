@@ -20,11 +20,14 @@ const signedIn = async (routes: Routes = {}) => {
 beforeEach(() => resetSecureStore())
 
 describe('app shell', () => {
-  it('signed-out users see Start; signed-in users land on Learn', async () => {
+  it('signed-out users see Start, which links to sign-in; signed-in users land on Learn', async () => {
     installFakeApi({})
     await openApp('/')
     expect(await screen.findByText('Science you can touch, this summer.')).toBeTruthy()
     expect(screen).toHavePathname('/')
+    await fireEvent.press(screen.getByRole('link', { name: 'I already have an account' }))
+    expect(await screen.findByText('Sign-in screen')).toBeTruthy()
+    expect(screen).toHaveSearchParams({ next: '/learn' })
     screen.unmount()
 
     await signedIn()

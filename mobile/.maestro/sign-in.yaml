@@ -6,7 +6,7 @@ appId: com.oursummer.app
 - scrollUntilVisible:
     element: Sign out
 - tapOn: Sign out
-- tapOn: Sign in
+- tapOn: I already have an account
 - tapOn:
     text: Email
 - inputText: ${output.email}
@@ -16,6 +16,6 @@ appId: com.oursummer.app
 - hideKeyboard
 - tapOn: Sign in →
 - extendedWaitUntil:
-    visible: Chemistry Lab
+    visible: "Chemistry Lab.*"
     timeout: 20000
-- assertVisible: AI Basics
+- assertVisible: "AI Basics.*"

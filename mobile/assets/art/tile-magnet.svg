@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Floating tile: a magnet. Tokens from client/src/styles/tokens.css; rendered by tools/render-art.sh. -->
+<rect x="4" y="9" width="56" height="52" rx="14" fill="#1d1b18"/>
+<rect x="4" y="4" width="56" height="52" rx="14" fill="#e77fa6" stroke="#1d1b18" stroke-width="3"/>
+<g fill="none" stroke="#fbf7f1" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16 V30 A12 12 0 0 0 44 30 V16"/><path d="M15 16 H25 M39 16 H49"/></g>
+</svg>

@@ -22,7 +22,8 @@ const DIFFICULTY: Record<HomeSuggestion['difficulty'], { key: MessageKey; tone: 
   3: { key: 'difficulty.3', tone: 'red' },
 }
 
-const COVER_HEIGHT = 160
+/** The cover's side, at the banner's right. */
+const COVER_SIZE = 88
 
 export type SuggestionCardProps = {
   suggestion: HomeSuggestion
@@ -31,7 +32,11 @@ export type SuggestionCardProps = {
   highlight: CoachTarget | null
 }
 
-/** Home's one suggestion (docs/specs/home-onboarding.md, product-tour.md "Stars on Home"). */
+/**
+ * Home's one suggestion as the "Today's mission" banner on a violet tile (docs/specs/mobile-splash-login-home.md;
+ * home-onboarding.md, product-tour.md "Stars on Home"): the title with the cover on the right, the pills, the stars
+ * line and the button. The coach marks ring the banner and its stars line.
+ */
 export function SuggestionCard({ suggestion, onStart, highlight }: SuggestionCardProps) {
   const { t } = useI18n()
   const [coverFailed, setCoverFailed] = useState(false)
@@ -39,20 +44,26 @@ export function SuggestionCard({ suggestion, onStart, highlight }: SuggestionCar
   const stars = suggestion.kind === 'experiment' ? STAR_VALUES.firstExperiment : STAR_VALUES.firstCase
 
   return (
-    <Card eyebrow={t(suggestion.kind === 'experiment' ? 'nav.lab' : 'nav.cases')} highlighted={highlight === 'suggestion'}>
-      {suggestion.coverImageUrl && !coverFailed ? (
-        // Decorative: the title names the item. expo-image, as covers are often SVG (React Native's Image can't draw them).
-        <Image
-          accessible={false}
-          source={{ uri: assetUrl(suggestion.coverImageUrl) }}
-          style={styles.cover}
-          contentFit="cover"
-          onError={() => setCoverFailed(true)}
-        />
-      ) : null}
-      <Text role="heading" style={styles.title}>
-        {suggestion.title}
-      </Text>
+    <Card highlighted={highlight === 'suggestion'} style={styles.banner} testID="mission-banner">
+      <View style={styles.top}>
+        <View style={styles.heading}>
+          {/* Card's eyebrow is muted, under AA on violet: the banner's is ink-2. */}
+          <Text style={styles.eyebrow}>{t('mobile.home.mission')}</Text>
+          <Text role="heading" style={styles.title}>
+            {suggestion.title}
+          </Text>
+        </View>
+        {suggestion.coverImageUrl && !coverFailed ? (
+          // Decorative: the title names the item. expo-image, as covers are often SVG (React Native's Image can't draw them).
+          <Image
+            accessible={false}
+            source={{ uri: assetUrl(suggestion.coverImageUrl) }}
+            style={styles.cover}
+            contentFit="cover"
+            onError={() => setCoverFailed(true)}
+          />
+        ) : null}
+      </View>
       <View style={styles.meta}>
         <Pill label={t(difficulty.key)} tone={difficulty.tone} />
         <Pill label={t('cases.minutes', { n: suggestion.estimatedMinutes })} />
@@ -64,17 +75,22 @@ export function SuggestionCard({ suggestion, onStart, highlight }: SuggestionCar
         </View>
       ) : null}
       {!suggestion.matchesAgeGroup ? <Text style={styles.note}>{t('start.mismatch')}</Text> : null}
-      <Button label={t(ACTION_KEYS[suggestion.status])} onPress={onStart} />
+      <Button label={t(ACTION_KEYS[suggestion.status])} onPress={onStart} style={styles.action} />
     </Card>
   )
 }
 
 const styles = StyleSheet.create({
-  cover: { height: COVER_HEIGHT, borderRadius: tokens.radius.default, backgroundColor: tokens.color['bg-2'] },
+  banner: { backgroundColor: tokens.color.violet },
+  top: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space[3] },
+  cover: { width: COVER_SIZE, height: COVER_SIZE, borderRadius: tokens.radius.default, backgroundColor: tokens.color['bg-2'] },
+  heading: { flex: 1, gap: tokens.space[1] },
+  eyebrow: { fontFamily: fontFamily.bold, fontSize: tokens.font.xs, letterSpacing: 1, textTransform: 'uppercase', color: tokens.color['ink-2'] },
   title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space[2] },
   stars: { padding: tokens.space[1], borderRadius: tokens.radius.sm, borderWidth: 2, borderColor: 'transparent' },
   ring: { borderColor: tokens.color.ink },
   text: { fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color['ink-2'] },
-  note: { fontFamily: fontFamily.regular, fontSize: tokens.font.sm, color: tokens.color.muted },
+  note: { fontFamily: fontFamily.regular, fontSize: tokens.font.sm, color: tokens.color['ink-2'] },
+  action: { alignSelf: 'flex-start' },
 })
