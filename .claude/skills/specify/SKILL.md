@@ -121,8 +121,6 @@ Ask only about gaps still open after reading the input, and only when the answer
 
 Ready means no `[NEEDS CLARIFICATION]` remains, or the user explicitly deferred it (move it to Open questions as `Deferred: <reason>`). Show a summary of at most 8 lines: scope in/out, counts of US, FR, AC and T, decisions, deferred items. Set `Status: Approved` only after the user explicitly confirms.
 
-After approval:
-
-- Write the full approved spec to `docs/specs/<feature-slug>.md` (kebab-case name of the feature, like the existing specs there; overwrite if it exists). Write nothing before approval.
+Write directly the full approved spec to `docs/specs/<feature-slug>.md` (kebab-case name of the feature, like the existing specs there; overwrite if it exists). Write nothing before approval.
 
 Do not invoke other skills. Report the file path and status. **STOP.**
