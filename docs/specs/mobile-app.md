@@ -37,7 +37,7 @@ Main flows:
 - **Launch:** splash, read token from secure store, `GET /api/auth/me`. Signed out: Start. Signed in: Learn tab (or the deep-link target).
 - **Sign-in:** form (same fields and rules as web) sends `X-Session-Transport: bearer`, stores the returned token, goes to `next` or Learn.
 - **Expired session:** any 401 clears the token and returns to sign-in with `next` set to the current route. No retry loop.
-- **Lab practice:** Experiment detail, safety callout, Practice, scene in a WebView, tap an item to open the item sheet or hold and drag it as on the web (from the shelf or the bench, a liquid held over a container pours; design: `docs/superpowers/specs/2026-12-15-mobile-lab-drag-design.md`), actions saved to the server session, resume on reopen.
+- **Lab practice:** Experiment detail, safety callout, Practice, the phone turns to landscape (`mobile-lab-landscape.md`), scene in a WebView, hold and drag an item as on the web (from the shelf or the bench, a liquid held over a container pours; design: `docs/superpowers/specs/2026-12-15-mobile-lab-drag-design.md`), actions saved to the server session, resume on reopen.
 
 ## 4. UX/UI design and states
 
@@ -52,7 +52,7 @@ Screens follow the web specs; this spec only records what differs on a phone. De
 | Home | Learn `/` | `home-page.md`, `product-tour.md` | Tour becomes short native coach marks; `tourDoneAt` saved through the profile call |
 | Life Science | Learn `/life-science`, `/:slug` | `life-science-list.md`, `life-science-course-detail.md` | Stacked cards |
 | Chemistry lab | Learn `/chemistry-lab`, `/:slug` | `chemistry-lab-list.md`, `experiment-detail.md`, `lab-learning-loop.md` | Safety callout shown before the practice button |
-| Lab practice | `/chemistry-lab/:slug/practice` | `experiment-practice.md`, `practice-hands-on.md`, `practice-coach.md` | 3D in a WebView; bottom item sheet replaces hover menu; hold-to-drag with the web's drop rules (`labDrag.ts`), tap stays the alternative, off with a screen reader; 2D bench list fallback |
+| Lab practice | `/chemistry-lab/:slug/practice` | `experiment-practice.md`, `practice-hands-on.md`, `practice-coach.md` | One landscape screen, items in a side panel (`mobile-lab-landscape.md`); 3D in a WebView; hold-to-drag with the web's drop rules (`labDrag.ts`); the item sheet, by tap, only with a screen reader or without 3D; 2D bench list fallback |
 | AI Basics | Learn `/ai-basics`, `/:slug`, `/:slug/play` | `ai-basics.md` | Gesture drag with a tap alternative on every board |
 | Practice | Practice `/practice` | `practice.md` | List of what the learner can practise |
 | Achievements | `/achievements` | `achievements.md` | Same rules, same data |
@@ -198,7 +198,8 @@ Written at the end of the build (plan Task 17). Nothing below has been run: the 
 - [ ] Low-end Android phone: 3D bench frame rate (floor 30 fps); record it here.
 - [x] iOS simulator (iPhone 16, iOS 18.4, Expo Go, 2026-12-13): WebGL in WKWebView, the bridge both ways, picking an item with a scripted click on the canvas, resume, and the reactions of all four labs.
 - [ ] A finger tap on the canvas on a real iPhone; WebGL, taps and `postMessage` delivery in Android WebView.
-- [ ] Lab drag on a real iPhone and an Android phone: hold-drag a shelf tile onto the bench, pour a liquid, drag a bench item back to the shelf; a swipe on the shelf still scrolls, a quick tap still opens the item sheet.
+- [ ] Lab drag on a real iPhone and an Android phone: hold-drag a shelf tile onto the bench, pour a liquid, drag a bench item back to the shelf; a swipe on the shelf still scrolls, a quick tap opens nothing.
+- [ ] Lab in landscape (`mobile-lab-landscape.md`, T-7 and T-8) on a real iPhone, an Android phone and a 667 x 375 pt simulator, in EN, FR and VI. Needs a new app build: `expo-screen-orientation` is native.
 - [ ] iOS: the bench coming back after backgrounding (lost WebGL context, remount).
 - [ ] AI Basics Sort: hold-drag to a bin, swipe on a card still scrolls, the 250 ms hold feels right, the dragged card draws above the bins.
 - [ ] AI Basics Pixels: the grid's edges are reachable by touch.

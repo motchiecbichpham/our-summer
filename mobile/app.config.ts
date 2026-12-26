@@ -11,6 +11,7 @@ const config: ExpoConfig = {
   name: 'Our Summer',
   slug: 'our-summer',
   version: '1.0.0',
+  // Portrait, except the lab, which turns to landscape by itself (src/components/lab/practice/useLandscape.ts).
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'oursummer',
@@ -19,7 +20,10 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: BUNDLE_ID,
     // No tracking: no NSUserTrackingUsageDescription, so the app never asks to track.
-    infoPlist: {},
+    infoPlist: {
+      // iOS only lets a screen turn to an orientation listed here; the plugin below starts the app in portrait.
+      UISupportedInterfaceOrientations: ['UIInterfaceOrientationPortrait', 'UIInterfaceOrientationLandscapeLeft', 'UIInterfaceOrientationLandscapeRight'],
+    },
   },
   android: {
     package: BUNDLE_ID,
@@ -48,6 +52,7 @@ const config: ExpoConfig = {
         imageWidth: SPLASH_PIN_WIDTH,
       },
     ],
+    ['expo-screen-orientation', { initialOrientation: 'PORTRAIT_UP' }],
     'expo-font',
     'expo-localization',
     'expo-secure-store',

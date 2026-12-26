@@ -48,7 +48,6 @@ async function setUp(start: LabFact[] = SET_UP, initialProps: Props = { playing:
       else reply()
     },
     onWarn: jest.fn(),
-    onAdded: jest.fn(),
     onGesture: jest.fn(),
   } satisfies Omit<BenchDragOptions, keyof Props>
   const hook = await renderHook((props: Props) => useBenchDrag({ ...options, ...props }), { initialProps })
@@ -65,15 +64,14 @@ beforeEach(() => jest.useFakeTimers())
 afterEach(() => jest.useRealTimers())
 
 describe('useBenchDrag', () => {
-  it('adds a substance dropped on the bottle, then opens its stepper', async () => {
-    const { drag, performed, options } = await setUp()
+  it('adds one unit of a substance dropped on the bottle', async () => {
+    const { drag, performed } = await setUp()
 
     await act(async () => drag().startShelf('baking-soda', OVER_SHELF))
     await act(async () => drag().move(OVER_BOTTLE))
     await act(async () => drag().end(OVER_BOTTLE, false))
 
     expect(performed).toEqual([{ kind: 'add', substance: 'baking-soda', container: bottle }])
-    expect(options.onAdded).toHaveBeenCalledWith('baking-soda', bottle)
   })
 
   it('glows the targets and highlights the one under the finger while dragging', async () => {
@@ -175,6 +173,18 @@ describe('useBenchDrag', () => {
     expect(performed).toHaveLength(1)
     expect(drag().ghost).toBeNull()
     expect(drag().glow).toBeNull()
+  })
+
+  it('drops the drag without a move when it is cancelled', async () => {
+    const { drag, performed } = await setUp()
+    await act(async () => drag().startShelf('baking-soda', OVER_SHELF))
+    await act(async () => drag().move(OVER_BOTTLE))
+
+    await act(async () => drag().cancel())
+    await act(async () => drag().end(OVER_BOTTLE, false))
+
+    expect(performed).toEqual([])
+    expect(drag().ghost).toBeNull()
   })
 
   it('stops pouring when unmounted', async () => {

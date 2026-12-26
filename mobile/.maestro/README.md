@@ -16,4 +16,4 @@ maestro test mobile/.maestro
 maestro test mobile/.maestro/ai-lesson.yaml   # one flow
 ```
 
-The 3D bench may not render on a CI device; `lab-practice` uses the shelf and the 2D bench list. The flows are unverified against a device until the first run (see the release checklist in `docs/specs/mobile-app.md`).
+The 3D bench may not render on a CI device; `lab-practice` uses only the side panel, the header and the Steps popup. The flows are unverified against a device until the first run (see the release checklist in `docs/specs/mobile-app.md`).

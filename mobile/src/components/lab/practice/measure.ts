@@ -1,5 +1,5 @@
-// Where the bench, the shelf and the lab screen are on screen, for a drag's window points. Read when a drag starts: the bench sticks to
-// the top while the screen scrolls, so it can move between drags but not during one.
+// Where the bench, the side panel (the shelf) and the lab screen are on screen, for a drag's window points. Read when a
+// drag starts: collapsing the panel or turning the phone moves them between drags, and turning it cancels one.
 import { type ComponentRef, type RefObject } from 'react'
 import { type View } from 'react-native'
 

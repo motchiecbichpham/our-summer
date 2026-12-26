@@ -1,6 +1,6 @@
 // Drag and drop on the mobile lab bench (docs/superpowers/specs/2026-12-15-mobile-lab-drag-design.md), driven through
 // the real gestures; the scene's answers to `probe` come from the WebView mock.
-import { act, screen, waitFor, within } from 'expo-router/testing-library'
+import { act, screen, waitFor } from 'expo-router/testing-library'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { AccessibilityInfo } from 'react-native'
 import { createGestureController } from 'react-native-gesture-handler/jest-utils'
@@ -24,7 +24,7 @@ jest.mock('expo-localization', () => ({
 }))
 
 const t = translatorFor('en')
-/** Where the bench, the shelf row and the lab screen are on screen (Jest has no layout). */
+/** Where the bench, the side panel and the lab screen are on screen (Jest has no layout). */
 const AREAS = {
   bench: { x: 16, y: 100, width: 300, height: 280 },
   shelf: { x: 16, y: 520, width: 300, height: 120 },
@@ -89,7 +89,7 @@ describe('lab practice: drag and drop', () => {
     expect({ left: flat.left, top: flat.top }).toEqual({ left: 166 - 32, top: 240 - 80 - 32 })
   })
 
-  it('adds a substance dropped on the bottle, saves it and opens its stepper', async () => {
+  it('adds a substance dropped on the bottle, saves it and asks nothing more', async () => {
     const fetchMock = await openReady()
     const pan = await dragSodaOverBottle()
 
@@ -99,18 +99,18 @@ describe('lab practice: drag and drop', () => {
     expect(bodiesOf(fetchMock, SAVE)[0]).toMatchObject({
       bench: [...SET_UP, add('baking-soda', 1, 1)],
     })
-    expect(within(screen.getByTestId('item-sheet')).getByText('Baking soda in the bottle or cup')).toBeTruthy()
+    expect(screen.queryByTestId('item-sheet')).toBeNull()
     expect(lastBench()?.glow).toEqual([])
   })
 
-  it('does not open the item sheet for the tap a drag ends with', async () => {
+  it('does not offer "Empty and rinse" for the tap a drag ends with', async () => {
     await openReady()
     const pan = await dragSodaOverBottle()
     await act(async () => pan.end(OVER_BOTTLE))
 
-    await act(async () => fromScene({ type: 'pick', ref: { item: 'tablespoon', instance: 1 } }))
+    await act(async () => fromScene({ type: 'pick', ref: { item: 'bottle-or-cup', instance: 1 } }))
 
-    expect(within(screen.getByTestId('item-sheet')).queryByText('Actions for Tablespoon')).toBeNull()
+    expect(screen.queryByRole('button', { name: t('labAction.empty') })).toBeNull()
   })
 
   it('has no drag while a screen reader is on', async () => {

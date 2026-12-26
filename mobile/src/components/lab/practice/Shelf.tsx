@@ -6,13 +6,13 @@ import { type ShelfTile } from '../../../shared'
 import { fontFamily } from '../../../theme/fonts'
 import { tokens } from '../../../theme/tokens'
 import { frontViewUrl } from '../../hub/hubViews'
-import { SvgImage } from '../../ui'
+import { Icon, SvgImage } from '../../ui'
 import { type Point } from './useBenchDrag'
-import { type ViewRef } from './measure'
 import { useDragPan } from './useDragPan'
 
-const PICTURE_SIZE = 56
-const TILE_WIDTH = 104
+const PICTURE_SIZE = 32
+const TILE_SIZE = 72
+const BADGE_SIZE = 12
 
 /** Dragging from the shelf: off when drag is (a screen reader, the 2D bench). */
 export type ShelfDrag = {
@@ -22,19 +22,17 @@ export type ShelfDrag = {
   onEnd: (at: Point, canceled: boolean) => void
 }
 
-type ShelfProps = { tiles: ShelfTile[]; onOpen: (slug: string) => void; drag: ShelfDrag; rowRef: ViewRef }
+type ShelfProps = { tiles: ShelfTile[]; onOpen: (slug: string) => void; drag: ShelfDrag }
 
-/** Every item given for the experiment, drawn as on the bench, in a row to scroll; a tap opens the item sheet, a hold drags it. */
-export function Shelf({ tiles, onOpen, drag, rowRef }: ShelfProps) {
+/** Every item given for the experiment, drawn as on the bench, in one column in the side panel, which scrolls by itself; a hold drags one. */
+export function Shelf({ tiles, onOpen, drag }: ShelfProps) {
   const { t } = useI18n()
   return (
-    <View ref={rowRef} collapsable={false}>
-      <ScrollView horizontal accessibilityLabel={t('labPractice.shelfLabel')} contentContainerStyle={styles.row} testID="lab-shelf">
-        {tiles.map((tile) => (
-          <Tile key={tile.item.slug} tile={tile} onOpen={onOpen} drag={drag} />
-        ))}
-      </ScrollView>
-    </View>
+    <ScrollView accessibilityLabel={t('labPractice.shelfLabel')} style={styles.shelf} contentContainerStyle={styles.column} testID="lab-shelf">
+      {tiles.map((tile) => (
+        <Tile key={tile.item.slug} tile={tile} onOpen={onOpen} drag={drag} />
+      ))}
+    </ScrollView>
   )
 }
 
@@ -49,31 +47,42 @@ function Tile({ tile: { item, left, inUse }, onOpen, drag }: { tile: ShelfTile; 
   })
   return (
     <GestureDetector gesture={pan}>
-      <Pressable role="button" accessibilityLabel={item.name} onPress={() => onOpen(item.slug)} style={[styles.tile, left === 0 ? styles.used : null]}>
+      <Pressable
+        role="button"
+        accessibilityLabel={item.name}
+        accessibilityValue={inUse ? { text: t('mobile.lab.inUse') } : undefined}
+        onPress={() => onOpen(item.slug)}
+        style={[styles.tile, left === 0 ? styles.used : null]}
+      >
         <SvgImage url={frontViewUrl(item.hubDevice)} size={PICTURE_SIZE} />
         <Text numberOfLines={2} style={styles.name}>
           {item.name}
         </Text>
-        {inUse ? <Text style={styles.state}>{t('mobile.lab.inUse')}</Text> : null}
+        {inUse ? (
+          <View style={styles.badge}>
+            <Icon name="check" size={BADGE_SIZE} color={tokens.color['success-ink']} bold />
+          </View>
+        ) : null}
       </Pressable>
     </GestureDetector>
   )
 }
 
 const styles = StyleSheet.create({
-  row: { gap: tokens.space[2], paddingVertical: tokens.space[1] },
+  shelf: { flex: 1 },
+  column: { alignItems: 'center', gap: tokens.space[2], paddingHorizontal: tokens.space[2], paddingBottom: tokens.space[2] },
+  // `minHeight`: a larger system text makes the tile taller instead of cutting its picture.
   tile: {
-    width: TILE_WIDTH,
+    width: TILE_SIZE,
+    minHeight: TILE_SIZE,
     alignItems: 'center',
-    gap: tokens.space[1],
-    paddingHorizontal: tokens.space[2],
-    paddingVertical: tokens.space[2],
-    borderRadius: tokens.radius.default,
-    borderWidth: 1,
+    padding: tokens.space[1],
+    borderRadius: tokens.radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: tokens.color['line-strong'],
     backgroundColor: tokens.color.raised,
   },
   used: { backgroundColor: tokens.color['bg-2'] },
-  name: { textAlign: 'center', fontFamily: fontFamily.bold, fontSize: tokens.font.sm, color: tokens.color.ink },
-  state: { fontFamily: fontFamily.regular, fontSize: tokens.font.sm, color: tokens.color.muted },
+  name: { textAlign: 'center', fontFamily: fontFamily.bold, fontSize: tokens.font.sm, lineHeight: tokens.space[4], color: tokens.color.ink },
+  badge: { position: 'absolute', top: tokens.space[1], right: tokens.space[1], padding: 2, borderRadius: tokens.radius.sm, backgroundColor: tokens.color.green },
 })

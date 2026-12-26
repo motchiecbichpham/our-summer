@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { type LabFact, type LabItem } from '../../../api/types'
-import { SET_UP, VOLCANO_RULES } from '../../../../../server/src/lab/fixtures'
-import { type LabModel } from './labBench'
-import { canDrag, dragTargets, dropPlan, pours, SHELF } from './labDrag'
+import { type LabFact, type LabItem, type LabRules } from '../../../api/types'
+import { LABS, SET_UP, VOLCANO_RULES } from '../../../../../server/src/lab/fixtures'
+import { apply, hasRole, isDone, refKey, type LabModel } from './labBench'
+import { canDrag, dragTargets, dropPlan, pours, SHELF, type DragSource } from './labDrag'
 
-const model: LabModel = {
-  ...VOLCANO_RULES,
-  items: VOLCANO_RULES.items.map(
+const modelOf = (rules: LabRules): LabModel => ({
+  ...rules,
+  items: rules.items.map(
     (i): LabItem => ({
       ...i,
       name: i.slug,
@@ -19,7 +19,8 @@ const model: LabModel = {
       measure: null,
     }),
   ),
-}
+})
+const model = modelOf(VOLCANO_RULES)
 
 const bottle = { item: 'bottle-or-cup', instance: 1 }
 const tray = { item: 'tray', instance: 1 }
@@ -128,5 +129,41 @@ describe('dropPlan', () => {
       kind: 'intents',
       intents: [{ kind: 'place', item: spoon, target: { spot: 'table-left' } }],
     })
+  })
+})
+
+// docs/specs/mobile-lab-landscape.md, BR-7: on a phone with 3D, dragging is the only way to do an experiment.
+describe('every seeded experiment, by dragging alone', () => {
+  it.each(LABS)('finishes $slug', ({ rules, benches }) => {
+    const lab = modelOf(rules)
+    const goal = benches.find((b) => b.done)?.bench ?? []
+    let bench: LabFact[] = []
+    const drag = (source: DragSource, over: string) => {
+      expect(canDrag(lab, bench, source)).toBe(true)
+      const plan = dropPlan(lab, bench, source, over, 0)
+      const moves =
+        plan.kind === 'add' ? [{ kind: 'add' as const, substance: plan.substance, container: plan.container }] : plan.kind === 'intents' ? plan.intents : []
+      expect(moves.length).toBeGreaterThan(0)
+      for (const move of moves) {
+        const result = apply(lab, bench, move)
+        if (result.kind !== 'applied') throw new Error(`${move.kind} was ${result.kind}`)
+        bench = result.bench
+      }
+    }
+
+    for (const fact of goal) {
+      if (fact.action === 'place') {
+        const over = 'spot' in fact.target ? fact.target.spot : refKey(fact.target)
+        drag({ kind: 'shelf', slug: fact.subject.item }, over)
+      } else if (fact.action === 'add') {
+        for (let i = 0; i < fact.units; i++) drag({ kind: 'shelf', slug: fact.subject.item }, refKey(fact.target))
+      } else {
+        const stirrer = bench.find((f) => f.action === 'place' && hasRole(lab, f.subject.item, 'stirrer'))
+        if (stirrer?.action !== 'place') throw new Error('no stirrer on the bench')
+        drag({ kind: 'bench', key: refKey(stirrer.subject) }, refKey(fact.target))
+      }
+    }
+
+    expect(isDone(bench, rules)).toBe(true)
   })
 })

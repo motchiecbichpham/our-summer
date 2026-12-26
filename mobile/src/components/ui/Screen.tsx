@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context'
 
 import { tokens } from '../../theme/tokens'
 
@@ -11,12 +11,17 @@ export type ScreenProps = {
   scroll?: boolean
   /** A bar kept above the content (ScreenHeader): it does not scroll away. */
   header?: ReactNode
+  /** Without the tab bar under it (the lab), the screen also keeps clear of the home bar. */
+  fullScreen?: boolean
 }
 
+const EDGES: Edge[] = ['top', 'left', 'right']
+const FULL_SCREEN_EDGES: Edge[] = [...EDGES, 'bottom']
+
 /** A screen's frame: the page background, the safe area and a scrolling padded column. */
-export function Screen({ children, testID, scroll = true, header }: ScreenProps) {
+export function Screen({ children, testID, scroll = true, header, fullScreen = false }: ScreenProps) {
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']} testID={testID}>
+    <SafeAreaView style={styles.safe} edges={fullScreen ? FULL_SCREEN_EDGES : EDGES} testID={testID}>
       {header}
       {scroll ? (
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">

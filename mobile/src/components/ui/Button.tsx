@@ -19,12 +19,14 @@ export type ButtonProps = {
   icon?: IconName
   /** Read out instead of `label` when the label alone is not enough. */
   accessibilityLabel?: string
+  /** Smaller text and sides, for a bar with little room; the touch target stays. */
+  compact?: boolean
   testID?: string
   style?: StyleProp<ViewStyle>
 }
 
 /** The web `Button`: an ink outline; `pop` darkens and sinks a little while pressed. */
-export function Button({ label, onPress, variant = 'pop', disabled = false, expanded, icon, accessibilityLabel, testID, style }: ButtonProps) {
+export function Button({ label, onPress, variant = 'pop', disabled = false, expanded, icon, accessibilityLabel, compact = false, testID, style }: ButtonProps) {
   // Kept in state rather than Pressable's style callback so the pressed look can be checked in render tests.
   const [pressed, setPressed] = useState(false)
   return (
@@ -42,10 +44,11 @@ export function Button({ label, onPress, variant = 'pop', disabled = false, expa
         variant === 'pop' ? styles.pop : styles.ghost,
         pressed && !disabled ? (variant === 'pop' ? styles.popPressed : styles.ghostPressed) : null,
         disabled ? styles.disabled : null,
+        compact ? styles.compact : null,
         style,
       ]}
     >
-      <IconText text={label} icon={icon} style={[styles.label, variant === 'pop' ? styles.popLabel : null]} />
+      <IconText text={label} icon={icon} style={[styles.label, variant === 'pop' ? styles.popLabel : null, compact ? styles.compactLabel : null]} />
     </Pressable>
   )
 }
@@ -65,5 +68,7 @@ const styles = StyleSheet.create({
   ghostPressed: { backgroundColor: tokens.color['bg-2'] },
   disabled: { opacity: DISABLED_OPACITY },
   label: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
+  compact: { minWidth: MIN_TOUCH_TARGET, paddingHorizontal: tokens.space[2] },
+  compactLabel: { fontSize: tokens.font.sm },
   popLabel: { fontFamily: fontFamily.extraBold },
 })

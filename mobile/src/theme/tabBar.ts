@@ -13,3 +13,6 @@ export const tabBarStyle: ViewStyle = {
   borderTopColor: tokens.color.line,
   paddingBottom: 0,
 }
+
+/** For a screen that uses the whole phone (the lab). */
+export const hiddenTabBarStyle: ViewStyle = { display: 'none' }

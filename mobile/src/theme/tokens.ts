@@ -43,3 +43,5 @@ export const tokens = {
 export const MIN_TOUCH_TARGET = 44
 /** A disabled control's opacity: the web's `.btn:disabled` in components.css. */
 export const DISABLED_OPACITY = 0.4
+/** What a popup dims the screen behind it with: the web's `--backdrop` (see-through, so not one of the hex colours). */
+export const BACKDROP = '#3a2c1c3d'

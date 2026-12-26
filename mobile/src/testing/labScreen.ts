@@ -4,6 +4,7 @@ import { act, fireEvent, screen, waitFor, within } from 'expo-router/testing-lib
 import {
   benchViewOf,
   labModelOf,
+  translatorFor,
   type BenchView,
   type LabFact,
   type LabProgress,
@@ -92,6 +93,9 @@ export const viewOf = (session: LabSession, bench: LabFact[]) => benchViewOf(lab
 
 export const pressIn = async (testID: string, name: string) =>
   fireEvent.press(within(screen.getByTestId(testID)).getByRole('button', { name }))
+
+/** The light bulb over the bench: its popup has Pin's lines, or the last move's feedback. */
+export const openSuggestion = async () => fireEvent.press(screen.getByRole('button', { name: translatorFor('en')('mobile.lab.suggestion') }))
 
 /** Shelf item, then an action, then a target (if any). */
 export async function fromShelf(item: string, action: string, target?: string) {
