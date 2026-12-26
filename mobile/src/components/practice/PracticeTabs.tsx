@@ -52,5 +52,5 @@ const styles = StyleSheet.create({
     borderColor: tokens.color['line-strong'],
   },
   selected: { backgroundColor: tokens.color.green, borderColor: tokens.color.ink },
-  label: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
+  label: { fontFamily: fontFamily.bold, fontSize: tokens.font.sm, color: tokens.color.ink },
 })

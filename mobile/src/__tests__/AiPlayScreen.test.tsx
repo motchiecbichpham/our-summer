@@ -174,12 +174,12 @@ describe('AI lesson play', () => {
     expect(screen.queryByRole('button', { name: card.label })).toBeNull()
   })
 
-  it('exits to the Practice tab, as the web does', async () => {
-    await open({ [LESSON]: json(200, aiDetail(SLUG)), [SESSION]: json(200, aiSession(SLUG)), 'GET /api/practice': json(200, { items: [], counts: { all: 0, inProgress: 0, finished: 0 } }) }, `/ai-basics/${SLUG}`)
+  it('goes back to the lesson it was opened from', async () => {
+    await open({ [LESSON]: json(200, aiDetail(SLUG)), [SESSION]: json(200, aiSession(SLUG)) }, `/ai-basics/${SLUG}`)
     await fireEvent.press(await screen.findByRole('button', { name: 'Start the lesson →' }))
-    await fireEvent.press(await screen.findByRole('link', { name: 'Exit' }))
+    await fireEvent.press(await screen.findByRole('link', { name: 'Back' }))
 
-    await waitFor(() => expect(screen).toHavePathname('/practice'))
+    await waitFor(() => expect(screen).toHavePathname(`/ai-basics/${SLUG}`))
   })
 
   it('registers a flush so sign-out sends a move whose save failed', async () => {
@@ -203,7 +203,7 @@ describe('AI lesson play', () => {
   it('shows Coming soon for a lesson without an activity', async () => {
     await open({ [START]: NOT_FOUND, [LESSON]: json(200, aiDetail(SLUG, { hasActivity: false })) })
     expect(await screen.findByText('Coming soon')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Back to the lesson' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Back' })).toBeTruthy()
   })
 
   it('shows the error state with retry when the session fails to load', async () => {

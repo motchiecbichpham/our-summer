@@ -5,10 +5,10 @@ import { StyleSheet, Text } from 'react-native'
 import { AiPlay } from '../../../../../components/aiBasics/play/AiPlay'
 import { AiWhatIf } from '../../../../../components/aiBasics/play/AiWhatIf'
 import { useAiSession } from '../../../../../components/aiBasics/play/useAiSession'
-import { ErrorState, NavLink, Screen, Spinner } from '../../../../../components/ui'
+import { EmptyState, ErrorState, Screen, ScreenHeader, Spinner } from '../../../../../components/ui'
 import { useI18n } from '../../../../../i18n/useI18n'
-import { PRACTICE_PATH } from '../../../../../navigation/paths'
-import { AI_BASICS_PATH, aiLessonPath, type AiWhatIfView } from '../../../../../shared'
+import { useGoBack } from '../../../../../navigation/useGoBack'
+import { aiLessonPath, type AiWhatIfView } from '../../../../../shared'
 import { fontFamily } from '../../../../../theme/fonts'
 import { tokens } from '../../../../../theme/tokens'
 
@@ -22,12 +22,9 @@ export default function AiPlayScreen() {
   const { load, reload } = useAiSession(slug, lang)
   const [whatIf, setWhatIf] = useState<{ view: AiWhatIfView; guess: string } | null>(null)
 
-  const leave = useCallback(() => {
-    if (router.canGoBack()) router.back()
-    else router.replace(aiLessonPath(slug) as Href)
-  }, [router, slug])
-  // Exit leaves the activity for the Practice tab, as the web's AiPlay does; the lesson's own buttons go back.
-  const exit = useCallback(() => router.navigate(PRACTICE_PATH as Href), [router])
+  const goBack = useGoBack(aiLessonPath(slug))
+  // "Back to the lesson" names where it goes: the lesson behind the activity, or a new one if it isn't there.
+  const toLesson = useCallback(() => router.dismissTo(aiLessonPath(slug) as Href), [router, slug])
   const clearAgain = useCallback(() => router.setParams({ again: undefined }), [router])
   const exitWhatIf = useCallback(() => {
     // Back to the finished lesson, fresh from the server (the What if's ✓ included).
@@ -35,23 +32,17 @@ export default function AiPlayScreen() {
     reload()
   }, [reload])
 
+  const title = load.kind === 'ready' && load.data.kind === 'session' ? load.data.session.lesson.title : t('nav.ai')
+
   return (
-    <Screen>
+    <Screen header={<ScreenHeader title={title} backFallback={aiLessonPath(slug)} />}>
       {load.kind === 'loading' ? <Spinner label={t('ai.play.loading')} /> : null}
       {load.kind === 'notFound' ? (
-        <>
-          <Text style={styles.message}>{t('ai.lesson.notFound')}</Text>
-          <NavLink href={AI_BASICS_PATH} label={t('ai.lesson.back')} icon="arrowLeft" />
-        </>
+        <Text style={styles.message}>{t('ai.lesson.notFound')}</Text>
       ) : null}
       {load.kind === 'error' ? <ErrorState message={t(load.offline ? 'mobile.offline' : 'ai.play.error')} onRetry={reload} /> : null}
       {load.kind === 'ready' && load.data.kind === 'comingSoon' ? (
-        <>
-          <Text role="heading" style={styles.title}>
-            {t('caseStudy.comingSoon')}
-          </Text>
-          <NavLink href={aiLessonPath(slug)} label={t('ai.play.backToLesson')} icon="arrowLeft" />
-        </>
+        <EmptyState title={t('caseStudy.comingSoon')} />
       ) : null}
       {load.kind === 'ready' && load.data.kind === 'session' ? (
         whatIf ? (
@@ -62,8 +53,8 @@ export default function AiPlayScreen() {
             session={load.data.session}
             again={again !== undefined}
             onAgainHandled={clearAgain}
-            onLeave={leave}
-            onExit={exit}
+            onBack={goBack}
+            onToLesson={toLesson}
             onWhatIf={(view, guess) => setWhatIf({ view, guess })}
           />
         )
@@ -73,6 +64,5 @@ export default function AiPlayScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   message: { fontFamily: fontFamily.medium, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
 })

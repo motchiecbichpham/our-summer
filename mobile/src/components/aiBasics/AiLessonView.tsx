@@ -25,9 +25,6 @@ export function AiLessonView({ lesson }: { lesson: AiLessonDetail }) {
       <Text style={styles.meta}>
         {t('ai.lesson.of', { n: lesson.number, total: lesson.total })} · {t(mode.labelKey)} · {t('cases.minutes', { n: lesson.minutes })}
       </Text>
-      <Text role="heading" style={styles.title}>
-        {lesson.title}
-      </Text>
       <Text style={styles.summary}>{lesson.summary}</Text>
       <Callout tone="insight" title={t('ai.lesson.hook')}>
         <AnswerText text={lesson.hook} />
@@ -48,7 +45,6 @@ export function AiLessonView({ lesson }: { lesson: AiLessonDetail }) {
 const styles = StyleSheet.create({
   main: { gap: tokens.space[4] },
   meta: { fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   summary: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
   soon: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.muted },
 })

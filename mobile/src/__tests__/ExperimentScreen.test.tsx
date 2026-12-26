@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, testRouter, waitFor } from 'expo-router/testing-library'
+import { router } from 'expo-router'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { type ReactNode } from 'react'
 import { Text } from 'react-native'
@@ -17,7 +18,7 @@ const DETAIL = 'GET /api/experiments/mini-volcano'
 const PREDICTION = 'POST /api/experiments/mini-volcano/prediction'
 const RECALL = 'POST /api/experiments/mini-volcano/recall'
 const SERVER_ERROR = json(500, { error: { code: 'internal', message: 'boom', details: [] } })
-const PRACTICE_STUB = { '(tabs)/(learn)/chemistry-lab/[slug]/practice': () => <Text>Practice screen</Text> }
+const PRACTICE_STUB = { '(tabs)/(learn,practice,stars)/chemistry-lab/[slug]/practice': () => <Text>Practice screen</Text> }
 const START = 'Try it in the lab →'
 
 const open = async (routes: Routes, stubs: Record<string, () => ReactNode> = PRACTICE_STUB, url = '/chemistry-lab/mini-volcano') => {
@@ -152,9 +153,10 @@ describe('Experiment detail', () => {
   })
 
   it('goes back to the list', async () => {
-    await open({ [DETAIL]: json(200, volcanoDetail()), 'GET /api/experiments': json(200, experimentList([miniVolcano])), 'GET /api/materials': json(200, { items: [] }) })
+    await open({ [DETAIL]: json(200, volcanoDetail()), 'GET /api/experiments': json(200, experimentList([miniVolcano])), 'GET /api/materials': json(200, { items: [] }) }, PRACTICE_STUB, '/chemistry-lab')
+    await act(async () => router.push('/chemistry-lab/mini-volcano'))
     await screen.findByRole('heading', { name: 'Mini volcano' })
-    await fireEvent.press(screen.getByRole('link', { name: 'Back to the Chemistry Lab' }))
+    await fireEvent.press(screen.getByRole('link', { name: 'Back' }))
 
     expect(await screen.findByText('1 experiment')).toBeTruthy()
     expect(screen).toHavePathname('/chemistry-lab')

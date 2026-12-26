@@ -5,9 +5,10 @@ import { StyleSheet, Text } from 'react-native'
 import { LabPractice } from '../../../../../components/lab/practice/LabPractice'
 import { useLandscape } from '../../../../../components/lab/practice/useLandscape'
 import { useLabSession } from '../../../../../components/lab/practice/useLabSession'
-import { ErrorState, NavLink, Screen, Spinner } from '../../../../../components/ui'
+import { EmptyState, ErrorState, Screen, ScreenHeader, Spinner } from '../../../../../components/ui'
 import { useI18n } from '../../../../../i18n/useI18n'
 import { CHEMISTRY_LAB_PATH, PRACTICE_PATH } from '../../../../../navigation/paths'
+import { useGoBack } from '../../../../../navigation/useGoBack'
 import { experimentPath, whatIfRemoved, whatIfSession, type WhatIfView } from '../../../../../shared'
 import { fontFamily } from '../../../../../theme/fonts'
 import { tokens } from '../../../../../theme/tokens'
@@ -22,8 +23,10 @@ export default function LabPracticeScreen() {
   const { load, reload } = useLabSession(slug, lang)
   const [whatIf, setWhatIf] = useState<{ view: WhatIfView; guess: string } | null>(null)
 
-  const exit = useCallback(() => router.navigate(PRACTICE_PATH as Href), [router])
-  const toExperiment = useCallback(() => router.navigate(experimentPath(slug) as Href), [router, slug])
+  const goBack = useGoBack(experimentPath(slug))
+  // The end card's own buttons name where they go: they return to that page if it is behind the lab, or open it.
+  const toPractice = useCallback(() => router.dismissTo(PRACTICE_PATH as Href), [router])
+  const toExperiment = useCallback(() => router.dismissTo(experimentPath(slug) as Href), [router, slug])
   const clearAgain = useCallback(() => router.setParams({ again: undefined }), [router])
   const exitWhatIf = useCallback(() => {
     // Back to the finished lab, fresh from the server (the What if's ✓ included).
@@ -45,23 +48,18 @@ export default function LabPracticeScreen() {
   if (load.kind !== 'loading' && landscape !== playable) setLandscape(playable)
   useLandscape(landscape)
 
+  // A lab that runs has its own header, with its progress and tools (docs/specs/mobile-lab-landscape.md, 4).
+  const header = playable ? undefined : <ScreenHeader title={t('nav.lab')} backFallback={CHEMISTRY_LAB_PATH} />
+
   return (
-    <Screen scroll={!playable} fullScreen={landscape}>
+    <Screen scroll={!playable} fullScreen={landscape} header={header}>
       {load.kind === 'loading' ? <Spinner label={t('labPractice.loading')} /> : null}
       {load.kind === 'notFound' ? (
-        <>
-          <Text style={styles.message}>{t('experiment.notFound')}</Text>
-          <NavLink href={CHEMISTRY_LAB_PATH} label={`← ${t('lab.backToList')}`} />
-        </>
+        <Text style={styles.message}>{t('experiment.notFound')}</Text>
       ) : null}
       {load.kind === 'error' ? <ErrorState message={t(load.offline ? 'mobile.offline' : 'labPractice.errorTitle')} onRetry={reload} /> : null}
       {session && session.goal.length === 0 ? (
-        <>
-          <Text role="heading" style={styles.title}>
-            {t('caseStudy.comingSoon')}
-          </Text>
-          <NavLink href={experimentPath(slug)} label={t('signin.backToExperiment')} />
-        </>
+        <EmptyState title={t('caseStudy.comingSoon')} />
       ) : null}
       {session && playable ? (
         whatIf && changed ? (
@@ -73,7 +71,8 @@ export default function LabPracticeScreen() {
             whatIf={{ ...whatIf, removed: whatIfRemoved(session, whatIf.view), onExit: exitWhatIf }}
             panelOpen={panelOpen}
             onPanel={setPanelOpen}
-            onExit={exit}
+            onBack={goBack}
+            onToPractice={toPractice}
             onToExperiment={toExperiment}
             onWhatIf={() => {}}
           />
@@ -86,7 +85,8 @@ export default function LabPracticeScreen() {
             whatIf={null}
             panelOpen={panelOpen}
             onPanel={setPanelOpen}
-            onExit={exit}
+            onBack={goBack}
+            onToPractice={toPractice}
             onToExperiment={toExperiment}
             onWhatIf={(view, guess) => setWhatIf({ view, guess })}
           />
@@ -97,6 +97,5 @@ export default function LabPracticeScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   message: { fontFamily: fontFamily.medium, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
 })

@@ -18,7 +18,7 @@ export default function AiLessonScreen() {
   // Back from the activity, the status, guess and recall may have changed: it refreshes, keeping the page meanwhile.
   const { load, reload } = useFocusedLoad(`${slug}:${lang}`, (signal) => fetchAiLesson(slug, lang, signal))
   return (
-    <Screen header={<ScreenHeader title={load.kind === 'ready' ? load.data.title : ''} backHref={AI_BASICS_PATH} backLabel={t('ai.lesson.back')} />}>
+    <Screen header={<ScreenHeader title={load.kind === 'ready' ? load.data.title : ''} backFallback={AI_BASICS_PATH} />}>
       {load.kind === 'loading' ? <Spinner label={t('ai.lesson.loading')} /> : null}
       {load.kind === 'notFound' ? <Text style={styles.message}>{t('ai.lesson.notFound')}</Text> : null}
       {load.kind === 'error' ? <ErrorState message={t(load.offline ? 'mobile.offline' : 'ai.lesson.error')} onRetry={reload} /> : null}

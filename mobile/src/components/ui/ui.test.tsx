@@ -1,8 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { Text } from 'react-native'
 
-import { DISABLED_OPACITY, tokens } from '../../theme/tokens'
-import { Avatar, Button, Card, EmptyState, ErrorState, IconButton, ListItem, Pill, Spinner, SvgImage } from './index'
+import { fontFamily } from '../../theme/fonts'
+import { DISABLED_OPACITY, MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
+import { Avatar, Button, Card, EmptyState, ErrorState, IconButton, ListItem, Pill, ScreenHeader, Spinner, SvgImage } from './index'
+
+jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack, replace: mockReplace, canGoBack: () => mockCanGoBack }) }))
+const mockBack = jest.fn()
+const mockReplace = jest.fn()
+let mockCanGoBack = true
 
 const flatStyle = (element: { props: { style?: unknown } }) =>
   Object.assign({}, ...[element.props.style].flat(Infinity).filter(Boolean)) as Record<string, unknown>
@@ -162,5 +168,28 @@ describe('IconButton', () => {
   it('can be a link', async () => {
     await render(<IconButton icon="back" role="link" accessibilityLabel="Back" onPress={() => {}} />)
     expect(screen.getByRole('link', { name: 'Back' })).toBeTruthy()
+  })
+})
+
+describe('ScreenHeader', () => {
+  it('centres the title, in the title style, between equal sides', async () => {
+    await render(<ScreenHeader title="Practice" />)
+    expect(flatStyle(screen.getByRole('heading', { name: 'Practice' }))).toMatchObject({ flex: 1, textAlign: 'center', fontFamily: fontFamily.extraBold })
+    const [left, right] = ['left', 'right'].map((side) => flatStyle(screen.getByTestId(`screen-header-${side}`, { includeHiddenElements: true })).width)
+    expect(left).toBe(MIN_TOUCH_TARGET)
+    expect(right).toBe(left)
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('goes back to the previous screen, or to the fallback when there is none', async () => {
+    await render(<ScreenHeader title="Rainbow milk" backFallback="/chemistry-lab" />)
+    await fireEvent.press(screen.getByRole('link', { name: 'Back' }))
+    expect(mockBack).toHaveBeenCalledTimes(1)
+    expect(mockReplace).not.toHaveBeenCalled()
+
+    mockCanGoBack = false
+    await fireEvent.press(screen.getByRole('link', { name: 'Back' }))
+    expect(mockBack).toHaveBeenCalledTimes(1)
+    expect(mockReplace).toHaveBeenCalledWith('/chemistry-lab')
   })
 })

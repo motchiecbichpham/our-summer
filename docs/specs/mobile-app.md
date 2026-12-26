@@ -54,11 +54,13 @@ Screens follow the web specs; this spec only records what differs on a phone. De
 | Chemistry lab | Learn `/chemistry-lab`, `/:slug` | `chemistry-lab-list.md`, `experiment-detail.md`, `lab-learning-loop.md` | Safety callout shown before the practice button |
 | Lab practice | `/chemistry-lab/:slug/practice` | `experiment-practice.md`, `practice-hands-on.md`, `practice-coach.md` | One landscape screen, items in a side panel (`mobile-lab-landscape.md`); 3D in a WebView; hold-to-drag with the web's drop rules (`labDrag.ts`); the item sheet, by tap, only with a screen reader or without 3D; 2D bench list fallback |
 | AI Basics | Learn `/ai-basics`, `/:slug`, `/:slug/play` | `ai-basics.md` | Gesture drag with a tap alternative on every board |
-| Practice | Practice `/practice` | `practice.md` | List of what the learner can practise |
+| Practice | Practice `/practice` | `practice.md` | Only the filter (All, In progress, Finished) and the started items, in 1 column; no greeting or footer. A card has the cover with a progress icon at its top right (green check: done; amber hourglass: doing), the type, title and description; tapping it continues, or opens "Start again?" when done. No buttons, dates or "Remember it?" tag |
 | Achievements | `/achievements` | `achievements.md` | Same rules, same data |
 | Profile | `/profile` | `profile.md` | Nickname, language, password, sign out; never an admin entry |
 | Case studies | Learn `/case-studies`, `/:slug` | `case-study-list.md`, `case-study-detail.md`, `case-study-search-filters.md` | Read-only; no practice button while Task 16 is deferred |
 | Device Hub | Learn `/device-hub`, `/:slug` | (hub pages) | Published shelf only; 6 views from API SVG URLs |
+
+**Header:** every signed-in page but Home starts with the shared `ScreenHeader`: the title in the centre, a back button on the left. Back is always the previous screen, the same as Android back and the iOS swipe: each of the Learn, Practice and Achievements tabs has its own stack of the shared pages, so a page opens over the screen it was opened from. Only with nothing behind it does the button open a fixed page. The tabs' own pages (Practice, Achievements, Profile) have no back button. A running lab keeps its own landscape header (`mobile-lab-landscape.md`).
 
 **States every screen has**
 

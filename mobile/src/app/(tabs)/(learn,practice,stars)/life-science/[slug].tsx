@@ -9,14 +9,14 @@ import { LIFE_SCIENCE_PATH } from '../../../../navigation/paths'
 import { fontFamily } from '../../../../theme/fonts'
 import { tokens } from '../../../../theme/tokens'
 
-// A Life Science course (docs/specs/life-science-course-detail.md): header and lesson titles. Back goes to the list.
+// A Life Science course (docs/specs/life-science-course-detail.md): header and lesson titles. Back is the previous screen.
 
 export default function LifeScienceCourseScreen() {
   const { t, lang } = useI18n()
   const { slug } = useLocalSearchParams<{ slug: string }>()
   const { state, reload } = useCourse(slug, lang)
   return (
-    <Screen header={<ScreenHeader title={state.kind === 'ready' ? state.course.name : ''} backHref={LIFE_SCIENCE_PATH} backLabel={t('life.backToList')} />}>
+    <Screen header={<ScreenHeader title={state.kind === 'ready' ? state.course.name : ''} backFallback={LIFE_SCIENCE_PATH} />}>
       <Body state={state} reload={reload} />
     </Screen>
   )

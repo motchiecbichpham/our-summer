@@ -34,8 +34,10 @@ export type LabPracticeProps = {
   /** Whether the side panel is open: kept by the screen, so a What if starts as the learner left it. */
   panelOpen: boolean
   onPanel: (open: boolean) => void
-  /** The header's back button and "Back to Practice". */
-  onExit: () => void
+  /** The previous screen: the header's back button, and "Not now" on a restart opened with ?again=1. */
+  onBack: () => void
+  /** "Back to Practice", at the end. */
+  onToPractice: () => void
   onToExperiment: () => void
   onWhatIf: (whatIf: WhatIfView, guessOptionId: string) => void
 }
@@ -79,7 +81,7 @@ export function LabPractice(props: LabPracticeProps) {
         total={session.steps.length}
         seconds={done ? saves.progress.activeSeconds : saves.seconds}
         estimatedMinutes={session.experiment.estimatedMinutes}
-        onExit={props.onExit}
+        onBack={props.onBack}
         onSteps={() => setPopup('steps')}
         onSafety={() => setPopup('safety')}
         stepsRef={openers.steps}

@@ -1,4 +1,4 @@
-import { Redirect, useLocalSearchParams, useRouter, type Href } from 'expo-router'
+import { Redirect, useLocalSearchParams, type Href } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -12,6 +12,7 @@ import { signInModeView } from '../components/signIn/signInModes'
 import { useSignInForm } from '../components/signIn/useSignInForm'
 import { TextLink } from '../components/ui'
 import { useI18n } from '../i18n/useI18n'
+import { useGoBack } from '../navigation/useGoBack'
 import { safeNext, type AgeGroup, type MessageKey, type SignInMode } from '../shared'
 import { fontFamily } from '../theme/fonts'
 import { DISABLED_OPACITY, MIN_TOUCH_TARGET, tokens } from '../theme/tokens'
@@ -36,9 +37,8 @@ type Form = ReturnType<typeof useSignInForm>
 
 function SignInLayout({ form }: { form: Form }) {
   const { t } = useI18n()
-  const router = useRouter()
   const view = signInModeView(form.mode)
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/'))
+  const back = useGoBack('/')
 
   return (
     // The scene runs under the status bar; the back button keeps below it (PinHero). Left and right stay in the safe area.

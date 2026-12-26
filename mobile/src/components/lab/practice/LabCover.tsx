@@ -9,12 +9,12 @@ import { LabCompletion } from './LabCompletion'
 import { type LabPracticeProps } from './LabPractice'
 import { type useLabPractice } from './useLabPractice'
 
-type LabCoverProps = Pick<LabPracticeProps, 'session' | 'whatIf' | 'onExit' | 'onToExperiment' | 'onWhatIf'> & {
+type LabCoverProps = Pick<LabPracticeProps, 'session' | 'whatIf' | 'onToPractice' | 'onToExperiment' | 'onWhatIf'> & {
   lab: Pick<ReturnType<typeof useLabPractice>, 'play' | 'flow' | 'tapActions'>
 }
 
 /** The card over the bench for the current step, if any. */
-export function LabCover({ session, whatIf, onExit, onToExperiment, onWhatIf, lab }: LabCoverProps): ReactNode {
+export function LabCover({ session, whatIf, onToPractice, onToExperiment, onWhatIf, lab }: LabCoverProps): ReactNode {
   const { t } = useI18n()
   const { play, flow, tapActions } = lab
   switch (play.phase) {
@@ -36,7 +36,7 @@ export function LabCover({ session, whatIf, onExit, onToExperiment, onWhatIf, la
           session={session}
           progress={play.saves.progress}
           stars={play.saves.stars}
-          onBack={onExit}
+          onBack={onToPractice}
           onAgain={flow.openRestart}
           onToExperiment={onToExperiment}
           onWhatIf={onWhatIf}

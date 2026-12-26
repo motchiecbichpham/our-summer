@@ -13,10 +13,10 @@ export type NavLinkProps = {
   icon?: IconName
 }
 
-/** A bold link to another screen ("Back to the lesson", "Next: …"), with its arrows as icons. */
+/** A bold link to another screen ("Next: …"), with its arrows as icons. It opens over this one, so Back returns here. */
 export function NavLink({ href, label, icon }: NavLinkProps) {
   return (
-    <Link href={href as Href} asChild>
+    <Link href={href as Href} push asChild>
       <Pressable role="link" accessibilityLabel={label} style={styles.target}>
         <IconText text={label} icon={icon} style={styles.label} />
       </Pressable>

@@ -6,7 +6,7 @@ export const LEARN_PATH = '/learn'
 export const LIFE_SCIENCE_PATH = '/life-science'
 export const CHEMISTRY_LAB_PATH = '/chemistry-lab'
 
-// The Practice tab (docs/specs/practice.md): the AI play screen's Exit goes there, as on the web.
+// The Practice tab (docs/specs/practice.md).
 export const PRACTICE_PATH = '/practice'
 
 // Case studies and the Device Hub (read-only; the web's /case-studies and /device-hub).

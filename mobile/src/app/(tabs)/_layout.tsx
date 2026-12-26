@@ -10,7 +10,7 @@ const icon =
   (tab: TabName) =>
   ({ focused }: { focused: boolean }) => <TabIcon tab={tab} focused={focused} />
 
-// The four tabs (docs/specs/mobile-app.md, section 4). Every tab needs a session; detail screens push onto a tab's stack.
+// The four tabs (docs/specs/mobile-app.md, section 4). Every tab needs a session; detail screens push onto the current tab's stack.
 // Icons only: each title stays as the tab's accessibility label.
 export default function TabsLayout() {
   const { t } = useI18n()
@@ -25,8 +25,8 @@ export default function TabsLayout() {
         }}
       >
         <Tabs.Screen name="(learn)" options={{ title: t('mobile.tab.learn'), tabBarIcon: icon('learn') }} />
-        <Tabs.Screen name="practice/index" options={{ title: t('nav.practice'), tabBarIcon: icon('practice') }} />
-        <Tabs.Screen name="achievements/index" options={{ title: t('nav.achievements'), tabBarIcon: icon('achievements') }} />
+        <Tabs.Screen name="(practice)" options={{ title: t('nav.practice'), tabBarIcon: icon('practice') }} />
+        <Tabs.Screen name="(stars)" options={{ title: t('nav.achievements'), tabBarIcon: icon('achievements') }} />
         <Tabs.Screen name="profile/index" options={{ title: t('mobile.tab.profile'), tabBarIcon: icon('profile') }} />
       </Tabs>
     </RequireSession>

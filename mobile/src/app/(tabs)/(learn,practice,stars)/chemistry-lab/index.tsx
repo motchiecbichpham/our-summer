@@ -4,8 +4,9 @@ import { ExperimentCard } from '../../../../components/lab/ExperimentCard'
 import { useExperimentList } from '../../../../components/lab/useExperimentList'
 import { FilteredListBody, type FilteredListTexts } from '../../../../components/lists/FilteredListBody'
 import { FilterToolbar, type FilterToolbarLabels } from '../../../../components/lists/FilterToolbar'
-import { Screen } from '../../../../components/ui'
+import { Screen, ScreenHeader } from '../../../../components/ui'
 import { useI18n } from '../../../../i18n/useI18n'
+import { LEARN_PATH } from '../../../../navigation/paths'
 import { fontFamily } from '../../../../theme/fonts'
 import { tokens } from '../../../../theme/tokens'
 
@@ -26,10 +27,7 @@ export default function ChemistryLabListScreen() {
   const { t, lang } = useI18n()
   const api = useExperimentList(lang)
   return (
-    <Screen>
-      <Text role="heading" style={styles.title}>
-        {t('nav.lab')}
-      </Text>
+    <Screen header={<ScreenHeader title={t('nav.lab')} backFallback={LEARN_PATH} />}>
       <Text style={styles.lead}>{t('lab.heading')}</Text>
       <FilterToolbar api={api} labels={TOOLBAR_LABELS} />
       <FilteredListBody api={api} texts={TEXTS} renderItem={(experiment) => <ExperimentCard key={experiment.id} experiment={experiment} />} />
@@ -38,6 +36,5 @@ export default function ChemistryLabListScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   lead: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
 })

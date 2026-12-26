@@ -83,7 +83,7 @@ describe('lab landscape: turning the screen', () => {
   })
 
   it.each([
-    ['the back button', '/practice', async () => fireEvent.press(screen.getByRole('link', { name: 'Exit' }))],
+    ['the back button', '/learn', async () => fireEvent.press(screen.getByRole('link', { name: 'Exit' }))],
     ['Android back', '/learn', async () => act(async () => router.back())],
     ['"Back to Practice"', '/practice', async () => press(t('done.back'))],
     ['"Back to the experiment"', '/chemistry-lab/mini-volcano', async () => press(t('signin.backToExperiment'))],
@@ -326,23 +326,23 @@ describe('lab landscape: the header', () => {
   it.each([
     ['the intro', () => sessionWith(null), 'labIntro.go'],
     ['the end card', () => FINISHED, 'done.back'],
-  ] as const)('goes back to Practice from %s', async (_phase, session, button) => {
+  ] as const)('goes back to the previous screen from %s', async (_phase, session, button) => {
     await openLab(session())
     await screen.findByRole('button', { name: t(button) })
 
     await fireEvent.press(screen.getByRole('link', { name: 'Exit' }))
 
-    await waitFor(() => expect(screen).toHavePathname('/practice'))
+    await waitFor(() => expect(screen).toHavePathname('/learn'))
   })
 
-  it('goes back to Practice while playing, with the bench saved', async () => {
+  it('goes back to the previous screen while playing, with the bench saved', async () => {
     jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true)
     const fetchMock = await openPlaying()
     await fromShelf('Baking soda', 'Scoop in: Add to…', 'Bottle or cup')
 
     await fireEvent.press(screen.getByRole('link', { name: 'Exit' }))
 
-    await waitFor(() => expect(screen).toHavePathname('/practice'))
+    await waitFor(() => expect(screen).toHavePathname('/learn'))
     await waitFor(() => expect(bodiesOf(fetchMock, SAVE)).toHaveLength(1))
     expect(bodiesOf(fetchMock, SAVE)[0]).toMatchObject({ bench: [...SET_UP, add('baking-soda', 1, 1)] })
   })

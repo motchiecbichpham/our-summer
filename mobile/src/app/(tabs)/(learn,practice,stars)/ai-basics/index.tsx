@@ -3,8 +3,9 @@ import { StyleSheet, Text, View } from 'react-native'
 import { fetchAiLessons } from '../../../../api/aiBasics'
 import { AiLessonCard } from '../../../../components/aiBasics/AiLessonCard'
 import { useFocusedLoad } from '../../../../components/data/useLoad'
-import { EmptyState, ErrorState, Screen, Spinner } from '../../../../components/ui'
+import { EmptyState, ErrorState, Screen, ScreenHeader, Spinner } from '../../../../components/ui'
 import { useI18n } from '../../../../i18n/useI18n'
+import { LEARN_PATH } from '../../../../navigation/paths'
 import { aiListProgress, type AiLessonSummary } from '../../../../shared'
 import { fontFamily } from '../../../../theme/fonts'
 import { tokens } from '../../../../theme/tokens'
@@ -17,9 +18,8 @@ export default function AiBasicsScreen() {
   // Back from a lesson, progress, status and recall chips may have changed: it refreshes, keeping the list meanwhile.
   const { load, reload } = useFocusedLoad(lang, (signal) => fetchAiLessons(lang, signal))
   return (
-    <Screen>
-      <Text style={styles.eyebrow}>{t('nav.ai')}</Text>
-      <Text role="heading" style={styles.title}>
+    <Screen header={<ScreenHeader title={t('nav.ai')} backFallback={LEARN_PATH} />}>
+      <Text role="heading" style={styles.heading}>
         {t('ai.list.heading')}
       </Text>
       <Text style={styles.lead}>{t('ai.list.lead')}</Text>
@@ -59,8 +59,7 @@ function Lessons({ lessons }: { lessons: AiLessonSummary[] }) {
 }
 
 const styles = StyleSheet.create({
-  eyebrow: { fontFamily: fontFamily.bold, fontSize: tokens.font.sm, color: tokens.color.muted, textTransform: 'uppercase' },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
+  heading: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
   lead: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
   progress: { gap: tokens.space[1] },
   progressText: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },

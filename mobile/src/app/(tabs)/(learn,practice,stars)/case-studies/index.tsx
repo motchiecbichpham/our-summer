@@ -4,8 +4,9 @@ import { CaseStudyCard } from '../../../../components/caseStudies/CaseStudyCard'
 import { useCaseStudyList } from '../../../../components/caseStudies/useCaseStudyList'
 import { FilteredListBody, type FilteredListTexts } from '../../../../components/lists/FilteredListBody'
 import { FilterToolbar, type FilterToolbarLabels } from '../../../../components/lists/FilterToolbar'
-import { Screen } from '../../../../components/ui'
+import { Screen, ScreenHeader } from '../../../../components/ui'
 import { useI18n } from '../../../../i18n/useI18n'
+import { LEARN_PATH } from '../../../../navigation/paths'
 import { fontFamily } from '../../../../theme/fonts'
 import { tokens } from '../../../../theme/tokens'
 
@@ -27,10 +28,7 @@ export default function CaseStudyListScreen() {
   const { t, lang } = useI18n()
   const api = useCaseStudyList(lang)
   return (
-    <Screen>
-      <Text role="heading" style={styles.title}>
-        {t('nav.cases')}
-      </Text>
+    <Screen header={<ScreenHeader title={t('nav.cases')} backFallback={LEARN_PATH} />}>
       <Text style={styles.lead}>{t('cases.heading')}</Text>
       <FilterToolbar api={api} labels={TOOLBAR_LABELS} />
       <FilteredListBody api={api} texts={TEXTS} renderItem={(caseStudy) => <CaseStudyCard key={caseStudy.id} caseStudy={caseStudy} />} />
@@ -39,6 +37,5 @@ export default function CaseStudyListScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   lead: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
 })

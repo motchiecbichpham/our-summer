@@ -2,62 +2,66 @@ import { useRouter, type Href } from 'expo-router'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
-import { aiModes, relativeTime, shortDate, type PracticeItem } from '../../shared'
+import { aiModes, type MessageKey, type PracticeItem } from '../../shared'
 import { fontFamily } from '../../theme/fonts'
-import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
+import { tokens } from '../../theme/tokens'
 import { Cover, COVER_ASPECT_RATIO } from '../lifeScience/Cover'
-import { Button, Card, Pill } from '../ui'
+import { Card, Icon, type IconName } from '../ui'
 import { practiceItemView } from './practiceItem'
 
-/** One started item (docs/specs/practice.md, "Parts"): type, title, status, the time line and the action. */
-export function PracticeCard({ item }: { item: PracticeItem }) {
-  const { t, lang } = useI18n()
-  const router = useRouter()
-  const view = practiceItemView(item)
-  const finished = item.status === 'finished'
-  const when = finished && item.finishedAt ? item.finishedAt : item.lastOpenedAt
-  const recallDue = item.type !== 'case_study' && item.recallDue
-  const go = (path: string) => router.push(path as Href)
-  const { detailPath, actionPath } = view
+const STATUS_SIZE = 36
+const PRESSED_OPACITY = 0.7
 
-  return (
+type StatusView = { icon: IconName; color: string; labelKey: MessageKey }
+const STATUS: Record<PracticeItem['status'], StatusView> = {
+  in_progress: { icon: 'inProgress', color: tokens.color.amber, labelKey: 'practiceList.statusInProgress' },
+  finished: { icon: 'check', color: tokens.color.green, labelKey: 'practiceList.statusFinished' },
+}
+
+/** One started item: its cover with the progress icon, type, title and description. The whole card opens it. */
+export function PracticeCard({ item }: { item: PracticeItem }) {
+  const { t } = useI18n()
+  const router = useRouter()
+  const { title, description, typeKey, path } = practiceItemView(item)
+  const card = (
     <Card>
-      <PracticeCover item={item} />
-      <Text style={styles.type}>{t(view.typeKey)}</Text>
-      {detailPath ? (
-        <Pressable role="link" accessibilityLabel={view.title} onPress={() => go(detailPath)} style={styles.titleLink}>
-          <Text style={styles.title}>{view.title}</Text>
-        </Pressable>
-      ) : (
-        <Text style={styles.title}>{view.title}</Text>
-      )}
-      <View style={styles.badges}>
-        <Pill
-          label={finished ? `✓ ${t('practiceList.statusFinished')}` : t('practiceList.statusInProgress')}
-          tone={finished ? 'green' : 'amber'}
-        />
-        {recallDue && detailPath ? (
-          // A "Remember it?" round is due (docs/specs/lab-learning-loop.md, 4.5): a quiet pointer to the item's page.
-          <Pressable role="link" accessibilityLabel={`${t('learn.chip')} ${view.title}`} onPress={() => go(detailPath)} style={styles.chip}>
-            <Pill label={t('learn.chip')} tone="violet" />
-          </Pressable>
-        ) : null}
+      <View>
+        <PracticeCover item={item} />
+        <StatusIcon status={item.status} />
       </View>
-      <Text style={styles.time}>
-        {finished
-          ? t('practiceList.finishedOn', { date: shortDate(when, lang) })
-          : t('practiceList.opened', { time: relativeTime(when, lang) })}
-      </Text>
-      {actionPath ? (
-        <Button
-          label={t(view.actionKey)}
-          accessibilityLabel={`${t(view.actionKey)} ${view.title}`}
-          variant={finished ? 'ghost' : 'pop'}
-          onPress={() => go(actionPath)}
-          style={styles.action}
-        />
-      ) : null}
+      <Text style={styles.type}>{t(typeKey)}</Text>
+      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.description}>{description}</Text>
     </Card>
+  )
+  // The progress icon has no text, so the card's name says it.
+  const label = `${title}, ${t(STATUS[item.status].labelKey)}, ${description}`
+  if (!path) {
+    return (
+      <View accessible accessibilityLabel={label}>
+        {card}
+      </View>
+    )
+  }
+  return (
+    <Pressable
+      role="link"
+      accessibilityLabel={label}
+      onPress={() => router.push(path as Href)}
+      style={({ pressed }) => (pressed ? styles.pressed : null)}
+    >
+      {card}
+    </Pressable>
+  )
+}
+
+/** At the cover's top right: a green check when done, an amber hourglass while doing. */
+function StatusIcon({ status }: { status: PracticeItem['status'] }) {
+  const { icon, color } = STATUS[status]
+  return (
+    <View testID={`practice-status-${status}`} aria-hidden style={[styles.status, { backgroundColor: color }]}>
+      <Icon name={icon} bold />
+    </View>
   )
 }
 
@@ -77,6 +81,19 @@ function PracticeCover({ item }: { item: PracticeItem }) {
 }
 
 const styles = StyleSheet.create({
+  pressed: { opacity: PRESSED_OPACITY },
+  status: {
+    position: 'absolute',
+    top: tokens.space[2],
+    right: tokens.space[2],
+    width: STATUS_SIZE,
+    height: STATUS_SIZE,
+    borderRadius: STATUS_SIZE / 2,
+    borderWidth: 1.5,
+    borderColor: tokens.color.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   aiCover: {
     width: '100%',
     aspectRatio: COVER_ASPECT_RATIO,
@@ -90,10 +107,6 @@ const styles = StyleSheet.create({
   aiNumber: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   aiEmoji: { fontSize: tokens.font.xl },
   type: { fontFamily: fontFamily.bold, fontSize: tokens.font.sm, color: tokens.color.muted },
-  titleLink: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center' },
   title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tokens.space[2] },
-  chip: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center' },
-  time: { fontFamily: fontFamily.regular, fontSize: tokens.font.base, color: tokens.color['ink-2'] },
-  action: { alignSelf: 'flex-start' },
+  description: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
 })

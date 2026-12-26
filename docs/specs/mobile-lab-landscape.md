@@ -80,7 +80,7 @@ There are no camera buttons (Front, Top, Reset): the bench keeps its default vie
 
 ### Header (fixed, 44 pt high)
 
-- Back button, icon only, read out as "Exit". Goes to Practice, as Exit does today.
+- Back button, icon only, read out as "Exit". Goes to the previous screen (Home, the experiment, Practice or Achievements).
 - Experiment name (one line, cut with "…"), progress bar, "Step {n} of {total}", timer.
 - Icon buttons: Steps, Safety, Start over, Coach on/off. Each is 44 x 44 pt and keeps its current name for
   screen readers.
@@ -207,8 +207,8 @@ Dependencies:
   steps with their ticks, with the bench visible around it.
 - AC-8 (US-3, E-3): GIVEN the Steps popup is open WHEN I tap ✕, tap outside or press Android back THEN it closes and
   I am still in the lab.
-- AC-9 (US-4, FR-5): GIVEN any phase of the lab WHEN I tap the header's back button THEN I am on Practice and my
-  progress is saved.
+- AC-9 (US-4, FR-5): GIVEN any phase of the lab WHEN I tap the header's back button THEN I am on the screen I
+  opened the lab from and my progress is saved.
 - AC-10 (US-2, BR-4): GIVEN items on the bench WHEN I collapse the panel or turn the phone over THEN the bench, step
   count and mistakes are unchanged.
 - AC-11 (US-1, BR-3, E-1): GIVEN a 667 x 375 pt screen WHEN the lab is open THEN all header buttons are visible and

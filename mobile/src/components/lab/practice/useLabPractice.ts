@@ -19,15 +19,15 @@ const FOCUS_MS = 3000
 
 const NO_LINK: SceneLink = { view: () => ({ placed: [], containers: [], glow: [], highlight: null }), replay: () => [], pick: () => {}, pickSpot: () => {} }
 
-type Options = { session: LabSession; again: boolean; whatIf: WhatIfRun | null; onAgainHandled: () => void; onExit: () => void }
+type Options = { session: LabSession; again: boolean; whatIf: WhatIfRun | null; onAgainHandled: () => void; onBack: () => void }
 
-export function useLabPractice({ session, again, whatIf, onAgainHandled, onExit }: Options) {
+export function useLabPractice({ session, again, whatIf, onAgainHandled, onBack }: Options) {
   const link = useRef<SceneLink>(NO_LINK)
   const scene = useScene(session.items, link)
   const play = useLabPlay({ session, again, whatIf, send: scene.send })
   const sheet = useItemSheet(play, scene.send)
   const rinse = useRinse(play)
-  const flow = useLabFlow({ play, send: scene.send, closeSheet: sheet.close, onAgainHandled, onExit })
+  const flow = useLabFlow({ play, send: scene.send, closeSheet: sheet.close, onAgainHandled, onBack })
   const { t } = useI18n()
   const screenReader = useScreenReader()
   /** Items are tapped, with their full actions (FR-8); else they are dragged and a tap only offers "Empty and rinse". */

@@ -34,9 +34,6 @@ export function ExperimentDetailView({ experiment }: { experiment: ExperimentDet
       <Cover url={experiment.coverImage.url} alt={experiment.coverImage.alt} />
       <Pill label={t(topic.labelKey)} tone={topic.tone} />
       <Text style={styles.meta}>{meta}</Text>
-      <Text role="heading" style={styles.title}>
-        {experiment.name}
-      </Text>
       <Text style={styles.lead}>{experiment.shortDescription}</Text>
 
       {experiment.materials.length > 0 ? (
@@ -70,7 +67,6 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 const styles = StyleSheet.create({
   main: { gap: tokens.space[4] },
   meta: { fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   lead: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
   section: { gap: tokens.space[2] },
   sectionTitle: { fontFamily: fontFamily.bold, fontSize: tokens.font.lg, color: tokens.color.ink },

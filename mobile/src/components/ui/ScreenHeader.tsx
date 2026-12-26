@@ -1,36 +1,43 @@
-import { useRouter, type Href } from 'expo-router'
 import { StyleSheet, Text, View } from 'react-native'
 
+import { useI18n } from '../../i18n/useI18n'
+import { useGoBack } from '../../navigation/useGoBack'
 import { fontFamily } from '../../theme/fonts'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
-import { splitArrows } from './Icon'
 import { IconButton } from './IconButton'
+
+const TITLE_LINES = 2
 
 export type ScreenHeaderProps = {
   /** The page shown, once loaded; empty while it loads. */
   title: string
-  /** Where back goes (a list), so it works after a deep link too. */
-  backHref: string
-  /** The back button's name for screen readers. */
-  backLabel: string
+  /**
+   * Shows the back button. Back is always the previous screen; this is only where it goes when there is none.
+   * Left out on a tab's own page, opened from the tab bar.
+   */
+  backFallback?: string
 }
 
-/** A detail screen's bar, fixed above its scrolling content: back, the page's title, then a line. */
-export function ScreenHeader({ title, backHref, backLabel }: ScreenHeaderProps) {
-  const router = useRouter()
+/** Every page's bar but Home's, fixed above the scrolling content: back (if any), the page's title in the centre, then a line. */
+export function ScreenHeader({ title, backFallback }: ScreenHeaderProps) {
   return (
     <View style={styles.bar} testID="screen-header">
-      <IconButton
-        icon="back"
-        role="link"
-        accessibilityLabel={splitArrows(backLabel).text}
-        onPress={() => router.navigate(backHref as Href)}
-      />
-      <Text style={styles.title} numberOfLines={1}>
+      <View style={styles.side} testID="screen-header-left">
+        {backFallback !== undefined ? <BackButton fallback={backFallback} /> : null}
+      </View>
+      <Text role={title ? 'heading' : undefined} style={styles.title} numberOfLines={TITLE_LINES}>
         {title}
       </Text>
+      {/* As wide as the left side, so the title sits in the middle of the screen. */}
+      <View style={styles.side} testID="screen-header-right" />
     </View>
   )
+}
+
+function BackButton({ fallback }: { fallback: string }) {
+  const { t } = useI18n()
+  const goBack = useGoBack(fallback)
+  return <IconButton icon="back" role="link" accessibilityLabel={t('mobile.back')} onPress={goBack} />
 }
 
 const styles = StyleSheet.create({
@@ -45,5 +52,6 @@ const styles = StyleSheet.create({
     borderBottomColor: tokens.color.line,
     backgroundColor: tokens.color.bg,
   },
-  title: { flex: 1, fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
+  side: { width: MIN_TOUCH_TARGET },
+  title: { flex: 1, fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink, textAlign: 'center' },
 })

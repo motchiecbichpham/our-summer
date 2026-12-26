@@ -14,7 +14,7 @@ jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' 
 
 const STARS = 'GET /api/stars'
 const SERVER_ERROR = json(500, { error: { code: 'internal', message: 'boom', details: [] } })
-const STUBS = { '(tabs)/(learn)/chemistry-lab/[slug]/index': () => <Text>Experiment screen</Text> }
+const STUBS = { '(tabs)/(learn,practice,stars)/chemistry-lab/[slug]/index': () => <Text>Experiment screen</Text> }
 
 const volcanoFirst: StarAward = {
   kind: 'first',

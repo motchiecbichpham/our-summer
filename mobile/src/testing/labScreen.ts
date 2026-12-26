@@ -63,7 +63,7 @@ export function saves(from: number, doneOn = Infinity): () => ReturnType<typeof 
   }
 }
 
-export async function openLab(session: LabSession, routes: Routes = {}) {
+export async function openLab(session: LabSession, routes: Routes = {}, path = `/chemistry-lab/${SLUG}/practice`) {
   await storeToken()
   const fetchMock = installFakeApi({
     'GET /api/auth/me': json(200, { user: student() }),
@@ -73,7 +73,7 @@ export async function openLab(session: LabSession, routes: Routes = {}) {
     ...hubRoutes(),
     ...routes,
   })
-  await openApp(`/chemistry-lab/${SLUG}/practice`)
+  await openApp(path)
   return fetchMock
 }
 

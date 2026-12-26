@@ -10,14 +10,14 @@ import { DEVICE_HUB_PATH } from '../../../../navigation/paths'
 import { fontFamily } from '../../../../theme/fonts'
 import { tokens } from '../../../../theme/tokens'
 
-// A Device Hub object (the web's DetailedDevicePage), read-only. Back goes to the Device Hub.
+// A Device Hub object (the web's DetailedDevicePage), read-only. Back is the previous screen.
 
 export default function HubDeviceScreen() {
   const { t, lang } = useI18n()
   const { slug } = useLocalSearchParams<{ slug: string }>()
   const { load, reload } = useLoad(`hub-device:${slug}:${lang}`, (signal) => fetchHubDevice(slug, lang, signal))
   return (
-    <Screen header={<ScreenHeader title={load.kind === 'ready' ? load.data.name : ''} backHref={DEVICE_HUB_PATH} backLabel={t('hub.backToList')} />}>
+    <Screen header={<ScreenHeader title={load.kind === 'ready' ? load.data.name : ''} backFallback={DEVICE_HUB_PATH} />}>
       {load.kind === 'loading' ? <Spinner label={t('hub.detailLoading')} /> : null}
       {load.kind === 'notFound' ? <Text style={styles.message}>{t('hub.notFound')}</Text> : null}
       {load.kind === 'error' ? <ErrorState message={t(load.offline ? 'mobile.offline' : 'hub.deviceError')} onRetry={reload} /> : null}

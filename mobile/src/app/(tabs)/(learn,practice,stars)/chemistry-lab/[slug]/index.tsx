@@ -9,7 +9,7 @@ import { CHEMISTRY_LAB_PATH } from '../../../../../navigation/paths'
 import { fontFamily } from '../../../../../theme/fonts'
 import { tokens } from '../../../../../theme/tokens'
 
-// An experiment (docs/specs/experiment-detail.md). Back goes to the list. The practice button leads to
+// An experiment (docs/specs/experiment-detail.md). Back is the previous screen. The practice button leads to
 // /chemistry-lab/:slug/practice, the virtual lab (a later screen).
 
 export default function ExperimentScreen() {
@@ -17,7 +17,7 @@ export default function ExperimentScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>()
   const { state, reload } = useExperiment(slug, lang)
   return (
-    <Screen header={<ScreenHeader title={state.kind === 'ready' ? state.experiment.name : ''} backHref={CHEMISTRY_LAB_PATH} backLabel={t('lab.backToList')} />}>
+    <Screen header={<ScreenHeader title={state.kind === 'ready' ? state.experiment.name : ''} backFallback={CHEMISTRY_LAB_PATH} />}>
       <Body state={state} reload={reload} />
     </Screen>
   )

@@ -17,7 +17,7 @@ type LabHeaderProps = {
   total: number
   seconds: number
   estimatedMinutes: number
-  onExit: () => void
+  onBack: () => void
   onSteps: () => void
   onSafety: () => void
   /** The buttons that open a popup: the screen reader returns to them. */
@@ -41,7 +41,7 @@ export function LabHeader(props: LabHeaderProps) {
   const progress = t('labPractice.progress', { n: ticked, total })
   return (
     <View style={styles.bar} testID="lab-bar">
-      <IconButton icon="back" role="link" accessibilityLabel={t('sim.exitShort')} onPress={props.onExit} />
+      <IconButton icon="back" role="link" accessibilityLabel={t('sim.exitShort')} onPress={props.onBack} />
       <Text role="heading" numberOfLines={1} maxFontSizeMultiplier={HEADER_MAX_FONT_SCALE} style={styles.title}>
         {props.name}
       </Text>

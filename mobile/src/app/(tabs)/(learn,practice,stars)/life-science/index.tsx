@@ -2,8 +2,9 @@ import { StyleSheet, Text } from 'react-native'
 
 import { CourseCard } from '../../../../components/lifeScience/CourseCard'
 import { useCourseList, type CourseListState } from '../../../../components/lifeScience/useCourseList'
-import { Button, EmptyState, ErrorState, Screen, Spinner } from '../../../../components/ui'
+import { Button, EmptyState, ErrorState, Screen, ScreenHeader, Spinner } from '../../../../components/ui'
 import { useI18n } from '../../../../i18n/useI18n'
+import { LEARN_PATH } from '../../../../navigation/paths'
 import { fontFamily } from '../../../../theme/fonts'
 import { tokens } from '../../../../theme/tokens'
 
@@ -14,10 +15,7 @@ export default function LifeScienceListScreen() {
   const { t, lang } = useI18n()
   const { state, loadMore, reload } = useCourseList(lang)
   return (
-    <Screen>
-      <Text role="heading" style={styles.title}>
-        {t('nav.life')}
-      </Text>
+    <Screen header={<ScreenHeader title={t('nav.life')} backFallback={LEARN_PATH} />}>
       <Text style={styles.lead}>{t('life.heading')}</Text>
       <Body state={state} loadMore={loadMore} reload={reload} />
     </Screen>
@@ -53,7 +51,6 @@ function Body({ state, loadMore, reload }: BodyProps) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   lead: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
   count: { fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted },
 })

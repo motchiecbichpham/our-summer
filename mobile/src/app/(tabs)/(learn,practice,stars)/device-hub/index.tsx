@@ -4,8 +4,9 @@ import { HubCard } from '../../../../components/hub/HubCard'
 import { HubCategoryPicker } from '../../../../components/hub/HubCategoryPicker'
 import { HubTabs } from '../../../../components/hub/HubTabs'
 import { useHubList, type HubListApi, type HubTab } from '../../../../components/hub/useHubList'
-import { Button, EmptyState, ErrorState, Screen, Spinner } from '../../../../components/ui'
+import { Button, EmptyState, ErrorState, Screen, ScreenHeader, Spinner } from '../../../../components/ui'
 import { useI18n } from '../../../../i18n/useI18n'
+import { LEARN_PATH } from '../../../../navigation/paths'
 import { type MessageKey } from '../../../../shared'
 import { fontFamily } from '../../../../theme/fonts'
 import { tokens } from '../../../../theme/tokens'
@@ -24,8 +25,8 @@ export default function DeviceHubScreen() {
   const api = useHubList(lang)
   const text = TAB_TEXT[api.tab]
   return (
-    <Screen>
-      <Text role="heading" style={styles.title}>
+    <Screen header={<ScreenHeader title={t('nav.hub')} backFallback={LEARN_PATH} />}>
+      <Text role="heading" style={styles.heading}>
         {t(text.heading)}
       </Text>
       <Text style={styles.lead}>{t(text.intro)}</Text>
@@ -65,7 +66,7 @@ function Body({ api, text }: { api: HubListApi; text: TabText }) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
+  heading: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
   lead: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
   count: { fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted },
 })
