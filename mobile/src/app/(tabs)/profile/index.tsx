@@ -9,7 +9,7 @@ import { DeleteAccount } from '../../../components/profile/DeleteAccount'
 import { ProfileAvatar, ProfileHero } from '../../../components/profile/ProfileHero'
 import { ProfileInfoCard } from '../../../components/profile/ProfileInfoCard'
 import { SceneSheet } from '../../../components/brand/SceneSheet'
-import { Button, ErrorState, Screen, Spinner } from '../../../components/ui'
+import { Button, ErrorState, Screen, ScreenHeader, Spinner } from '../../../components/ui'
 import { useI18n } from '../../../i18n/useI18n'
 import { LEARN_PATH } from '../../../navigation/paths'
 import { ACCOUNT_DELETED_NOTICE, shortDate, type Profile } from '../../../shared'
@@ -30,7 +30,7 @@ export default function ProfileScreen() {
 
   if (profile) return <ProfileBody profile={profile} onEdited={setEdited} />
   return (
-    <Screen>
+    <Screen header={<ScreenHeader title={t('mobile.tab.profile')} />}>
       {load.kind === 'loading' ? <Spinner label={t('profile.loading')} /> : null}
       {load.kind === 'error' || load.kind === 'notFound' ? (
         <ErrorState message={t(load.kind === 'error' && load.offline ? 'mobile.offline' : 'profile.errorTitle')} onRetry={reload} />
@@ -67,8 +67,8 @@ function ProfileBody({ profile, onEdited }: { profile: Profile; onEdited: (profi
 
   // The meadow and Pin on top, the avatar rising out of the sheet, then the name, My info and the account actions.
   return (
-    <View style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <Screen scroll={false} header={<ScreenHeader title={t('mobile.tab.profile')} />}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <ProfileHero />
         <SceneSheet>
           <ProfileAvatar nickname={profile.nickname} />
@@ -79,17 +79,17 @@ function ProfileBody({ profile, onEdited }: { profile: Profile; onEdited: (profi
             <Text style={styles.since}>{t('profile.memberSince', { date: shortDate(profile.createdAt, lang) })}</Text>
           </View>
           <ProfileInfoCard profile={profile} onChange={onChange} />
-          <Button label={t('tour.take')} variant="ghost" onPress={() => router.navigate(TOUR_PATH as Href)} style={styles.tour} />
+          <Button label={t('tour.take')} variant="ghost" onPress={() => router.dismissTo(TOUR_PATH as Href)} style={styles.tour} />
           <Button label={t('profile.signOut')} onPress={() => void onSignOut()} disabled={signingOut} />
           <DeleteAccount onDeleted={onDeleted} />
         </SceneSheet>
       </ScrollView>
-    </View>
+    </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: tokens.color.sheet },
+  scroll: { backgroundColor: tokens.color.sheet },
   content: { flexGrow: 1 },
   head: { alignItems: 'center', gap: tokens.space[1], marginBottom: tokens.space[2] },
   name: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink, textAlign: 'center' },

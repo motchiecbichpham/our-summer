@@ -14,7 +14,6 @@ import {
   unitsIn,
   type DragSource,
   type LabFact,
-  type LabRef,
 } from '../../../shared'
 import { type MoveResult } from './useLabPlay'
 
@@ -37,8 +36,6 @@ export type BenchDragOptions = {
   /** Asks the scene what is under a point of the bench. */
   probe: (x: number, y: number, onKey: (key: string | null) => void) => void
   onWarn: (warning: 'into_container') => void
-  /** A substance went in and stays in hand: the stepper opens to add more. */
-  onAdded: (substance: string, container: LabRef) => void
   /** A drag started (true) or ended (false), with the item it moves. */
   onGesture: (on: boolean, item: string) => void
 }
@@ -158,16 +155,20 @@ export function useBenchDrag(options: BenchDragOptions) {
     (_at: Point, canceled: boolean) => {
       const done = finish()
       if (!done || canceled) return
-      const { model, benchRef, perform, onWarn, onAdded } = opts.current
+      const { model, benchRef, perform, onWarn } = opts.current
       const plan = dropPlan(model, benchRef.current, done.p.source, done.p.over, done.poured)
       if (plan.kind === 'warn') onWarn(plan.warning)
       if (plan.kind === 'intents') for (const intent of plan.intents) perform(intent)
-      if (plan.kind !== 'add') return
-      const added = perform({ kind: 'add', substance: plan.substance, container: plan.container })
-      if (added === 'applied' && plan.keepInHand && opts.current.playing) onAdded(plan.substance, plan.container)
+      // One unit a drag: dragging again adds more (docs/specs/mobile-lab-landscape.md, 4 "Item actions").
+      if (plan.kind === 'add') perform({ kind: 'add', substance: plan.substance, container: plan.container })
     },
     [finish],
   )
+
+  /** Drops the drag without a move: the phone was turned over, so the measured places no longer hold. */
+  const cancel = useCallback(() => {
+    finish()
+  }, [finish])
 
   // A drag ends when the bench stops taking moves (a guess card, the finish) or drag is turned off.
   const { playing, enabled } = options
@@ -181,7 +182,7 @@ export function useBenchDrag(options: BenchDragOptions) {
   }, [])
   const justEnded = useCallback(() => Date.now() - endedAt.current < PICK_AFTER_DRAG_MS, [])
 
-  return { ghost, glow, highlight, startShelf, startBench, move, end, setAreas, justEnded }
+  return { ghost, glow, highlight, startShelf, startBench, move, end, cancel, setAreas, justEnded }
 }
 
 export type BenchDrag = ReturnType<typeof useBenchDrag>

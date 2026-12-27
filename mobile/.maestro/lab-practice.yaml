@@ -1,5 +1,6 @@
-# Mini volcano (seeds/009 and 018): open the practice screen and put the bottle on the table from the shelf.
-# The 3D scene may not render on a CI device; the shelf and the 2D bench list work either way.
+# Mini volcano (seeds/009 and 018): open the practice screen in landscape, use the side panel and the Steps popup, and leave.
+# With the 3D bench items are dragged after a hold, which Maestro can't do: the drags are covered by Jest
+# (src/__tests__/LabPracticeDrag.test.tsx, LabLandscape.test.tsx).
 appId: com.oursummer.app
 ---
 - runFlow: subflows/sign-up.yaml
@@ -10,9 +11,14 @@ appId: com.oursummer.app
 - extendedWaitUntil:
     visible: Bottle or cup
     timeout: 20000
-- tapOn: Bottle or cup
-- tapOn: Put down
-- tapOn: the table, on the left
+- tapOn: Hide items
+- assertNotVisible: Bottle or cup
+- tapOn: Show items
+- assertVisible: Bottle or cup
+- tapOn: Steps
 - assertVisible:
-    id: bench-mirror
-- assertVisible: Bottle or cup.*
+    id: lab-popup
+- tapOn: Close
+- tapOn: Exit
+- assertNotVisible:
+    id: lab-bar

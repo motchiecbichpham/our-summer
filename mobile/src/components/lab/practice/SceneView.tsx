@@ -10,9 +10,6 @@ import { type ViewRef } from './measure'
 import { useDragPan, type DragPanHandlers } from './useDragPan'
 import { type SceneApi } from './useScene'
 
-/** The bench's height on a phone: room for the table, with the shelf and the sheet below. */
-export const SCENE_HEIGHT = 280
-
 /**
  * The 3D bench: /embed.html of the API server in a WebView, locked to that page. Only its bridge messages are read,
  * and only when they come from it (docs/specs/mobile-app.md, "3D").
@@ -53,7 +50,7 @@ export function SceneView({ scene, drag, boxRef }: SceneViewProps) {
           javaScriptCanOpenWindowsAutomatically={false}
           allowFileAccess={false}
           mixedContentMode="never"
-          // The bench fills its page: a swipe over it scrolls the screen, not the page.
+          // The bench fills its page: a swipe over it doesn't scroll it.
           scrollEnabled={false}
           bounces={false}
           overScrollMode="never"
@@ -70,7 +67,7 @@ export function SceneView({ scene, drag, boxRef }: SceneViewProps) {
 }
 
 const styles = StyleSheet.create({
-  box: { height: SCENE_HEIGHT, borderRadius: tokens.radius.default, overflow: 'hidden', borderWidth: 1, borderColor: tokens.color.line, backgroundColor: tokens.color.bg },
+  box: { flex: 1, overflow: 'hidden', backgroundColor: tokens.color.bg },
   web: { flex: 1, backgroundColor: tokens.color.bg },
   status: { position: 'absolute', top: 0, left: 0, fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted, padding: tokens.space[3] },
 })

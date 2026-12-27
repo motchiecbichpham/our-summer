@@ -11,6 +11,7 @@ import {
   fromShelf,
   lastBench,
   openLab,
+  openSuggestion,
   pressIn,
   SAVE,
   saves,
@@ -43,7 +44,11 @@ beforeEach(async () => {
   scene.reset()
   await AsyncStorage.clear()
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
+  screenReader(false)
 })
+
+/** The tap path (the item sheet) is for a screen reader or a phone without 3D (docs/specs/mobile-lab-landscape.md, FR-8). */
+const screenReader = (on: boolean) => jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(on)
 
 describe('lab practice: the scene and the bench', () => {
   it('restores the bench from the server session on mount', async () => {
@@ -67,18 +72,8 @@ describe('lab practice: the scene and the bench', () => {
     volcanoItems.forEach((item, i) => expect(urls[i]).toContain(`${API_URL}/api/device-hub/${item.hubDevice}/images/front-right`))
   })
 
-  it('keeps the bench stuck to the top only while the 3D scene is shown', async () => {
-    await openLab(sessionWith(WITH_SODA))
-    await screen.findByText(t('labPractice.welcomeBack'))
-    await sceneReady()
-    expect(screen.getByTestId('lab-scroll').props.stickyHeaderIndices).toEqual([1])
-
-    await act(async () => fromScene({ type: 'error', message: 'WebGL is not available' }))
-
-    expect(screen.getByTestId('lab-scroll').props.stickyHeaderIndices).toBeUndefined()
-  })
-
   it('a pick from the scene opens the item sheet with labBench.menuOptions', async () => {
+    screenReader(true)
     const session = sessionWith(WITH_SODA)
     await openLab(session)
     await screen.findByText(t('labPractice.welcomeBack'))
@@ -95,6 +90,7 @@ describe('lab practice: the scene and the bench', () => {
   })
 
   it('applying an action sends the new bench to the scene and saves it', async () => {
+    screenReader(true)
     const session = sessionWith(WITH_SODA)
     const fetchMock = await openLab(session, { [SAVE]: saves(3) })
     await screen.findByText(t('labPractice.welcomeBack'))
@@ -250,7 +246,7 @@ describe('lab practice: the scene and the bench', () => {
   })
 
   it('shows the 2D bench next to the scene when a screen reader is on', async () => {
-    jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true)
+    screenReader(true)
     await openLab(sessionWith(WITH_SODA))
     await screen.findByText(t('labPractice.welcomeBack'))
 
@@ -260,6 +256,7 @@ describe('lab practice: the scene and the bench', () => {
   })
 
   it('reloads the server bench when another device saved first (409 with its progress)', async () => {
+    screenReader(true)
     const session = sessionWith(WITH_SODA)
     const theirs = [...SET_UP, add('vinegar', 3, 1)]
     const conflict = json(409, {
@@ -278,12 +275,14 @@ describe('lab practice: the scene and the bench', () => {
   })
 
   it('flashes a warning and shows it, without saving', async () => {
+    screenReader(true)
     const fetchMock = await openLab(sessionWith(SET_UP.slice(0, 2)), { [SAVE]: saves(3) })
     await screen.findByText(t('labPractice.welcomeBack'))
     await sceneReady()
     await fromShelf('Baking soda', 'Scoop in: Add to…', 'Bottle or cup')
 
-    expect(await screen.findByText('You need the tablespoon to measure the baking soda. Put it on the table first.')).toBeTruthy()
+    await openSuggestion()
+    expect(await screen.findByText(/You need the tablespoon to measure the baking soda\. Put it on the table first\./)).toBeTruthy()
     expect(sentOf('flash')).toEqual([{ v: 1, type: 'flash', keys: ['baking-soda', 'tablespoon'] }])
     expect(bodiesOf(fetchMock, SAVE)).toHaveLength(0)
     // The bench is unchanged; the sheet still offers the containers (they glow) to try again.

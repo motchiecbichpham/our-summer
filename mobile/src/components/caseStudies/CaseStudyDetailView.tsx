@@ -30,9 +30,6 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
       <Cover url={caseStudy.coverImage.url} alt={caseStudy.coverImage.alt} />
       <Pill label={t(domain.labelKey)} tone={domain.tone} />
       <Text style={styles.meta}>{meta}</Text>
-      <Text role="heading" style={styles.title}>
-        {caseStudy.name}
-      </Text>
       {caseStudy.kit ? <Text style={styles.meta}>{t('cases.kit', { name: `${caseStudy.kit.maker} ${caseStudy.kit.name}` })}</Text> : null}
 
       <StorySection title={t('detail.place')}>
@@ -73,7 +70,6 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
 const styles = StyleSheet.create({
   main: { gap: tokens.space[4] },
   meta: { fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   people: { gap: tokens.space[2] },
   mission: { fontFamily: fontFamily.medium, fontSize: tokens.font.md, color: tokens.color.ink },
 })

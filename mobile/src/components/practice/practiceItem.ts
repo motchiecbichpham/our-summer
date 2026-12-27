@@ -1,27 +1,26 @@
-// What a Practice card shows for each kind of item: its title, its type label and where it leads. The links and the
-// time lines are the shared web helpers (practiceDisplay.ts); only the mobile choices live here.
-import { aiLessonPath, experimentPath, practiceItemLinks, type MessageKey, type PracticeItem } from '../../shared'
+// What a Practice card shows for each kind of item: its title, its description, its type label and where it leads. The
+// links are the shared web helpers (paths.ts); only the mobile choices live here.
+import { aiLessonPath, experimentPath, type MessageKey, type PracticeItem } from '../../shared'
 
 export type PracticeItemView = {
   title: string
+  description: string
   typeKey: MessageKey
-  /** The item's page; null for a case study, which has no screen in the app yet (docs/specs/mobile-app.md). */
-  detailPath: string | null
-  /** Continue or try again; null for a case study while case practice is deferred (plan Task 16). */
-  actionPath: string | null
-  actionKey: MessageKey
+  /**
+   * The item's detail page, whose button opens the lab or the activity; null for a case study while case practice is deferred
+   * (docs/specs/mobile-app.md, plan Task 16).
+   */
+  path: string | null
 }
 
 export function practiceItemView(item: PracticeItem): PracticeItemView {
-  const finished = item.status === 'finished'
   if (item.type === 'case_study') {
-    return { title: item.caseStudy.name, typeKey: 'profile.typeCase', detailPath: null, actionPath: null, actionKey: 'practiceList.again' }
+    return { title: item.caseStudy.name, description: item.caseStudy.shortDescription, typeKey: 'profile.typeCase', path: null }
   }
-  const links = practiceItemLinks(item)
-  const actionPath = finished ? links.again : links.practice
-  const actionKey: MessageKey = finished ? 'labCta.again' : 'practiceList.continue'
   if (item.type === 'experiment') {
-    return { title: item.experiment.name, typeKey: 'profile.typeLab', detailPath: experimentPath(item.experiment.slug), actionPath, actionKey }
+    const { name, shortDescription, slug } = item.experiment
+    return { title: name, description: shortDescription, typeKey: 'profile.typeLab', path: experimentPath(slug) }
   }
-  return { title: item.aiLesson.title, typeKey: 'profile.typeAi', detailPath: aiLessonPath(item.aiLesson.slug), actionPath, actionKey }
+  const { title, summary, slug } = item.aiLesson
+  return { title, description: summary, typeKey: 'profile.typeAi', path: aiLessonPath(slug) }
 }

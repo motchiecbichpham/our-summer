@@ -8,6 +8,7 @@ import {
   type StarAwardKey,
   type StarContentKind,
 } from '../stars/award.js'
+import { clock } from '../practice/tick.js'
 import { type RecallRound } from '../types/learning.js'
 import { type ContentLang } from '../types/lang.js'
 import { type StarAward, type StarAwardKind, type StarLevel, type StarResult, type StarSummary } from '../types/stars.js'
@@ -136,14 +137,14 @@ async function insertProposed(
     const { column, joins } = titleJoins('$6')
     const result = await db.query<AwardRow>(
       `with new_award as (
-         insert into star_award (user_id, content_kind, content_slug, award, stars)
-         select $1, $2, $3, p.award, p.stars from unnest($4::text[], $5::int[]) as p(award, stars)
+         insert into star_award (user_id, content_kind, content_slug, award, stars, awarded_at)
+         select $1, $2, $3, p.award, p.stars, $7 from unnest($4::text[], $5::int[]) as p(award, stars)
          on conflict do nothing
          returning award, stars, content_kind, content_slug, awarded_at
        )
        select a.award, a.stars, a.content_kind, a.content_slug, a.awarded_at, ${column}
          from new_award a ${joins}`,
-      [userId, kind, slug, proposed.map((p) => p.award), proposed.map((p) => p.stars), lang],
+      [userId, kind, slug, proposed.map((p) => p.award), proposed.map((p) => p.stars), lang, clock.now()],
     )
     // Keep the rules' order (first, clean, faster), which is how the dialog lists them.
     const order = proposed.map((p) => p.award)

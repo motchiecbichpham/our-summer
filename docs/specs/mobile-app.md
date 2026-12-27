@@ -37,7 +37,7 @@ Main flows:
 - **Launch:** splash, read token from secure store, `GET /api/auth/me`. Signed out: Start. Signed in: Learn tab (or the deep-link target).
 - **Sign-in:** form (same fields and rules as web) sends `X-Session-Transport: bearer`, stores the returned token, goes to `next` or Learn.
 - **Expired session:** any 401 clears the token and returns to sign-in with `next` set to the current route. No retry loop.
-- **Lab practice:** Experiment detail, safety callout, Practice, scene in a WebView, tap an item to open the item sheet or hold and drag it as on the web (from the shelf or the bench, a liquid held over a container pours; design: `docs/superpowers/specs/2026-12-15-mobile-lab-drag-design.md`), actions saved to the server session, resume on reopen.
+- **Lab practice:** Experiment detail, safety callout, Practice, the phone turns to landscape (`mobile-lab-landscape.md`), scene in a WebView, hold and drag an item as on the web (from the shelf or the bench, a liquid held over a container pours; design: `docs/superpowers/specs/2026-12-15-mobile-lab-drag-design.md`), actions saved to the server session, resume on reopen.
 
 ## 4. UX/UI design and states
 
@@ -51,14 +51,17 @@ Screens follow the web specs; this spec only records what differs on a phone. De
 | Sign-in | `/sign-in?next=` | `accounts-sign-in.md` | Bearer transport; field errors under the field the API names |
 | Home | Learn `/` | `home-page.md`, `product-tour.md` | Tour becomes short native coach marks; `tourDoneAt` saved through the profile call |
 | Life Science | Learn `/life-science`, `/:slug` | `life-science-list.md`, `life-science-course-detail.md` | Stacked cards |
-| Chemistry lab | Learn `/chemistry-lab`, `/:slug` | `chemistry-lab-list.md`, `experiment-detail.md`, `lab-learning-loop.md` | Safety callout shown before the practice button |
-| Lab practice | `/chemistry-lab/:slug/practice` | `experiment-practice.md`, `practice-hands-on.md`, `practice-coach.md` | 3D in a WebView; bottom item sheet replaces hover menu; hold-to-drag with the web's drop rules (`labDrag.ts`), tap stays the alternative, off with a screen reader; 2D bench list fallback |
+| Chemistry lab | Learn `/chemistry-lab`, `/:slug` | `chemistry-lab-list.md`, `experiment-detail.md`, `lab-learning-loop.md` | On the detail page, the practice button is right after the cover, at the right of the topic tag's row (yellow for "Try it again"); the safety callout is below it, and the lab's intro shows the notes again |
+| Lab practice | `/chemistry-lab/:slug/practice` | `experiment-practice.md`, `practice-hands-on.md`, `practice-coach.md` | One landscape screen, items in a side panel (`mobile-lab-landscape.md`); 3D in a WebView; hold-to-drag with the web's drop rules (`labDrag.ts`); the item sheet, by tap, only with a screen reader or without 3D; 2D bench list fallback |
 | AI Basics | Learn `/ai-basics`, `/:slug`, `/:slug/play` | `ai-basics.md` | Gesture drag with a tap alternative on every board |
-| Practice | Practice `/practice` | `practice.md` | List of what the learner can practise |
-| Achievements | `/achievements` | `achievements.md` | Same rules, same data |
+| Practice | Practice `/practice` | `practice.md` | Only the filter (All, In progress, Finished) and the started items, in 1 column; no greeting or footer. A card has the cover with a progress icon at its top right (green check: done; amber hourglass: doing), the type, title and description; tapping an experiment or an AI lesson always opens its detail page first, whose button opens the lab or the activity. No buttons, dates or "Remember it?" tag |
+| Achievements | `/achievements` | `mobile-achievements.md` | The week's progress: study time, stars, missions, badges |
+| Badges | `/badges` | `achievements.md` | Behind "See all" on Achievements. Same rules, same data |
 | Profile | `/profile` | `profile.md` | Nickname, language, password, sign out; never an admin entry |
 | Case studies | Learn `/case-studies`, `/:slug` | `case-study-list.md`, `case-study-detail.md`, `case-study-search-filters.md` | Read-only; no practice button while Task 16 is deferred |
 | Device Hub | Learn `/device-hub`, `/:slug` | (hub pages) | Published shelf only; 6 views from API SVG URLs |
+
+**Header:** every signed-in page but Home starts with the shared `ScreenHeader`: the title in the centre, a back button on the left. Back is always the previous screen, the same as Android back and the iOS swipe: each of the Learn, Practice and Achievements tabs has its own stack of the shared pages, so a page opens over the screen it was opened from. Only with nothing behind it does the button open a fixed page. The tabs' own pages (Practice, Achievements, Profile) have no back button. A running lab keeps its own landscape header (`mobile-lab-landscape.md`).
 
 **States every screen has**
 
@@ -198,7 +201,8 @@ Written at the end of the build (plan Task 17). Nothing below has been run: the 
 - [ ] Low-end Android phone: 3D bench frame rate (floor 30 fps); record it here.
 - [x] iOS simulator (iPhone 16, iOS 18.4, Expo Go, 2026-12-13): WebGL in WKWebView, the bridge both ways, picking an item with a scripted click on the canvas, resume, and the reactions of all four labs.
 - [ ] A finger tap on the canvas on a real iPhone; WebGL, taps and `postMessage` delivery in Android WebView.
-- [ ] Lab drag on a real iPhone and an Android phone: hold-drag a shelf tile onto the bench, pour a liquid, drag a bench item back to the shelf; a swipe on the shelf still scrolls, a quick tap still opens the item sheet.
+- [ ] Lab drag on a real iPhone and an Android phone: hold-drag a shelf tile onto the bench, pour a liquid, drag a bench item back to the shelf; a swipe on the shelf still scrolls, a quick tap opens nothing.
+- [ ] Lab in landscape (`mobile-lab-landscape.md`, T-7 and T-8) on a real iPhone, an Android phone and a 667 x 375 pt simulator, in EN, FR and VI. Needs a new app build: `expo-screen-orientation` is native.
 - [ ] iOS: the bench coming back after backgrounding (lost WebGL context, remount).
 - [ ] AI Basics Sort: hold-drag to a bin, swipe on a card still scrolls, the 250 ms hold feels right, the dragged card draws above the bins.
 - [ ] AI Basics Pixels: the grid's edges are reachable by touch.

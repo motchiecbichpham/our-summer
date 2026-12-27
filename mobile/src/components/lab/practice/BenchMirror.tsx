@@ -10,14 +10,21 @@ type BenchMirrorProps = {
   onOpen: (key: string) => void
   /** The scene failed: say why the list stands in for it. */
   fallback: boolean
+  /** What the last reaction looks like, in words, where the scene can't show it. */
+  reaction: string | null
 }
 
 /** The 2D bench, when the 3D scene can't run or can't be read: each item with its place and contents, and each free spot. */
-export function BenchMirror({ entries, onOpen, fallback }: BenchMirrorProps) {
+export function BenchMirror({ entries, onOpen, fallback, reaction }: BenchMirrorProps) {
   const { t } = useI18n()
   return (
     <View style={styles.box} testID="bench-mirror">
       {fallback ? <Text style={styles.note}>{t('labPractice.noWebgl')}</Text> : null}
+      {reaction ? (
+        <Text accessibilityLiveRegion="polite" style={styles.text}>
+          {reaction}
+        </Text>
+      ) : null}
       <Text role="heading" style={styles.title}>
         {t('labMirror.table')}
       </Text>

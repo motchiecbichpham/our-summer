@@ -1,12 +1,11 @@
 import { StyleSheet, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { PinPicture } from '../brand/PinPicture'
 import { SceneHero } from '../brand/SceneHero'
 import { Avatar } from '../ui'
 import { tokens } from '../../theme/tokens'
 
-/** The scene's height below the status bar: the hills and Pin, then the sheet's rounded edge. */
+/** The scene's height below the header: the hills and Pin, then the sheet's rounded edge. */
 const HERO_HEIGHT = 220
 const PIN_WIDTH = 92
 /** The initial's circle, half over the scene and half over the sheet. */
@@ -14,11 +13,10 @@ const AVATAR_SIZE = 104
 /** The sheet-coloured ring that lifts the circle off the scene. */
 const AVATAR_RING = 6
 
-/** The top of Profile: the meadow under the status bar, with Pin standing on the hills at the right. */
+/** The top of Profile: the meadow under the header, with Pin standing on the hills at the right. */
 export function ProfileHero() {
-  const insets = useSafeAreaInsets()
   return (
-    <SceneHero scene="meadow" height={HERO_HEIGHT + insets.top} testID="profile-hero">
+    <SceneHero scene="meadow" height={HERO_HEIGHT} testID="profile-hero">
       <View style={styles.pin}>
         <PinPicture width={PIN_WIDTH} />
       </View>

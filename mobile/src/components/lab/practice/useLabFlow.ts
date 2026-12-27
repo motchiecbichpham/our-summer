@@ -15,10 +15,10 @@ type FlowOptions = {
   closeSheet: () => void
   onAgainHandled: () => void
   /** "Not now" on a restart opened with `?again=1`: back to Practice, as the web does. */
-  onExit: () => void
+  onBack: () => void
 }
 
-export function useLabFlow({ play, send, closeSheet, onAgainHandled, onExit }: FlowOptions) {
+export function useLabFlow({ play, send, closeSheet, onAgainHandled, onBack }: FlowOptions) {
   const { t, lang } = useI18n()
   const [guessBusy, setGuessBusy] = useState(false)
   const [restartPending, setRestartPending] = useState(false)
@@ -73,7 +73,7 @@ export function useLabFlow({ play, send, closeSheet, onAgainHandled, onExit }: F
   const cancelRestart = () => {
     if (restartFrom === null) {
       onAgainHandled()
-      onExit()
+      onBack()
       return
     }
     play.setPhase(restartFrom)

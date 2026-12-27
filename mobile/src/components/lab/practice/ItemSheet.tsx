@@ -17,7 +17,7 @@ type ItemSheetProps = {
   api: Pick<ItemSheetApi, 'choose' | 'more' | 'close'>
 }
 
-/** The sheet under the bench for one item: what it is and its actions, then a place or container, then the amount. */
+/** One item's sheet, in the side panel in place of the shelf: what it is and its actions, then a place or container, then the amount. */
 export function ItemSheet({ sheet, model, bench, tx, canLook, api }: ItemSheetProps) {
   const { t } = useI18n()
   const { ref, mode } = sheet
@@ -100,20 +100,12 @@ function PickList({ sheet, model, bench, tx, api, action }: Omit<ItemSheetProps,
 }
 
 const styles = StyleSheet.create({
-  sheet: {
-    gap: tokens.space[2],
-    padding: tokens.space[4],
-    borderTopLeftRadius: tokens.radius.lg,
-    borderTopRightRadius: tokens.radius.lg,
-    borderWidth: 1,
-    borderColor: tokens.color['line-strong'],
-    backgroundColor: tokens.color.sheet,
-  },
+  sheet: { gap: tokens.space[2] },
   title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.md, color: tokens.color.ink },
   strong: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
   text: { fontFamily: fontFamily.regular, fontSize: tokens.font.base, color: tokens.color['ink-2'] },
   muted: { fontFamily: fontFamily.regular, fontSize: tokens.font.sm, color: tokens.color.muted },
   wrong: { color: tokens.color.danger },
   tip: { gap: tokens.space[1] },
-  row: { flexDirection: 'row', gap: tokens.space[2] },
+  row: { gap: tokens.space[2] },
 })

@@ -1,11 +1,12 @@
 import { fireEvent, screen } from 'expo-router/testing-library'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { Text } from 'react-native'
+import { StyleSheet, Text } from 'react-native'
 
 import { aiSummary } from '../testing/aiSeed'
 import { installFakeApi, json, student, type Routes } from '../testing/fakeApi'
 import { miniVolcano } from '../testing/labFixtures'
 import { openApp, resetSecureStore, storeToken } from '../testing/renderApp'
+import { tokens } from '../theme/tokens'
 import { type PracticeItem, type PracticeList } from '../shared'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -21,8 +22,10 @@ jest.mock('expo-image', () => {
 const LIST = 'GET /api/practice'
 const SERVER_ERROR = json(500, { error: { code: 'internal', message: 'boom', details: [] } })
 const STUBS = {
-  '(tabs)/(learn)/ai-basics/[slug]/play': () => <Text>Play screen</Text>,
-  '(tabs)/(learn)/chemistry-lab/[slug]/practice': () => <Text>Lab practice screen</Text>,
+  '(tabs)/(learn,practice,stars)/ai-basics/[slug]/index': () => <Text>Lesson screen</Text>,
+  '(tabs)/(learn,practice,stars)/ai-basics/[slug]/play': () => <Text>Play screen</Text>,
+  '(tabs)/(learn,practice,stars)/chemistry-lab/[slug]/index': () => <Text>Lab detail screen</Text>,
+  '(tabs)/(learn,practice,stars)/chemistry-lab/[slug]/practice': () => <Text>Lab practice screen</Text>,
 }
 
 const volcano: PracticeItem = {
@@ -69,13 +72,8 @@ describe('Practice list', () => {
   it('renders the API items', async () => {
     const fetchMock = await open({ [LIST]: json(200, listOf([volcano, isItAi])) })
 
-    expect(await screen.findByText('Welcome back, Mai')).toBeTruthy()
-    expect(screen.getByText('Mini volcano')).toBeTruthy()
+    expect(await screen.findByText('Mini volcano')).toBeTruthy()
     expect(screen.getByText('Is it AI or not?')).toBeTruthy()
-    expect(screen.getByText('Finished Dec 2, 2026')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Continue → Mini volcano' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Try it again Is it AI or not?' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Remember it? Is it AI or not?' })).toBeTruthy()
     expect(screen.getByRole('tab', { name: 'All 2' })).toBeTruthy()
     expect(String(fetchMock.mock.calls.find(([u]) => String(u).includes('/api/practice'))?.[0])).toContain('lang=en')
   })
@@ -88,6 +86,42 @@ describe('Practice list', () => {
     const aiCover = screen.getByTestId('practice-ai-cover', { includeHiddenElements: true })
     expect(aiCover).toBeTruthy()
     expect(screen.getByText(String(isItAi.type === 'ai_lesson' ? isItAi.aiLesson.number : ''), { includeHiddenElements: true })).toBeTruthy()
+  })
+
+  it('shows only the filter and the items: no greeting, footer, buttons, dates or recall tags', async () => {
+    await open({ [LIST]: json(200, listOf([volcano, isItAi])) })
+    await screen.findByText('Mini volcano')
+
+    for (const text of [/Welcome back/, /Pick up a mission/, /Looking for a new mission/, /^Opened/, /^Finished Dec/, 'Remember it?', 'Continue', 'Try it again']) {
+      expect(screen.queryByText(text)).toBeNull()
+    }
+  })
+
+  it('describes each item under its title', async () => {
+    await open({ [LIST]: json(200, listOf([volcano, isItAi])) })
+    expect(await screen.findByText(miniVolcano.shortDescription)).toBeTruthy()
+    expect(screen.getByText(aiSummary('is-it-ai').summary)).toBeTruthy()
+  })
+
+  it('marks progress on the cover: an amber hourglass while doing, a green check when done', async () => {
+    await open({ [LIST]: json(200, listOf([volcano, isItAi])) })
+    const doing = await screen.findByTestId('practice-status-in_progress', { includeHiddenElements: true })
+    const done = screen.getByTestId('practice-status-finished', { includeHiddenElements: true })
+    expect(StyleSheet.flatten(doing.props.style)).toMatchObject({ position: 'absolute', backgroundColor: tokens.color.amber })
+    expect(StyleSheet.flatten(done.props.style)).toMatchObject({ position: 'absolute', backgroundColor: tokens.color.green })
+    // The icon has no text: the card says the status.
+    expect(screen.getByRole('link', { name: /^Mini volcano, In progress/ })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /^Is it AI or not\?, Finished/ })).toBeTruthy()
+  })
+
+  it.each<[string, PracticeItem]>([
+    ['started', volcano],
+    ['finished', { ...volcano, status: 'finished', finishedAt: '2026-12-09T09:00:00.000Z' }],
+  ])('opens the detail page of a %s lab, not the lab itself, from anywhere on its card', async (_status, item) => {
+    await open({ [LIST]: json(200, listOf([item])) })
+    await fireEvent.press(await screen.findByText(miniVolcano.shortDescription))
+    expect(await screen.findByText('Lab detail screen')).toBeTruthy()
+    expect(screen).toHavePathname('/chemistry-lab/mini-volcano')
   })
 
   it('shows the empty state when the list is empty', async () => {
@@ -128,11 +162,13 @@ describe('Practice list', () => {
     expect(await screen.findByText('No finished missions yet. Keep going!')).toBeTruthy()
   })
 
-  it('Try it again opens the AI activity on Start again', async () => {
-    await open({ [LIST]: json(200, listOf([isItAi])) })
-    await fireEvent.press(await screen.findByRole('button', { name: 'Try it again Is it AI or not?' }))
-    expect(await screen.findByText('Play screen')).toBeTruthy()
-    expect(screen).toHavePathname('/ai-basics/is-it-ai/play')
-    expect(screen).toHaveSearchParams({ slug: 'is-it-ai', again: '1' })
+  it.each<[string, PracticeItem]>([
+    ['started', { ...isItAi, status: 'in_progress', finishedAt: null }],
+    ['finished', isItAi],
+  ])('opens the lesson page of a %s AI lesson, not its activity', async (_status, item) => {
+    await open({ [LIST]: json(200, listOf([item])) })
+    await fireEvent.press(await screen.findByRole('link', { name: /^Is it AI or not/ }))
+    expect(await screen.findByText('Lesson screen')).toBeTruthy()
+    expect(screen).toHavePathname('/ai-basics/is-it-ai')
   })
 })

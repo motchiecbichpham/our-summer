@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import type WebView from 'react-native-webview'
 
-import { BRIDGE_VERSION, type BenchView, type CameraView, type FromScene, type LabItem, type LabRef, type LabSpot, type ToScene } from '../../../shared'
+import { BRIDGE_VERSION, type BenchView, type FromScene, type LabItem, type LabRef, type LabSpot, type ToScene } from '../../../shared'
 import { originOf } from './sceneGuard'
 import { buildSetup, type SceneSetup } from './sceneSetup'
 
@@ -38,7 +38,6 @@ export function useScene(items: LabItem[], link: RefObject<SceneLink>) {
   }, [])
   const [setup, setSetup] = useState<SceneSetup | null>(null)
   const [loads, setLoads] = useState(0)
-  const camera = useRef<CameraView>('reset')
   const shownView = useRef<BenchView | null>(null)
   /** The latest probe: only its answer is handed on (a drag moves on faster than older answers come back). */
   const lastProbe = useRef<{ id: number; onKey: (key: string | null) => void }>({ id: 0, onKey: () => {} })
@@ -100,7 +99,7 @@ export function useScene(items: LabItem[], link: RefObject<SceneLink>) {
           const view = link.current.view()
           shownView.current = view
           post({ type: 'bench', bench: view })
-          post({ type: 'camera', view: camera.current })
+          post({ type: 'camera', view: 'reset' })
           for (const effect of link.current.replay()) post(effect)
           return
         }
@@ -128,21 +127,12 @@ export function useScene(items: LabItem[], link: RefObject<SceneLink>) {
     [post],
   )
 
-  const setCamera = useCallback(
-    (view: CameraView) => {
-      camera.current = view
-      send({ type: 'camera', view })
-    },
-    [send],
-  )
-
   return {
     origin,
     webRef,
     status,
     send,
     showBench,
-    setCamera,
     probe,
     onMessage,
     onLoadEnd: useCallback(() => setLoads((n) => n + 1), []),

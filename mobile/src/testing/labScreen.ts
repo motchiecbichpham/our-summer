@@ -4,6 +4,7 @@ import { act, fireEvent, screen, waitFor, within } from 'expo-router/testing-lib
 import {
   benchViewOf,
   labModelOf,
+  translatorFor,
   type BenchView,
   type LabFact,
   type LabProgress,
@@ -62,7 +63,7 @@ export function saves(from: number, doneOn = Infinity): () => ReturnType<typeof 
   }
 }
 
-export async function openLab(session: LabSession, routes: Routes = {}) {
+export async function openLab(session: LabSession, routes: Routes = {}, path = `/chemistry-lab/${SLUG}/practice`) {
   await storeToken()
   const fetchMock = installFakeApi({
     'GET /api/auth/me': json(200, { user: student() }),
@@ -72,7 +73,7 @@ export async function openLab(session: LabSession, routes: Routes = {}) {
     ...hubRoutes(),
     ...routes,
   })
-  await openApp(`/chemistry-lab/${SLUG}/practice`)
+  await openApp(path)
   return fetchMock
 }
 
@@ -92,6 +93,9 @@ export const viewOf = (session: LabSession, bench: LabFact[]) => benchViewOf(lab
 
 export const pressIn = async (testID: string, name: string) =>
   fireEvent.press(within(screen.getByTestId(testID)).getByRole('button', { name }))
+
+/** The light bulb over the bench: its popup has Pin's lines, or the last move's feedback. */
+export const openSuggestion = async () => fireEvent.press(screen.getByRole('button', { name: translatorFor('en')('mobile.lab.suggestion') }))
 
 /** Shelf item, then an action, then a target (if any). */
 export async function fromShelf(item: string, action: string, target?: string) {

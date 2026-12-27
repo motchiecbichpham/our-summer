@@ -13,10 +13,10 @@ jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' 
 
 // The screens Home links to, built by later tasks: stubs here so the test can follow the links.
 const LINKED_SCREENS = {
-  '(tabs)/(learn)/ai-basics/index': () => <Text>AI Basics screen</Text>,
-  '(tabs)/(learn)/case-studies/index': () => <Text>Case studies screen</Text>,
-  '(tabs)/(learn)/device-hub/index': () => <Text>Device hub screen</Text>,
-  '(tabs)/(learn)/chemistry-lab/[slug]/practice': () => <Text>Practice screen</Text>,
+  '(tabs)/(learn,practice,stars)/ai-basics/index': () => <Text>AI Basics screen</Text>,
+  '(tabs)/(learn,practice,stars)/case-studies/index': () => <Text>Case studies screen</Text>,
+  '(tabs)/(learn,practice,stars)/device-hub/index': () => <Text>Device hub screen</Text>,
+  '(tabs)/(learn,practice,stars)/chemistry-lab/[slug]/practice': () => <Text>Practice screen</Text>,
 }
 
 const openHome = async (routes: Routes, stubs: Record<string, () => ReactNode> = {}) => {
@@ -164,7 +164,7 @@ describe('Home layout (docs/specs/mobile-splash-login-home.md)', () => {
   })
 
   it('lists 3 cards with a cover, name and subtitle; Chemistry Lab opens its list (AC-6)', async () => {
-    await openHome({ 'GET /api/home': json(200, homeWith(null)) }, { '(tabs)/(learn)/chemistry-lab/index': () => <Text>Chemistry Lab list</Text> })
+    await openHome({ 'GET /api/home': json(200, homeWith(null)) }, { '(tabs)/(learn,practice,stars)/chemistry-lab/index': () => <Text>Chemistry Lab list</Text> })
     const cards = await screen.findAllByRole('link', { name: /, / })
     expect(cards.map((card) => card.props.accessibilityLabel)).toEqual([
       'Life Science, Plants, animals and you',

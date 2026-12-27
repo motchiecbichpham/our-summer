@@ -28,6 +28,7 @@ const TABLES = [
   'material',
   'star_award',
   'star_level',
+  'study_time',
   'user_session',
 ]
 

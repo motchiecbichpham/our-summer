@@ -8,7 +8,14 @@ import { tokens } from '../../../theme/tokens'
 import { Button, Card } from '../../ui'
 import { SafetyCallout } from '../SafetyCallout'
 
-export function LabIntroCard({ session, onStart }: { session: LabSession; onStart: () => void }) {
+type LabIntroProps = {
+  session: LabSession
+  /** Items are tapped, not dragged (a screen reader, no 3D). */
+  tapActions: boolean
+  onStart: () => void
+}
+
+export function LabIntroCard({ session, tapActions, onStart }: LabIntroProps) {
   const { t } = useI18n()
   const { experiment } = session
   return (
@@ -17,7 +24,7 @@ export function LabIntroCard({ session, onStart }: { session: LabSession; onStar
         {experiment.name}
       </Text>
       <Text style={styles.strong}>{experiment.shortDescription}</Text>
-      <Text style={styles.text}>{t('mobile.lab.introBody')}</Text>
+      <Text style={styles.text}>{t(tapActions ? 'mobile.lab.introBodyTap' : 'mobile.lab.introBody')}</Text>
       <SafetyCallout notes={session.safety} needsAdult={experiment.needsAdult} />
       <Button label={t('labIntro.go')} onPress={onStart} />
     </Card>

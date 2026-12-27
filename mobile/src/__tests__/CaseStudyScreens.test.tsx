@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor } from 'expo-router/testing-library'
+import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library'
+import { router } from 'expo-router'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import { installFakeApi, json, student, type Routes } from '../testing/fakeApi'
@@ -201,11 +202,12 @@ describe('Case study detail', () => {
   })
 
   it('goes back to the list', async () => {
-    await open('/case-studies/hanoi-study-room', {
+    await open('/case-studies', {
       [DETAIL]: json(200, hanoiDetail()),
       [LIST]: json(200, caseList([hanoiStudyRoom])),
     })
-    await fireEvent.press(await screen.findByRole('link', { name: 'All case studies' }))
+    await act(async () => router.push('/case-studies/hanoi-study-room'))
+    await fireEvent.press(await screen.findByRole('link', { name: 'Back' }))
     expect(await screen.findByText('1 case study')).toBeTruthy()
   })
 })

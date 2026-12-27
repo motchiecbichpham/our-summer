@@ -15,29 +15,27 @@ type AiPlayProps = {
   session: AiSession
   again: boolean
   onAgainHandled: () => void
-  /** Back to where the student came from ("Back to the lesson", or "Not now" on a restart opened with ?again=1). */
-  onLeave: () => void
-  /** The bar's Exit: the Practice tab, as the web's AiPlay (docs/specs/practice.md). */
-  onExit: () => void
+  /** The previous screen: "Not now" on a restart opened with ?again=1. */
+  onBack: () => void
+  /** "Back to the lesson", at the end. */
+  onToLesson: () => void
   onWhatIf: (whatIf: AiWhatIfView, guessOptionId: string) => void
 }
 
 /** An AI lesson's activity (docs/specs/ai-basics.md, 4): the bar, a covering card when one is due, the board, the feedback. */
-export function AiPlay({ session, again, onAgainHandled, onLeave, onExit, onWhatIf }: AiPlayProps) {
+export function AiPlay({ session, again, onAgainHandled, onBack, onToLesson, onWhatIf }: AiPlayProps) {
   const { t } = useI18n()
-  const play = useAiPlay({ session, again, onAgainHandled, onLeave })
+  const play = useAiPlay({ session, again, onAgainHandled, onBack })
   const { activity, lesson } = session
   const covered = play.phase !== 'playing'
 
   return (
     <View style={styles.main}>
       <PlayBar
-        title={lesson.title}
         done={play.step.done}
         total={play.step.total}
         seconds={play.seconds}
         minutes={lesson.minutes}
-        onExit={onExit}
         onReset={play.phase === 'playing' ? play.openRestart : null}
       />
       {play.toast ? (
@@ -50,7 +48,7 @@ export function AiPlay({ session, again, onAgainHandled, onLeave, onExit, onWhat
           {t('ai.play.offline')}
         </Text>
       ) : null}
-      <Cover play={play} session={session} onLeave={onLeave} onWhatIf={onWhatIf} />
+      <Cover play={play} session={session} onToLesson={onToLesson} onWhatIf={onWhatIf} />
       <View importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={covered} style={styles.main}>
         <AiBoard activity={activity} state={play.state} onChange={(next) => play.change(next)} readOnly={covered} />
         <FeedbackLine feedback={play.feedback} hint={t(`ai.hint.${activity.mode}` as MessageKey)} />
@@ -59,10 +57,10 @@ export function AiPlay({ session, again, onAgainHandled, onLeave, onExit, onWhat
   )
 }
 
-type CoverProps = { play: AiPlayApi; session: AiSession; onLeave: () => void; onWhatIf: AiPlayProps['onWhatIf'] }
+type CoverProps = { play: AiPlayApi; session: AiSession; onToLesson: () => void; onWhatIf: AiPlayProps['onWhatIf'] }
 
 /** The card over the work area for the current step, if any. */
-function Cover({ play, session, onLeave, onWhatIf }: CoverProps) {
+function Cover({ play, session, onToLesson, onWhatIf }: CoverProps) {
   const { t } = useI18n()
   const { lesson, activity } = session
   const prediction = session.learning.prediction
@@ -103,7 +101,7 @@ function Cover({ play, session, onLeave, onWhatIf }: CoverProps) {
       )
     }
     case 'done':
-      return <AiCompletion session={session} progress={play.progress} stars={play.stars} onToLesson={onLeave} onAgain={play.openRestart} onWhatIf={onWhatIf} />
+      return <AiCompletion session={session} progress={play.progress} stars={play.stars} onToLesson={onToLesson} onAgain={play.openRestart} onWhatIf={onWhatIf} />
     default:
       return null
   }

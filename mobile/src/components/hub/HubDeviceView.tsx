@@ -23,9 +23,6 @@ export function HubDeviceView({ device }: { device: HubDeviceDetail }) {
   return (
     <View style={styles.main}>
       <Text style={styles.eyebrow}>{device.category.name}</Text>
-      <Text role="heading" style={styles.title}>
-        {device.name}
-      </Text>
       <View style={styles.views}>
         {HUB_VIEWS.map(({ view, labelKey }) => (
           <View key={view} style={styles.view}>
@@ -45,7 +42,6 @@ export function HubDeviceView({ device }: { device: HubDeviceDetail }) {
 const styles = StyleSheet.create({
   main: { gap: tokens.space[2] },
   eyebrow: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color.muted },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   views: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space[3], paddingVertical: tokens.space[3] },
   view: { gap: tokens.space[1], alignItems: 'center' },
   viewLabel: { fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color.muted },

@@ -4,12 +4,17 @@ import {
   ArrowRight,
   ArrowUp,
   BookOpen,
+  Check,
+  ChevronDown,
   ChevronLeft,
+  ChevronRight,
   CookingPot,
   Eye,
   EyeOff,
   FlaskConical,
   Globe,
+  Hourglass,
+  Lightbulb,
   ListChecks,
   Lock,
   Mail,
@@ -35,6 +40,10 @@ import { tokens } from '../../theme/tokens'
 
 const ICONS = {
   back: ChevronLeft,
+  collapse: ChevronLeft,
+  expand: ChevronRight,
+  menu: ChevronDown,
+  check: Check,
   arrowLeft: ArrowLeft,
   arrowRight: ArrowRight,
   arrowUp: ArrowUp,
@@ -53,7 +62,9 @@ const ICONS = {
   filters: SlidersHorizontal,
   reset: RotateCcw,
   timer: Timer,
+  inProgress: Hourglass,
   steps: ListChecks,
+  suggestion: Lightbulb,
   safety: TriangleAlert,
   switchOn: ToggleRight,
   switchOff: ToggleLeft,
@@ -107,17 +118,19 @@ export type IconTextProps = {
   /** The icon's size; it follows the text's colour unless given. */
   iconSize?: number
   iconColor?: string
+  /** Caps how far the text follows the system text size. */
+  maxFontSizeMultiplier?: number
 }
 
 /** A line of text with its icons: `icon` first, and the text's own ← / → as arrows at either end. */
-export function IconText({ text, icon, style, iconSize = DEFAULT_SIZE - 2, iconColor }: IconTextProps) {
+export function IconText({ text, icon, style, iconSize = DEFAULT_SIZE - 2, iconColor, maxFontSizeMultiplier }: IconTextProps) {
   const parts = splitArrows(text)
   const color = iconColor ?? (StyleSheet.flatten(style)?.color as string | undefined) ?? tokens.color.ink
   return (
     <View style={styles.row}>
       {parts.back ? <Icon name="arrowLeft" size={iconSize} color={color} /> : null}
       {icon ? <Icon name={icon} size={iconSize} color={color} /> : null}
-      <Text style={[styles.text, style]}>{parts.text}</Text>
+      <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.text, style]}>{parts.text}</Text>
       {parts.forward ? <Icon name="arrowRight" size={iconSize} color={color} /> : null}
     </View>
   )

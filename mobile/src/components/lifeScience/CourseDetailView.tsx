@@ -26,9 +26,6 @@ export function CourseDetailView({ course }: { course: LifeScienceCourseDetail }
       <Text style={styles.meta} accessibilityLabel={`${t('cases.minutes', { n: course.estimatedMinutes })} · ${t(lessonsKey, { count })} · ${age} · ${level}`}>
         {t('cases.minutes', { n: course.estimatedMinutes })} · {t(lessonsKey, { count })} · {age} · {difficultyStars(course.difficulty)}
       </Text>
-      <Text role="heading" style={styles.title}>
-        {course.name}
-      </Text>
       <Text style={styles.lead}>{course.shortDescription}</Text>
 
       <Text role="heading" style={styles.section}>
@@ -54,7 +51,6 @@ export function CourseDetailView({ course }: { course: LifeScienceCourseDetail }
 const styles = StyleSheet.create({
   main: { gap: tokens.space[3] },
   meta: { fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
   lead: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
   section: { fontFamily: fontFamily.bold, fontSize: tokens.font.lg, color: tokens.color.ink, marginTop: tokens.space[3] },
   lessons: { gap: tokens.space[2] },

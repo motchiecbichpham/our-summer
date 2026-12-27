@@ -9,6 +9,7 @@ import {
   bodiesOf,
   fromShelf,
   openLab,
+  openSuggestion,
   PREDICTION,
   pressIn,
   RESTART,
@@ -44,16 +45,17 @@ beforeEach(async () => {
   scene.reset()
   await AsyncStorage.clear()
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
+  // The tap path: the item sheet is for a screen reader or a phone without 3D (docs/specs/mobile-lab-landscape.md, FR-8).
+  jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true)
 })
 
 describe('lab practice: Pin, the coach', () => {
-  it('"Help me" puts Pin\'s hint in the chat', async () => {
+  it("the suggestion opens with Pin's hint", async () => {
     const session = sessionWith(null)
     await openLab(session)
     await fireEvent.press(await screen.findByRole('button', { name: t('labIntro.go') }))
-    expect(within(screen.getByTestId('coach-chat')).getByText(t('mobile.coach.empty'))).toBeTruthy()
 
-    await fireEvent.press(screen.getByRole('button', { name: t('coach.help') }))
+    await openSuggestion()
 
     // The shared brain on an empty bench: the first missing step, at level 1.
     const model = labModelOf(session)
@@ -62,19 +64,22 @@ describe('lab practice: Pin, the coach', () => {
     expect(within(screen.getByTestId('coach-chat')).getByText(hint, { exact: false })).toBeTruthy()
   })
 
-  it('shows a move\'s warning in the chat, and in the feedback line once Pin is off (saved)', async () => {
+  it('shows a move\'s warning in the suggestion, also once Pin is off (saved)', async () => {
     const fetchMock = await openLab(sessionWith(SET_UP.slice(0, 2)), { [SETTINGS]: json(200, { coachEnabled: false }) })
     await screen.findByText(t('labPractice.welcomeBack'))
     const warning = 'You need the tablespoon to measure the baking soda. Put it on the table first.'
 
     await fromShelf('Baking soda', 'Scoop in: Add to…', 'Bottle or cup')
-    expect(within(screen.getByTestId('coach-chat')).getByText(warning)).toBeTruthy()
+    await openSuggestion()
+    expect(within(screen.getByTestId('coach-chat')).getByText(warning, { exact: false })).toBeTruthy()
+    await pressIn('lab-popup', t('labPractice.close'))
 
     await pressIn('lab-bar', t('coach.settingOn'))
     await waitFor(() => expect(bodiesOf(fetchMock, SETTINGS)).toEqual([{ coachEnabled: false }]))
-    expect(screen.queryByTestId('coach-chat')).toBeNull()
-    expect(screen.getByText(warning)).toBeTruthy()
     expect(within(screen.getByTestId('lab-bar')).getByRole('button', { name: t('coach.settingOff') })).toBeTruthy()
+    await openSuggestion()
+    expect(screen.queryByTestId('coach-chat')).toBeNull()
+    expect(within(screen.getByTestId('lab-popup')).getByText(warning)).toBeTruthy()
   })
 })
 
@@ -165,7 +170,7 @@ describe('lab practice: saves and restarts', () => {
     })
     await screen.findByText(t('labPractice.welcomeBack'))
     await fromShelf('Baking soda', 'Scoop in: Add to…', 'Bottle or cup')
-    expect(await screen.findByText(t('labPractice.offline'))).toBeTruthy()
+    expect(await screen.findByText(t('labPractice.offline'), { exact: false })).toBeTruthy()
 
     await act(async () => runBeforeSignOut())
 
@@ -188,6 +193,6 @@ describe('lab practice: saves and restarts', () => {
     await waitFor(() => expect(bodiesOf(fetchMock, RESTART)).toHaveLength(1))
     expect(sentOf('clear')).toEqual([{ v: 1, type: 'clear', keys: ['bottle-or-cup#1'] }])
     await waitFor(() => expect(screen.getByText('Step 0 of 3')).toBeTruthy())
-    expect(screen.getByText(t('mobile.lab.hint'))).toBeTruthy()
+    expect(screen.queryByTestId('lab-suggestion-new')).toBeNull()
   })
 })

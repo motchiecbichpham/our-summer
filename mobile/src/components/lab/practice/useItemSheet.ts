@@ -1,6 +1,7 @@
 // The item sheet (it replaces the web's LabActionMenu and ItemTooltip): a tap on the shelf, on the scene or on the 2D
 // bench opens an item's actions (the shared `menuOptions`); "Put down" and "Add to…" then ask for a place or a
-// container, picked in the sheet or tapped on the scene; an add leaves a stepper open to add more.
+// container, picked in the sheet or tapped on the scene; an add leaves a stepper open to add more. Only with a screen
+// reader or without 3D: else items are dragged (docs/specs/mobile-lab-landscape.md, 4 "Item actions").
 import { useCallback, useRef, useState } from 'react'
 
 import { labRules, shelfRef, type LabRef, type LabSpot } from '../../../shared'
@@ -74,15 +75,6 @@ export function useItemSheet(play: LabPlay, send: (message: SceneCommand) => voi
     [perform, phaseRef, model, benchRef, send, close, setSheet],
   )
 
-  /** After a substance was dragged in: the stepper for that container, to add more (the web keeps it in hand). */
-  const openStepper = useCallback(
-    (substance: string, container: LabRef) => {
-      setSheet({ ref: shelfRef(model, benchRef.current, substance), mode: { kind: 'stepper', container } })
-      setGlow([])
-    },
-    [model, benchRef, setSheet],
-  )
-
   /** The stepper's "Add one more". */
   const more = useCallback(() => {
     const current = sheetRef.current
@@ -109,7 +101,7 @@ export function useItemSheet(play: LabPlay, send: (message: SceneCommand) => voi
     [choose],
   )
 
-  return { sheet, glow, open, openShelf, openStepper, close, choose, more, tapItem, tapSpot }
+  return { sheet, glow, open, openShelf, close, choose, more, tapItem, tapSpot }
 }
 
 export type ItemSheetApi = ReturnType<typeof useItemSheet>

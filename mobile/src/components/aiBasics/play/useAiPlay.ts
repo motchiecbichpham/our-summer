@@ -17,9 +17,9 @@ const firstPhase = (again: boolean, p: AiProgress): Phase => {
   return p.state === null && p.activeSeconds === 0 ? 'intro' : 'playing'
 }
 
-type PlayOptions = { session: AiSession; again: boolean; onAgainHandled: () => void; onLeave: () => void }
+type PlayOptions = { session: AiSession; again: boolean; onAgainHandled: () => void; onBack: () => void }
 
-export function useAiPlay({ session, again, onAgainHandled, onLeave }: PlayOptions) {
+export function useAiPlay({ session, again, onAgainHandled, onBack }: PlayOptions) {
   const { t, lang } = useI18n()
   const { slug } = session.lesson
   const { activity } = session
@@ -118,7 +118,7 @@ export function useAiPlay({ session, again, onAgainHandled, onLeave }: PlayOptio
   const cancelRestart = () => {
     if (restartFrom === null) {
       onAgainHandled()
-      onLeave()
+      onBack()
       return
     }
     setPhase(restartFrom)

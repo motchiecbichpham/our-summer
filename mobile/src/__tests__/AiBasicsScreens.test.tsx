@@ -16,7 +16,7 @@ const DETAIL = 'GET /api/ai-lessons/data-is-food'
 const PREDICTION = 'POST /api/ai-lessons/data-is-food/prediction'
 const RECALL = 'POST /api/ai-lessons/data-is-food/recall'
 const SERVER_ERROR = json(500, { error: { code: 'internal', message: 'boom', details: [] } })
-const PLAY_STUB = { '(tabs)/(learn)/ai-basics/[slug]/play': () => <Text>Play screen</Text> }
+const PLAY_STUB = { '(tabs)/(learn,practice,stars)/ai-basics/[slug]/play': () => <Text>Play screen</Text> }
 
 const open = async (url: string, routes: Routes) => {
   await storeToken()

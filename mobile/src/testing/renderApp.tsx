@@ -8,22 +8,23 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import StartScreen from '../app/index'
 import TabsLayout from '../app/(tabs)/_layout'
-import AchievementsScreen from '../app/(tabs)/achievements/index'
-import * as learnLayout from '../app/(tabs)/(learn)/_layout'
+import AchievementsScreen from '../app/(tabs)/(stars)/achievements'
+import BadgesScreen from '../app/(tabs)/(stars)/badges'
+import * as stackLayout from '../app/(tabs)/(learn,practice,stars)/_layout'
 import HomeScreen from '../app/(tabs)/(learn)/learn'
-import AiBasicsScreen from '../app/(tabs)/(learn)/ai-basics/index'
-import AiLessonScreen from '../app/(tabs)/(learn)/ai-basics/[slug]/index'
-import AiPlayScreen from '../app/(tabs)/(learn)/ai-basics/[slug]/play'
-import CaseStudyListScreen from '../app/(tabs)/(learn)/case-studies/index'
-import CaseStudyScreen from '../app/(tabs)/(learn)/case-studies/[slug]'
-import DeviceHubScreen from '../app/(tabs)/(learn)/device-hub/index'
-import HubDeviceScreen from '../app/(tabs)/(learn)/device-hub/[slug]'
-import ChemistryLabListScreen from '../app/(tabs)/(learn)/chemistry-lab/index'
-import ExperimentScreen from '../app/(tabs)/(learn)/chemistry-lab/[slug]/index'
-import LabPracticeScreen from '../app/(tabs)/(learn)/chemistry-lab/[slug]/practice'
-import LifeScienceListScreen from '../app/(tabs)/(learn)/life-science/index'
-import LifeScienceCourseScreen from '../app/(tabs)/(learn)/life-science/[slug]'
-import PracticeScreen from '../app/(tabs)/practice/index'
+import AiBasicsScreen from '../app/(tabs)/(learn,practice,stars)/ai-basics/index'
+import AiLessonScreen from '../app/(tabs)/(learn,practice,stars)/ai-basics/[slug]/index'
+import AiPlayScreen from '../app/(tabs)/(learn,practice,stars)/ai-basics/[slug]/play'
+import CaseStudyListScreen from '../app/(tabs)/(learn,practice,stars)/case-studies/index'
+import CaseStudyScreen from '../app/(tabs)/(learn,practice,stars)/case-studies/[slug]'
+import DeviceHubScreen from '../app/(tabs)/(learn,practice,stars)/device-hub/index'
+import HubDeviceScreen from '../app/(tabs)/(learn,practice,stars)/device-hub/[slug]'
+import ChemistryLabListScreen from '../app/(tabs)/(learn,practice,stars)/chemistry-lab/index'
+import ExperimentScreen from '../app/(tabs)/(learn,practice,stars)/chemistry-lab/[slug]/index'
+import LabPracticeScreen from '../app/(tabs)/(learn,practice,stars)/chemistry-lab/[slug]/practice'
+import LifeScienceListScreen from '../app/(tabs)/(learn,practice,stars)/life-science/index'
+import LifeScienceCourseScreen from '../app/(tabs)/(learn,practice,stars)/life-science/[slug]'
+import PracticeScreen from '../app/(tabs)/(practice)/practice'
 import ProfileScreen from '../app/(tabs)/profile/index'
 import NotFoundScreen from '../app/+not-found'
 import { SessionProvider } from '../auth/SessionProvider'
@@ -42,30 +43,31 @@ const ROUTES = {
   index: StartScreen,
   'sign-in': () => <Text>Sign-in screen</Text>,
   '(tabs)/_layout': TabsLayout,
-  // The whole module, so the router sees its unstable_settings (Home under deep links).
-  '(tabs)/(learn)/_layout': learnLayout,
+  // The whole module, so the router sees its unstable_settings (a tab's first page under deep links).
+  '(tabs)/(learn,practice,stars)/_layout': stackLayout,
   '(tabs)/(learn)/learn': HomeScreen,
-  '(tabs)/(learn)/case-studies/index': CaseStudyListScreen,
-  '(tabs)/(learn)/case-studies/[slug]': CaseStudyScreen,
-  '(tabs)/(learn)/device-hub/index': DeviceHubScreen,
-  '(tabs)/(learn)/device-hub/[slug]': HubDeviceScreen,
-  '(tabs)/(learn)/chemistry-lab/index': ChemistryLabListScreen,
-  '(tabs)/(learn)/chemistry-lab/[slug]/index': ExperimentScreen,
-  '(tabs)/(learn)/chemistry-lab/[slug]/practice': LabPracticeScreen,
-  '(tabs)/(learn)/ai-basics/index': AiBasicsScreen,
-  '(tabs)/(learn)/ai-basics/[slug]/index': AiLessonScreen,
-  '(tabs)/(learn)/ai-basics/[slug]/play': AiPlayScreen,
-  '(tabs)/(learn)/life-science/index': LifeScienceListScreen,
-  '(tabs)/(learn)/life-science/[slug]': LifeScienceCourseScreen,
-  '(tabs)/practice/index': PracticeScreen,
-  '(tabs)/achievements/index': AchievementsScreen,
+  '(tabs)/(learn,practice,stars)/case-studies/index': CaseStudyListScreen,
+  '(tabs)/(learn,practice,stars)/case-studies/[slug]': CaseStudyScreen,
+  '(tabs)/(learn,practice,stars)/device-hub/index': DeviceHubScreen,
+  '(tabs)/(learn,practice,stars)/device-hub/[slug]': HubDeviceScreen,
+  '(tabs)/(learn,practice,stars)/chemistry-lab/index': ChemistryLabListScreen,
+  '(tabs)/(learn,practice,stars)/chemistry-lab/[slug]/index': ExperimentScreen,
+  '(tabs)/(learn,practice,stars)/chemistry-lab/[slug]/practice': LabPracticeScreen,
+  '(tabs)/(learn,practice,stars)/ai-basics/index': AiBasicsScreen,
+  '(tabs)/(learn,practice,stars)/ai-basics/[slug]/index': AiLessonScreen,
+  '(tabs)/(learn,practice,stars)/ai-basics/[slug]/play': AiPlayScreen,
+  '(tabs)/(learn,practice,stars)/life-science/index': LifeScienceListScreen,
+  '(tabs)/(learn,practice,stars)/life-science/[slug]': LifeScienceCourseScreen,
+  '(tabs)/(practice)/practice': PracticeScreen,
+  '(tabs)/(stars)/achievements': AchievementsScreen,
+  '(tabs)/(stars)/badges': BadgesScreen,
   '(tabs)/profile/index': ProfileScreen,
   '+not-found': NotFoundScreen,
 }
 
 type RouteComponents = Record<string, () => ReactNode>
 
-/** `stubs` adds routes the screen under test links to (`'(tabs)/(learn)/ai-basics/index': () => <Text>…</Text>`). */
+/** `stubs` adds routes the screen under test links to (`'(tabs)/(learn,practice,stars)/ai-basics/index': () => <Text>…</Text>`). */
 export const openApp = (initialUrl: string, stubs: RouteComponents = {}) =>
   renderRouter({ ...ROUTES, ...stubs }, { initialUrl, wrapper: Providers })
 

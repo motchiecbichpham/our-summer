@@ -7,7 +7,7 @@ import { type BenchDrag, type Point } from './useBenchDrag'
 
 export function useDragStart(drag: BenchDrag) {
   const sceneBox: ViewRef = useRef(null)
-  const shelfRow: ViewRef = useRef(null)
+  const shelfPanel: ViewRef = useRef(null)
   const screenBox: ViewRef = useRef(null)
   /** The lab screen's window position: window points minus this are screen points. */
   const [origin, setOrigin] = useState<Point>({ x: 0, y: 0 })
@@ -17,7 +17,7 @@ export function useDragStart(drag: BenchDrag) {
   const startWith = useCallback(
     (begin: () => void) => {
       const id = ++gesture.current
-      void measureAreas(sceneBox, shelfRow, screenBox).then(({ screen, ...areas }) => {
+      void measureAreas(sceneBox, shelfPanel, screenBox).then(({ screen, ...areas }) => {
         if (gesture.current !== id) return
         drag.setAreas(areas)
         setOrigin(screen ? { x: screen.x, y: screen.y } : { x: 0, y: 0 })
@@ -35,6 +35,12 @@ export function useDragStart(drag: BenchDrag) {
     [drag],
   )
 
+  /** Drops a running drag, and one still waiting for its measure. */
+  const cancel = useCallback(() => {
+    gesture.current++
+    drag.cancel()
+  }, [drag])
+
   const handlers = useMemo(
     () => ({
       bench: {
@@ -51,5 +57,5 @@ export function useDragStart(drag: BenchDrag) {
     [startWith, drag, onEnd],
   )
 
-  return { sceneBox, shelfRow, screenBox, origin, ...handlers }
+  return { sceneBox, shelfPanel, screenBox, origin, cancel, ...handlers }
 }
