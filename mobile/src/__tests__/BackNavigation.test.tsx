@@ -8,7 +8,7 @@ import { homeWith, json, student, type Routes } from '../testing/fakeApi'
 import { miniVolcano, volcanoDetail } from '../testing/labFixtures'
 import { openLab, sessionWith, SLUG } from '../testing/labScreen'
 import { resetSecureStore } from '../testing/renderApp'
-import { translatorFor, type PracticeItem } from '../shared'
+import { labCtaLabelKey, translatorFor, type PracticeItem } from '../shared'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -64,12 +64,16 @@ describe('back from the lab', () => {
     await at('/learn')
   })
 
-  it.each(BACKS)('opened from Practice: back to Practice, by %s', async (_by, back) => {
+  it.each(BACKS)('opened from Practice: back to the experiment, then to Practice, by %s', async (_by, back) => {
     await openAt('/practice')
     await fireEvent.press(await screen.findByRole('link', { name: /^Mini volcano/ }))
+    await at(DETAIL)
+    await fireEvent.press(await screen.findByRole('button', { name: translatorFor('en')(labCtaLabelKey(volcanoDetail().myStatus)) }))
     await at(LAB)
     await labOpen()
     await back()
+    await at(DETAIL)
+    await headerBack()
     await at('/practice')
   })
 

@@ -22,7 +22,9 @@ jest.mock('expo-image', () => {
 const LIST = 'GET /api/practice'
 const SERVER_ERROR = json(500, { error: { code: 'internal', message: 'boom', details: [] } })
 const STUBS = {
+  '(tabs)/(learn,practice,stars)/ai-basics/[slug]/index': () => <Text>Lesson screen</Text>,
   '(tabs)/(learn,practice,stars)/ai-basics/[slug]/play': () => <Text>Play screen</Text>,
+  '(tabs)/(learn,practice,stars)/chemistry-lab/[slug]/index': () => <Text>Lab detail screen</Text>,
   '(tabs)/(learn,practice,stars)/chemistry-lab/[slug]/practice': () => <Text>Lab practice screen</Text>,
 }
 
@@ -112,11 +114,14 @@ describe('Practice list', () => {
     expect(screen.getByRole('link', { name: /^Is it AI or not\?, Finished/ })).toBeTruthy()
   })
 
-  it('continues an item from anywhere on its card', async () => {
-    await open({ [LIST]: json(200, listOf([volcano])) })
+  it.each<[string, PracticeItem]>([
+    ['started', volcano],
+    ['finished', { ...volcano, status: 'finished', finishedAt: '2026-12-09T09:00:00.000Z' }],
+  ])('opens the detail page of a %s lab, not the lab itself, from anywhere on its card', async (_status, item) => {
+    await open({ [LIST]: json(200, listOf([item])) })
     await fireEvent.press(await screen.findByText(miniVolcano.shortDescription))
-    expect(await screen.findByText('Lab practice screen')).toBeTruthy()
-    expect(screen).toHavePathname('/chemistry-lab/mini-volcano/practice')
+    expect(await screen.findByText('Lab detail screen')).toBeTruthy()
+    expect(screen).toHavePathname('/chemistry-lab/mini-volcano')
   })
 
   it('shows the empty state when the list is empty', async () => {
@@ -157,11 +162,13 @@ describe('Practice list', () => {
     expect(await screen.findByText('No finished missions yet. Keep going!')).toBeTruthy()
   })
 
-  it('a finished item opens on Start again', async () => {
-    await open({ [LIST]: json(200, listOf([isItAi])) })
+  it.each<[string, PracticeItem]>([
+    ['started', { ...isItAi, status: 'in_progress', finishedAt: null }],
+    ['finished', isItAi],
+  ])('opens the lesson page of a %s AI lesson, not its activity', async (_status, item) => {
+    await open({ [LIST]: json(200, listOf([item])) })
     await fireEvent.press(await screen.findByRole('link', { name: /^Is it AI or not/ }))
-    expect(await screen.findByText('Play screen')).toBeTruthy()
-    expect(screen).toHavePathname('/ai-basics/is-it-ai/play')
-    expect(screen).toHaveSearchParams({ slug: 'is-it-ai', again: '1' })
+    expect(await screen.findByText('Lesson screen')).toBeTruthy()
+    expect(screen).toHavePathname('/ai-basics/is-it-ai')
   })
 })

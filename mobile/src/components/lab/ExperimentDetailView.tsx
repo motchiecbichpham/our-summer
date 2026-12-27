@@ -10,12 +10,14 @@ import { LearningSections } from './learning/LearningSections'
 import { topics } from './labDisplay'
 import { MaterialsList } from './MaterialsList'
 import { SafetyCallout } from './SafetyCallout'
+import { StartLabButton } from './StartLabButton'
 import { StepList } from './StepList'
 import { TryItSection } from './TryItSection'
 
 /**
  * An experiment in the order of docs/specs/experiment-detail.md: header, what you need, stay safe, steps, what happens
- * and why (with its guess and recall), then the way into the virtual lab. The safety notes come before the button.
+ * and why (with its guess and recall), then what the virtual lab offers. The button into the lab is in the header, beside
+ * the topic tag; the lab's intro shows the safety notes again.
  */
 export function ExperimentDetailView({ experiment }: { experiment: ExperimentDetail }) {
   const { t, lang } = useI18n()
@@ -32,7 +34,13 @@ export function ExperimentDetailView({ experiment }: { experiment: ExperimentDet
   return (
     <View style={styles.main}>
       <Cover url={experiment.coverImage.url} alt={experiment.coverImage.alt} />
-      <Pill label={t(topic.labelKey)} tone={topic.tone} />
+      <View testID="experiment-top-row" style={styles.topRow}>
+        {/* The pill aligns itself to the top; its own box lets the row centre it on the button. */}
+        <View>
+          <Pill label={t(topic.labelKey)} tone={topic.tone} />
+        </View>
+        <StartLabButton experiment={experiment} />
+      </View>
       <Text style={styles.meta}>{meta}</Text>
       <Text style={styles.lead}>{experiment.shortDescription}</Text>
 
@@ -66,6 +74,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 const styles = StyleSheet.create({
   main: { gap: tokens.space[4] },
+  topRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tokens.space[2] },
   meta: { fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted },
   lead: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
   section: { gap: tokens.space[2] },

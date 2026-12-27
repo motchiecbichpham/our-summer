@@ -44,6 +44,14 @@ describe('Button', () => {
     expect(flatStyle(screen.getByRole('button', { name: 'Skip' })).backgroundColor).toBe('transparent')
   })
 
+  it('has a yellow variant that sinks while held', async () => {
+    await render(<Button label="Again" variant="amber" onPress={() => {}} />)
+    const button = screen.getByRole('button', { name: 'Again' })
+    expect(flatStyle(button)).toMatchObject({ backgroundColor: tokens.color.amber, borderColor: tokens.color.ink })
+    await fireEvent(button, 'pressIn')
+    expect(flatStyle(screen.getByRole('button', { name: 'Again' })).transform).toEqual([{ translateY: 1 }])
+  })
+
   it('reads out as expanded or collapsed when it folds something', async () => {
     await render(<Button label="Show" expanded={false} onPress={() => {}} />)
     expect(screen.getByRole('button', { name: 'Show' })).toBeCollapsed()

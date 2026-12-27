@@ -1,13 +1,14 @@
-import { act, fireEvent, screen, testRouter, waitFor } from 'expo-router/testing-library'
+import { act, fireEvent, screen, testRouter, waitFor, within } from 'expo-router/testing-library'
 import { router } from 'expo-router'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { type ReactNode } from 'react'
-import { Text } from 'react-native'
+import { StyleSheet, Text } from 'react-native'
 
 import { installFakeApi, json, student, type Routes } from '../testing/fakeApi'
 import { experimentList, miniVolcano, volcanoDetail, volcanoRecall } from '../testing/labFixtures'
 import { localDay } from '../shared'
 import { openApp, resetSecureStore, storeToken } from '../testing/renderApp'
+import { tokens } from '../theme/tokens'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -73,17 +74,22 @@ describe('Experiment detail', () => {
     expect(String(fetchMock.mock.calls.find(([u]) => String(u).includes('/api/experiments/mini-volcano'))?.[0])).toContain('lang=en')
   })
 
-  it('the safety callout is shown before the practice button', async () => {
+  it('shows the practice button once, right after the cover, on the row of the topic tag', async () => {
     await open({ [DETAIL]: json(200, volcanoDetail()) })
     await screen.findByRole('heading', { name: 'Mini volcano' })
 
     const order = renderedOrder(screen.toJSON())
-    const safety = order.indexOf('Stay safe')
+    const cover = order.indexOf(miniVolcano.coverImage.alt)
     const button = order.indexOf(START)
-    expect(safety).toBeGreaterThanOrEqual(0)
-    expect(button).toBeGreaterThanOrEqual(0)
-    expect(safety).toBeLessThan(button)
-    expect(order.indexOf('Steps')).toBeLessThan(button)
+    expect(cover).toBeGreaterThanOrEqual(0)
+    expect(order.indexOf('Acids & bases')).toBeGreaterThan(cover)
+    expect(button).toBeGreaterThan(order.indexOf('Acids & bases'))
+    expect(button).toBeLessThan(order.indexOf('15 min · 3 steps · Primary · Beginner'))
+    expect(screen.getAllByRole('button', { name: START })).toHaveLength(1)
+
+    const row = within(screen.getByTestId('experiment-top-row'))
+    expect(row.getByText('Acids & bases')).toBeTruthy()
+    expect(row.getByRole('button', { name: START })).toBeTruthy()
   })
 
   it('starts with the adult line when the experiment needs an adult, and hides an empty callout', async () => {
@@ -121,7 +127,9 @@ describe('Experiment detail', () => {
 
   it('offers to continue or try again by the student status', async () => {
     await open({ [DETAIL]: json(200, volcanoDetail({ myStatus: 'finished' })) })
-    await fireEvent.press(await screen.findByRole('button', { name: 'Try it again' }))
+    const again = await screen.findByRole('button', { name: 'Try it again' })
+    expect(StyleSheet.flatten(again.props.style).backgroundColor).toBe(tokens.color.amber)
+    await fireEvent.press(again)
 
     expect(await screen.findByText('Practice screen')).toBeTruthy()
     expect(screen).toHavePathname('/chemistry-lab/mini-volcano/practice')
