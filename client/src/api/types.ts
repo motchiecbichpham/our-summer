@@ -773,6 +773,18 @@ export type StarResult = {
   levelAfter: number;
 };
 
+/** One week of a student (docs/specs/mobile-achievements.md, section 6). */
+export type WeeklyStars = {
+  /** The week's Monday, YYYY-MM-DD. */
+  weekStart: string;
+  studySeconds: number;
+  starsEarned: number;
+  /** Missions finished for the first time that week. */
+  missionsFinished: number;
+  /** Always 7, Monday to Sunday. */
+  days: { date: string; seconds: number }[];
+};
+
 /** The one item Home suggests (docs/specs/home-onboarding.md, "GET /api/home"). */
 export type HomeSuggestion = {
   kind: "case-study" | "experiment";

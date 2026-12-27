@@ -55,7 +55,8 @@ Screens follow the web specs; this spec only records what differs on a phone. De
 | Lab practice | `/chemistry-lab/:slug/practice` | `experiment-practice.md`, `practice-hands-on.md`, `practice-coach.md` | One landscape screen, items in a side panel (`mobile-lab-landscape.md`); 3D in a WebView; hold-to-drag with the web's drop rules (`labDrag.ts`); the item sheet, by tap, only with a screen reader or without 3D; 2D bench list fallback |
 | AI Basics | Learn `/ai-basics`, `/:slug`, `/:slug/play` | `ai-basics.md` | Gesture drag with a tap alternative on every board |
 | Practice | Practice `/practice` | `practice.md` | Only the filter (All, In progress, Finished) and the started items, in 1 column; no greeting or footer. A card has the cover with a progress icon at its top right (green check: done; amber hourglass: doing), the type, title and description; tapping an experiment or an AI lesson always opens its detail page first, whose button opens the lab or the activity. No buttons, dates or "Remember it?" tag |
-| Achievements | `/achievements` | `achievements.md` | Same rules, same data |
+| Achievements | `/achievements` | `mobile-achievements.md` | The week's progress: study time, stars, missions, badges |
+| Badges | `/badges` | `achievements.md` | Behind "See all" on Achievements. Same rules, same data |
 | Profile | `/profile` | `profile.md` | Nickname, language, password, sign out; never an admin entry |
 | Case studies | Learn `/case-studies`, `/:slug` | `case-study-list.md`, `case-study-detail.md`, `case-study-search-filters.md` | Read-only; no practice button while Task 16 is deferred |
 | Device Hub | Learn `/device-hub`, `/:slug` | (hub pages) | Published shelf only; 6 views from API SVG URLs |

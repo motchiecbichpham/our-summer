@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import StartScreen from '../app/index'
 import TabsLayout from '../app/(tabs)/_layout'
 import AchievementsScreen from '../app/(tabs)/(stars)/achievements'
+import BadgesScreen from '../app/(tabs)/(stars)/badges'
 import * as stackLayout from '../app/(tabs)/(learn,practice,stars)/_layout'
 import HomeScreen from '../app/(tabs)/(learn)/learn'
 import AiBasicsScreen from '../app/(tabs)/(learn,practice,stars)/ai-basics/index'
@@ -59,6 +60,7 @@ const ROUTES = {
   '(tabs)/(learn,practice,stars)/life-science/[slug]': LifeScienceCourseScreen,
   '(tabs)/(practice)/practice': PracticeScreen,
   '(tabs)/(stars)/achievements': AchievementsScreen,
+  '(tabs)/(stars)/badges': BadgesScreen,
   '(tabs)/profile/index': ProfileScreen,
   '+not-found': NotFoundScreen,
 }

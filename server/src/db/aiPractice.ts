@@ -22,6 +22,7 @@ import { findLesson, inTransaction, loadLearning, toLearningState } from './aiLe
 import { localize } from './localize.js'
 import { translated } from './sql.js'
 import { insertAwards } from './stars.js'
+import { recordStudyTime } from './studyTime.js'
 
 type ProgressRow = {
   status: ProgressStatus
@@ -172,11 +173,13 @@ export async function addAiTime(userId: number, slug: string, seconds: number): 
   return withProgress(userId, slug, async ({ db, lessonId, row }) => {
     if (row.attempt_finished_at) return { kind: 'ok' as const, progress: toProgress(row) }
     const now = clock.now()
+    const added = cappedSeconds(seconds, row.last_tick_at, now)
     const updated = await db.query<ProgressRow>(
       `update ai_lesson_progress p set active_seconds = p.active_seconds + $3, last_tick_at = $4
         where p.user_id = $1 and p.lesson_id = $2 returning ${PROGRESS_COLUMNS}`,
-      [userId, lessonId, cappedSeconds(seconds, row.last_tick_at, now), now],
+      [userId, lessonId, added, now],
     )
+    await recordStudyTime(db, userId, added, now)
     return { kind: 'ok' as const, progress: toProgress(updated.rows[0] as ProgressRow) }
   })
 }
@@ -200,7 +203,8 @@ export async function saveAiState(userId: number, slug: string, input: AiStateIn
     const mistakes = newMistakes(row.state ?? initialState(activity), input.state, activity)
     const done = isDone(input.state, activity)
     const now = clock.now()
-    const seconds = row.active_seconds + cappedSeconds(input.seconds, row.last_tick_at, now)
+    const added = cappedSeconds(input.seconds, row.last_tick_at, now)
+    const seconds = row.active_seconds + added
     const updated = await db.query<ProgressRow>(
       `update ai_lesson_progress p
           set state = $3::jsonb,
@@ -218,6 +222,7 @@ export async function saveAiState(userId: number, slug: string, input: AiStateIn
         returning ${PROGRESS_COLUMNS}`,
       [userId, lessonId, JSON.stringify(input.state), seconds, now, mistakes, done],
     )
+    await recordStudyTime(db, userId, added, now)
     const progress = updated.rows[0] as ProgressRow
     if (!done) return { kind: 'ok', progress: toProgress(progress), done }
     const stars = await insertAwards(

@@ -10,6 +10,7 @@ import { type Fact, type PracticeSession, type SessionProgress } from '../types/
 import { CASE_HUB_DEVICES, hubDeviceKind, translated } from './sql.js'
 import { localize } from './localize.js'
 import { insertAwards } from './stars.js'
+import { recordStudyTime } from './studyTime.js'
 import { cappedSeconds, clock } from '../practice/tick.js'
 
 export { cappedSeconds, clock, TICK_SLACK_SECONDS } from '../practice/tick.js'
@@ -186,13 +187,15 @@ export async function addTime(userId: number, slug: string, seconds: number): Pr
   return withProgress(userId, slug, async (db, caseStudyId, row) => {
     if (row.attempt_finished_at) return { kind: 'ok' as const, progress: toProgress(row) }
     const now = clock.now()
+    const added = cappedSeconds(seconds, row.last_tick_at, now)
     const updated = await db.query<ProgressRow>(
       `update case_study_progress p
           set active_seconds = p.active_seconds + $3, last_tick_at = $4
         where p.user_id = $1 and p.case_study_id = $2
         returning ${PROGRESS_COLUMNS}`,
-      [userId, caseStudyId, cappedSeconds(seconds, row.last_tick_at, now), now],
+      [userId, caseStudyId, added, now],
     )
+    await recordStudyTime(db, userId, added, now)
     return { kind: 'ok' as const, progress: toProgress(updated.rows[0] as ProgressRow) }
   })
 }
@@ -240,7 +243,8 @@ export async function saveBoard(
     }
 
     const now = clock.now()
-    const seconds = row.active_seconds + cappedSeconds(input.seconds, row.last_tick_at, now)
+    const added = cappedSeconds(input.seconds, row.last_tick_at, now)
+    const seconds = row.active_seconds + added
     const done = isDone(input.board, start, goal)
     const updated = await db.query<ProgressRow>(
       `update case_study_progress p
@@ -259,6 +263,7 @@ export async function saveBoard(
         returning ${PROGRESS_COLUMNS}`,
       [userId, caseStudyId, JSON.stringify(input.board), seconds, now, input.mistakes, done],
     )
+    await recordStudyTime(db, userId, added, now)
     const progress = updated.rows[0] as ProgressRow
     if (!done) return { kind: 'ok', progress: toProgress(progress), done }
     // This save finished the attempt: award its stars in the same transaction (docs/specs/achievements.md).

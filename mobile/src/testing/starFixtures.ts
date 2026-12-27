@@ -1,6 +1,6 @@
 // The 8 Summer Stars levels as GET /api/stars returns them in English: thresholds and taglines from
 // server/db/seeds/026_star-levels.sql, toy names from the server/db/seeds/014_hub-toy-*.sql files.
-import { type StarAward, type StarLevel, type StarSummary } from '../shared'
+import { type StarAward, type StarLevel, type StarSummary, type WeeklyStars } from '../shared'
 
 const level = (n: number, minStars: number, slug: string, name: string, tagline: string): StarLevel => ({
   level: n,
@@ -27,3 +27,19 @@ export const starSummary = (total: number, level: number, recent: StarAward[] = 
   levels: starLevels,
   recent,
 })
+
+/** A week as GET /api/stars/weekly returns it: `minutes` per day from Monday, the days left out are 0. */
+export const weekOf = (monday: string, minutes: number[] = [], earned: Partial<WeeklyStars> = {}): WeeklyStars => {
+  const days = Array.from({ length: 7 }, (_, i) => ({
+    date: new Date(Date.parse(`${monday}T00:00:00Z`) + i * 24 * 3600 * 1000).toISOString().slice(0, 10),
+    seconds: (minutes[i] ?? 0) * 60,
+  }))
+  return {
+    weekStart: monday,
+    studySeconds: days.reduce((sum, d) => sum + d.seconds, 0),
+    starsEarned: 0,
+    missionsFinished: 0,
+    days,
+    ...earned,
+  }
+}

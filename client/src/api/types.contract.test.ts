@@ -81,6 +81,7 @@ describe('client API types', () => {
     expectTypeOf<C.StarAward>().toEqualTypeOf<SStars.StarAward>()
     expectTypeOf<C.StarSummary>().toEqualTypeOf<SStars.StarSummary>()
     expectTypeOf<C.StarResult>().toEqualTypeOf<SStars.StarResult>()
+    expectTypeOf<C.WeeklyStars>().toEqualTypeOf<SStars.WeeklyStars>()
     expectTypeOf<C.MaterialKind>().toEqualTypeOf<SExp.MaterialKind>()
     expectTypeOf<C.ExperimentTopic>().toEqualTypeOf<SExp.ExperimentTopic>()
     expectTypeOf<C.LifeScienceTopic>().toEqualTypeOf<SLife.LifeScienceTopic>()

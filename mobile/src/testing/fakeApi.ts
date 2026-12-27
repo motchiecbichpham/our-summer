@@ -1,11 +1,11 @@
 // A fake /api behind global fetch for screen tests: each test lists the routes it serves (method and path, without
-// the query). Unlisted requests fail the test loudly. `offline` makes fetch reject, as with no network.
+// the query, which a route function can read from its URL). Unlisted requests fail the test loudly. `offline` makes fetch reject, as with no network.
 import { type HomeResponse, type HomeSuggestion, type PublicUser } from '../shared'
 
 export const API_URL = 'http://api.test:3001'
 
 type Reply = { status: number; body?: unknown } | 'offline'
-export type Routes = Record<string, Reply | (() => Reply)>
+export type Routes = Record<string, Reply | ((url: string) => Reply)>
 
 export const json = (status: number, body?: unknown): Reply => ({ status, body })
 
@@ -16,7 +16,7 @@ export function installFakeApi(routes: Routes): jest.Mock {
     const key = `${init?.method ?? 'GET'} ${path}`
     const route = routes[key]
     if (!route) throw new Error(`fake api: no route for ${key}`)
-    const reply = typeof route === 'function' ? route() : route
+    const reply = typeof route === 'function' ? route(url) : route
     if (reply === 'offline') throw new TypeError('Network request failed')
     if (reply.status === 204) return new Response(null, { status: 204 })
     return new Response(JSON.stringify(reply.body ?? {}), { status: reply.status, headers: { 'Content-Type': 'application/json' } })
