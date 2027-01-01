@@ -468,9 +468,6 @@ export function pickTargets(model: LabModel, bench: LabFact[], ref: LabRef, acti
   return [...surfaces, ...spots]
 }
 
-/** The target key of a place: a spot name or an item key. */
-export const targetKey = (target: LabPlaceTarget) => ('spot' in target ? target.spot : refKey(target))
-
 export const isSpot = (key: string): key is LabSpot => (LAB_SPOTS as readonly string[]).includes(key)
 
 export const toPlaceTarget = (key: string): LabPlaceTarget => (isSpot(key) ? { spot: key } : parseRef(key))

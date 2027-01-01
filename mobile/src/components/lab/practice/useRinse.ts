@@ -18,5 +18,3 @@ export function useRinse({ model, bench, phase, perform }: LabPlay) {
 
   return { container, offer: setTapped, clear, rinse }
 }
-
-export type Rinse = ReturnType<typeof useRinse>

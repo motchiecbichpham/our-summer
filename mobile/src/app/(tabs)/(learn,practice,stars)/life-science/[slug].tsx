@@ -12,7 +12,7 @@ import { tokens } from '../../../../theme/tokens'
 // A Life Science course (docs/specs/life-science-course-detail.md): header and lesson titles. Back is the previous screen.
 
 export default function LifeScienceCourseScreen() {
-  const { t, lang } = useI18n()
+  const { lang } = useI18n()
   const { slug } = useLocalSearchParams<{ slug: string }>()
   const { state, reload } = useCourse(slug, lang)
   return (

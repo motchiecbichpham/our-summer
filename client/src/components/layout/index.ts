@@ -1,6 +1,4 @@
 export { AppErrorBoundary } from './AppErrorBoundary'
 export { AppShell } from './AppShell'
 export { Stage } from './Stage'
-export { ThemeToggle } from './ThemeToggle'
-export { Topbar } from './Topbar'
 export { PageShell } from './PageShell'

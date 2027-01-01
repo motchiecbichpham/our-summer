@@ -257,7 +257,7 @@ Param order in the URL: `q`, `age`, `difficulty`, `material`, `page`. Same debou
 | File | What it is |
 | ---- | ---------- |
 | `client/src/pages/LabPage.tsx` | Reads the URL, loads data, states, toolbar, grid, pagination |
-| `client/src/components/lab/ExperimentCard.tsx`, `ExperimentCardSkeleton.tsx`, `MaterialLegend.tsx`, `LabToolbar.tsx` | List pieces |
+| `client/src/components/lab/ExperimentCard.tsx`, `ExperimentCardSkeleton.tsx`, `LabToolbar.tsx` | List pieces |
 | `client/src/components/lab/experimentQuery.ts` | URL parse/write, like `caseStudyQuery.ts` (share code where it is the same) |
 | `client/src/api/experiments.ts` | `fetchExperiments({ query, lang, signal })`, `fetchMaterials({ lang, signal })`, with `AbortController` |
 | `client/src/components/ui/` | `SearchField`, `FilterMenu`, `Pagination`, `Pill` reused unchanged |

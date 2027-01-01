@@ -13,8 +13,6 @@ import { insertAwards } from './stars.js'
 import { recordStudyTime } from './studyTime.js'
 import { cappedSeconds, clock } from '../practice/tick.js'
 
-export { cappedSeconds, clock, TICK_SLACK_SECONDS } from '../practice/tick.js'
-
 type ProgressRow = {
   status: ProgressStatus
   attempt: number

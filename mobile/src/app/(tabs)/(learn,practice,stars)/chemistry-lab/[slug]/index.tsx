@@ -13,7 +13,7 @@ import { tokens } from '../../../../../theme/tokens'
 // /chemistry-lab/:slug/practice, the virtual lab (a later screen).
 
 export default function ExperimentScreen() {
-  const { t, lang } = useI18n()
+  const { lang } = useI18n()
   const { slug } = useLocalSearchParams<{ slug: string }>()
   const { state, reload } = useExperiment(slug, lang)
   return (

@@ -217,7 +217,7 @@ Written at the end of the build (plan Task 17). Nothing below has been run: the 
 - [ ] **Flaky server tests.** The `aiBasics` and `hubDrafts` integration tests flake in parallel root runs (they share one test database); both pass on rerun. Pre-existing.
 - [ ] **Maestro polish.** Escape the `+` in the "2 + 2" selector; the README should say a development build is needed for a local http server; `userInterfaceStyle: 'light'` on Android needs `expo-system-ui`; `js-yaml` is not a declared devDependency.
 - [ ] **Case studies.** Case device front views use doc slugs (404, empty frame) until cases return with hub slugs; case practice (Task 16) is deferred.
-- [ ] **Small items.** English flash before the stored language resolves; dead keys `mobile.comingSoon.title/body`; Delete account lacks danger styling; sign-in shows no offline notice; the lab list's search resets on back.
+- [ ] **Small items.** English flash before the stored language resolves; Delete account lacks danger styling; sign-in shows no offline notice; the lab list's search resets on back.
 
 ### Commands
 

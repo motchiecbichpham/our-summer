@@ -77,16 +77,9 @@ const writeWithClaude: CoachWriter = async (prompt) => {
   return { draft: block && block.type === 'text' ? JSON.parse(block.text) : null, usage }
 }
 
-let writer: CoachWriter | null = null
-
-export function setCoachWriter(fake: CoachWriter | null): void {
-  writer = fake
-}
-
 /** Never throws: any failure is `{ draft: null }`. Usage comes back with the draft (no shared state between calls). */
 export async function writeCoachText(prompt: CoachPrompt): Promise<CoachAnswer> {
   try {
-    if (writer) return await writer(prompt)
     const p = provider()
     if (p === 'none') return NO_ANSWER
     if (p === 'openai') {

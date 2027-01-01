@@ -1,9 +1,6 @@
 import { createListQueryCodec } from '../../lib/listQuery'
 
 export {
-  AGE_GROUPS,
-  DIFFICULTIES,
-  MAX_QUERY_LENGTH,
   emptyQuery,
   filterCount,
   hasSearchOrFilters,

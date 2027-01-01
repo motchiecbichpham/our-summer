@@ -23,7 +23,3 @@ export function recall(userId: number, ids: readonly string[], now = Date.now())
     return entry && entry.userId === userId && entry.at > now - KEEP_MS ? [entry.text] : []
   })
 }
-
-export function resetRecent(): void {
-  log.clear()
-}
