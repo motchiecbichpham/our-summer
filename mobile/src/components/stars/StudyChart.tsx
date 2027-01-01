@@ -4,7 +4,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useI18n } from '../../i18n/useI18n'
 import { type WeeklyStars } from '../../shared'
 import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
+import { Card } from '../ui'
 import { chartTopMinutes, DAY_KEYS, dayRatio, highlightedDay, localDate, minutesText, type Week } from './weekDisplay'
 
 /** The bars' full height. */
@@ -26,10 +28,7 @@ export function StudyChart({ data, week }: { data: WeeklyStars; week: Week }) {
   const selected = tapped ?? highlightedDay(data.days, week, localDate(new Date()))
   const top = chartTopMinutes(data.days)
   return (
-    <View style={styles.box}>
-      <Text role="heading" style={styles.title}>
-        {t('progress.studyTime')}
-      </Text>
+    <Card title={t('progress.studyTime')}>
       <View style={styles.chart}>
         <View style={styles.plot}>
           <View style={[styles.gridLine, { top: BUBBLE_HEIGHT }]} />
@@ -48,7 +47,7 @@ export function StudyChart({ data, week }: { data: WeeklyStars; week: Week }) {
         </View>
       </View>
       {data.studySeconds === 0 ? <Text style={styles.empty}>{t(week === 'this' ? 'progress.emptyThis' : 'progress.emptyLast')}</Text> : null}
-    </View>
+    </Card>
   )
 }
 
@@ -81,8 +80,6 @@ function DayBar({ index, seconds, ratio, selected, onPress }: DayBarProps) {
 }
 
 const styles = StyleSheet.create({
-  box: { gap: tokens.space[2] },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
   chart: { flexDirection: 'row' },
   plot: { flex: 1, flexDirection: 'row' },
   gridLine: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: tokens.color.line },
@@ -92,28 +89,25 @@ const styles = StyleSheet.create({
     width: BAR_WIDTH,
     borderTopLeftRadius: tokens.space[1],
     borderTopRightRadius: tokens.space[1],
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: tokens.color['muted-2'],
-    backgroundColor: tokens.color.green,
+    backgroundColor: tokens.color.sky,
   },
-  barSelected: { borderWidth: 2, borderBottomWidth: 0, borderColor: tokens.color.ink, backgroundColor: tokens.color['green-2'] },
+  barSelected: { backgroundColor: tokens.color.purple },
   // Wider than its column ("120 min"): it keeps its own width, centred over the bar.
   bubble: {
     height: BUBBLE_HEIGHT - tokens.space[1],
     marginBottom: tokens.space[1],
-    marginHorizontal: -tokens.space[6],
+    marginHorizontal: -tokens.space[7],
     paddingHorizontal: tokens.space[1],
     justifyContent: 'center',
-    borderRadius: tokens.radius.sm,
+    borderRadius: tokens.radius.tile,
     backgroundColor: tokens.color.ink,
   },
   // Sunday's grows to the left only, off the scale beside it.
   bubbleLast: { alignSelf: 'flex-end', marginRight: 0 },
-  bubbleText: { fontFamily: fontFamily.bold, fontSize: tokens.font.sm, color: tokens.color.raised },
-  dayLabel: { height: DAY_LABEL_HEIGHT, paddingTop: tokens.space[1], textAlign: 'center', fontFamily: fontFamily.regular, fontSize: tokens.font.xs, color: tokens.color.muted },
-  dayLabelSelected: { fontFamily: fontFamily.extraBold, color: tokens.color.ink },
+  bubbleText: { ...text.smallStrong, color: tokens.color.surface },
+  dayLabel: { height: DAY_LABEL_HEIGHT, paddingTop: tokens.space[1], textAlign: 'center', ...text.small, color: tokens.color.muted },
+  dayLabelSelected: { fontFamily: fontFamily.title, color: tokens.color.ink },
   axis: { width: AXIS_WIDTH, height: PLOT_HEIGHT + tokens.space[4], marginTop: BUBBLE_HEIGHT - tokens.space[2], justifyContent: 'space-between', alignItems: 'flex-end' },
-  small: { fontFamily: fontFamily.regular, fontSize: tokens.font.xs, color: tokens.color.muted },
-  empty: { fontFamily: fontFamily.regular, fontSize: tokens.font.base, color: tokens.color['ink-2'] },
+  small: { ...text.small, color: tokens.color.muted },
+  empty: { ...text.small, color: tokens.color.body },
 })

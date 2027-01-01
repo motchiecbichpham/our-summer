@@ -4,7 +4,7 @@ import { StyleSheet, Text } from 'react-native'
 import { postAiPrediction, postAiRecall } from '../../api/aiBasics'
 import { useI18n } from '../../i18n/useI18n'
 import { aiSkipKey, type AiLessonDetail, type ContentLang, type PredictionResult } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
 import { AnswerText } from '../lab/AnswerText'
 import { Callout } from '../lab/Callout'
@@ -63,7 +63,7 @@ export function AiLessonLearning({ lesson }: { lesson: AiLessonDetail }) {
           submit={submitGuess}
         />
       ) : (
-        <Callout tone="insight" title={t('ai.lesson.bigIdea')}>
+        <Callout tone="green" icon="suggestion" title={t('ai.lesson.bigIdea')}>
           {lesson.status === 'finished' ? <AnswerText text={lesson.bigIdea} /> : <Text style={styles.text}>{t('ai.lesson.bigIdeaFolded')}</Text>}
         </Callout>
       )}
@@ -72,5 +72,5 @@ export function AiLessonLearning({ lesson }: { lesson: AiLessonDetail }) {
 }
 
 const styles = StyleSheet.create({
-  text: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color.ink },
+  text: { ...text.body, color: tokens.color.ink },
 })

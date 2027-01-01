@@ -5,6 +5,7 @@ import { postRecall } from '../../../api/learning'
 import { useI18n } from '../../../i18n/useI18n'
 import { allRight, daysUntil, starsEarned, type ContentLang, type RecallAnswer, type RecallResult, type RecallView } from '../../../shared'
 import { fontFamily } from '../../../theme/fonts'
+import { text } from '../../../theme/text'
 import { tokens } from '../../../theme/tokens'
 import { Button, Card, Pill } from '../../ui'
 import { ChoiceList } from './ChoiceList'
@@ -94,7 +95,7 @@ export function RecallCard({ slug, recall, onChecked, onSkipped, skipKey = slug,
       <View accessibilityLiveRegion="polite">{result ? <Text style={styles.strong}>{outcome(result)}</Text> : null}</View>
       {result ? null : (
         <View style={styles.actions}>
-          <Button label={t('learn.skip')} variant="ghost" onPress={skip} disabled={checking} />
+          <Button label={t('learn.skip')} variant="secondary" onPress={skip} disabled={checking} />
           <Button label={t('learn.check')} onPress={() => void check()} disabled={!complete || checking} />
         </View>
       )}
@@ -109,10 +110,10 @@ export function RecallCard({ slug, recall, onChecked, onSkipped, skipKey = slug,
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.space[2] },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
+  title: { ...text.heading, color: tokens.color.ink },
   question: { gap: tokens.space[2] },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: tokens.space[2] },
-  text: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color.ink },
-  strong: { fontFamily: fontFamily.bold },
-  error: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color.danger },
+  text: { ...text.body, color: tokens.color.ink },
+  strong: { fontFamily: fontFamily.strong },
+  error: { ...text.label, color: tokens.color.danger },
 })

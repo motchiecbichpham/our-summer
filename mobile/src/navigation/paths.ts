@@ -13,6 +13,9 @@ export const PRACTICE_PATH = '/practice'
 export const CASE_STUDIES_PATH = '/case-studies'
 export const DEVICE_HUB_PATH = '/device-hub'
 
-// All badges, the star rules and the recent stars, behind "See all" on Achievements (docs/specs/mobile-achievements.md).
+// The Toy box tab, and the week's progress behind its link (docs/specs/mobile-achievements.md).
 export const ACHIEVEMENTS_PATH = '/achievements'
-export const BADGES_PATH = '/badges'
+export const WEEK_PATH = '/week'
+
+// The Me tab, where the student edits their info and language.
+export const PROFILE_PATH = '/profile'

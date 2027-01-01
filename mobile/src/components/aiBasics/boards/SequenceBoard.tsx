@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
 import { aiBoard, aiRules, type AiSequenceActivity } from '../../../shared'
+import { Section } from '../../layout'
 import { Button, Icon, type IconName } from '../../ui'
 import { type BoardProps, useReport } from './boardProps'
 import { board } from './boardStyles'
@@ -17,10 +18,7 @@ export function SequenceBoard({ activity, state, onChange, readOnly }: BoardProp
 
   return (
     <View style={board.area}>
-      <View style={board.section}>
-        <Text role="heading" style={board.title}>
-          {t('ai.seq.steps')}
-        </Text>
+      <Section title={t('ai.seq.steps')}>
         {free.length === 0 ? <Text style={board.empty}>{t('ai.seq.allUsed')}</Text> : null}
         <View style={board.row}>
           {free.map((s) => (
@@ -37,12 +35,9 @@ export function SequenceBoard({ activity, state, onChange, readOnly }: BoardProp
             </Pressable>
           ))}
         </View>
-      </View>
+      </Section>
 
-      <View style={board.section}>
-        <Text role="heading" style={board.title}>
-          {t('ai.seq.program')}
-        </Text>
+      <Section title={t('ai.seq.program')}>
         {state.program.length === 0 ? <Text style={board.empty}>{t('ai.seq.empty')}</Text> : null}
         {state.program.map((id, i) => (
           <View key={id} style={[board.tile, board.spread]}>
@@ -59,12 +54,9 @@ export function SequenceBoard({ activity, state, onChange, readOnly }: BoardProp
           </View>
         ))}
         {readOnly ? null : <Button label={t('ai.seq.run')} onPress={() => report(aiBoard.runNow(state))} disabled={state.program.length === 0} />}
-      </View>
+      </Section>
 
-      <View style={board.section} accessibilityLiveRegion="polite">
-        <Text role="heading" style={board.title}>
-          🤖 {t('ai.seq.robot')}
-        </Text>
+      <Section title={`🤖 ${t('ai.seq.robot')}`}>
         {!lastRun || !run ? <Text style={board.empty}>{t('ai.seq.notRun')}</Text> : null}
         {lastRun && run ? (
           <>
@@ -77,7 +69,7 @@ export function SequenceBoard({ activity, state, onChange, readOnly }: BoardProp
             <Text style={run.ok ? board.strong : board.wrongText}>“{run.message}”</Text>
           </>
         ) : null}
-      </View>
+      </Section>
     </View>
   )
 }

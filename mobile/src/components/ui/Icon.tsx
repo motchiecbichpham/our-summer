@@ -1,33 +1,50 @@
 import {
-  ArrowLeft,
   ArrowDown,
+  ArrowLeft,
+  ArrowLeftRight,
   ArrowRight,
   ArrowUp,
   BookOpen,
+  Bot,
+  Cake,
+  ChartColumn,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Clock,
   CookingPot,
+  Cpu,
   Eye,
   EyeOff,
   FlaskConical,
+  Footprints,
   Globe,
-  Hourglass,
+  GraduationCap,
+  Grid3x3,
+  Heart,
+  House,
+  KeyRound,
   Lightbulb,
   ListChecks,
   Lock,
   Mail,
+  Map,
+  MessageCircle,
   Package,
   Pencil,
   RotateCcw,
-  SlidersHorizontal,
-  Timer,
+  Search,
+  ShieldCheck,
+  Smile,
+  Sparkles,
+  Sprout,
+  Star,
   ToggleLeft,
   ToggleRight,
+  ToyBrick,
   TriangleAlert,
-  Trophy,
-  User,
+  Users,
   X,
   type LucideIcon,
 } from 'lucide-react-native'
@@ -39,9 +56,10 @@ import { tokens } from '../../theme/tokens'
 // and the names stay the same everywhere; add a name here before using a new icon.
 
 const ICONS = {
-  back: ChevronLeft,
+  back: ArrowLeft,
   collapse: ChevronLeft,
   expand: ChevronRight,
+  next: ChevronRight,
   menu: ChevronDown,
   check: Check,
   arrowLeft: ArrowLeft,
@@ -49,51 +67,73 @@ const ICONS = {
   arrowUp: ArrowUp,
   arrowDown: ArrowDown,
   remove: X,
-  learn: BookOpen,
-  practice: FlaskConical,
-  achievements: Trophy,
-  user: User,
+  home: House,
+  labs: FlaskConical,
+  life: Sprout,
+  ai: Bot,
+  toys: ToyBrick,
+  me: Smile,
+  user: Smile,
   mail: Mail,
   lock: Lock,
+  key: KeyRound,
   globe: Globe,
   edit: Pencil,
   show: Eye,
   hide: EyeOff,
-  filters: SlidersHorizontal,
+  search: Search,
   reset: RotateCcw,
-  timer: Timer,
-  inProgress: Hourglass,
-  steps: ListChecks,
+  timer: Clock,
+  age: Cake,
+  difficulty: Sprout,
+  material: FlaskConical,
+  device: Cpu,
+  adult: Users,
+  steps: Footprints,
+  list: ListChecks,
   suggestion: Lightbulb,
-  safety: TriangleAlert,
+  help: Sparkles,
+  safety: ShieldCheck,
+  warning: TriangleAlert,
   switchOn: ToggleRight,
   switchOff: ToggleLeft,
+  tour: Map,
+  star: Star,
+  heart: Heart,
+  chart: ChartColumn,
+  lessons: BookOpen,
+  sort: ArrowLeftRight,
+  teach: GraduationCap,
+  grid: Grid3x3,
+  chat: MessageCircle,
   materials: Package,
   kitchen: CookingPot,
 } satisfies Record<string, LucideIcon>
 
 export type IconName = keyof typeof ICONS
 
-/** Lucide's own stroke; `bold` marks the selected tab. */
-const STROKE = { regular: 2, bold: 2.5 } as const
+/** The Figma icons are Lucide's, drawn with this thicker stroke. */
+const STROKE = 2.5
+/** The one icon with its own colours: a star is always a Summer Star. */
+const STAR = { fill: tokens.color.sun, color: tokens.color['sun-deep'] }
 const DEFAULT_SIZE = 20
 
 export type IconProps = {
   name: IconName
   size?: number
   color?: string
-  bold?: boolean
   testID?: string
 }
 
 /** An icon from the app's set. Decorative: the control or text beside it carries the name. */
-export function Icon({ name, size = DEFAULT_SIZE, color = tokens.color.ink, bold = false, testID }: IconProps) {
+export function Icon({ name, size = DEFAULT_SIZE, color = tokens.color.ink, testID }: IconProps) {
   const Glyph = ICONS[name]
   return (
     <Glyph
       size={size}
-      color={color}
-      strokeWidth={bold ? STROKE.bold : STROKE.regular}
+      color={name === 'star' ? STAR.color : color}
+      fill={name === 'star' ? STAR.fill : 'none'}
+      strokeWidth={STROKE}
       testID={testID}
       aria-hidden
       accessibilityElementsHidden

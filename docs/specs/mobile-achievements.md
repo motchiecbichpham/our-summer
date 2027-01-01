@@ -2,6 +2,8 @@
 
 Status: Approved and built · 2026-12-27
 
+> Since 2027-01-01 this page is "Your week" (`/week`), opened from the Toy box tab (`/achievements`), which holds the level, the toys and the star rules. The badge row (AC-5) and `/badges` are gone. Look: `docs/superpowers/specs/2027-01-01-mobile-playful-redesign-design.md`.
+
 ## 1. Overview, problem and goals
 
 Problem: the mobile Achievements page is one long page of stars, toys and rules. It doesn't show students (11-15) what they did this week.

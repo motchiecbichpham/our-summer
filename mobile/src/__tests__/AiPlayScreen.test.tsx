@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library'
+import { act, fireEvent, screen, waitFor, within } from 'expo-router/testing-library'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import { aiDetail, aiProgress, aiSession, correctOptionOf, seedLesson } from '../testing/aiSeed'
@@ -77,7 +77,7 @@ describe('AI lesson play', () => {
     const cards = activity.cards
     for (const card of cards.slice(0, -1)) await place(card)
     expect(await screen.findByText(`Right bin for “${cards[cards.length - 2]?.label}”.`)).toBeTruthy()
-    expect(screen.getByText(`${cards.length - 1} of ${cards.length}`)).toBeTruthy()
+    expect(within(screen.getByTestId('play-top')).getByText(`${cards.length - 1} of ${cards.length}`)).toBeTruthy()
     await waitFor(() => expect(bodiesOf(fetchMock, SAVE)).toHaveLength(cards.length - 1))
     const firstSave = bodiesOf(fetchMock, SAVE)[0]
     expect(firstSave.stateVersion).toBe(0)
@@ -131,7 +131,7 @@ describe('AI lesson play', () => {
     })
 
     expect(await screen.findByText('Lesson done!')).toBeTruthy()
-    await fireEvent.press(screen.getByRole('button', { name: whatIf.label }))
+    await fireEvent.press(screen.getByRole('link', { name: new RegExp(`^${whatIf.label.replace('?', '\\?')}`) }))
     await fireEvent.press(screen.getByRole('radio', { name: guess?.text }))
     await fireEvent.press(screen.getByRole('button', { name: 'Try it →' }))
 

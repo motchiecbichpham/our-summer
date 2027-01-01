@@ -2,20 +2,27 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
 import { formatDuration, type AiSession, type AiWhatIfView, type MessageKey } from '../../../shared'
-import { fontFamily } from '../../../theme/fonts'
+import { text } from '../../../theme/text'
 import { tokens } from '../../../theme/tokens'
+import { ScenePage } from '../../layout'
+import { FeedbackLine } from '../../play/FeedbackLine'
+import { GuessCard, IntroCard, RestartCard, WhatHappened } from '../../play/PlayCards'
+import { PlayCover, type CoverClose } from '../../play/PlayCover'
+import { PlayTop } from '../../play/PlayTop'
+import { LabCardPopup } from '../../lab/practice/LabPopup'
+import { Button } from '../../ui'
 import { AiBoard } from '../boards/AiBoard'
 import { AiCompletion } from './AiCompletion'
-import { FeedbackLine } from './FeedbackLine'
-import { PlayBar } from './PlayBar'
-import { GuessCard, IntroCard, RestartCard, WhatHappened } from './PlayCards'
 import { useAiPlay, type AiPlayApi } from './useAiPlay'
+
+/** The scene's height below the status bar. */
+const HERO_HEIGHT = 117
 
 type AiPlayProps = {
   session: AiSession
   again: boolean
   onAgainHandled: () => void
-  /** The previous screen: "Not now" on a restart opened with ?again=1. */
+  /** The previous screen: the ✕, and "Not now" on a restart opened with ?again=1. */
   onBack: () => void
   /** "Back to the lesson", at the end. */
   onToLesson: () => void
@@ -29,68 +36,87 @@ export function AiPlay({ session, again, onAgainHandled, onBack, onToLesson, onW
   const { activity, lesson } = session
   const covered = play.phase !== 'playing'
 
+  const close = { label: t('mobile.back'), onPress: onBack }
+
   return (
-    <View style={styles.main}>
-      <PlayBar
-        done={play.step.done}
-        total={play.step.total}
-        seconds={play.seconds}
-        minutes={lesson.minutes}
-        onReset={play.phase === 'playing' ? play.openRestart : null}
-      />
-      {play.toast ? (
-        <Text role="status" accessibilityLiveRegion="polite" style={styles.note}>
-          {play.toast}
-        </Text>
-      ) : null}
-      {play.offline ? (
-        <Text role="alert" style={styles.note}>
-          {t('ai.play.offline')}
-        </Text>
-      ) : null}
-      <Cover play={play} session={session} onToLesson={onToLesson} onWhatIf={onWhatIf} />
-      <View importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={covered} style={styles.main}>
-        <AiBoard activity={activity} state={play.state} onChange={(next) => play.change(next)} readOnly={covered} />
-        <FeedbackLine feedback={play.feedback} hint={t(`ai.hint.${activity.mode}` as MessageKey)} />
+    <View style={styles.screen}>
+      <View importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={covered} style={styles.screen}>
+        <ScenePage
+          scene="ai"
+          heroHeight={HERO_HEIGHT}
+          hero={
+            <PlayTop
+              title={t('ai.list.lessonN', { n: lesson.number })}
+              onBack={onBack}
+              backLabel={t('mobile.back')}
+              timer={{ seconds: play.seconds, label: t('ai.play.timerLabel') }}
+              progress={{ ...play.step, label: t('ai.play.progressLabel'), text: t('ai.play.progress', { n: play.step.done, total: play.step.total }) }}
+            />
+          }
+        >
+          {play.toast ? (
+            <Text role="status" accessibilityLiveRegion="polite" style={styles.note}>
+              {play.toast}
+            </Text>
+          ) : null}
+          {play.offline ? (
+            <Text role="alert" style={styles.note}>
+              {t('ai.play.offline')}
+            </Text>
+          ) : null}
+          <FeedbackLine feedback={play.feedback} hint={t(`ai.hint.${activity.mode}` as MessageKey)} />
+          <AiBoard activity={activity} state={play.state} onChange={(next) => play.change(next)} readOnly={covered} />
+          {play.phase === 'playing' ? <Button icon="reset" variant="secondary" label={t('ai.play.reset')} onPress={play.openRestart} /> : null}
+        </ScenePage>
       </View>
+      <Cover play={play} session={session} close={close} onToLesson={onToLesson} onWhatIf={onWhatIf} />
     </View>
   )
 }
 
-type CoverProps = { play: AiPlayApi; session: AiSession; onToLesson: () => void; onWhatIf: AiPlayProps['onWhatIf'] }
+type CoverProps = { play: AiPlayApi; session: AiSession; close: CoverClose; onToLesson: () => void; onWhatIf: AiPlayProps['onWhatIf'] }
 
-/** The card over the work area for the current step, if any. */
-function Cover({ play, session, onToLesson, onWhatIf }: CoverProps) {
+/** What covers the work area for the current step, if anything. */
+function Cover({ play, session, close, onToLesson, onWhatIf }: CoverProps) {
   const { t } = useI18n()
   const { lesson, activity } = session
   const prediction = session.learning.prediction
   switch (play.phase) {
     case 'intro':
       return (
-        <IntroCard
-          eyebrow={t('ai.play.introEyebrow', { n: lesson.number })}
-          title={lesson.title}
-          hook={lesson.hook}
-          intro={t(`ai.intro.${activity.mode}` as MessageKey)}
-          onGo={play.go}
-        />
+        <PlayCover close={close}>
+          <IntroCard
+            eyebrow={t('ai.play.introEyebrow', { n: lesson.number })}
+            title={lesson.title}
+            hook={lesson.hook}
+            intro={t(`ai.intro.${activity.mode}` as MessageKey)}
+            onGo={play.go}
+          />
+        </PlayCover>
       )
     case 'restart':
       return (
+        <LabCardPopup>
         <RestartCard
           body={play.progress.bestSeconds !== null ? t('ai.play.restartBest', { time: formatDuration(play.progress.bestSeconds) }) : t('ai.play.restartBody')}
           pending={play.restartPending}
           onRestart={() => void play.restart()}
           onCancel={play.cancelRestart}
         />
+        </LabCardPopup>
       )
     case 'guess':
-      return prediction ? <GuessCard prediction={prediction} busy={play.guessBusy} onGuess={(id) => void play.lockGuess(id)} /> : null
+      return prediction ? (
+        <PlayCover close={close}>
+          <GuessCard prediction={prediction} busy={play.guessBusy} onGuess={(id) => void play.lockGuess(id)} />
+        </PlayCover>
+      ) : null
     case 'explain': {
       const { guess } = play
       if (!guess || !prediction) return null
       const textOf = (id: string) => prediction.options.find((o) => o.id === id)?.text ?? ''
       return (
+        <PlayCover close={close}>
         <WhatHappened
           guessText={textOf(guess.optionId)}
           rightText={textOf(guess.result.correctOptionId)}
@@ -98,16 +124,17 @@ function Cover({ play, session, onToLesson, onWhatIf }: CoverProps) {
           why={guess.result.why}
           onNext={play.finishExplain}
         />
+        </PlayCover>
       )
     }
     case 'done':
-      return <AiCompletion session={session} progress={play.progress} stars={play.stars} onToLesson={onToLesson} onAgain={play.openRestart} onWhatIf={onWhatIf} />
+      return <AiCompletion session={session} progress={play.progress} stars={play.stars} close={close} onToLesson={onToLesson} onAgain={play.openRestart} onWhatIf={onWhatIf} />
     default:
       return null
   }
 }
 
 const styles = StyleSheet.create({
-  main: { gap: tokens.space[4] },
-  note: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color['ink-2'] },
+  screen: { flex: 1 },
+  note: { ...text.label, color: tokens.color.body, textAlign: 'center' },
 })

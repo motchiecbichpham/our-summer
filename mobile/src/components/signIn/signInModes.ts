@@ -1,6 +1,8 @@
 import { type MessageKey, type SignInMode } from '../../shared'
 import { type SceneName } from '../brand/sceneArt'
-import { type HeroSize } from './PinHero'
+
+/** How big the hero is: create account has the longer form, so its scene and Pin are smaller. */
+export type HeroSize = { height: number; pinWidth: number }
 
 /** What changes on the one sign-in screen between its two modes (docs/specs/mobile-splash-login-home.md). */
 export type SignInModeView = {
@@ -23,8 +25,8 @@ export type SignInModeView = {
 
 const VIEWS: Record<SignInMode, SignInModeView> = {
   'sign-in': {
-    scene: 'rainbow',
-    hero: { height: 260, pinWidth: 130 },
+    scene: 'signIn',
+    hero: { height: 275, pinWidth: 138 },
     bubbleKey: 'mobile.signin.bubbleIn',
     titleKey: 'signin.welcome',
     subtitleKey: 'signin.welcomeBody',
@@ -35,8 +37,8 @@ const VIEWS: Record<SignInMode, SignInModeView> = {
     switchTo: 'sign-up',
   },
   'sign-up': {
-    scene: 'meadow',
-    hero: { height: 180, pinWidth: 96 },
+    scene: 'signIn',
+    hero: { height: 190, pinWidth: 96 },
     bubbleKey: 'mobile.signin.bubbleUp',
     titleKey: 'signin.startTitle',
     subtitleKey: 'signin.startBody',

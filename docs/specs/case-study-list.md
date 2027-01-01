@@ -213,7 +213,6 @@ This feature creates the whole approved model, so later features don't need anot
 | `client/src/pages/CaseStudyPage.tsx` | "Coming soon" placeholder |
 | `client/src/components/caseStudies/CaseStudyCard.tsx` | One card |
 | `client/src/components/caseStudies/CaseStudyCardSkeleton.tsx` | Loading card |
-| `client/src/components/caseStudies/DeviceLegend.tsx` | Device colour legend |
 | `client/src/components/ui/Pagination.tsx` | Reusable pagination |
 | `client/src/api/caseStudies.ts`, `client/src/api/types.ts` | API client and types |
 | `case_study.cover_image` | Cover images, stored in the database ([images.md](../data-model/images.md)): 1280×720, WebP or JPEG, under 200 KB each |

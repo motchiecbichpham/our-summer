@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
 import { itemTipOf, labRules, menuLabel, targetLabel, unitsIn, type LabFact, type LabText } from '../../../shared'
-import { fontFamily } from '../../../theme/fonts'
+import { text } from '../../../theme/text'
 import { tokens } from '../../../theme/tokens'
 import { Button } from '../../ui'
 import { type ItemSheetApi, type Sheet } from './useItemSheet'
@@ -17,7 +17,7 @@ type ItemSheetProps = {
   api: Pick<ItemSheetApi, 'choose' | 'more' | 'close'>
 }
 
-/** One item's sheet, in the side panel in place of the shelf: what it is and its actions, then a place or container, then the amount. */
+/** One item's sheet, in place of the shelf: what it is and its actions, then a place or container, then the amount. */
 export function ItemSheet({ sheet, model, bench, tx, canLook, api }: ItemSheetProps) {
   const { t } = useI18n()
   const { ref, mode } = sheet
@@ -32,7 +32,7 @@ export function ItemSheet({ sheet, model, bench, tx, canLook, api }: ItemSheetPr
           </Text>
           <Text style={styles.strong}>{t(mode.action === 'add' ? 'labMenu.pickContainer' : 'labMenu.pickPlace')}</Text>
           <PickList {...{ sheet, model, bench, tx, api }} action={mode.action} />
-          <Button label={t('labMenu.cancel')} variant="ghost" onPress={api.close} />
+          <Button label={t('labMenu.cancel')} variant="secondary" onPress={api.close} />
         </>
       ) : null}
       {mode.kind === 'stepper' ? (
@@ -45,7 +45,7 @@ export function ItemSheet({ sheet, model, bench, tx, canLook, api }: ItemSheetPr
           </Text>
           <View style={styles.row}>
             <Button label={t('labStepper.more')} onPress={api.more} />
-            <Button label={t('labStepper.done')} variant="ghost" onPress={api.close} />
+            <Button label={t('labStepper.done')} variant="secondary" onPress={api.close} />
           </View>
         </>
       ) : null}
@@ -78,9 +78,9 @@ function Menu({ sheet, model, bench, tx, canLook, api }: ItemSheetProps) {
         </View>
       ) : null}
       {labRules.menuOptions(model, bench, ref, canLook).map((o) => (
-        <Button key={o.id} label={menuLabel(t, model, ref, o.id)} variant="ghost" onPress={() => api.choose(o.id)} />
+        <Button key={o.id} label={menuLabel(t, model, ref, o.id)} variant="secondary" onPress={() => api.choose(o.id)} />
       ))}
-      <Button label={t('labPractice.close')} variant="ghost" onPress={api.close} />
+      <Button label={t('labPractice.close')} variant="secondary" onPress={api.close} />
     </>
   )
 }
@@ -93,7 +93,7 @@ function PickList({ sheet, model, bench, tx, api, action }: Omit<ItemSheetProps,
     <>
       <Text style={styles.muted}>{t('mobile.lab.pickOnBench')}</Text>
       {targets.map((x) => (
-        <Button key={x.key} label={targetLabel(t, tx, x.key)} variant="ghost" onPress={() => api.choose(x.key)} />
+        <Button key={x.key} label={targetLabel(t, tx, x.key)} variant="secondary" onPress={() => api.choose(x.key)} />
       ))}
     </>
   )
@@ -101,10 +101,10 @@ function PickList({ sheet, model, bench, tx, api, action }: Omit<ItemSheetProps,
 
 const styles = StyleSheet.create({
   sheet: { gap: tokens.space[2] },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.md, color: tokens.color.ink },
-  strong: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
-  text: { fontFamily: fontFamily.regular, fontSize: tokens.font.base, color: tokens.color['ink-2'] },
-  muted: { fontFamily: fontFamily.regular, fontSize: tokens.font.sm, color: tokens.color.muted },
+  title: text.heading,
+  strong: { ...text.strong, color: tokens.color.ink },
+  text: { ...text.small, color: tokens.color.body },
+  muted: { ...text.small, color: tokens.color.muted },
   wrong: { color: tokens.color.danger },
   tip: { gap: tokens.space[1] },
   row: { gap: tokens.space[2] },

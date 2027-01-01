@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
 import { experimentProofKeys, learnerLine, type ExperimentDetail } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
 import { Card, IconText } from '../ui'
 
@@ -14,7 +14,7 @@ export function TryItSection({ experiment }: { experiment: ExperimentDetail }) {
   const proof = learnerLine(experiment.learnerCount, experimentProofKeys)
 
   return (
-    <Card eyebrow={t('labCta.eyebrow')}>
+    <Card title={t('labCta.eyebrow')}>
       <Text role="heading" style={styles.heading}>
         {t('experiment.tryFirst')}
       </Text>
@@ -32,8 +32,8 @@ export function TryItSection({ experiment }: { experiment: ExperimentDetail }) {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontFamily: fontFamily.bold, fontSize: tokens.font.lg, color: tokens.color.ink },
-  text: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
+  heading: { ...text.heading, color: tokens.color.ink },
+  text: { ...text.body, color: tokens.color.body },
   facts: { gap: tokens.space[1] },
-  fact: { fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted },
+  fact: { ...text.small, color: tokens.color.muted },
 })

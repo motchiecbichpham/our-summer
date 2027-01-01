@@ -1,33 +1,19 @@
 import { Tabs } from 'expo-router/js-tabs'
 
 import { RequireSession } from '../../auth/RequireSession'
-import { TabIcon, type TabName } from '../../components/ui/TabIcon'
+import { TabBar } from '../../components/layout/TabBar'
 import { useI18n } from '../../i18n/useI18n'
-import { tabBarStyle } from '../../theme/tabBar'
-import { tokens } from '../../theme/tokens'
+import { TABS } from '../../navigation/tabs'
 
-const icon =
-  (tab: TabName) =>
-  ({ focused }: { focused: boolean }) => <TabIcon tab={tab} focused={focused} />
-
-// The four tabs (docs/specs/mobile-app.md, section 4). Every tab needs a session; detail screens push onto the current tab's stack.
-// Icons only: each title stays as the tab's accessibility label.
+// The tabs (src/navigation/tabs.ts). Every tab needs a session; detail screens push onto the current tab's stack.
 export default function TabsLayout() {
   const { t } = useI18n()
   return (
     <RequireSession>
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          tabBarShowLabel: false,
-          tabBarActiveBackgroundColor: tokens.color.green,
-          tabBarStyle,
-        }}
-      >
-        <Tabs.Screen name="(learn)" options={{ title: t('mobile.tab.learn'), tabBarIcon: icon('learn') }} />
-        <Tabs.Screen name="(practice)" options={{ title: t('nav.practice'), tabBarIcon: icon('practice') }} />
-        <Tabs.Screen name="(stars)" options={{ title: t('nav.achievements'), tabBarIcon: icon('achievements') }} />
-        <Tabs.Screen name="profile/index" options={{ title: t('mobile.tab.profile'), tabBarIcon: icon('profile') }} />
+      <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />}>
+        {TABS.map(({ route, labelKey }) => (
+          <Tabs.Screen key={route} name={route} options={{ title: t(labelKey) }} />
+        ))}
       </Tabs>
     </RequireSession>
   )

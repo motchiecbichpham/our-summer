@@ -1,11 +1,16 @@
 import { useRef, useState } from 'react'
-import { Pressable, Text, View, type HostInstance } from 'react-native'
+import { Pressable, StyleSheet, Text, View, type HostInstance } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
 import { aiBoard, type AiCard, type AiSortActivity } from '../../../shared'
 import { type BoardProps, useReport } from './boardProps'
+import { text } from '../../../theme/text'
+import { MIN_TOUCH_TARGET, tokens, type ColorName } from '../../../theme/tokens'
+import { Grid, Section } from '../../layout'
 import { board } from './boardStyles'
 import { DraggableCard } from './DraggableCard'
+
+const BIN_TINTS: readonly ColorName[] = ['sky-soft', 'purple-soft', 'sun-soft', 'green-soft']
 
 type Rect = { x: number; y: number; width: number; height: number }
 
@@ -39,12 +44,9 @@ export function SortBoard({ activity, state, onChange, readOnly }: BoardProps<Ai
 
   return (
     <View style={board.area}>
-      <View style={board.section}>
-        <Text role="heading" style={board.title}>
-          {t('ai.sort.tray')}
-        </Text>
+      <Section title={t('ai.sort.tray')} action={<Text style={board.strong}>{t('ai.play.progress', { n: state.placed.length, total: activity.cards.length })}</Text>}>
         {tray.length === 0 ? <Text style={board.empty}>{t('ai.sort.trayEmpty')}</Text> : null}
-        <View style={board.row}>
+        <Grid columns={2}>
           {tray.map((card) => (
             <DraggableCard
               key={card.id}
@@ -60,14 +62,15 @@ export function SortBoard({ activity, state, onChange, readOnly }: BoardProps<Ai
               <Text style={board.label}>{card.label}</Text>
             </DraggableCard>
           ))}
-        </View>
+        </Grid>
         <Text accessibilityLiveRegion="polite" style={board.hint}>
           {pickedCard ? t('ai.sort.pickBin', { card: pickedCard.label }) : tray.length > 0 ? t('ai.sort.pickCard') : ''}
         </Text>
-      </View>
-      {activity.bins.map((bin) => (
-        <View key={bin.id} ref={(view) => void bins.current.set(bin.id, view)} style={[board.section, board.tile, board.stack]}>
-          <Text role="heading" style={board.strong}>
+      </Section>
+      <Grid columns={2}>
+      {activity.bins.map((bin, i) => (
+        <View key={bin.id} testID={`bin-${bin.id}`} ref={(view) => void bins.current.set(bin.id, view)} style={[styles.bin, { backgroundColor: tokens.color[BIN_TINTS[i % BIN_TINTS.length] ?? 'sky-soft'] }]}>
+          <Text role="heading" style={styles.binTitle}>
             {bin.label}
           </Text>
           <Pressable
@@ -76,9 +79,9 @@ export function SortBoard({ activity, state, onChange, readOnly }: BoardProps<Ai
             accessibilityState={{ disabled: readOnly || !pickedCard }}
             disabled={readOnly || !pickedCard}
             onPress={() => pickedCard && place(pickedCard.id, bin.id)}
-            style={[board.tile, readOnly || !pickedCard ? board.disabled : null]}
+            style={[board.tile, styles.put, pickedCard && !readOnly ? styles.putOn : null]}
           >
-            <Text style={board.strong}>{t('ai.sort.putHere')}</Text>
+            <Text style={[board.label, styles.centre, pickedCard && !readOnly ? null : styles.quiet]}>{t('ai.sort.putHere')}</Text>
           </Pressable>
           {state.placed
             .filter((p) => p.bin === bin.id)
@@ -88,6 +91,7 @@ export function SortBoard({ activity, state, onChange, readOnly }: BoardProps<Ai
             ))}
         </View>
       ))}
+      </Grid>
     </View>
   )
 }
@@ -97,16 +101,28 @@ type PlacedProps = { card: AiCard; right: boolean; readOnly: boolean; onTakeOut:
 function Placed({ card, right, readOnly, onTakeOut }: PlacedProps) {
   const { t } = useI18n()
   return (
-    <View style={[board.section, board.tile, right ? board.right : board.wrong, board.stack]}>
+    <View style={[board.tile, board.stack, right ? styles.placed : board.wrong]}>
       <Text style={board.label} accessibilityLabel={`${card.label}, ${t(right ? 'ai.right' : 'ai.wrong')}`}>
         {right ? '✓' : '✕'} {card.emoji} {card.label}
       </Text>
       {right ? null : <Text style={board.wrongText}>{card.why}</Text>}
       {readOnly ? null : (
-        <Pressable role="button" accessibilityLabel={`${t('ai.sort.takeOut')}: ${card.label}`} onPress={onTakeOut} style={board.tile}>
-          <Text style={board.strong}>{t('ai.sort.takeOut')}</Text>
+        <Pressable role="button" accessibilityLabel={`${t('ai.sort.takeOut')}: ${card.label}`} onPress={onTakeOut} style={styles.takeOut}>
+          <Text style={styles.takeOutText}>{t('ai.sort.takeOut')}</Text>
         </Pressable>
       )}
     </View>
   )
 }
+
+const styles = StyleSheet.create({
+  bin: { flexGrow: 1, gap: tokens.space[2], padding: 10, borderRadius: tokens.radius.card },
+  binTitle: { ...text.cardTitle, textAlign: 'center', paddingVertical: tokens.space[1] },
+  put: { justifyContent: 'center', borderStyle: 'dashed' },
+  putOn: { borderStyle: 'solid', borderColor: tokens.color.purple },
+  centre: { textAlign: 'center' },
+  quiet: { color: tokens.color.muted },
+  placed: { borderColor: tokens.color.surface },
+  takeOut: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center' },
+  takeOutText: { ...text.smallStrong, color: tokens.color['purple-ink'] },
+})

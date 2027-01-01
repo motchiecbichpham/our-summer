@@ -2,8 +2,16 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
 import { type LearningOption } from '../../../shared'
-import { fontFamily } from '../../../theme/fonts'
-import { DISABLED_OPACITY, MIN_TOUCH_TARGET, tokens } from '../../../theme/tokens'
+import { solidEdge } from '../../../theme/shadows'
+import { text } from '../../../theme/text'
+import { tokens } from '../../../theme/tokens'
+import { Icon } from '../../ui'
+
+const RADIO_SIZE = 26
+const CHECK_SIZE = 16
+const EDGE = 4
+/** An answer that was neither picked nor right, once answered: quieter, still readable. */
+const DIMMED_OPACITY = 0.85
 
 type ChoiceListProps = {
   legend: string
@@ -36,14 +44,16 @@ export function ChoiceList({ legend, options, value, onChange, disabled = false,
             accessibilityState={{ checked: value === o.id, disabled }}
             disabled={disabled}
             onPress={() => onChange?.(o.id)}
-            style={[styles.option, value === o.id ? styles.picked : null, right ? styles.right : null, disabled && !right && value !== o.id ? styles.dim : null]}
+            style={[styles.option, solidEdge(right ? tokens.color.green : value === o.id ? tokens.color.purple : tokens.color.line, EDGE), value === o.id ? styles.picked : null, right ? styles.right : null, disabled && !right && value !== o.id ? styles.dim : null]}
           >
-            <Text style={styles.mark} aria-hidden>
-              {value === o.id ? '◉' : '○'}
-            </Text>
-            <Text style={styles.text}>{o.text}</Text>
-            {showGuessTag && guessId === o.id ? <Text style={styles.tag}>{t('learn.yourGuess')}</Text> : null}
-            {right ? <Text style={styles.tag}>✓ {t('learn.rightAnswer')}</Text> : null}
+            <View style={styles.words}>
+              <Text style={styles.text}>{o.text}</Text>
+              {showGuessTag && guessId === o.id ? <Text style={styles.tag}>{t('learn.yourGuess')}</Text> : null}
+              {right ? <Text style={[styles.tag, styles.rightTag]}>✓ {t('learn.rightAnswer')}</Text> : null}
+            </View>
+            <View testID={`radio-${o.id}`} style={[styles.radio, value === o.id ? styles.radioOn : null, right ? styles.radioRight : null]}>
+              {value === o.id || right ? <Icon name="check" size={CHECK_SIZE} color={tokens.color.surface} /> : null}
+            </View>
           </Pressable>
         )
       })}
@@ -52,25 +62,29 @@ export function ChoiceList({ legend, options, value, onChange, disabled = false,
 }
 
 const styles = StyleSheet.create({
-  group: { gap: tokens.space[2] },
-  legend: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
+  group: { gap: 14 },
+  legend: text.heading,
   option: {
-    minHeight: MIN_TOUCH_TARGET,
+    minHeight: 59,
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: tokens.space[2],
-    paddingHorizontal: tokens.space[3],
-    paddingVertical: tokens.space[2],
-    borderRadius: tokens.radius.default,
-    borderWidth: 1,
-    borderColor: tokens.color['line-strong'],
-    backgroundColor: tokens.color.raised,
+    gap: tokens.space[3],
+    marginBottom: EDGE,
+    paddingHorizontal: tokens.space[4],
+    paddingVertical: tokens.space[3],
+    borderRadius: tokens.radius.button,
+    borderWidth: 2.5,
+    borderColor: tokens.color.line,
+    backgroundColor: tokens.color.surface,
   },
-  picked: { borderColor: tokens.color.ink, borderWidth: 2 },
-  right: { backgroundColor: tokens.color.green },
-  dim: { opacity: DISABLED_OPACITY + 0.4 },
-  mark: { fontSize: tokens.font.md, color: tokens.color.ink },
-  text: { flex: 1, fontFamily: fontFamily.medium, fontSize: tokens.font.md, color: tokens.color.ink },
-  tag: { fontFamily: fontFamily.bold, fontSize: tokens.font.sm, color: tokens.color['success-ink'] },
+  picked: { borderColor: tokens.color.purple, backgroundColor: tokens.color['purple-soft'] },
+  right: { borderColor: tokens.color.green, backgroundColor: tokens.color['green-soft'] },
+  dim: { opacity: DIMMED_OPACITY },
+  words: { flex: 1, gap: 2 },
+  text: { ...text.strong, color: tokens.color.ink },
+  tag: { ...text.smallStrong, color: tokens.color['purple-ink'] },
+  rightTag: { color: tokens.color['green-ink'] },
+  radio: { width: RADIO_SIZE, height: RADIO_SIZE, borderRadius: RADIO_SIZE / 2, borderWidth: 2, borderColor: tokens.color.muted, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.color.surface },
+  radioOn: { borderColor: tokens.color.purple, backgroundColor: tokens.color.purple },
+  radioRight: { borderColor: tokens.color['green-ink'], backgroundColor: tokens.color['green-ink'] },
 })

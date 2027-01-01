@@ -1,7 +1,7 @@
 import { Link, type Href } from 'expo-router'
 import { Pressable, StyleSheet } from 'react-native'
 
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
 import { IconText, type IconName } from './Icon'
 
@@ -26,5 +26,5 @@ export function NavLink({ href, label, icon }: NavLinkProps) {
 
 const styles = StyleSheet.create({
   target: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center', paddingVertical: tokens.space[3] },
-  label: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
+  label: { ...text.strong, color: tokens.color['purple-ink'] },
 })

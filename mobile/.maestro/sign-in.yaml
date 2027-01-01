@@ -2,7 +2,7 @@
 appId: com.oursummer.app
 ---
 - runFlow: subflows/sign-up.yaml
-- tapOn: Profile
+- tapOn: Me
 - scrollUntilVisible:
     element: Sign out
 - tapOn: Sign out
@@ -18,4 +18,5 @@ appId: com.oursummer.app
 - extendedWaitUntil:
     visible: "Chemistry Lab.*"
     timeout: 20000
-- assertVisible: "AI Basics.*"
+- scrollUntilVisible:
+    element: "AI Basics.*"

@@ -37,13 +37,13 @@ Main flows:
 - **Launch:** splash, read token from secure store, `GET /api/auth/me`. Signed out: Start. Signed in: Learn tab (or the deep-link target).
 - **Sign-in:** form (same fields and rules as web) sends `X-Session-Transport: bearer`, stores the returned token, goes to `next` or Learn.
 - **Expired session:** any 401 clears the token and returns to sign-in with `next` set to the current route. No retry loop.
-- **Lab practice:** Experiment detail, safety callout, Practice, the phone turns to landscape (`mobile-lab-landscape.md`), scene in a WebView, hold and drag an item as on the web (from the shelf or the bench, a liquid held over a container pours; design: `docs/superpowers/specs/2026-12-15-mobile-lab-drag-design.md`), actions saved to the server session, resume on reopen.
+- **Lab practice:** Experiment detail, safety callout, Practice, an upright full-screen lab (`mobile-lab-portrait.md`), scene in a WebView, hold and drag an item as on the web (from the shelf or the bench, a liquid held over a container pours; design: `docs/superpowers/specs/2026-12-15-mobile-lab-drag-design.md`), actions saved to the server session, resume on reopen.
 
 ## 4. UX/UI design and states
 
 Screens follow the web specs; this spec only records what differs on a phone. Design tokens come from `mobile/src/theme/tokens.ts`, checked against `client/src/styles/tokens.css`.
 
-**Tabs:** Learn, Practice, Achievements, Profile. Detail screens push onto the tab's stack. Start and sign-in sit outside the tabs.
+**Tabs:** Home, My labs, Life, AI, Toy box, Me. Only the current tab shows its name; the others are icons, named for screen readers. Detail screens push onto the tab's stack. Start and sign-in sit outside the tabs.
 
 | Screen | Tab and route | Follows web spec | Mobile difference |
 | ------ | ------------- | ---------------- | ----------------- |
@@ -52,16 +52,16 @@ Screens follow the web specs; this spec only records what differs on a phone. De
 | Home | Learn `/` | `home-page.md`, `product-tour.md` | Tour becomes short native coach marks; `tourDoneAt` saved through the profile call |
 | Life Science | Learn `/life-science`, `/:slug` | `life-science-list.md`, `life-science-course-detail.md` | Stacked cards |
 | Chemistry lab | Learn `/chemistry-lab`, `/:slug` | `chemistry-lab-list.md`, `experiment-detail.md`, `lab-learning-loop.md` | On the detail page, the practice button is right after the cover, at the right of the topic tag's row (yellow for "Try it again"); the safety callout is below it, and the lab's intro shows the notes again |
-| Lab practice | `/chemistry-lab/:slug/practice` | `experiment-practice.md`, `practice-hands-on.md`, `practice-coach.md` | One landscape screen, items in a side panel (`mobile-lab-landscape.md`); 3D in a WebView; hold-to-drag with the web's drop rules (`labDrag.ts`); the item sheet, by tap, only with a screen reader or without 3D; 2D bench list fallback |
+| Lab practice | `/chemistry-lab/:slug/practice` | `experiment-practice.md`, `practice-hands-on.md`, `practice-coach.md` | One upright screen without the tab bar: the bench, then a sheet with Pin and the shelf (`mobile-lab-portrait.md`) |
 | AI Basics | Learn `/ai-basics`, `/:slug`, `/:slug/play` | `ai-basics.md` | Gesture drag with a tap alternative on every board |
-| Practice | Practice `/practice` | `practice.md` | Only the filter (All, In progress, Finished) and the started items, in 1 column; no greeting or footer. A card has the cover with a progress icon at its top right (green check: done; amber hourglass: doing), the type, title and description; tapping an experiment or an AI lesson always opens its detail page first, whose button opens the lab or the activity. No buttons, dates or "Remember it?" tag |
+| My labs | My labs `/practice` | `practice.md` | The Chemistry Lab simulations the student has started, and only those (an AI lesson's progress is in the AI tab), under the filter All, In progress, Finished. Same page and cards as the Chemistry Lab (`LabListPage`, `ExperimentCard`), with the student's status in place of the difficulty; a card opens the detail page |
 | Achievements | `/achievements` | `mobile-achievements.md` | The week's progress: study time, stars, missions, badges |
-| Badges | `/badges` | `achievements.md` | Behind "See all" on Achievements. Same rules, same data |
+| Your week | `/week` | `mobile-achievements.md` | Opened from the Toy box tab (`/achievements`) |
 | Profile | `/profile` | `profile.md` | Nickname, language, password, sign out; never an admin entry |
 | Case studies | Learn `/case-studies`, `/:slug` | `case-study-list.md`, `case-study-detail.md`, `case-study-search-filters.md` | Read-only; no practice button while Task 16 is deferred |
 | Device Hub | Learn `/device-hub`, `/:slug` | (hub pages) | Published shelf only; 6 views from API SVG URLs |
 
-**Header:** every signed-in page but Home starts with the shared `ScreenHeader`: the title in the centre, a back button on the left. Back is always the previous screen, the same as Android back and the iOS swipe: each of the Learn, Practice and Achievements tabs has its own stack of the shared pages, so a page opens over the screen it was opened from. Only with nothing behind it does the button open a fixed page. The tabs' own pages (Practice, Achievements, Profile) have no back button. A running lab keeps its own landscape header (`mobile-lab-landscape.md`).
+**Header:** a page starts with its scene (`layout/ScenePage`) or with the shared bar (`ui/ScreenHeader`). Back is a round button at the top left and is always the previous screen, then Home. The six tabs (Home, My labs, Life, AI, Toy box, Me) are listed in `navigation/tabs.ts`; their own pages have no back button. The lab and the AI activities hide the tab bar and leave with ✕.
 
 **States every screen has**
 
@@ -202,7 +202,7 @@ Written at the end of the build (plan Task 17). Nothing below has been run: the 
 - [x] iOS simulator (iPhone 16, iOS 18.4, Expo Go, 2026-12-13): WebGL in WKWebView, the bridge both ways, picking an item with a scripted click on the canvas, resume, and the reactions of all four labs.
 - [ ] A finger tap on the canvas on a real iPhone; WebGL, taps and `postMessage` delivery in Android WebView.
 - [ ] Lab drag on a real iPhone and an Android phone: hold-drag a shelf tile onto the bench, pour a liquid, drag a bench item back to the shelf; a swipe on the shelf still scrolls, a quick tap opens nothing.
-- [ ] Lab in landscape (`mobile-lab-landscape.md`, T-7 and T-8) on a real iPhone, an Android phone and a 667 x 375 pt simulator, in EN, FR and VI. Needs a new app build: `expo-screen-orientation` is native.
+- [ ] Upright lab (`mobile-lab-portrait.md`) on a real iPhone, an Android phone and a 375 x 667 pt simulator, in EN, FR and VI, and with large system text
 - [ ] iOS: the bench coming back after backgrounding (lost WebGL context, remount).
 - [ ] AI Basics Sort: hold-drag to a bin, swipe on a card still scrolls, the 250 ms hold feels right, the dragged card draws above the bins.
 - [ ] AI Basics Pixels: the grid's edges are reachable by touch.
@@ -217,7 +217,7 @@ Written at the end of the build (plan Task 17). Nothing below has been run: the 
 - [ ] **Flaky server tests.** The `aiBasics` and `hubDrafts` integration tests flake in parallel root runs (they share one test database); both pass on rerun. Pre-existing.
 - [ ] **Maestro polish.** Escape the `+` in the "2 + 2" selector; the README should say a development build is needed for a local http server; `userInterfaceStyle: 'light'` on Android needs `expo-system-ui`; `js-yaml` is not a declared devDependency.
 - [ ] **Case studies.** Case device front views use doc slugs (404, empty frame) until cases return with hub slugs; case practice (Task 16) is deferred.
-- [ ] **Small items.** English flash before the stored language resolves; dead keys `mobile.comingSoon.title/body`; Delete account lacks danger styling; sign-in shows no offline notice; the lab list's search resets on back.
+- [ ] **Small items.** English flash before the stored language resolves; Delete account lacks danger styling; sign-in shows no offline notice; the lab list's search resets on back.
 
 ### Commands
 

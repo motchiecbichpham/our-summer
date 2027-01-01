@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native'
 import * as SecureStore from 'expo-secure-store'
 import { type ReactNode } from 'react'
 import { StyleSheet } from 'react-native'
@@ -62,8 +62,9 @@ beforeEach(() => {
 describe('SignInScreen', () => {
   it('runs the scene under the status bar but keeps Back below it and the Dynamic Island', async () => {
     await mount()
-    expect(screen.getByTestId('signin-screen').props.edges).toMatchObject({ top: 'off', left: 'additive', right: 'additive' })
-    expect(StyleSheet.flatten(screen.getByTestId('signin-back').props.style).top).toBeGreaterThanOrEqual(TOP_INSET)
+    // The scene starts at the very top; what lies over it starts below the inset.
+    expect(StyleSheet.flatten(screen.getByTestId('scene-hero').props.style).paddingTop).toBeGreaterThanOrEqual(TOP_INSET)
+    expect(within(screen.getByTestId('scene-hero')).getByRole('link', { name: 'Back' })).toBeTruthy()
   })
 
   it('shows the field error under the field the API names', async () => {
@@ -183,10 +184,10 @@ describe('SignInScreen', () => {
 
   it('Back goes back, or to the start when there is nothing behind', async () => {
     await mount()
-    await fireEvent.press(screen.getByRole('button', { name: 'Back' }))
+    await fireEvent.press(screen.getByRole('link', { name: 'Back' }))
     expect(mockReplace).toHaveBeenCalledWith('/')
     mockCanGoBack = true
-    await fireEvent.press(screen.getByRole('button', { name: 'Back' }))
+    await fireEvent.press(screen.getByRole('link', { name: 'Back' }))
     expect(mockBack).toHaveBeenCalledTimes(1)
   })
 })

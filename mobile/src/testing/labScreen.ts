@@ -94,8 +94,8 @@ export const viewOf = (session: LabSession, bench: LabFact[]) => benchViewOf(lab
 export const pressIn = async (testID: string, name: string) =>
   fireEvent.press(within(screen.getByTestId(testID)).getByRole('button', { name }))
 
-/** The light bulb over the bench: its popup has Pin's lines, or the last move's feedback. */
-export const openSuggestion = async () => fireEvent.press(screen.getByRole('button', { name: translatorFor('en')('mobile.lab.suggestion') }))
+/** What Pin says under the bench: the last move's feedback, a hint, or what to do. */
+export const pinSays = () => within(screen.getByTestId('lab-pin'))
 
 /** Shelf item, then an action, then a target (if any). */
 export async function fromShelf(item: string, action: string, target?: string) {

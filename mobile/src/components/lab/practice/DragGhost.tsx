@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 
-import { fontFamily } from '../../../theme/fonts'
+import { text } from '../../../theme/text'
 import { tokens } from '../../../theme/tokens'
 import { frontViewUrl } from '../../hub/hubViews'
 import { SvgImage } from '../../ui'
@@ -33,11 +33,10 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   units: {
-    fontFamily: fontFamily.bold,
-    fontSize: tokens.font.sm,
+    ...text.smallStrong,
     color: tokens.color.ink,
-    backgroundColor: tokens.color.raised,
+    backgroundColor: tokens.color.surface,
     paddingHorizontal: tokens.space[1],
-    borderRadius: tokens.radius.default,
+    borderRadius: tokens.radius.tile,
   },
 })

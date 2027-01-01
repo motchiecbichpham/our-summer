@@ -2,54 +2,70 @@ import { useRouter, type Href } from 'expo-router'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
-import { aiLessonPath, aiModes, aiStatusLabel, type AiLessonSummary } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
-import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
-import { Card, Pill } from '../ui'
-import { statusTones } from './aiDisplay'
+import { aiCtaKey, aiLessonPath, aiModes, aiStatusLabel, type AiLessonSummary } from '../../shared'
+import { shadows } from '../../theme/shadows'
+import { text } from '../../theme/text'
+import { tokens } from '../../theme/tokens'
+import { Button, Icon, IconTile, Pill } from '../ui'
+import { modeViews } from './aiDisplay'
 
-/** One AI lesson in the list: number, mode, title, summary, minutes, status and the recall chip; the card opens it. */
-export function AiLessonCard({ lesson }: { lesson: AiLessonSummary }) {
+const TILE_SIZE = 52
+const CHECK_SIZE = 30
+const PRESSED_OPACITY = 0.75
+
+/** One AI lesson in the list; the card opens it. `current`: the next one to do also shows its summary and a button. */
+export function AiLessonCard({ lesson, current = false }: { lesson: AiLessonSummary; current?: boolean }) {
   const { t } = useI18n()
   const router = useRouter()
   const mode = aiModes[lesson.mode]
-  const status = aiStatusLabel(lesson.status)
   const open = () => router.push(aiLessonPath(lesson.slug) as Href)
+  const meta = [t('ai.list.lessonN', { n: lesson.number }), t(mode.labelKey), t('cases.minutes', { n: lesson.minutes })].join(' · ')
+  const status = aiStatusLabel(lesson.status)
 
   return (
-    <Pressable role="link" accessibilityLabel={lesson.title} onPress={open} style={styles.press}>
-      <Card>
-        <View style={styles.head}>
-          <Text style={styles.number} aria-hidden>
-            {lesson.number} {mode.emoji}
-          </Text>
-          <Text style={styles.meta}>
-            {t('ai.list.lessonN', { n: lesson.number })} · {t(mode.labelKey)} · {t('cases.minutes', { n: lesson.minutes })}
-          </Text>
+    <View style={[styles.card, current ? styles.current : null]}>
+      <Pressable
+        role="link"
+        accessibilityLabel={lesson.title}
+        accessibilityHint={[meta, status ? t(status.labelKey) : null].filter(Boolean).join(', ')}
+        onPress={open}
+        style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}
+      >
+        <IconTile {...modeViews[lesson.mode]} size={TILE_SIZE} />
+        <View style={styles.words}>
+          <Text style={text.small}>{meta}</Text>
+          <Text style={text.cardTitle}>{lesson.title}</Text>
+          {lesson.hasActivity ? null : <Text style={text.small}>{t('caseStudy.comingSoon')}</Text>}
         </View>
-        <Text style={styles.title}>{lesson.title}</Text>
-        <Text style={styles.summary}>{lesson.summary}</Text>
-        {lesson.hasActivity ? null : <Text style={styles.meta}>{t('caseStudy.comingSoon')}</Text>}
-        <View style={styles.badges}>
-          {status ? <Pill label={status.icon ? `${status.icon} ${t(status.labelKey)}` : t(status.labelKey)} tone={statusTones[status.status]} /> : null}
-          {lesson.recallDue ? (
-            <Pressable role="link" accessibilityLabel={t('learn.chip')} onPress={open} style={styles.chip}>
-              <Pill label={t('learn.chip')} tone="violet" />
-            </Pressable>
-          ) : null}
-        </View>
-      </Card>
-    </Pressable>
+        {lesson.status === 'finished' ? (
+          <View testID="lesson-finished" style={styles.check}>
+            <Icon name="check" size={18} color={tokens.color.surface} />
+          </View>
+        ) : current ? null : (
+          <Icon name="next" color={tokens.color.muted} />
+        )}
+      </Pressable>
+      {lesson.recallDue ? (
+        <Pressable role="link" accessibilityLabel={t('learn.chip')} onPress={open} style={styles.recall}>
+          <Pill icon="suggestion" label={t('learn.chip')} tone="purple" />
+        </Pressable>
+      ) : null}
+      {current ? (
+        <>
+          <Text style={text.body}>{lesson.summary}</Text>
+          <Button label={t(aiCtaKey(lesson.status))} onPress={open} />
+        </>
+      ) : null}
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  press: { minHeight: MIN_TOUCH_TARGET },
-  head: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[2] },
-  number: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
-  meta: { fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
-  summary: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tokens.space[2] },
-  chip: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center' },
+  card: { gap: tokens.space[3], padding: 11, borderRadius: tokens.radius.card, borderWidth: 3, borderColor: tokens.color.surface, backgroundColor: tokens.color.surface, ...shadows.card },
+  current: { borderColor: tokens.color.sun, paddingBottom: tokens.space[4] },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  pressed: { opacity: PRESSED_OPACITY },
+  words: { flex: 1, gap: 1 },
+  check: { width: CHECK_SIZE, height: CHECK_SIZE, borderRadius: CHECK_SIZE / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.color['green-ink'] },
+  recall: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
 })

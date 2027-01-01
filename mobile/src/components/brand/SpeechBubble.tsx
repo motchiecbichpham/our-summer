@@ -1,18 +1,17 @@
+import { type ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
 
-const TAIL = 12
-const BORDER = 1.5
+const TAIL = 16
 
-/** Pin's speech bubble, its tail pointing right at Pin. Read once as plain text. */
-export function SpeechBubble({ text }: { text: string }) {
+/** Pin's speech bubble, its tail pointing right at Pin: a line of text, or any children. */
+export function SpeechBubble({ children }: { children: ReactNode }) {
   return (
     <View style={styles.bubble}>
-      <Text style={styles.text}>{text}</Text>
-      {/* A square turned 45°, outlined on its two outer sides, covering the bubble's border where they meet. */}
       <View style={styles.tail} aria-hidden />
+      {typeof children === 'string' ? <Text style={text.strong}>{children}</Text> : children}
     </View>
   )
 }
@@ -21,24 +20,20 @@ const styles = StyleSheet.create({
   bubble: {
     flexShrink: 1,
     paddingVertical: tokens.space[2],
-    paddingHorizontal: tokens.space[3],
-    borderRadius: tokens.radius.lg,
-    borderWidth: BORDER,
-    borderColor: tokens.color.ink,
-    backgroundColor: tokens.color.raised,
+    paddingHorizontal: tokens.space[4],
+    borderRadius: tokens.radius.button,
+    backgroundColor: tokens.color.surface,
   },
-  text: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
+  // A square turned 45°, half under the bubble.
   tail: {
     position: 'absolute',
-    right: -TAIL / 2 - BORDER,
+    right: -TAIL * 0.45,
     top: '50%',
     marginTop: -TAIL / 2,
     width: TAIL,
     height: TAIL,
-    borderTopWidth: BORDER,
-    borderRightWidth: BORDER,
-    borderColor: tokens.color.ink,
-    backgroundColor: tokens.color.raised,
+    borderRadius: 3,
+    backgroundColor: tokens.color.surface,
     transform: [{ rotate: '45deg' }],
   },
 })

@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
 import { AGE_GROUPS, ageButtonKeys, type AgeGroup } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
-import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
+import { text } from '../../theme/text'
+import { tokens } from '../../theme/tokens'
+import { FilterChip } from '../ui'
 
 export type AgeChipsProps = {
   value: AgeGroup | ''
@@ -23,16 +24,7 @@ export function AgeChips({ value, onChange, disabled, error }: AgeChipsProps) {
         {AGE_GROUPS.map((ageGroup) => {
           const selected = value === ageGroup
           return (
-            <Pressable
-              key={ageGroup}
-              role="radio"
-              accessibilityState={{ checked: selected, disabled }}
-              disabled={disabled}
-              onPress={() => onChange(ageGroup)}
-              style={[styles.chip, selected ? styles.chipOn : null]}
-            >
-              <Text style={styles.chipText}>{t(ageButtonKeys[ageGroup])}</Text>
-            </Pressable>
+            <FilterChip key={ageGroup} grow role="radio" label={t(ageButtonKeys[ageGroup])} selected={selected} disabled={disabled} onPress={() => onChange(ageGroup)} />
           )
         })}
       </View>
@@ -47,19 +39,7 @@ export function AgeChips({ value, onChange, disabled, error }: AgeChipsProps) {
 
 const styles = StyleSheet.create({
   field: { gap: tokens.space[2] },
-  label: { fontFamily: fontFamily.bold, fontSize: tokens.font.xs, letterSpacing: 1, textTransform: 'uppercase', color: tokens.color.muted },
+  label: { ...text.smallStrong, color: tokens.color.body },
   row: { flexDirection: 'row', gap: tokens.space[2] },
-  chip: {
-    flex: 1,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: tokens.radius.default,
-    borderWidth: 1,
-    borderColor: tokens.color['line-strong'],
-    backgroundColor: tokens.color.raised,
-  },
-  chipOn: { backgroundColor: tokens.color.green, borderColor: tokens.color.ink },
-  chipText: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color.ink },
-  error: { fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color.danger },
+  error: { ...text.small, color: tokens.color.danger },
 })

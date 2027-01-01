@@ -4,9 +4,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useI18n } from '../../i18n/useI18n'
 import { CHEMISTRY_LAB_PATH } from '../../navigation/paths'
 import { AWARD_KEYS, aiLessonPath, experimentPath, relativeTime, type MessageKey, type StarAward, type StarSummary } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
-import { Button, Card } from '../ui'
+import { Button, Card, StarAmount } from '../ui'
 
 /** Where an award's content opens; a case study has no screen in the app yet (docs/specs/mobile-app.md). */
 const contentPath = (a: StarAward): string | null =>
@@ -26,20 +26,20 @@ export function StarRecent({ summary }: { summary: StarSummary }) {
 
   if (summary.recent.length === 0) {
     return (
-      <Card eyebrow={t('achievements.recentTitle')}>
+      <Card title={t('achievements.recentTitle')}>
         <Text style={styles.text}>{t('achievements.emptyRecent', { name: next?.name ?? '' })}</Text>
-        <Button label={t('achievements.openLab')} variant="ghost" onPress={() => router.navigate(CHEMISTRY_LAB_PATH as Href)} style={styles.cta} />
+        <Button label={t('achievements.openLab')} variant="secondary" onPress={() => router.navigate(CHEMISTRY_LAB_PATH as Href)} style={styles.cta} />
       </Card>
     )
   }
   return (
-    <Card eyebrow={t('achievements.recentTitle')}>
+    <Card title={t('achievements.recentTitle')}>
       {summary.recent.map((a) => {
         const path = contentPath(a)
         const title = a.contentTitle
         return (
           <View key={`${a.contentKind}:${a.contentSlug}:${a.kind}:${a.awardedAt}`} style={styles.row}>
-            <Text style={styles.stars}>{t('stars.plus', { n: a.stars })}</Text>
+            <StarAmount label={t('stars.plus', { n: a.stars })} />
             <View style={styles.what}>
               <Text style={styles.text}>{t(AWARD_KEYS[a.kind])}</Text>
               {title && path ? (
@@ -61,10 +61,9 @@ export function StarRecent({ summary }: { summary: StarSummary }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: tokens.space[3], alignItems: 'center' },
   what: { flex: 1 },
-  stars: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.md, color: tokens.color.ink },
-  text: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
-  muted: { fontFamily: fontFamily.regular, fontSize: tokens.font.base, color: tokens.color.muted },
+  text: { ...text.body, color: tokens.color.body },
+  muted: { ...text.small, color: tokens.color.muted },
   link: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center' },
-  linkText: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink, textDecorationLine: 'underline' },
+  linkText: { ...text.strong, color: tokens.color['purple-ink'] },
   cta: { alignSelf: 'flex-start' },
 })

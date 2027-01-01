@@ -67,6 +67,9 @@ Layered by type, so each layer only calls the one below it.
 |---|---|
 | `src/app/` | Expo Router screens: every file is a route, `_layout.tsx` sets the navigator. Nothing else lives here (tests and helpers would be bundled as routes) |
 | `src/shared/index.ts` | The one door into `client/src`: re-exports allow-listed pure modules through the `@shared/*` alias. `portability.test.ts` checks the allow-list and that those modules use no React, DOM or three.js |
+| `src/theme/` | The mobile tokens, text styles, shadows and fonts (see "Mobile app" in `design-system.md`) |
+| `src/components/` | `ui/` (the kit), `layout/` (page shapes), `brand/` (scenes and Pin), `play/` (shared by the lab and the AI lessons), then one folder per feature |
+| `src/navigation/` | `tabs.ts` (the six tabs), `paths.ts` (every in-app URL), back and tab bar hooks |
 | `src/__tests__/` | Screen tests (Jest via `jest-expo`, `@testing-library/react-native`) |
 | `tsconfig.json`, `babel.config.js`, `metro.config.js`, `jest.config.js` | Each maps `@shared/*` to `../client/src/*`; Metro and Jest also resolve packages for shared files from `mobile/node_modules` |
 | `.env.example` | `EXPO_PUBLIC_API_URL`, the API the app talks to |

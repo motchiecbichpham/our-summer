@@ -16,4 +16,4 @@ export const topics: Record<ExperimentTopic, { labelKey: MessageKey; tone: PillT
 }
 
 // The pure helpers live in lib/labText.ts so the mobile app shares them; re-exported for the web callers.
-export { amountText, labCtaLabelKey, quantityText, splitMaterials } from '../../lib/labText'
+export { amountText, labCtaLabelKey, splitMaterials } from '../../lib/labText'

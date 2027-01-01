@@ -76,5 +76,14 @@ Always use tokens (`var(--color-…)`) instead of hex values, so the theme can c
 ## Still to decide
 
 - Our own brand colours and logo (the current values match the reference site).
-- Icon set (the web components use text symbols for now; the mobile tab bar uses Ionicons from `@expo/vector-icons`, outline when unselected and filled when selected, in `mobile/src/components/ui/TabIcon.tsx`).
+- Icon set (the web components use text symbols for now; the mobile app uses Lucide, through `mobile/src/components/ui/Icon.tsx`).
 - Styling for the 3D scene: materials and lighting that match the paper look.
+
+## Mobile app
+
+Since 2027-01-01 the mobile app has its own look, from the user's Figma file; the web keeps the one above. Only the app's own interface changes: covers, lab items and toys are still the API's images.
+
+- **Tokens:** `mobile/src/theme/` (`tokens.ts`, `text.ts`, `shadows.ts`, `fonts.ts`) is the only place with colours, sizes and fonts. Headings are Baloo 2, text is Nunito. A tone (sun, coral, purple, green, sky) has a base, a `-soft` background and an `-ink` text colour that reads on it.
+- **Parts:** `components/ui/` (buttons, cards, chips, pills, fields), `components/layout/` (`ScenePage`, `DetailPage`, `CoverCard`, `Grid`, `NumberedList`, `TabBar`), `components/brand/` (scenes, Pin, his bubble) and `components/play/` (what the lab and the AI lessons share).
+- **A new page:** a `ScenePage` with a scene from `brand/sceneArt.ts`, or a `DetailPage` when it loads one item. A new tab: a line in `navigation/tabs.ts`. A new section on Home: an entry in `components/home/homeSections.tsx`; Home shows one of its items at random.
+- **Art:** SVGs in `mobile/assets/art/`, rendered to PNGs by `mobile/tools/render-art.sh`. Interface art only, never content.

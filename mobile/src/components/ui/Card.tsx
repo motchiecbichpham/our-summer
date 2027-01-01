@@ -1,23 +1,30 @@
 import { type ReactNode } from 'react'
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 
-import { fontFamily } from '../../theme/fonts'
-import { tokens } from '../../theme/tokens'
+import { shadows } from '../../theme/shadows'
+import { text } from '../../theme/text'
+import { tokens, type ColorName } from '../../theme/tokens'
 
 export type CardProps = {
   children: ReactNode
-  /** A small uppercase label above the content. */
-  eyebrow?: string
-  /** Draws an ink ring, as the coach marks do around the element they explain. */
+  /** The card's title, above the content. */
+  title?: string
+  /** Another background (a soft tint): the card is then flat. */
+  tint?: ColorName
+  /** Draws a ring, as the coach marks do around the element they explain. */
   highlighted?: boolean
   testID?: string
   style?: StyleProp<ViewStyle>
 }
 
-export function Card({ children, eyebrow, highlighted = false, testID, style }: CardProps) {
+export function Card({ children, title, tint, highlighted = false, testID, style }: CardProps) {
   return (
-    <View testID={testID} style={[styles.card, highlighted ? styles.highlighted : null, style]}>
-      {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
+    <View testID={testID} style={[styles.card, tint ? { backgroundColor: tokens.color[tint] } : shadows.card, highlighted ? styles.highlighted : null, style]}>
+      {title ? (
+        <Text role="heading" style={text.heading}>
+          {title}
+        </Text>
+      ) : null}
       {children}
     </View>
   )
@@ -27,17 +34,11 @@ const styles = StyleSheet.create({
   card: {
     padding: tokens.space[4],
     gap: tokens.space[2],
-    borderRadius: tokens.radius.lg,
-    borderWidth: 1,
-    borderColor: tokens.color.line,
-    backgroundColor: tokens.color.card,
+    borderRadius: tokens.radius.card,
+    // Always there, so the ring doesn't move the content.
+    borderWidth: 3,
+    borderColor: 'transparent',
+    backgroundColor: tokens.color.surface,
   },
-  highlighted: { borderWidth: 2, borderColor: tokens.color.ink },
-  eyebrow: {
-    fontFamily: fontFamily.bold,
-    fontSize: tokens.font.xs,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    color: tokens.color.muted,
-  },
+  highlighted: { borderColor: tokens.color.purple },
 })

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
 
 /** The phenomenon, a paragraph per blank line (the web's `StoryText`). */
@@ -19,5 +19,5 @@ export function AnswerText({ text }: { text: string }) {
 
 const styles = StyleSheet.create({
   box: { gap: tokens.space[2] },
-  text: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color.ink },
+  text: { ...text.body, color: tokens.color.ink },
 })

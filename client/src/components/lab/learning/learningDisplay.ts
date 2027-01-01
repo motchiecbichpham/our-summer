@@ -1,7 +1,7 @@
 // Small pure helpers for the lab learning loop (docs/specs/lab-learning-loop.md).
 import { SKIP_KEY, isSkipped, withSkip } from '../../../lib/recallRules'
 
-export { allRight, daysUntil, localDay, starsEarned } from '../../../lib/recallRules'
+export { allRight, daysUntil, starsEarned } from '../../../lib/recallRules'
 export { lastGoalStep } from '../practice/labPracticeRules'
 
 // "Skip for now" is a per-browser convenience (docs/specs/lab-learning-loop.md, Decisions): it hides a due round

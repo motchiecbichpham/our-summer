@@ -159,7 +159,7 @@ export function useBenchDrag(options: BenchDragOptions) {
       const plan = dropPlan(model, benchRef.current, done.p.source, done.p.over, done.poured)
       if (plan.kind === 'warn') onWarn(plan.warning)
       if (plan.kind === 'intents') for (const intent of plan.intents) perform(intent)
-      // One unit a drag: dragging again adds more (docs/specs/mobile-lab-landscape.md, 4 "Item actions").
+      // One unit a drag: dragging again adds more (docs/specs/mobile-lab-portrait.md "Item actions").
       if (plan.kind === 'add') perform({ kind: 'add', substance: plan.substance, container: plan.container })
     },
     [finish],

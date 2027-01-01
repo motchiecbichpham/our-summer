@@ -3,16 +3,16 @@ import { GestureDetector } from 'react-native-gesture-handler'
 
 import { useI18n } from '../../../i18n/useI18n'
 import { type ShelfTile } from '../../../shared'
-import { fontFamily } from '../../../theme/fonts'
+import { text } from '../../../theme/text'
 import { tokens } from '../../../theme/tokens'
 import { frontViewUrl } from '../../hub/hubViews'
 import { Icon, SvgImage } from '../../ui'
 import { type Point } from './useBenchDrag'
 import { useDragPan } from './useDragPan'
 
-const PICTURE_SIZE = 32
-const TILE_SIZE = 72
-const BADGE_SIZE = 12
+const PICTURE_SIZE = 56
+const TILE = { width: 94, minHeight: 112 }
+const BADGE_SIZE = 14
 
 /** Dragging from the shelf: off when drag is (a screen reader, the 2D bench). */
 export type ShelfDrag = {
@@ -24,11 +24,11 @@ export type ShelfDrag = {
 
 type ShelfProps = { tiles: ShelfTile[]; onOpen: (slug: string) => void; drag: ShelfDrag }
 
-/** Every item given for the experiment, drawn as on the bench, in one column in the side panel, which scrolls by itself; a hold drags one. */
+/** Every item given for the experiment, drawn as on the bench, in one row that scrolls sideways; a hold drags one. */
 export function Shelf({ tiles, onOpen, drag }: ShelfProps) {
   const { t } = useI18n()
   return (
-    <ScrollView accessibilityLabel={t('labPractice.shelfLabel')} style={styles.shelf} contentContainerStyle={styles.column} testID="lab-shelf">
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={t('labPractice.shelfLabel')} style={styles.shelf} contentContainerStyle={styles.row} testID="lab-shelf">
       {tiles.map((tile) => (
         <Tile key={tile.item.slug} tile={tile} onOpen={onOpen} drag={drag} />
       ))}
@@ -52,7 +52,7 @@ function Tile({ tile: { item, left, inUse }, onOpen, drag }: { tile: ShelfTile; 
         accessibilityLabel={item.name}
         accessibilityValue={inUse ? { text: t('mobile.lab.inUse') } : undefined}
         onPress={() => onOpen(item.slug)}
-        style={[styles.tile, left === 0 ? styles.used : null]}
+        style={[styles.tile, inUse ? styles.inUse : null, left === 0 ? styles.used : null]}
       >
         <SvgImage url={frontViewUrl(item.hubDevice)} size={PICTURE_SIZE} />
         <Text numberOfLines={2} style={styles.name}>
@@ -60,7 +60,7 @@ function Tile({ tile: { item, left, inUse }, onOpen, drag }: { tile: ShelfTile; 
         </Text>
         {inUse ? (
           <View style={styles.badge}>
-            <Icon name="check" size={BADGE_SIZE} color={tokens.color['success-ink']} bold />
+            <Icon name="check" size={BADGE_SIZE} color={tokens.color.surface} />
           </View>
         ) : null}
       </Pressable>
@@ -69,20 +69,22 @@ function Tile({ tile: { item, left, inUse }, onOpen, drag }: { tile: ShelfTile; 
 }
 
 const styles = StyleSheet.create({
-  shelf: { flex: 1 },
-  column: { alignItems: 'center', gap: tokens.space[2], paddingHorizontal: tokens.space[2], paddingBottom: tokens.space[2] },
+  // Its own height in the sheet, never stretched.
+  shelf: { flexGrow: 0 },
+  row: { gap: 10, paddingHorizontal: tokens.space[5], paddingTop: 6 },
   // `minHeight`: a larger system text makes the tile taller instead of cutting its picture.
   tile: {
-    width: TILE_SIZE,
-    minHeight: TILE_SIZE,
+    ...TILE,
     alignItems: 'center',
-    padding: tokens.space[1],
-    borderRadius: tokens.radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: tokens.color['line-strong'],
-    backgroundColor: tokens.color.raised,
+    gap: tokens.space[1],
+    padding: tokens.space[2],
+    borderRadius: tokens.radius.button,
+    borderWidth: 3,
+    borderColor: tokens.color.surface,
+    backgroundColor: tokens.color.surface,
   },
-  used: { backgroundColor: tokens.color['bg-2'] },
-  name: { textAlign: 'center', fontFamily: fontFamily.bold, fontSize: tokens.font.sm, lineHeight: tokens.space[4], color: tokens.color.ink },
-  badge: { position: 'absolute', top: tokens.space[1], right: tokens.space[1], padding: 2, borderRadius: tokens.radius.sm, backgroundColor: tokens.color.green },
+  inUse: { borderColor: tokens.color.green },
+  used: { backgroundColor: tokens.color['green-soft'] },
+  name: { ...text.tiny, textAlign: 'center' },
+  badge: { position: 'absolute', top: -8, right: -6, padding: tokens.space[1], borderRadius: tokens.radius.tile, backgroundColor: tokens.color['green-ink'] },
 })

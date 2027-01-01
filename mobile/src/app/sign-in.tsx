@@ -1,21 +1,18 @@
 import { Redirect, useLocalSearchParams, type Href } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { StyleSheet, Text, View } from 'react-native'
 
 import { useSession } from '../auth/useSession'
 import { AgeChips } from '../components/signIn/AgeChips'
-import { AuthField, type SecretToggle } from '../components/signIn/AuthField'
-import { SceneSheet } from '../components/brand/SceneSheet'
-import { PinHero } from '../components/signIn/PinHero'
+import { PinHero } from '../components/brand/PinHero'
+import { ScenePage } from '../components/layout'
 import { signInModeView } from '../components/signIn/signInModes'
 import { useSignInForm } from '../components/signIn/useSignInForm'
-import { TextLink } from '../components/ui'
+import { Button, TextField, TextLink } from '../components/ui'
 import { useI18n } from '../i18n/useI18n'
-import { useGoBack } from '../navigation/useGoBack'
 import { safeNext, type AgeGroup, type MessageKey, type SignInMode } from '../shared'
-import { fontFamily } from '../theme/fonts'
-import { DISABLED_OPACITY, MIN_TOUCH_TARGET, tokens } from '../theme/tokens'
+import { text } from '../theme/text'
+import { tokens } from '../theme/tokens'
 
 // Sign-in and create account on one screen (docs/specs/mobile-splash-login-home.md): Pin with a speech bubble, then
 // a raised sheet with the form. The bottom link switches mode; the form's rules are accounts-sign-in.md's.
@@ -38,46 +35,33 @@ type Form = ReturnType<typeof useSignInForm>
 function SignInLayout({ form }: { form: Form }) {
   const { t } = useI18n()
   const view = signInModeView(form.mode)
-  const back = useGoBack('/')
 
   return (
-    // The scene runs under the status bar; the back button keeps below it (PinHero). Left and right stay in the safe area.
-    <SafeAreaView style={styles.screen} edges={['left', 'right']} testID="signin-screen">
-      {/* iOS moves the focused field and the button above the keyboard; Pin may scroll away (spec E-2). */}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets bounces={false}>
-        <PinHero scene={view.scene} size={view.hero} bubble={t(view.bubbleKey)} onBack={back} />
-        <SceneSheet>
-          <Text role="heading" style={styles.title}>
-            {t(view.titleKey)}
-          </Text>
-          <Text style={styles.subtitle}>{t(view.subtitleKey)}</Text>
-          <SignInFields form={form} />
-          <Submit form={form} />
-          {view.asksProfile ? <Text style={styles.hint}>{t('signin.privacy')}</Text> : null}
-          <View style={styles.switchRow}>
-            <Text style={styles.subtitle}>{t(view.switchLeadKey)}</Text>
-            <TextLink label={t(view.switchActionKey)} disabled={form.pending} onPress={() => form.switchMode(view.switchTo)} />
-          </View>
-        </SceneSheet>
-      </ScrollView>
-    </SafeAreaView>
+    <ScenePage testID="signin-screen" scene={view.scene} heroHeight={view.hero.height} body="panel" backFallback="/" hero={<PinHero line={t(view.bubbleKey)} pinWidth={view.hero.pinWidth} />}>
+      <View>
+        <Text role="heading" style={styles.title}>
+          {t(view.titleKey)}
+        </Text>
+        <Text style={styles.subtitle}>{t(view.subtitleKey)}</Text>
+      </View>
+      <SignInFields form={form} />
+      <Submit form={form} />
+      {view.asksProfile ? <Text style={styles.hint}>{t('signin.privacy')}</Text> : null}
+      <View style={styles.switchRow}>
+        <Text style={styles.subtitle}>{t(view.switchLeadKey)}</Text>
+        <TextLink label={t(view.switchActionKey)} disabled={form.pending} onPress={() => form.switchMode(view.switchTo)} />
+      </View>
+    </ScenePage>
   )
 }
 
 function SignInFields({ form }: { form: Form }) {
   const { t } = useI18n()
-  const [showPassword, setShowPassword] = useState(false)
   const [forgotOpen, setForgotOpen] = useState(false)
   const view = signInModeView(form.mode)
   const errorText = (name: Parameters<Form['errorOf']>[0]) => {
     const key = form.errorOf(name)
     return key ? t(key) : undefined
-  }
-  const secret: SecretToggle = {
-    shown: showPassword,
-    onToggle: () => setShowPassword(!showPassword),
-    showLabel: t('signin.show'),
-    hideLabel: t('signin.hide'),
   }
   const editable = !form.pending
 
@@ -85,17 +69,17 @@ function SignInFields({ form }: { form: Form }) {
     <>
       {view.asksProfile ? (
         <>
-          <AuthField name="nickname" label={t('signin.nickname')} icon="user" value={form.values.nickname} onChangeText={(v) => form.update('nickname', v)} editable={editable} error={errorText('nickname')} hint={t('signin.nicknameHint')} autoComplete="nickname" autoCapitalize="words" />
+          <TextField errorTestID="signin-nickname-error" label={t('signin.nickname')} icon="user" value={form.values.nickname} onChangeText={(v) => form.update('nickname', v)} editable={editable} error={errorText('nickname')} hint={t('signin.nicknameHint')} autoComplete="nickname" autoCapitalize="words" />
           <AgeChips value={form.values.ageGroup} onChange={(v: AgeGroup) => form.update('ageGroup', v)} disabled={form.pending} error={errorText('ageGroup')} />
         </>
       ) : null}
-      <AuthField name="email" label={t('signin.email')} icon="mail" value={form.values.email} onChangeText={(v) => form.update('email', v)} editable={editable} error={errorText('email')} keyboardType="email-address" autoComplete="email">
+      <TextField errorTestID="signin-email-error" label={t('signin.email')} icon="mail" value={form.values.email} onChangeText={(v) => form.update('email', v)} editable={editable} error={errorText('email')} keyboardType="email-address" autoComplete="email">
         {form.errorOf('email') === 'signin.errEmailTaken' ? (
           <TextLink label={t('signin.signInInstead')} onPress={() => form.switchMode('sign-in')} style={styles.start} />
         ) : null}
-      </AuthField>
-      <AuthField
-        name="password"
+      </TextField>
+      <TextField
+        errorTestID="signin-password-error"
         label={t('signin.password')}
         icon="lock"
         value={form.values.password}
@@ -103,7 +87,7 @@ function SignInFields({ form }: { form: Form }) {
         editable={editable}
         error={errorText('password')}
         hint={view.asksProfile ? t('signin.passwordHint') : undefined}
-        secret={secret}
+        secure
         autoComplete={view.asksProfile ? 'new-password' : 'current-password'}
       />
       {view.showsForgot ? (
@@ -133,26 +117,19 @@ function Submit({ form }: { form: Form }) {
           <Text style={styles.noticeBody}>{t(form.notice)}</Text>
         </View>
       ) : null}
-      <Pressable role="button" onPress={() => void form.submit()} disabled={form.pending} style={[styles.submit, form.pending ? styles.submitOff : null]}>
-        <Text style={styles.submitText}>{t(submitKey)}</Text>
-      </Pressable>
+      <Button label={t(submitKey)} onPress={() => void form.submit()} disabled={form.pending} />
     </>
   )
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: tokens.color.sheet },
-  content: { flexGrow: 1 },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink, textAlign: 'center' },
-  subtitle: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'], textAlign: 'center' },
-  hint: { fontFamily: fontFamily.regular, fontSize: tokens.font.sm, color: tokens.color.muted },
-  forgot: { alignItems: 'flex-end' },
+  title: { ...text.title, textAlign: 'center' },
+  subtitle: { ...text.body, textAlign: 'center' },
+  hint: text.small,
+  forgot: { alignItems: 'flex-end', marginVertical: -tokens.space[2] },
   start: { alignSelf: 'flex-start' },
-  switchRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: tokens.space[2] },
-  notice: { padding: tokens.space[3], gap: tokens.space[1], borderRadius: tokens.radius.default, borderWidth: 1, borderColor: tokens.color['red-tile-line'], backgroundColor: tokens.color['red-tile'] },
-  noticeTitle: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color['red-ink'] },
-  noticeBody: { fontFamily: fontFamily.regular, fontSize: tokens.font.base, color: tokens.color['red-ink'] },
-  submit: { minHeight: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.default, borderWidth: 1.5, borderColor: tokens.color.ink, backgroundColor: tokens.color.green },
-  submitOff: { opacity: DISABLED_OPACITY },
-  submitText: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.md, color: tokens.color.ink },
+  switchRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: tokens.space[1] },
+  notice: { padding: tokens.space[4], gap: tokens.space[1], borderRadius: tokens.radius.button, backgroundColor: tokens.color['coral-soft'] },
+  noticeTitle: { ...text.strong, color: tokens.color['coral-ink'] },
+  noticeBody: { ...text.body, color: tokens.color['coral-ink'] },
 })

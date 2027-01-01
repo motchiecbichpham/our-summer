@@ -2,10 +2,10 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
 import { type CaseStudyDetail, type MessageKey } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
 import { Callout } from '../lab/Callout'
-import { Cover } from '../lifeScience/Cover'
+import { Cover } from '../ui/Cover'
 import { Pill } from '../ui'
 import { CaseDevices } from './CaseDevices'
 import { domains } from './caseDisplay'
@@ -47,11 +47,11 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
       <StorySection title={t('detail.problem')}>
         <StoryText text={caseStudy.story.problem} />
       </StorySection>
-      <Callout tone="warn" title={t('detail.stakes')}>
+      <Callout tone="sun" icon="safety" title={t('detail.stakes')}>
         <StoryText text={caseStudy.story.stakes} />
       </Callout>
       {caseStudy.story.realWorldNote ? (
-        <Callout tone="insight" title={t('detail.realWorld')}>
+        <Callout tone="green" icon="suggestion" title={t('detail.realWorld')}>
           <StoryText text={caseStudy.story.realWorldNote} />
         </Callout>
       ) : null}
@@ -69,7 +69,7 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
 
 const styles = StyleSheet.create({
   main: { gap: tokens.space[4] },
-  meta: { fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted },
+  meta: { ...text.small, color: tokens.color.muted },
   people: { gap: tokens.space[2] },
-  mission: { fontFamily: fontFamily.medium, fontSize: tokens.font.md, color: tokens.color.ink },
+  mission: { ...text.body, color: tokens.color.ink },
 })

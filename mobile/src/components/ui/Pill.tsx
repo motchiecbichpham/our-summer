@@ -1,29 +1,37 @@
 import { StyleSheet, Text, View } from 'react-native'
 
-import { fontFamily } from '../../theme/fonts'
-import { tokens } from '../../theme/tokens'
+import { text } from '../../theme/text'
+import { tokens, type ColorName } from '../../theme/tokens'
+import { Icon, type IconName } from './Icon'
 
-export type PillTone = 'neutral' | 'green' | 'violet' | 'amber' | 'red'
+/** The accent families that have a soft tile and a readable ink. */
+export type Tone = 'neutral' | 'green' | 'purple' | 'sun' | 'coral' | 'sky'
+
+export const TONES: Record<Tone, { soft: ColorName; ink: ColorName }> = {
+  neutral: { soft: 'track', ink: 'body' },
+  green: { soft: 'green-soft', ink: 'green-ink' },
+  purple: { soft: 'purple-soft', ink: 'purple-ink' },
+  sun: { soft: 'sun-soft', ink: 'sun-ink' },
+  coral: { soft: 'coral-soft', ink: 'coral-ink' },
+  sky: { soft: 'sky-soft', ink: 'sky-ink' },
+}
+
+const ICON_SIZE = 15
 
 export type PillProps = {
   label: string
-  tone?: PillTone
+  tone?: Tone
+  icon?: IconName
   testID?: string
 }
 
-const TONE_COLOR: Record<PillTone, string> = {
-  neutral: tokens.color['bg-2'],
-  green: tokens.color.green,
-  violet: tokens.color.violet,
-  amber: tokens.color.amber,
-  red: tokens.color.red,
-}
-
 /** A small tag (difficulty, minutes, "needs an adult"). */
-export function Pill({ label, tone = 'neutral', testID }: PillProps) {
+export function Pill({ label, tone = 'neutral', icon, testID }: PillProps) {
+  const ink = tokens.color[TONES[tone].ink]
   return (
-    <View testID={testID} style={[styles.pill, { backgroundColor: TONE_COLOR[tone] }]}>
-      <Text style={styles.label}>{label}</Text>
+    <View testID={testID} style={[styles.pill, { backgroundColor: tokens.color[TONES[tone].soft] }]}>
+      {icon ? <Icon name={icon} size={ICON_SIZE} color={ink} /> : null}
+      <Text style={[styles.label, { color: ink }]}>{label}</Text>
     </View>
   )
 }
@@ -31,11 +39,12 @@ export function Pill({ label, tone = 'neutral', testID }: PillProps) {
 const styles = StyleSheet.create({
   pill: {
     alignSelf: 'flex-start',
-    paddingHorizontal: tokens.space[2],
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: tokens.space[1],
+    paddingHorizontal: tokens.space[3],
     paddingVertical: tokens.space[1],
-    borderRadius: tokens.radius.sm,
-    borderWidth: 1,
-    borderColor: tokens.color['line-strong'],
+    borderRadius: tokens.radius.button,
   },
-  label: { fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color.ink },
+  label: { ...text.smallStrong, flexShrink: 1 },
 })

@@ -3,15 +3,14 @@ import { type ExpoConfig } from 'expo/config'
 // The app's identity and native settings. The bundle id is provisional: confirm it before the first store build.
 const BUNDLE_ID = 'com.oursummer.app'
 
-// The `blue` token (the scene's sky behind Pin) and SPLASH_PIN_WIDTH (src/theme/tokens.ts, src/components/splash/splashArt.ts): this file can't import app code.
-export const SPLASH_BACKGROUND = '#d6e5f6'
-export const SPLASH_PIN_WIDTH = 200
+// The `sky` token (the scene's sky behind Pin) and SPLASH_PIN_WIDTH (src/theme/tokens.ts, src/components/splash/splashArt.ts): this file can't import app code.
+export const SPLASH_BACKGROUND = '#cfeeff'
+export const SPLASH_PIN_WIDTH = 226
 
 const config: ExpoConfig = {
   name: 'Our Summer',
   slug: 'our-summer',
   version: '1.0.0',
-  // Portrait, except the lab, which turns to landscape by itself (src/components/lab/practice/useLandscape.ts).
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'oursummer',
@@ -20,10 +19,6 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: BUNDLE_ID,
     // No tracking: no NSUserTrackingUsageDescription, so the app never asks to track.
-    infoPlist: {
-      // iOS only lets a screen turn to an orientation listed here; the plugin below starts the app in portrait.
-      UISupportedInterfaceOrientations: ['UIInterfaceOrientationPortrait', 'UIInterfaceOrientationLandscapeLeft', 'UIInterfaceOrientationLandscapeRight'],
-    },
   },
   android: {
     package: BUNDLE_ID,
@@ -52,7 +47,6 @@ const config: ExpoConfig = {
         imageWidth: SPLASH_PIN_WIDTH,
       },
     ],
-    ['expo-screen-orientation', { initialOrientation: 'PORTRAIT_UP' }],
     'expo-font',
     'expo-localization',
     'expo-secure-store',

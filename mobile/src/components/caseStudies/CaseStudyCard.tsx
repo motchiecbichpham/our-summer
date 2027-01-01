@@ -4,9 +4,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useI18n } from '../../i18n/useI18n'
 import { CASE_STUDIES_PATH } from '../../navigation/paths'
 import { splitVisible, type CaseStudySummary } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
-import { Cover } from '../lifeScience/Cover'
+import { Cover } from '../ui/Cover'
 import { Card, Pill } from '../ui'
 import { deviceKinds, deviceLabel, domains } from './caseDisplay'
 
@@ -56,8 +56,8 @@ export function CaseStudyCard({ caseStudy }: { caseStudy: CaseStudySummary }) {
 
 const styles = StyleSheet.create({
   press: { minHeight: MIN_TOUCH_TARGET },
-  name: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
-  desc: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
-  meta: { fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted },
+  name: { ...text.heading, color: tokens.color.ink },
+  desc: { ...text.body, color: tokens.color.body },
+  meta: { ...text.small, color: tokens.color.muted },
   devices: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space[2] },
 })

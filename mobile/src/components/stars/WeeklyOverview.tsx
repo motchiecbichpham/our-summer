@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
 import { type MessageKey, type WeeklyStars } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
 import { Card, Icon } from '../ui'
 import { minutesText, type Week } from './weekDisplay'
@@ -20,7 +20,7 @@ export function WeeklyOverview({ data, week, onSelect }: WeeklyOverviewProps) {
   const { t } = useI18n()
   const missions = data.missionsFinished === 1 ? 'progress.mission' : 'progress.missions'
   return (
-    <Card testID="weekly-overview" style={styles.card}>
+    <Card testID="weekly-overview">
       <PeriodMenu week={week} onSelect={onSelect} />
       <View style={styles.figures}>
         <Figure label={t('progress.studyTime')} value={minutesText(data.studySeconds)} unit={t('progress.min')} />
@@ -93,12 +93,11 @@ function Figure({ label, value, unit }: { label: string; value: string; unit: st
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: tokens.color.green, borderColor: tokens.color.ink },
   top: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[2] },
-  title: { flex: 1, fontFamily: fontFamily.extraBold, fontSize: tokens.font.md, color: tokens.color.ink },
+  title: { flex: 1, ...text.heading },
   period: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[1], minHeight: MIN_TOUCH_TARGET },
-  periodText: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color.ink },
-  options: { borderRadius: tokens.radius.default, borderWidth: 1, borderColor: tokens.color.ink, backgroundColor: tokens.color.raised },
+  periodText: { ...text.label, color: tokens.color.ink },
+  options: { borderRadius: tokens.radius.tile, borderWidth: 2, borderColor: tokens.color.line, backgroundColor: tokens.color.surface },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -106,8 +105,8 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: tokens.space[3],
   },
-  figures: { flexDirection: 'row', alignItems: 'flex-end', gap: tokens.space[2] },
-  figure: { flex: 1 },
-  label: { fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color['ink-2'] },
-  value: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.xl, color: tokens.color.ink },
+  figures: { flexDirection: 'row', alignItems: 'stretch', gap: tokens.space[2] },
+  figure: { flex: 1, gap: 2, padding: tokens.space[2], borderRadius: tokens.radius.tile, backgroundColor: tokens.color.bg },
+  label: { ...text.small, color: tokens.color.body },
+  value: { ...text.title, color: tokens.color.ink },
 })

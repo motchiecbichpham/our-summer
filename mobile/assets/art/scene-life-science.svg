@@ -1,0 +1,27 @@
+<svg width="390" height="252" viewBox="0 0 390 252" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_11_1864)">
+<path d="M390 0H0V252H390V0Z" fill="url(#paint0_linear_11_1864)"/>
+<path d="M392 120C348.171 131.428 309.91 111.084 277.217 58.9686C338.704 56.93 376.966 77.2738 392 120Z" fill="#4FBF67"/>
+<path d="M392 120L294.876 68.3579M342.934 114.297L365.512 105.916L359.835 82.511M315.619 97.5082L337.257 90.8926L330.642 69.2538" stroke-width="4" stroke-linecap="round" stroke="white" stroke-opacity="0.3"/>
+<path d="M400 70C375.249 102.39 336.841 109.162 284.778 90.3169C327.256 54.8011 365.663 48.0288 400 70Z" fill="#2F9A50"/>
+<path d="M400 70L302.504 87.1911M362.042 93.1429L373.41 74.6885L356.416 61.2351M333.367 96.3713L345.048 79.6895L328.366 68.0088" stroke-width="3.6" stroke-linecap="round" stroke="white" stroke-opacity="0.3"/>
+<path d="M-4.00006 262C-5.65268 225.802 16.6306 199.246 62.8499 182.331C54.2179 230.786 31.9346 257.342 -4.00006 262Z" fill="#4FBF67"/>
+<path d="M-4.00009 262L52.5652 194.588M8.62345 224.554L11.4268 243.615L30.6855 243.066M26.3045 205.971L27.8822 224.004L45.9152 222.427" stroke-width="3.2" stroke-linecap="round" stroke="white" stroke-opacity="0.3"/>
+<path d="M400 250C354.614 235.789 331.864 196.385 331.75 131.788C387.636 164.185 410.386 203.589 400 250Z" fill="#7CCB4E"/>
+<path d="M400 250L342.25 149.974M359.482 217.621L384.25 222.72L392.218 198.721M344.501 187.473L367.45 193.622L373.599 170.673" stroke-width="4.2" stroke-linecap="round" stroke="white" stroke-opacity="0.3"/>
+<path d="M330 270C301.994 247.007 297.17 212.678 315.526 167.012C345.759 205.849 350.583 240.179 330 270Z" fill="#4FBF67"/>
+<path d="M330 270L317.753 182.857M310.619 235.562L326.66 246.234L339.138 231.554M308.64 209.989L323.097 220.883L333.991 206.426" stroke-width="3.2" stroke-linecap="round" stroke="white" stroke-opacity="0.3"/>
+<path opacity="0.3" d="M150 44C152.209 44 154 42.2091 154 40C154 37.7909 152.209 36 150 36C147.791 36 146 37.7909 146 40C146 42.2091 147.791 44 150 44Z" fill="white"/>
+<path opacity="0.3" d="M250 84C252.209 84 254 82.2091 254 80C254 77.7909 252.209 76 250 76C247.791 76 246 77.7909 246 80C246 82.2091 247.791 84 250 84Z" fill="white"/>
+<path opacity="0.3" d="M206 68C208.209 68 210 66.2091 210 64C210 61.7909 208.209 60 206 60C203.791 60 202 61.7909 202 64C202 66.2091 203.791 68 206 68Z" fill="white"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_11_1864" x1="0" y1="0" x2="0" y2="252" gradientUnits="userSpaceOnUse">
+<stop stop-color="#14694A"/>
+<stop offset="1" stop-color="#3C9A5C"/>
+</linearGradient>
+<clipPath id="clip0_11_1864">
+<rect width="390" height="252" fill="white"/>
+</clipPath>
+</defs>
+</svg>

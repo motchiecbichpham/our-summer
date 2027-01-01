@@ -35,6 +35,9 @@ const open = async (url: string, routes: Routes, stubs = {}) => {
 const urlsOf = (fetchMock: jest.Mock, path: string) =>
   fetchMock.mock.calls.map(([url]) => String(url)).filter((url) => url.includes(path))
 
+/** Unfolds a filter's options. */
+const openFilter = (name: string) => fireEvent.press(screen.getByRole('button', { name }))
+
 beforeEach(async () => {
   resetSecureStore()
   await AsyncStorage.clear()
@@ -90,8 +93,7 @@ describe('Case study list', () => {
       },
     })
     await screen.findByText('Fresh air for exam summer')
-    await fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
-
+    await openFilter('Device')
     await fireEvent.press(screen.getByRole('button', { name: 'Gas sensor' }))
     await fireEvent.changeText(screen.getByLabelText('Search case studies'), 'zzz')
     expect(await screen.findByText('No case studies match your search.')).toBeTruthy()
@@ -111,9 +113,9 @@ describe('Case study list', () => {
   it('filters by age group and difficulty, and starts again from page 1', async () => {
     const fetchMock = await open('/case-studies', { [LIST]: json(200, caseList([hanoiStudyRoom])) })
     await screen.findByText('Fresh air for exam summer')
-    await fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
-
+    await openFilter('Age group')
     await fireEvent.press(screen.getByRole('button', { name: 'Secondary' }))
+    await openFilter('Difficulty')
     await fireEvent.press(screen.getByRole('button', { name: 'Beginner' }))
 
     await waitFor(() => {
@@ -127,8 +129,8 @@ describe('Case study list', () => {
   it('still lists case studies when the devices fail to load', async () => {
     await open('/case-studies', { [LIST]: json(200, caseList([hanoiStudyRoom])), [DEVICES]: SERVER_ERROR })
     expect(await screen.findByText('Fresh air for exam summer')).toBeTruthy()
-    await fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
-    expect(screen.queryByRole('button', { name: 'Gas sensor' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Difficulty' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Device' })).toBeNull()
   })
 
   it('shows Show more when there is another page', async () => {

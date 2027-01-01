@@ -1,9 +1,6 @@
 import { type AgeGroup, type CaseDomain, type CaseStudyDevice, type DeviceKind } from '../../api/types'
 import { type MessageKey } from '../../i18n'
-import { MAX_VISIBLE_ITEMS } from '../../lib/labText'
 import { type PillTone } from '../ui'
-
-export const MAX_VISIBLE_DEVICES = MAX_VISIBLE_ITEMS
 
 export const deviceKinds: Record<DeviceKind, { labelKey: MessageKey; tone: PillTone; symbol: string }> = {
   sensor: { labelKey: 'deviceKind.sensor', tone: 'mint', symbol: '●' },

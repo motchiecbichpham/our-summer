@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { DEVICE_HUB_PATH } from '../../navigation/paths'
 import { type HubDevice } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
 import { Card, SvgImage } from '../ui'
 
@@ -29,6 +29,6 @@ const styles = StyleSheet.create({
   press: { minHeight: MIN_TOUCH_TARGET },
   card: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[3] },
   text: { flex: 1, gap: tokens.space[1] },
-  name: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.md, color: tokens.color.ink },
-  role: { fontFamily: fontFamily.regular, fontSize: tokens.font.base, color: tokens.color['ink-2'] },
+  name: { ...text.cardTitle, color: tokens.color.ink },
+  role: { ...text.small, color: tokens.color.body },
 })

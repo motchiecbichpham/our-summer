@@ -2,6 +2,8 @@
 
 Status: Approved · 2026-12-26
 
+> Replaced on 2027-01-01 by [the upright bench](mobile-lab-portrait.md). Kept for its decisions.
+
 ## 1. Overview, problem and goals
 
 Problem: on a phone, the lab practice screen is one tall portrait column. The 3D bench is 280 pt high, and the

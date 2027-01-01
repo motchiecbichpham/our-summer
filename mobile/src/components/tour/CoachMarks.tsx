@@ -1,7 +1,7 @@
 import { Modal, StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
 import { Button } from '../ui'
 import { type CoachStep } from './coachSteps'
@@ -37,10 +37,10 @@ export function CoachMarks({ steps, index, onIndexChange, onEnd }: CoachMarksPro
           </View>
           <Text style={styles.body}>{t(step.bodyKey)}</Text>
           <View style={styles.actions}>
-            <Button label={t('tour.skip')} variant="ghost" onPress={onEnd} />
+            <Button label={t('tour.skip')} variant="secondary" compact onPress={onEnd} />
             <View style={styles.spacer} />
-            {index > 0 ? <Button label={t('tour.back')} variant="ghost" onPress={() => onIndexChange(index - 1)} /> : null}
-            <Button label={t(last ? 'tour.done' : 'tour.next')} onPress={last ? onEnd : () => onIndexChange(index + 1)} />
+            {index > 0 ? <Button label={t('tour.back')} variant="secondary" compact onPress={() => onIndexChange(index - 1)} /> : null}
+            <Button compact label={t(last ? 'tour.done' : 'tour.next')} onPress={last ? onEnd : () => onIndexChange(index + 1)} />
           </View>
         </View>
       </View>
@@ -50,20 +50,20 @@ export function CoachMarks({ steps, index, onIndexChange, onEnd }: CoachMarksPro
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, padding: tokens.space[4] },
-  atTop: { justifyContent: 'flex-start', paddingTop: tokens.space[6] * 2 },
-  atBottom: { justifyContent: 'flex-end', paddingBottom: tokens.space[6] * 2 },
+  atTop: { justifyContent: 'flex-start', paddingTop: tokens.space[7] * 2 },
+  atBottom: { justifyContent: 'flex-end', paddingBottom: tokens.space[7] * 2 },
   bubble: {
     gap: tokens.space[3],
     padding: tokens.space[4],
-    borderRadius: tokens.radius.lg,
-    borderWidth: 1.5,
-    borderColor: tokens.color.ink,
-    backgroundColor: tokens.color.raised,
+    borderRadius: tokens.radius.card,
+    borderWidth: 3,
+    borderColor: tokens.color.purple,
+    backgroundColor: tokens.color.surface,
   },
   header: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: tokens.space[2] },
-  title: { flexShrink: 1, fontFamily: fontFamily.extraBold, fontSize: tokens.font.sm, letterSpacing: 1, textTransform: 'uppercase', color: tokens.color.ink },
-  count: { fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color.muted },
-  body: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
+  title: { ...text.heading, flexShrink: 1 },
+  count: { ...text.small, color: tokens.color.muted },
+  body: { ...text.body, color: tokens.color.body },
   actions: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[2] },
   spacer: { flex: 1 },
 })

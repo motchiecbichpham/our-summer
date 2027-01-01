@@ -1,17 +1,22 @@
+import { type ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
-import { fontFamily } from '../../theme/fonts'
+import { shadows } from '../../theme/shadows'
+import { text } from '../../theme/text'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
+import { Icon } from './Icon'
 
 export type ListItemProps = {
   title: string
   subtitle?: string
+  /** An IconTile or a small picture before the text. */
+  leading?: ReactNode
   /** Opens the item: list rows lead to another screen, so they are links. */
   onPress: () => void
   testID?: string
 }
 
-export function ListItem({ title, subtitle, onPress, testID }: ListItemProps) {
+export function ListItem({ title, subtitle, leading, onPress, testID }: ListItemProps) {
   return (
     <Pressable
       role="link"
@@ -20,13 +25,12 @@ export function ListItem({ title, subtitle, onPress, testID }: ListItemProps) {
       testID={testID}
       style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}
     >
+      {leading}
       <View style={styles.text}>
-        <Text style={styles.title}>{title}</Text>
-        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        <Text style={text.strong}>{title}</Text>
+        {subtitle ? <Text style={text.small}>{subtitle}</Text> : null}
       </View>
-      <Text style={styles.chevron} aria-hidden>
-        ›
-      </Text>
+      <Icon name="next" />
     </Pressable>
   )
 }
@@ -39,14 +43,10 @@ const styles = StyleSheet.create({
     gap: tokens.space[3],
     paddingHorizontal: tokens.space[4],
     paddingVertical: tokens.space[3],
-    borderRadius: tokens.radius.default,
-    borderWidth: 1,
-    borderColor: tokens.color.line,
-    backgroundColor: tokens.color.raised,
+    borderRadius: tokens.radius.card,
+    backgroundColor: tokens.color.surface,
+    ...shadows.card,
   },
-  pressed: { backgroundColor: tokens.color['bg-2'] },
+  pressed: { backgroundColor: tokens.color['sky-soft'] },
   text: { flex: 1, gap: tokens.space[1] },
-  title: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
-  subtitle: { fontFamily: fontFamily.regular, fontSize: tokens.font.sm, color: tokens.color.muted },
-  chevron: { fontFamily: fontFamily.bold, fontSize: tokens.font.lg, color: tokens.color.muted },
 })

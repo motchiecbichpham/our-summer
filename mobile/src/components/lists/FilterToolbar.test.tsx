@@ -9,7 +9,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 )
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }))
 
-const LABELS: FilterToolbarLabels = { searchLabel: 'lab.searchLabel', searchPlaceholder: 'lab.searchPlaceholder', optionsLabel: 'filters.material' }
+const LABELS: FilterToolbarLabels = { searchLabel: 'lab.searchLabel', searchPlaceholder: 'lab.searchPlaceholder', optionsLabel: 'filters.material', optionsIcon: 'material' }
 
 const fakeApi = (filters: Partial<ListFilters> = {}, searchText = ''): FilteredListApi<unknown, { slug: string; name: string }> => ({
   state: { kind: 'loading' },
@@ -30,36 +30,45 @@ const mount = async (api: FilteredListApi<unknown, { slug: string; name: string 
       <FilterToolbar api={api} labels={LABELS} />
     </I18nProvider>,
   )
-  return screen.findByRole('button', { name: /^Filters/ })
+  await screen.findByLabelText('Search experiments')
 }
 
 describe('FilterToolbar', () => {
-  it('starts collapsed: only the Filters button shows, not the search field or the chips', async () => {
-    const toggle = await mount(fakeApi())
-    expect(toggle.props.accessibilityState).toMatchObject({ expanded: false })
-    expect(screen.queryByLabelText('Search experiments')).toBeNull()
-    expect(screen.queryByText('Difficulty')).toBeNull()
-  })
-
-  it('opens to show the search and the filter groups, and Done closes it', async () => {
-    await fireEvent.press(await mount(fakeApi()))
-    expect(screen.getByLabelText('Search experiments')).toBeTruthy()
-    expect(screen.getByText('Difficulty')).toBeTruthy()
-    expect(screen.getByRole('button', { name: /^Filters/ }).props.accessibilityState).toMatchObject({ expanded: true })
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Done' }))
-    expect(screen.queryByLabelText('Search experiments')).toBeNull()
-  })
-
-  it('is an icon button: no "Filters" text, the name is for screen readers', async () => {
+  it('shows the search field and a folded chip per filter', async () => {
     await mount(fakeApi())
-    expect(screen.getAllByTestId('filters-icon', { includeHiddenElements: true }).length).toBeGreaterThan(0)
-    expect(screen.queryByText('Filters')).toBeNull()
+    for (const name of ['Age group', 'Difficulty']) expect(screen.getByRole('button', { name })).toBeCollapsed()
+    expect(screen.queryByRole('button', { name: 'Beginner' })).toBeNull()
+    // The list's own options are not there yet, so neither is their chip.
+    expect(screen.queryByRole('button', { name: 'Material' })).toBeNull()
   })
 
-  it('counts the active search and filters: in the name, and as a badge on the icon', async () => {
-    await mount(fakeApi({ q: 'foam', difficulties: [1, 2] }, 'foam'))
-    expect(screen.getByRole('button', { name: 'Filters · 3' })).toBeTruthy()
-    expect(screen.getByTestId('filters-count', { includeHiddenElements: true })).toHaveTextContent('3')
+  it('unfolds one filter at a time and toggles its options', async () => {
+    const api = { ...fakeApi(), options: [{ slug: 'vinegar', name: 'Vinegar' }] }
+    await mount(api)
+    await fireEvent.press(screen.getByRole('button', { name: 'Difficulty' }))
+    expect(screen.getByRole('button', { name: 'Difficulty' })).toBeExpanded()
+    await fireEvent.press(screen.getByRole('button', { name: 'Beginner' }))
+    expect(api.toggle).toHaveBeenCalledWith('difficulties', 1)
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Material' }))
+    expect(screen.queryByRole('button', { name: 'Beginner' })).toBeNull()
+    await fireEvent.press(screen.getByRole('button', { name: 'Vinegar' }))
+    expect(api.toggle).toHaveBeenCalledWith('options', 'vinegar')
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Material' }))
+    expect(screen.queryByRole('button', { name: 'Vinegar' })).toBeNull()
+  })
+
+  it('counts a filter’s chosen options on its chip, and clears them', async () => {
+    const api = fakeApi({ difficulties: [1, 2] })
+    await mount(api)
+    expect(screen.getByRole('button', { name: /^Difficulty.*2/ })).toBeSelected()
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear all' }))
+    expect(api.clearFilters).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers no clearing for a search alone', async () => {
+    await mount(fakeApi({ q: 'foam' }, 'foam'))
+    expect(screen.queryByRole('button', { name: 'Clear all' })).toBeNull()
   })
 })

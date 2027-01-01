@@ -1,1 +1,1 @@
-export { experimentProofKeys, paragraphs, learnerLine, missionProofKeys, type ProofKeys } from '../../lib/labText'
+export { experimentProofKeys, paragraphs, learnerLine } from '../../lib/labText'

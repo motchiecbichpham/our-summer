@@ -2,9 +2,9 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
 import { STAR_VALUES, type MessageKey } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
-import { Card } from '../ui'
+import { Card, Icon, StarAmount } from '../ui'
 
 const ROWS: [number, MessageKey, Record<string, number>?][] = [
   [STAR_VALUES.firstExperiment, 'achievements.rule.lab'],
@@ -17,21 +17,25 @@ const ROWS: [number, MessageKey, Record<string, number>?][] = [
 export function StarRulesCard() {
   const { t } = useI18n()
   return (
-    <Card eyebrow={t('achievements.rulesTitle')}>
-      {ROWS.map(([stars, key, params]) => (
-        <View key={key} style={styles.row}>
-          <Text style={styles.stars}>★{stars}</Text>
-          <Text style={styles.text}>{t(key, params)}</Text>
-        </View>
-      ))}
-      <Text style={styles.note}>{t('achievements.rule.hints')}</Text>
-    </Card>
+    <>
+      <Card title={t('achievements.rulesTitle')}>
+        {ROWS.map(([stars, key, params]) => (
+          <View key={key} style={styles.row}>
+            <Text style={styles.text}>{t(key, params)}</Text>
+            <StarAmount label={t('stars.plus', { n: stars })} />
+          </View>
+        ))}
+      </Card>
+      <Card tint="green-soft" style={styles.note}>
+        <Icon name="heart" color={tokens.color['green-ink']} />
+        <Text style={styles.text}>{t('achievements.rule.hints')}</Text>
+      </Card>
+    </>
   )
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: tokens.space[3], alignItems: 'baseline' },
-  stars: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.md, color: tokens.color.ink },
-  text: { flex: 1, fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
-  note: { fontFamily: fontFamily.regular, fontSize: tokens.font.base, color: tokens.color.muted },
+  row: { flexDirection: 'row', gap: tokens.space[3], alignItems: 'center', justifyContent: 'space-between' },
+  text: { ...text.strong, flex: 1 },
+  note: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[3] },
 })

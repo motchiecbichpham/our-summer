@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { postPrediction } from '../../../api/learning'
 import { useI18n } from '../../../i18n/useI18n'
 import { type ContentLang, type PredictionResult, type PredictionView } from '../../../shared'
-import { fontFamily } from '../../../theme/fonts'
+import { text } from '../../../theme/text'
 import { tokens } from '../../../theme/tokens'
 import { Button } from '../../ui'
 import { AnswerText } from '../AnswerText'
@@ -54,14 +54,14 @@ export function PredictionCard({ slug, prediction, phenomenon: initialPhenomenon
 
   if (folded) {
     return (
-      <Callout tone="insight" title={heading}>
+      <Callout tone="green" icon="suggestion" title={heading}>
         <Text style={styles.text}>{t('learn.answerFolded')}</Text>
       </Callout>
     )
   }
 
   return (
-    <Callout tone="insight" title={heading}>
+    <Callout tone="green" icon="suggestion" title={heading}>
       <ChoiceList
         legend={answered ? view.question : `${t('experiment.guessFirst')} ${view.question}`}
         options={view.options}
@@ -93,7 +93,7 @@ export function PredictionCard({ slug, prediction, phenomenon: initialPhenomenon
 const styles = StyleSheet.create({
   actions: { gap: tokens.space[2] },
   result: { gap: tokens.space[2] },
-  text: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color.ink },
-  verdict: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
-  error: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color.danger },
+  text: { ...text.body, color: tokens.color.ink },
+  verdict: { ...text.strong, color: tokens.color.ink },
+  error: { ...text.label, color: tokens.color.danger },
 })

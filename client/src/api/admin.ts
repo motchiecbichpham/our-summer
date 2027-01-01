@@ -1,7 +1,6 @@
 import {
   type AdminCaseStudy,
   type AdminCaseStudyInput,
-  type AdminContentSummary,
   type AdminExperiment,
   type AdminExperimentInput,
   type AdminKind,
@@ -59,9 +58,6 @@ export async function request<T>(method: Method, path: string, body?: unknown, s
 
 export type AdminRecord<K extends AdminKind> = K extends 'case-studies' ? AdminCaseStudy : AdminExperiment
 export type AdminInput<K extends AdminKind> = K extends 'case-studies' ? AdminCaseStudyInput : AdminExperimentInput
-
-export const listAdminContent = async (kind: AdminKind, signal?: AbortSignal) =>
-  (await request<{ items: AdminContentSummary[] }>('GET', kind, undefined, signal)).items
 
 export const getAdminRecord = <K extends AdminKind>(kind: K, slug: string, signal?: AbortSignal) =>
   request<AdminRecord<K>>('GET', `${kind}/${slug}`, undefined, signal)

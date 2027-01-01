@@ -1,4 +1,4 @@
-// "Empty and rinse", the one action a tap offers with the 3D bench (docs/specs/mobile-lab-landscape.md, FR-7): for a
+// "Empty and rinse", the one action a tap offers with the 3D bench (docs/specs/mobile-lab-portrait.md): for a
 // container on the bench with something in it, until it is used, the learner taps elsewhere, or a drag starts.
 import { useCallback, useState } from 'react'
 
@@ -18,5 +18,3 @@ export function useRinse({ model, bench, phase, perform }: LabPlay) {
 
   return { container, offer: setTapped, clear, rinse }
 }
-
-export type Rinse = ReturnType<typeof useRinse>

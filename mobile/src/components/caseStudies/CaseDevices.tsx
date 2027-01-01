@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
 import { type CaseStudyDetailDevice } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
 import { frontViewUrl } from '../hub/hubViews'
 import { Pill, SvgImage } from '../ui'
@@ -35,8 +35,8 @@ export function CaseDevices({ devices }: { devices: CaseStudyDetailDevice[] }) {
 
 const styles = StyleSheet.create({
   list: { gap: tokens.space[3] },
-  row: { flexDirection: 'row', gap: tokens.space[3], padding: tokens.space[3], borderRadius: tokens.radius.lg, borderWidth: 1, borderColor: tokens.color['line-strong'], backgroundColor: tokens.color.raised },
+  row: { flexDirection: 'row', gap: tokens.space[3], padding: tokens.space[3], borderRadius: tokens.radius.card, borderWidth: 1, borderColor: tokens.color.line, backgroundColor: tokens.color.surface },
   text: { flex: 1, gap: tokens.space[1] },
-  name: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
-  body: { fontFamily: fontFamily.regular, fontSize: tokens.font.base, color: tokens.color['ink-2'] },
+  name: { ...text.strong, color: tokens.color.ink },
+  body: { ...text.small, color: tokens.color.body },
 })

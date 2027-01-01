@@ -2,7 +2,7 @@ import { type ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { paragraphs, type CaseStudyCharacter } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
 
 /** A story text, one `Text` per paragraph (blank lines split them). */
@@ -50,12 +50,12 @@ const AVATAR_SIZE = 40
 
 const styles = StyleSheet.create({
   section: { gap: tokens.space[2] },
-  heading: { fontFamily: fontFamily.bold, fontSize: tokens.font.lg, color: tokens.color.ink },
-  text: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
-  character: { flexDirection: 'row', gap: tokens.space[3], padding: tokens.space[3], borderRadius: tokens.radius.lg, borderWidth: 1, borderColor: tokens.color['line-strong'], backgroundColor: tokens.color.raised },
-  avatar: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.color['bg-2'] },
-  initial: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
+  heading: { ...text.heading, color: tokens.color.ink },
+  text: { ...text.body, color: tokens.color.body },
+  character: { flexDirection: 'row', gap: tokens.space[3], padding: tokens.space[3], borderRadius: tokens.radius.card, borderWidth: 1, borderColor: tokens.color.line, backgroundColor: tokens.color.surface },
+  avatar: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.color['sky-soft'] },
+  initial: { ...text.heading, color: tokens.color.ink },
   characterText: { flex: 1, gap: tokens.space[1] },
-  name: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
-  role: { fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted },
+  name: { ...text.strong, color: tokens.color.ink },
+  role: { ...text.small, color: tokens.color.muted },
 })
