@@ -1,6 +1,8 @@
 import { useRef, type MouseEvent } from 'react'
 import { useI18n } from '../../i18n'
 import { Icon } from '../ui'
+import { LevelCard } from '../stars/LevelCard'
+import { Brand } from './Brand'
 import { MainNav } from './MainNav'
 
 type NavDrawerProps = {
@@ -25,16 +27,17 @@ export function NavDrawer({ activeId }: NavDrawerProps) {
         aria-label={t('nav.openMenu')}
         onClick={() => dialogRef.current?.showModal()}
       >
-        <Icon name="menu" size={18} />
+        <Icon name="menu" size={22} stroke={2.5} />
       </button>
       <dialog ref={dialogRef} className="dialog drawer" aria-label={t('nav.menu')} onClick={onDialogClick}>
         <div className="drawer__head">
-          <span className="eyebrow">{t('nav.menu')}</span>
+          <Brand />
           <button type="button" className="control drawer__close" aria-label={t('nav.closeMenu')} onClick={close}>
             <Icon name="close" />
           </button>
         </div>
         <MainNav activeId={activeId} className="nav--drawer" />
+        <LevelCard />
       </dialog>
     </>
   )

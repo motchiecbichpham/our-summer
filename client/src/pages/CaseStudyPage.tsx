@@ -71,13 +71,9 @@ export function CaseStudyPage() {
   const start = gated.start
 
   return (
-    <PageShell activeNavId="cases">
+    <PageShell activeNavId="cases" back={{ to: `/case-studies${listSearch}`, label: t('detail.back') }}>
       <main className="home-body">
         <div className="page-container case-detail">
-          <Link className="case-detail__back" to={`/case-studies${listSearch}`}>
-            {t('detail.back')}
-          </Link>
-
           {!current && (
             <div className="case-detail__skeleton" aria-busy="true">
               <p className="visually-hidden" role="status">
@@ -210,9 +206,9 @@ const CaseCta = forwardRef<HTMLDivElement, CaseCtaProps>(function CaseCta({ case
       eyebrow={t('cta.eyebrow')}
       lead={caseStudy.mission}
       facts={[
-        { icon: '⏱', text: t('cta.minutes', { n: caseStudy.estimatedMinutes }) },
-        { icon: '◆', text: t(devicesKey, { n: count }) },
-        { icon: '✦', text: t('cta.noCode') },
+        { icon: 'clock', tone: 'sky', text: t('cta.minutes', { n: caseStudy.estimatedMinutes }) },
+        { icon: 'chip', tone: 'purple', text: t(devicesKey, { n: count }) },
+        { icon: 'sparkle', tone: 'green', text: t('cta.noCode') },
       ]}
       proof={t(proof.key, proof.n === undefined ? undefined : { n: new Intl.NumberFormat(lang).format(proof.n) })}
       label={label}

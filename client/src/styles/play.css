@@ -1,0 +1,302 @@
+/* What a mission, a lab and an AI game share: the bar on top, its progress and chips, and the "done" dialog. */
+
+.mission-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 84px;
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-bar);
+  z-index: 2;
+}
+
+.mission-bar__name {
+  min-width: 0;
+  margin-inline-end: auto;
+  overflow: hidden;
+  font-family: var(--font-title);
+  font-size: var(--text-lead);
+  font-weight: var(--weight-title);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.play-exit {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: var(--color-track);
+  border-radius: 50%;
+  color: var(--color-ink);
+}
+
+.play-exit:hover {
+  background: var(--color-line);
+}
+
+.play-progress {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+
+.play-progress__track {
+  display: flex;
+  gap: 6px;
+  width: 260px;
+  height: 14px;
+  overflow: hidden;
+  background: var(--color-track);
+  border-radius: var(--radius-pill);
+}
+
+.play-progress__track span {
+  border-radius: inherit;
+  background: var(--color-green);
+  transition: width 0.3s var(--ease-out);
+}
+
+.play-progress__track--sun span {
+  background: var(--color-sun);
+}
+
+.play-progress__track--segments {
+  background: none;
+}
+
+.play-progress__track--segments span {
+  flex: 1;
+  background: var(--color-track);
+  border-radius: var(--radius-pill);
+}
+
+.play-progress__track--segments span.is-done {
+  background: var(--color-green);
+}
+
+.play-progress__track--segments span.is-next {
+  background: var(--color-sun);
+}
+
+.play-timer {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding: 0 var(--space-4);
+  background: var(--color-sky-soft);
+  border-radius: var(--radius-pill);
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-sky-ink);
+}
+
+.play-tool {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 48px;
+  height: 48px;
+  padding: 0 var(--space-4);
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  font-weight: var(--weight-strong);
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.play-tool:hover {
+  background: var(--color-bg);
+}
+
+.play-tool[aria-pressed='true'] {
+  background: var(--color-purple-soft);
+  border-color: var(--color-purple);
+  color: var(--color-purple-ink);
+}
+
+.play-tool.is-nudging {
+  animation: guide-pulse 1.4s var(--ease-in-out) 1;
+}
+
+.play-tool--icon {
+  padding: 0 12px;
+}
+
+.play-tool--icon .play-tool__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* --- Done --- */
+
+.done {
+  width: 100%;
+  max-width: none;
+  max-height: 100vh;
+  margin: auto;
+  padding: 150px max(4vw, calc((100% - 584px) / 2)) var(--space-5);
+  overflow-y: auto;
+  background: none;
+  border: 0;
+  color: var(--color-ink);
+}
+
+.done::backdrop {
+  background: url('../assets/art/scene-done.svg') center / cover;
+}
+
+.done > .pin {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  height: 210px;
+  transform: translateX(-50%);
+}
+
+.done__card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: 72px var(--space-8) 44px;
+  background: var(--color-surface);
+  border-radius: 40px;
+  box-shadow: var(--shadow-menu);
+  text-align: center;
+}
+
+.done__card > .stars-celebration,
+.done__card > .what-ifs,
+.done__card > .case-section,
+.done__card > .output__frame {
+  justify-self: stretch;
+  text-align: start;
+}
+
+.done__title {
+  font-family: var(--font-title);
+  font-size: var(--text-display);
+  font-weight: var(--weight-title);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.done__facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.done__actions {
+  display: grid;
+  justify-self: stretch;
+  gap: var(--space-4);
+}
+
+.done__link {
+  font-weight: var(--weight-strong);
+  color: var(--color-purple-ink);
+}
+
+@media (max-width: 1365px) {
+  .play-progress__track {
+    width: 160px;
+  }
+
+  .play-timer__estimate {
+    display: none;
+  }
+}
+
+@media (max-width: 1199px) {
+  .mission-bar {
+    padding-inline: var(--space-4);
+  }
+
+  .play-tool {
+    padding: 0 12px;
+  }
+
+  .play-tool__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 767px) {
+  .play-progress {
+    flex: 1;
+  }
+
+  .play-progress__track {
+    flex: 1;
+    width: auto;
+    min-width: 30px;
+  }
+
+  .play-progress__text,
+  .play-timer {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .mission-bar__name {
+    display: none;
+  }
+
+  .play-exit,
+  .play-tool {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 10px;
+  }
+
+  .play-exit {
+    width: 44px;
+  }
+
+  .play-progress__track {
+    gap: 3px;
+  }
+
+  .done {
+    padding-top: 110px;
+  }
+
+  .done > .pin {
+    height: 150px;
+  }
+
+  .done__card {
+    padding: 52px var(--space-5) var(--space-6);
+    border-radius: var(--radius-panel);
+  }
+
+  .done__title {
+    font-size: var(--text-title);
+  }
+}

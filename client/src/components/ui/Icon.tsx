@@ -7,6 +7,8 @@ export type IconName =
   | 'globe'
   | 'chevronDown'
   | 'moon'
+  | 'sound'
+  | 'soundOff'
   | 'sun'
   | 'menu'
   | 'close'
@@ -25,6 +27,23 @@ export type IconName =
   | 'home'
   | 'leaf'
   | 'robot'
+  | 'arrowLeft'
+  | 'chevronRight'
+  | 'clock'
+  | 'mail'
+  | 'cake'
+  | 'sprout'
+  | 'shield'
+  | 'restart'
+  | 'check'
+  | 'bulb'
+  | 'toyBox'
+  | 'list'
+  | 'signOut'
+  | 'sparkle'
+  | 'sort'
+  | 'grid'
+  | 'chat'
 
 const paths: Record<IconName, string> = {
   book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',
@@ -53,6 +72,25 @@ const paths: Record<IconName, string> = {
   home: 'M3 10.5L12 3l9 7.5M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9',
   leaf: 'M5 20c0-9 5-15 15-16-1 10-6 16-15 16zM5 20l8-8',
   star: 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z',
+  arrowLeft: 'M19 12H5M12 19l-7-7 7-7',
+  chevronRight: 'M9 6l6 6-6 6',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  mail: 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3.5 7.5L12 13l8.5-5.5',
+  cake: 'M4 21h16M5 21v-8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8M5 16c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0M12 11V7M12 4v.01',
+  sprout: 'M12 20v-9M12 13C12 9 9 6 4 6c0 5 3 7 8 7zM12 11c0-4 3-7 8-7 0 5-3 7-8 7zM7 20h10',
+  shield: 'M12 3l8 3v6c0 5-3.5 7.8-8 9-4.5-1.2-8-4-8-9V6zM9 12l2 2 4-4',
+  restart: 'M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  bulb: 'M9 18h6M10 21h4M8.5 14.5A6 6 0 1 1 15.5 14.5C15 15 15 15.5 15 16H9c0-.5 0-1-.5-1.5z',
+  toyBox: 'M4 10h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 6h18v4H3zM10 14h4',
+  list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  signOut: 'M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9',
+  sparkle: 'M12 3l2 6.5 6.5 2.5-6.5 2.5L12 21l-2-6.5L3.5 12 10 9.5z',
+  sort: 'M7 4v16M3.5 16.5L7 20l3.5-3.5M17 20V4M13.5 7.5L17 4l3.5 3.5',
+  grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  chat: 'M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+  sound: 'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12',
+  soundOff: 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5',
   eyeOff: 'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2',
 }
 

@@ -21,8 +21,7 @@ export function ToyShelf({ summary }: { summary: StarSummary }) {
   }
 
   return (
-    <section className="toy-shelf" aria-labelledby="toy-shelf-title">
-      <h2 id="toy-shelf-title" className="eyebrow toy-shelf__title">{t('achievements.shelf')}</h2>
+    <section className="card toy-shelf" aria-label={t('achievements.shelf')}>
       <ul className="toy-shelf__grid">
         {summary.levels.map((level) => {
           const state = badgeState(level.level, summary.level)

@@ -16,7 +16,7 @@ export function PracticePage() {
   return (
     <RequireSession
       loading={
-        <PageShell activeNavId="practice" sideNav={false}>
+        <PageShell activeNavId="practice" frame="full">
           <main className="home-body">
             <div className="page-container page-state page-state--message" aria-busy="true">
               <p role="status">{t('session.loading')}</p>
@@ -78,7 +78,7 @@ function MissionLoader({ slug }: { slug: string }) {
 
   if (load.status === 'ready' && load.session.goal.length > 0) {
     return (
-      <PageShell activeNavId="practice" sideNav={false}>
+      <PageShell activeNavId="practice" frame="bare">
         <main className="mission-page">
           <Mission key={`${slug}:${load.session.progress.attempt}`} session={load.session} again={again} onAgainHandled={clearAgain} />
         </main>
@@ -87,7 +87,7 @@ function MissionLoader({ slug }: { slug: string }) {
   }
 
   return (
-    <PageShell activeNavId="practice" sideNav={false}>
+    <PageShell activeNavId="practice" frame="full">
       <main className="home-body">
         <div className="page-container page-state page-state--message" aria-busy={load.status === 'loading'}>
           {load.status === 'loading' && <p role="status">{t('sim.loading')}</p>}

@@ -24,6 +24,8 @@ type ListResultsProps<T> = {
   hrefFor: (page: number) => string
   goTo: (next: ListQuery, replace: boolean) => void
   retry: () => void
+  /** Cards per row on a wide screen. */
+  columns?: 2 | 3 | 4
 }
 
 export function ListResults<T>({
@@ -36,7 +38,9 @@ export function ListResults<T>({
   hrefFor,
   goTo,
   retry,
+  columns = 3,
 }: ListResultsProps<T>) {
+  const grid = columns === 3 ? 'case-grid' : `case-grid case-grid--${columns}`
   const { t } = useI18n()
   const shownData =
     state.status === 'loaded' ? state.data : state.status === 'loading' ? state.previous : null
@@ -50,7 +54,7 @@ export function ListResults<T>({
       )}
 
       {state.status === 'loading' && !state.previous && (
-        <div className="case-grid" aria-busy="true">
+        <div className={grid} aria-busy="true">
           {Array.from({ length: SKELETON_COUNT }, (_, i) => (
             <Fragment key={i}>{skeleton}</Fragment>
           ))}
@@ -89,7 +93,7 @@ export function ListResults<T>({
 
       {shownData && shownData.items.length > 0 && (
         <ul
-          className={`case-grid ${state.status === 'loading' ? 'is-stale' : ''}`.trim()}
+          className={`${grid} ${state.status === 'loading' ? 'is-stale' : ''}`.trim()}
           aria-busy={state.status === 'loading'}
         >
           {shownData.items.map((item) => (

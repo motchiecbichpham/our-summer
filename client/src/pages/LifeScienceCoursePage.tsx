@@ -3,6 +3,7 @@ import { useLocation, useParams } from 'react-router'
 import { PageShell } from '../components/layout'
 import { CourseDetailView } from '../components/lifeScience/CourseDetail'
 import { type CourseLoadResult, loadCourse } from '../components/lifeScience/courseLoad'
+import { courseListPath } from '../components/lifeScience/lifeDisplay'
 import { useI18n } from '../i18n'
 import { type FromListState } from './CaseStudyPage'
 
@@ -11,7 +12,7 @@ type KeyedResult = { key: string; result: CourseLoadResult }
 /** A Life Science course: header and lesson titles (docs/specs/life-science-course-detail.md). */
 export function LifeScienceCoursePage() {
   const { slug = '' } = useParams()
-  const { lang } = useI18n()
+  const { t, lang } = useI18n()
   const location = useLocation()
   const listSearch = (location.state as FromListState | null)?.listSearch ?? ''
 
@@ -39,9 +40,9 @@ export function LifeScienceCoursePage() {
   }, [courseName])
 
   return (
-    <PageShell activeNavId="life">
+    <PageShell activeNavId="life" back={{ to: courseListPath(listSearch), label: t('nav.life') }}>
       <main className="home-body">
-        <CourseDetailView result={result} listSearch={listSearch} onRetry={() => setAttempt((n) => n + 1)} />
+        <CourseDetailView result={result} onRetry={() => setAttempt((n) => n + 1)} />
       </main>
     </PageShell>
   )

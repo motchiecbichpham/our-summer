@@ -4,14 +4,15 @@ import { fetchAiLesson, postAiPrediction, postAiRecall } from '../api/aiBasics'
 import { NotFoundError } from '../api/caseStudies'
 import { type AiLessonDetail, type ContentLang } from '../api/types'
 import { useGatedStart } from '../auth/useGatedStart'
-import { aiCtaKey, aiModes, aiSkipKey } from '../components/aiBasics/aiDisplay'
+import { aiCtaKey, aiModeLook, aiModes, aiSkipKey } from '../components/aiBasics/aiDisplay'
 import { SignInGate } from '../components/auth/SignInGate'
-import { StorySection, StoryText } from '../components/caseStudies/detail/StorySection'
+import { StoryText } from '../components/caseStudies/detail/StorySection'
 import { skippedToday } from '../components/lab/learning/learningDisplay'
 import { PredictionCard, type GuessAnswer } from '../components/lab/learning/PredictionCard'
 import { RecallCard } from '../components/lab/learning/RecallCard'
+import { Pin, PinSays, Scene } from '../components/brand'
 import { PageShell } from '../components/layout'
-import { Button, Callout } from '../components/ui'
+import { Button, Callout, FactTiles, Icon, Pill } from '../components/ui'
 import { useI18n } from '../i18n'
 import { AI_BASICS_PATH, aiLessonPath, aiPlayPath } from '../lib/paths'
 
@@ -58,14 +59,9 @@ export function AiLessonPage() {
   const status = gated.signedIn ? (lesson?.status ?? null) : null
 
   return (
-    <PageShell activeNavId="ai">
+    <PageShell activeNavId="ai" back={{ to: AI_BASICS_PATH, label: t('ai.lesson.back') }}>
       <main className="home-body">
         <div className="page-container ai-lesson">
-          <Link className="case-detail__back" to={AI_BASICS_PATH}>
-            <span aria-hidden="true">← </span>
-            {t('ai.lesson.back')}
-          </Link>
-
           {!current && (
             <div className="case-detail__skeleton" aria-busy="true">
               <p className="visually-hidden" role="status">
@@ -96,49 +92,65 @@ export function AiLessonPage() {
 
           {lesson && (
             <>
-              <header className="ai-lesson__head">
-                <p className="ai-lesson__meta">
-                  {t('ai.lesson.of', { n: lesson.number, total: lesson.total })} · {t(aiModes[lesson.mode].labelKey)} ·{' '}
-                  {t('cases.minutes', { n: lesson.minutes })}
-                </p>
-                <h1 className="title ai-lesson__title">
-                  <span className="ai-lesson__emoji" aria-hidden="true">
-                    {aiModes[lesson.mode].emoji}{' '}
-                  </span>
-                  {lesson.title}
-                </h1>
-                <p className="ai-lesson__summary">{lesson.summary}</p>
-              </header>
+              <div className="case-detail__layout">
+                <header className="case-detail__head">
+                  <Scene name="ai" className="ai-lesson__cover">
+                    <Pin />
+                  </Scene>
+                  <p className="case-card__pills">
+                    <Pill tone="violet">{t('ai.lesson.of', { n: lesson.number, total: lesson.total })}</Pill>
+                  </p>
+                  <h1 className="title case-detail__title">{lesson.title}</h1>
+                  <p className="experiment__lead">{lesson.summary}</p>
+                </header>
 
-              <Callout tone="insight" title={t('ai.lesson.hook')}>
-                <StoryText text={lesson.hook} />
-              </Callout>
+                <aside className="case-detail__aside">
+                  <div className="mission-cta">
+                    <FactTiles
+                      facts={[
+                        { icon: 'clock', tone: 'sky', text: t('cases.minutes', { n: lesson.minutes }) },
+                        { ...aiModeLook[lesson.mode], text: t(aiModes[lesson.mode].labelKey) },
+                      ]}
+                    />
+                    {lesson.hasActivity ? (
+                      <Button
+                        className="btn--big mission-cta__start"
+                        variant={status === 'finished' ? 'ghost' : 'pop'}
+                        onClick={gated.start}
+                      >
+                        {t(aiCtaKey(status))}
+                      </Button>
+                    ) : (
+                      <p className="ai-lesson__soon">{t('caseStudy.comingSoon')}</p>
+                    )}
+                  </div>
+                  <LessonLearning
+                    key={`${lesson.slug}:${lang}`}
+                    lesson={lesson}
+                    signedIn={gated.signedIn}
+                    finished={status === 'finished'}
+                    onSignIn={() => setGuessGate(true)}
+                  />
+                </aside>
 
-              <div className="ai-lesson__start">
-                {lesson.hasActivity ? (
-                  <Button variant={status === 'finished' ? 'ghost' : 'pop'} onClick={gated.start}>
-                    {t(aiCtaKey(status))}
-                  </Button>
-                ) : (
-                  <p className="ai-lesson__soon">{t('caseStudy.comingSoon')}</p>
-                )}
+                <div className="case-detail__main">
+                  <Callout tone="warn" title={t('ai.lesson.hook')} icon={<Icon name="bulb" size={24} stroke={2.5} />}>
+                    <StoryText text={lesson.hook} />
+                  </Callout>
+                  {lesson.next && (
+                    <PinSays
+                      action={
+                        <Link className="btn btn--ghost" to={aiLessonPath(lesson.next.slug)}>
+                          <Icon name="chevronRight" size={22} stroke={2.5} />
+                          <span className="visually-hidden">{t('ai.lesson.next', { title: lesson.next.title })}</span>
+                        </Link>
+                      }
+                    >
+                      {t('ai.lesson.next', { title: lesson.next.title })}
+                    </PinSays>
+                  )}
+                </div>
               </div>
-
-              <LessonLearning
-                key={`${lesson.slug}:${lang}`}
-                lesson={lesson}
-                signedIn={gated.signedIn}
-                finished={status === 'finished'}
-                onSignIn={() => setGuessGate(true)}
-              />
-
-              {lesson.next && (
-                <p className="ai-lesson__next">
-                  <Link to={aiLessonPath(lesson.next.slug)}>
-                    {t('ai.lesson.next', { title: lesson.next.title })} <span aria-hidden="true">→</span>
-                  </Link>
-                </p>
-              )}
 
               <SignInGate
                 open={guessGate}
@@ -209,9 +221,9 @@ function LessonLearning({ lesson, signedIn, finished, onSignIn }: LessonLearning
           submit={submitGuess}
         />
       ) : (
-        <StorySection title={t('ai.lesson.bigIdea')}>
+        <Callout tone="insight" title={t('ai.lesson.bigIdea')} icon={<Icon name={finished ? 'sparkle' : 'lock'} size={24} stroke={2.5} />}>
           {finished ? <StoryText text={lesson.bigIdea} /> : <p>{t('ai.lesson.bigIdeaFolded')}</p>}
-        </StorySection>
+        </Callout>
       )}
     </>
   )

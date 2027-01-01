@@ -4,7 +4,7 @@ import { type AgeGroup, type Profile, type ProfileErrorField } from '../../api/t
 import { languages, useI18n, type LangCode, type MessageKey } from '../../i18n'
 import { AGE_GROUPS, ageLongLabel } from '../../lib/ageGroups'
 import { emailError, nicknameError, passwordError } from '../../auth/signInForm'
-import { Button, Card, Icon } from '../ui'
+import { Button, Card, Icon, type FactTone, type IconName } from '../ui'
 import { currentPasswordError } from '../../lib/profileRules'
 import { profileErrorView } from './profileDisplay'
 
@@ -207,6 +207,14 @@ export function ProfileInfoCard({ profile, onChange, onSignedOut }: ProfileInfoC
   )
 }
 
+const ROW_LOOK: Record<RowId, { icon: IconName; tone: FactTone }> = {
+  nickname: { icon: 'user', tone: 'purple' },
+  ageGroup: { icon: 'cake', tone: 'coral' },
+  email: { icon: 'mail', tone: 'sky' },
+  password: { icon: 'lock', tone: 'sun' },
+  language: { icon: 'globe', tone: 'green' },
+}
+
 type InfoRowProps = {
   id: RowId
   label: string
@@ -224,6 +232,9 @@ export function InfoRow(props: InfoRowProps) {
   const labelId = `profile-row-${props.id}`
   return (
     <div className={`profile-info__row ${props.editing ? 'is-editing' : ''}`.trim()} role="group" aria-labelledby={labelId}>
+      <span className={`icon-tile profile-info__icon tone--${ROW_LOOK[props.id].tone}`}>
+        <Icon name={ROW_LOOK[props.id].icon} size={24} stroke={2.5} />
+      </span>
       <span id={labelId} className="profile-info__label">
         {props.label}
       </span>

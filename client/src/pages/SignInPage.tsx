@@ -1,7 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { useAuth, useSession } from '../auth/useSession'
+import { Pin, Scene } from '../components/brand'
 import { PageShell } from '../components/layout'
+import { Brand } from '../components/layout/Brand'
+import { LanguageMenu } from '../components/layout/LanguageMenu'
+import { ThemeToggle } from '../components/layout/ThemeToggle'
 import { Button, Callout, Icon } from '../components/ui'
 import { useI18n, type MessageKey } from '../i18n'
 import { AGE_GROUPS, ageButtonKeys } from '../lib/ageGroups'
@@ -9,6 +13,8 @@ import { authErrorView } from '../auth/authErrors'
 import { caseSlugFromPracticePath, experimentPath, experimentSlugFromPracticePath } from '../lib/paths'
 import { safeNext } from '../lib/safeNext'
 import { validateSignIn, type SignInErrors, type SignInMode, type SignInValues } from '../auth/signInForm'
+
+const FIELD_ICONS = { nickname: 'user', email: 'mail', password: 'lock' } as const
 
 const FIELDS: (keyof SignInValues)[] = ['nickname', 'ageGroup', 'email', 'password']
 
@@ -26,7 +32,7 @@ export function SignInPage() {
     ? { to: `/case-studies/${caseSlug}`, label: t('signin.backToCase') }
     : experimentSlug
       ? { to: experimentPath(experimentSlug), label: t('signin.backToExperiment') }
-      : { to: '/case-studies', label: t('detail.back') }
+      : { to: '/', label: t('nav.home') }
 
   const [values, setValues] = useState<SignInValues>({ nickname: '', email: '', password: '', ageGroup: '' })
   const [errors, setErrors] = useState<SignInErrors>({})
@@ -152,17 +158,13 @@ export function SignInPage() {
     const isPassword = name === 'password'
     return (
       <div className={`field ${error ? 'is-invalid' : ''}`.trim()}>
-        <div className="field__label-row">
-          <label className="field__label" htmlFor={`signin-${name}`}>
-            {label}
-          </label>
-          {isPassword && mode === 'sign-in' && (
-            <button type="button" className="field__link" title={t('nav.comingSoon')}>
-              {t('signin.forgot')}
-            </button>
-          )}
-        </div>
-        <div className="field__control">
+        <label className="field__label" htmlFor={`signin-${name}`}>
+          {label}
+        </label>
+        <div className="field__control field__control--icon">
+          <span className="field__icon">
+            <Icon name={FIELD_ICONS[name]} size={22} stroke={2.5} />
+          </span>
           <input
             ref={refs[name]}
             id={`signin-${name}`}
@@ -182,7 +184,7 @@ export function SignInPage() {
               aria-pressed={showPassword}
               onClick={() => setShowPassword(!showPassword)}
             >
-              <Icon name={showPassword ? 'eyeOff' : 'eye'} />
+              <Icon name={showPassword ? 'eyeOff' : 'eye'} size={22} stroke={2.5} />
             </button>
           )}
         </div>
@@ -204,6 +206,11 @@ export function SignInPage() {
             )}
           </p>
         )}
+        {isPassword && mode === 'sign-in' && (
+          <button type="button" className="field__link signin__forgot" title={t('nav.comingSoon')}>
+            {t('signin.forgot')}
+          </button>
+        )}
       </div>
     )
   }
@@ -214,64 +221,70 @@ export function SignInPage() {
       : t(pending ? 'signin.pendingUp' : 'signin.submitUp')
 
   return (
-    <PageShell activeNavId="" sideNav={false}>
-      <main className="home-body">
-        <div className="signin">
-          <div className="signin__card">
-            <div className="signin__tabs" role="tablist" aria-label={t('signin.tabSignIn')}>
-              {(['sign-in', 'sign-up'] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  role="tab"
-                  id={`signin-tab-${m}`}
-                  aria-selected={mode === m}
-                  aria-controls="signin-panel"
-                  className={`signin__tab ${mode === m ? 'is-active' : ''}`.trim()}
-                  onClick={() => switchMode(m)}
-                  disabled={pending}
-                >
-                  {m === 'sign-in' ? t('signin.tabSignIn') : t('signin.tabSignUp')}
-                </button>
-              ))}
-            </div>
+    <PageShell activeNavId="" frame="bare">
+      <main className="signin">
+        <Scene name="sign-in" className="signin__scene">
+          <div className="signin__brand">
+            <Brand />
+          </div>
+          <div className="signin__pin">
+            <p className="bubble">{t(mode === 'sign-in' ? 'signin.pinHi' : 'signin.pinNew')}</p>
+            <Pin />
+          </div>
+        </Scene>
 
-            <div id="signin-panel" role="tabpanel" aria-labelledby={`signin-tab-${mode}`}>
-              {caseSlug && <p className="signin__context">{t('signin.context')}</p>}
-              {experimentSlug && <p className="signin__context">{t('signin.contextExperiment')}</p>}
-              <h1 className="signin__title">{mode === 'sign-in' ? t('signin.welcome') : t('signin.startTitle')}</h1>
-              <p className="signin__lead">{mode === 'sign-in' ? t('signin.welcomeBody') : t('signin.startBody')}</p>
-
-              <form className="signin__form" noValidate onSubmit={submit} aria-busy={pending}>
-                {mode === 'sign-up' &&
-                  field('nickname', t('signin.nickname'), 'text', 'nickname', t('signin.nicknameHint'))}
-                {mode === 'sign-up' && ageField()}
-                {field('email', t('signin.email'), 'email', 'email')}
-                {field(
-                  'password',
-                  t('signin.password'),
-                  'password',
-                  mode === 'sign-in' ? 'current-password' : 'new-password',
-                  mode === 'sign-up' ? t('signin.passwordHint') : undefined,
-                )}
-                <div aria-live="polite">
-                  {notice && (
-                    <Callout tone="warn" title={t(mode === 'sign-in' ? 'signin.errTitleIn' : 'signin.errTitleUp')}>
-                      <p>{t(notice)}</p>
-                    </Callout>
-                  )}
-                </div>
-                <Button type="submit" variant="pop" className="signin__submit" disabled={pending}>
-                  {submitLabel}
-                </Button>
-                {mode === 'sign-up' && <p className="signin__privacy">{t('signin.privacy')}</p>}
-              </form>
-            </div>
+        <div className="signin__side">
+          <div className="signin__tools">
+            <Link className="control back-chip" to={back.to}>
+              <Icon name="arrowLeft" size={20} stroke={2.5} />
+              <span>{back.label}</span>
+            </Link>
+            <LanguageMenu />
+            <ThemeToggle />
           </div>
 
-          <Link className="signin__back" to={back.to}>
-            {back.label}
-          </Link>
+          <div className="signin__panel">
+            {caseSlug && <p className="signin__context">{t('signin.context')}</p>}
+            {experimentSlug && <p className="signin__context">{t('signin.contextExperiment')}</p>}
+            <h1 className="signin__title">{mode === 'sign-in' ? t('signin.welcome') : t('signin.startTitle')}</h1>
+            <p className="signin__lead">{mode === 'sign-in' ? t('signin.welcomeBody') : t('signin.startBody')}</p>
+
+            <form className="signin__form" noValidate onSubmit={submit} aria-busy={pending}>
+              {mode === 'sign-up' && field('nickname', t('signin.nickname'), 'text', 'nickname', t('signin.nicknameHint'))}
+              {mode === 'sign-up' && ageField()}
+              {field('email', t('signin.email'), 'email', 'email')}
+              {field(
+                'password',
+                t('signin.password'),
+                'password',
+                mode === 'sign-in' ? 'current-password' : 'new-password',
+                mode === 'sign-up' ? t('signin.passwordHint') : undefined,
+              )}
+              <div aria-live="polite">
+                {notice && (
+                  <Callout tone="warn" title={t(mode === 'sign-in' ? 'signin.errTitleIn' : 'signin.errTitleUp')}>
+                    <p>{t(notice)}</p>
+                  </Callout>
+                )}
+              </div>
+              <Button type="submit" variant="pop" className="btn--big signin__submit" disabled={pending}>
+                {submitLabel}
+              </Button>
+              {mode === 'sign-up' && <p className="signin__privacy">{t('signin.privacy')}</p>}
+            </form>
+
+            <p className="signin__switch">
+              {t(mode === 'sign-in' ? 'signin.newHere' : 'signin.haveAccount')}{' '}
+              <button
+                type="button"
+                className="field__link"
+                disabled={pending}
+                onClick={() => switchMode(mode === 'sign-in' ? 'sign-up' : 'sign-in')}
+              >
+                {t(mode === 'sign-in' ? 'start.createAccount' : 'signin.tabSignIn')}
+              </button>
+            </p>
+          </div>
         </div>
       </main>
     </PageShell>

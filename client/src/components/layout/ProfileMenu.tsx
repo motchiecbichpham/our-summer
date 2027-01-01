@@ -1,29 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { getStars } from '../../api/stars'
 import { type PublicUser } from '../../api/types'
 import { useAuth } from '../../auth/useSession'
 import { useI18n } from '../../i18n'
-import { Icon } from '../ui'
+import { useStars } from '../stars/starsContext'
 
 export function ProfileMenu({ user }: { user: PublicUser }) {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const { signOut } = useAuth()
   const [open, setOpen] = useState(false)
-  // "Level 3 · 430 ★": loaded when the menu opens, not on every page (docs/specs/achievements.md).
-  const [stars, setStars] = useState<{ level: number; total: number } | null>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const controller = new AbortController()
-    getStars(lang, controller.signal)
-      .then((summary) => setStars({ level: summary.level, total: summary.total }))
-      // The menu works without the line; it just isn't shown.
-      .catch((err: unknown) => {
-        if (!controller.signal.aborted) console.error('Could not load the stars summary', err)
-      })
-    return () => controller.abort()
-  }, [open, lang])
+  // "Level 3 · 430 ★" (docs/specs/achievements.md); left out while there are no stars to show.
+  const { summary: stars } = useStars()
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
@@ -58,7 +45,7 @@ export function ProfileMenu({ user }: { user: PublicUser }) {
       <button
         ref={buttonRef}
         type="button"
-        className={`control profile-menu__btn ${open ? 'is-open' : ''}`.trim()}
+        className={`profile-menu__btn ${open ? 'is-open' : ''}`.trim()}
         aria-haspopup="menu"
         aria-expanded={open}
         data-tour="achievements"
@@ -68,10 +55,6 @@ export function ProfileMenu({ user }: { user: PublicUser }) {
       >
         <span className="profile-menu__avatar" aria-hidden="true">
           {initial}
-        </span>
-        <span className="profile-menu__name">{user.nickname}</span>
-        <span className="lang__chev profile-menu__chev">
-          <Icon name="chevronDown" size={14} stroke={2.2} />
         </span>
       </button>
       {open && (

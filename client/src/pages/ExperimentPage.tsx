@@ -81,14 +81,9 @@ export function ExperimentPage() {
   const variant = myStatus === 'finished' ? 'ghost' : 'pop'
 
   return (
-    <PageShell activeNavId="lab">
+    <PageShell activeNavId="lab" back={{ to: `${LAB_PATH}${listSearch}`, label: t('nav.lab') }}>
       <main className="home-body">
         <div className="page-container case-detail experiment">
-          <Link className="case-detail__back" to={`${LAB_PATH}${listSearch}`}>
-            <span aria-hidden="true">← </span>
-            {t('lab.backToList')}
-          </Link>
-
           {!current && (
             <div className="case-detail__skeleton" aria-busy="true">
               <p className="visually-hidden" role="status">
@@ -131,6 +126,14 @@ export function ExperimentPage() {
                     variant={variant}
                     onStart={gated.start}
                   />
+                  <SafetyCallout notes={experiment.safety} needsAdult={experiment.needsAdult} />
+                  <LearningSections
+                    key={`${experiment.slug}:${lang}`}
+                    experiment={experiment}
+                    signedIn={gated.signedIn}
+                    finished={myStatus === 'finished'}
+                    onSignIn={() => setGuessGate(true)}
+                  />
                 </aside>
 
                 <div className="case-detail__main">
@@ -140,30 +143,12 @@ export function ExperimentPage() {
                     </StorySection>
                   )}
 
-                  <SafetyCallout notes={experiment.safety} needsAdult={experiment.needsAdult} />
-
                   {experiment.steps.length > 0 && (
                     <StorySection title={t('experiment.steps')}>
                       <StepList steps={experiment.steps} />
                     </StorySection>
                   )}
 
-                  <LearningSections
-                    key={`${experiment.slug}:${lang}`}
-                    experiment={experiment}
-                    signedIn={gated.signedIn}
-                    finished={myStatus === 'finished'}
-                    onSignIn={() => setGuessGate(true)}
-                  />
-
-                  <StorySection title={t('experiment.tryFirst')}>
-                    <div className="case-mission">
-                      <p className="case-mission__text">{t('experiment.tryFirstText')}</p>
-                      <Button variant={variant} onClick={gated.start}>
-                        {label}
-                      </Button>
-                    </div>
-                  </StorySection>
                 </div>
               </div>
 
@@ -207,7 +192,6 @@ function ExperimentHeader({ experiment }: { experiment: ExperimentDetail }) {
       cover={experiment.coverImage}
       pill={{ tone: topic.tone, label: t(topic.labelKey) }}
       meta={[
-        t('cases.minutes', { n: experiment.estimatedMinutes }),
         t(stepsKey, { count: steps }),
         t(ageGroupLabelKeys[experiment.ageGroup]),
         t(difficultyLabelKeys[experiment.difficulty]),
@@ -240,9 +224,9 @@ const ExperimentCta = forwardRef<HTMLDivElement, ExperimentCtaProps>(function Ex
       eyebrow={t('labCta.eyebrow')}
       lead={t('labCta.lead')}
       facts={[
-        { icon: '⏱', text: t('cta.minutes', { n: experiment.estimatedMinutes }) },
-        { icon: '●', text: t(materialsKey, { n: count }) },
-        { icon: '✦', text: t('labCta.kitchen') },
+        { icon: 'clock', tone: 'sky', text: t('cta.minutes', { n: experiment.estimatedMinutes }) },
+        { icon: 'flask', tone: 'purple', text: t(materialsKey, { n: count }) },
+        { icon: 'home', tone: 'green', text: t('labCta.kitchen') },
       ]}
       proof={t(proof.key, proof.n === undefined ? undefined : { n: new Intl.NumberFormat(lang).format(proof.n) })}
       label={label}

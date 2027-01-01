@@ -10,9 +10,9 @@
 
 .tour__spotlight {
   position: fixed;
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   box-shadow: 0 0 0 100vmax var(--backdrop);
-  outline: 2px solid var(--color-raised);
+  outline: 4px solid var(--color-sun);
   pointer-events: none;
   transition:
     top 200ms var(--ease-out),
@@ -24,12 +24,11 @@
 .tour__bubble {
   position: fixed;
   display: grid;
-  gap: 10px;
-  width: min(340px, calc(100vw - 24px));
-  padding: 14px 16px;
-  background: var(--color-raised);
-  border: 1.3px solid var(--color-ink);
-  border-radius: var(--radius);
+  gap: var(--space-3);
+  width: min(400px, calc(100vw - 24px));
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-menu);
 }
 
@@ -41,24 +40,20 @@
 
 .tour__arrow {
   position: absolute;
-  left: calc(var(--arrow-left, 50%) - 7px);
-  width: 14px;
-  height: 14px;
-  background: var(--color-raised);
-  border: 1.3px solid var(--color-ink);
+  left: calc(var(--arrow-left, 50%) - 9px);
+  width: 18px;
+  height: 18px;
+  background: var(--color-surface);
+  border-radius: 4px;
   transform: rotate(45deg);
 }
 
 .tour__bubble--below .tour__arrow {
-  top: -8px;
-  border-right: 0;
-  border-bottom: 0;
+  top: -7px;
 }
 
 .tour__bubble--above .tour__arrow {
-  bottom: -8px;
-  border-top: 0;
-  border-left: 0;
+  bottom: -7px;
 }
 
 .tour__head {
@@ -69,22 +64,20 @@
 }
 
 .tour__title {
-  margin: 0;
-  font-size: var(--text-sm);
+  font-family: var(--font-title);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-title);
+  line-height: 1.2;
 }
 
 .tour__count {
-  font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   color: var(--color-muted);
   white-space: nowrap;
 }
 
 .tour__body {
-  margin: 0;
-  font-size: var(--text-base);
-  line-height: 1.5;
-  color: var(--color-ink-2);
+  color: var(--color-body);
 }
 
 .tour__actions {

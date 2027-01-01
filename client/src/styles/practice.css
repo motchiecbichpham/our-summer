@@ -1,51 +1,40 @@
 .practice__tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 18px;
+  gap: var(--space-3);
 }
 
 .practice__tab {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 14px;
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--color-ink-2);
-  background: var(--color-control-bg);
-  border: 1px solid var(--color-control-line);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
+  gap: var(--space-2);
+  height: 48px;
+  padding: 0 var(--space-5);
+  background: var(--color-surface);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-chip);
+  font-size: var(--text-base);
+  font-weight: var(--weight-strong);
+  color: var(--color-ink);
 }
 
 .practice__tab:hover {
-  background: var(--color-control-bg-hover);
-  border-color: var(--color-control-line-hover);
-}
-
-.practice__tab:focus-visible {
-  outline: 2px solid var(--color-rust);
-  outline-offset: 2px;
+  background: var(--color-purple-soft);
 }
 
 .practice__tab.is-active {
-  color: var(--color-ink);
-  background: var(--color-card);
-  border-color: var(--color-ink);
-  box-shadow: var(--shadow-chip);
+  background: var(--color-purple);
+  color: var(--color-on-solid);
 }
 
 .practice__tab-count {
-  min-width: 20px;
-  padding: 1px 6px;
-  font-size: var(--text-xs);
+  min-width: 24px;
+  padding: 1px 8px;
+  background: var(--color-bg);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
   text-align: center;
-  color: var(--color-muted);
-  background: var(--color-bg-2);
-  border-radius: var(--radius-sm);
+  color: var(--color-body);
 }
 
 .practice__tab.is-active .practice__tab-count {
@@ -53,39 +42,18 @@
 }
 
 .practice__empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  max-width: 560px;
-  padding: 22px 24px;
-  color: var(--color-muted);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  color: var(--color-body);
 }
 
 .practice__empty-title {
-  font-size: var(--text-lg);
-  font-weight: 800;
+  font-family: var(--font-title);
+  font-size: var(--text-lead);
+  font-weight: var(--weight-title);
   color: var(--color-ink);
-}
-
-.practice__footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: 28px;
-  color: var(--color-muted);
-}
-
-.case-card__badge {
-  position: absolute;
-  top: 10px;
-  inset-inline-end: 10px;
-}
-
-.case-card__domain--start {
-  inset-inline-start: 10px;
-  inset-inline-end: auto;
 }
 
 .case-card__footer {
@@ -93,15 +61,13 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
   margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--color-line-soft);
+  padding-top: var(--space-3);
 }
 
 .practice-card__time {
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: var(--text-sm);
   color: var(--color-muted);
 }
 

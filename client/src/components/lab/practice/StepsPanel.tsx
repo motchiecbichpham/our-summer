@@ -1,5 +1,6 @@
 import { type LabSession } from '../../../api/types'
 import { useI18n } from '../../../i18n'
+import { Icon } from '../../ui'
 
 export type ContentsView = {
   name: string
@@ -19,6 +20,7 @@ type StepsPanelProps = {
 export function StepsPanel({ experiment, steps, ticked, contents, problems }: StepsPanelProps) {
   const { t, lang } = useI18n()
   const problemKey = new Intl.PluralRules(lang).select(problems) === 'one' ? 'labSteps.problems_one' : 'labSteps.problems_other'
+  const next = steps.find((step) => !ticked.has(step.position))?.position ?? null
   return (
     <div className="steps-panel">
       <section className="steps-panel__section">
@@ -31,9 +33,13 @@ export function StepsPanel({ experiment, steps, ticked, contents, problems }: St
           {steps.map((step) => {
             const done = ticked.has(step.position)
             return (
-              <li key={step.position} className={`steps-panel__step ${done ? 'is-done' : ''}`.trim()}>
-                <span className="steps-panel__mark" aria-hidden="true">{done ? '✓' : '○'}</span>
-                <span className="steps-panel__n" aria-hidden="true">{step.position}</span>
+              <li
+                key={step.position}
+                className={`steps-panel__step ${done ? 'is-done' : ''} ${step.position === next ? 'is-next' : ''}`.trim()}
+              >
+                <span className="steps-panel__mark" aria-hidden="true">
+                  {done ? <Icon name="check" size={20} stroke={3.5} /> : step.position}
+                </span>
                 <span>
                   {step.text}
                   {done && <span className="visually-hidden"> ({t('labSteps.ticked')})</span>}

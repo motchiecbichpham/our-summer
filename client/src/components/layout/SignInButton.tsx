@@ -10,7 +10,7 @@ export function SignInButton({ disabled = false }: { disabled?: boolean }) {
   const to = onSignIn ? `/sign-in${location.search}` : signInPath(location.pathname + location.search)
   const content = (
     <>
-      <Icon name="user" />
+      <Icon name="user" size={20} stroke={2.5} />
       <span className="sign-in__label">{t('auth.signIn')}</span>
     </>
   )

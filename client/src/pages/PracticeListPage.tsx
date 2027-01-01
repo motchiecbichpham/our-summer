@@ -5,6 +5,7 @@ import { type PracticeList } from '../api/types'
 import { RequireSession } from '../auth/RequireSession'
 import { useAuth, useSession } from '../auth/useSession'
 import { CaseStudyCardSkeleton } from '../components/caseStudies'
+import { PinSays } from '../components/brand'
 import { PageShell } from '../components/layout'
 import { PracticeCard } from '../components/practice/PracticeCard'
 import {
@@ -33,9 +34,9 @@ const emptyTabMessages: Record<Exclude<PracticeTab, 'all'>, MessageKey> = {
 
 type LoadResult = { key: string; data: PracticeList } | { key: string; error: string }
 
-function PracticeFrame({ children }: { children?: ReactNode }) {
+function PracticeFrame({ title, children }: { title?: ReactNode; children?: ReactNode }) {
   return (
-    <PageShell activeNavId="practice">
+    <PageShell activeNavId="practice" title={title}>
       <main className="home-body">
         <div className="page-container practice">{children}</div>
       </main>
@@ -116,12 +117,14 @@ function PracticeContent() {
   const shown = data ? filterPractice(data.items, tab) : []
 
   return (
-    <PracticeFrame>
-      <header className="page-head">
-        <h1 className="title page-head__title">{t('practiceList.title', { nickname })}</h1>
-        <p className="subtitle">{t('practiceList.subtitle')}</p>
-      </header>
-
+    <PracticeFrame
+      title={
+        <>
+          <h1 className="title page-head__title">{t('practiceList.title', { nickname })}</h1>
+          <p className="topbar__sub">{t('practiceList.subtitle')}</p>
+        </>
+      }
+    >
       {!current && (
         <>
           <p className="visually-hidden" role="status">
@@ -150,11 +153,8 @@ function PracticeContent() {
           <h2 className="practice__empty-title">{t('practiceList.emptyTitle')}</h2>
           <p>{t('practiceList.emptyBody')}</p>
           <div className="practice__empty-actions">
-            <Link className="btn btn--pop" to="/case-studies">
-              {t('practiceList.browse')}
-            </Link>
-            <Link className="btn btn--ghost" to="/chemistry-lab">
-              {t('practiceList.openLab')}
+            <Link className="btn btn--pop" to="/chemistry-lab">
+              {t('practiceList.lab')}
             </Link>
           </div>
         </div>
@@ -204,12 +204,15 @@ function PracticeContent() {
             )}
           </div>
 
-          <p className="practice__footer">
-            {t('practiceList.footer')}{' '}
-            <Link className="btn btn--ghost" to="/case-studies">
-              {t('practiceList.browse')}
-            </Link>
-          </p>
+          <PinSays
+            action={
+              <Link className="btn btn--ghost" to="/chemistry-lab">
+                {t('practiceList.lab')}
+              </Link>
+            }
+          >
+            {t('practiceList.footer')}
+          </PinSays>
         </>
       )}
     </PracticeFrame>

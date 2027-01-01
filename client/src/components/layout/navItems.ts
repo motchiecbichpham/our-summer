@@ -18,6 +18,6 @@ export const mainNavItems: NavItem[] = [
   { id: 'lab', labelKey: 'nav.lab', icon: 'flask', to: '/chemistry-lab' },
   { id: 'ai', labelKey: 'nav.ai', icon: 'robot', to: '/ai-basics' },
   // { id: 'hub', labelKey: 'nav.hub', icon: 'chip', to: '/device-hub' },
-  { id: 'practice', labelKey: 'nav.practice', icon: 'settings', to: '/practice' },
-  { id: 'achievements', labelKey: 'nav.achievements', icon: 'star', to: '/achievements', tour: 'achievements' },
+  { id: 'practice', labelKey: 'nav.myLabs', icon: 'list', to: '/practice' },
+  { id: 'achievements', labelKey: 'nav.toyBox', icon: 'toyBox', to: '/achievements', tour: 'achievements' },
 ]

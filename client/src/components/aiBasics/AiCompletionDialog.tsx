@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { type AiSession, type AiWhatIfView, type StarResult } from '../../api/types'
 import { useI18n } from '../../i18n'
 import { aiLessonPath } from '../../lib/paths'
 import { WhatIfPanel } from '../lab/learning/WhatIfPanel'
 import { formatDuration } from '../simulation/activeTimer'
+import { DoneDialog } from '../play/DoneDialog'
 import { StarsCelebration } from '../stars/StarsCelebration'
+import { Pill } from '../ui'
 
 type AiCompletionDialogProps = {
   session: AiSession
@@ -22,34 +23,29 @@ type AiCompletionDialogProps = {
 /** The lesson is done: time, mistakes, stars, the What ifs, and where to go next. */
 export function AiCompletionDialog(props: AiCompletionDialogProps) {
   const { t } = useI18n()
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const dialog = ref.current
-    if (dialog && !dialog.open) dialog.showModal()
-    dialog?.querySelector<HTMLElement>('.sim-cover__actions .btn')?.focus()
-  }, [])
   const { lesson } = props.session
   return (
-    <dialog ref={ref} className="sim-dialog completion ai-completion" aria-labelledby="ai-done-title" onCancel={(e) => e.preventDefault()}>
-      <h2 id="ai-done-title" className="title">
-        {t('ai.done.title')}
-      </h2>
-      <p>{t('labDone.time', { time: formatDuration(props.seconds) })}</p>
-      <p>{props.mistakes === 0 ? t('done.noMistakes') : t('done.mistakes', { n: props.mistakes })}</p>
-      {props.attempt > 1 && props.bestSeconds !== null && <p>{t('done.best', { time: formatDuration(props.bestSeconds) })}</p>}
+    <DoneDialog title={t('ai.done.title')}>
+      <p className="done__facts">
+        <Pill tone="blue">{t('labDone.time', { time: formatDuration(props.seconds) })}</Pill>
+        <Pill tone="green">{props.mistakes === 0 ? t('done.noMistakes') : t('done.mistakes', { n: props.mistakes })}</Pill>
+        {props.attempt > 1 && props.bestSeconds !== null && (
+          <Pill tone="amber">{t('done.best', { time: formatDuration(props.bestSeconds) })}</Pill>
+        )}
+      </p>
       {props.stars && <StarsCelebration stars={props.stars} />}
       <WhatIfPanel whatIfs={props.session.learning.whatIfs} onStart={props.onWhatIf} />
-      <div className="sim-cover__actions">
-        <Link className="btn btn--pop" to={aiLessonPath(lesson.slug)}>
+      <div className="done__actions">
+        <Link className="btn btn--pop btn--big" to={aiLessonPath(lesson.slug)}>
           {t('ai.done.toLesson')}
         </Link>
-        <button type="button" className="btn btn--ghost" onClick={props.onAgain}>
+        <button type="button" className="btn btn--ghost btn--big" onClick={props.onAgain}>
           {t('labCta.again')}
         </button>
       </div>
-      <Link className="completion__case" to="/practice">
+      <Link className="done__link" to="/practice">
         {t('done.back')}
       </Link>
-    </dialog>
+    </DoneDialog>
   )
 }

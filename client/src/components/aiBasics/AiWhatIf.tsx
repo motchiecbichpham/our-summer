@@ -3,6 +3,7 @@ import { postAiWhatIf } from '../../api/aiBasics'
 import { type AiActivity, type AiWhatIfView, type WhatIfResult } from '../../api/types'
 import { useI18n } from '../../i18n'
 import { WhatIfResultCard } from '../lab/learning/WhatIfResultCard'
+import { PlayTool } from '../play/PlayBar'
 import { AiBoard } from './boards/AiBoard'
 
 type AiWhatIfProps = {
@@ -42,9 +43,7 @@ export function AiWhatIf({ slug, activity, whatIf, guess, onExit }: AiWhatIfProp
         <p className="ai-bar__what-if" role="status">
           <strong>{t('learn.whatIfBanner', { label: whatIf.label })}</strong>
         </p>
-        <button type="button" className="btn btn--ghost" onClick={onExit}>
-          {t('learn.stop')}
-        </button>
+        <PlayTool icon="close" label={t('learn.stop')} onClick={onExit} />
       </div>
       <div className="ai-play__body ai-what-if__body">
         {whatIf.state && (

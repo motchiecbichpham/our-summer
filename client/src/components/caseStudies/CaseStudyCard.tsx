@@ -37,16 +37,11 @@ export function CaseStudyCard({ caseStudy, badge, footer, actions }: CaseStudyCa
             onError={() => setCoverFailed(true)}
           />
         )}
-        <span className={`case-card__domain ${badge ? 'case-card__domain--start' : ''}`.trim()}>
-          <Pill kind="label" tone={domain.tone}>
-            {t(domain.labelKey)}
-          </Pill>
-        </span>
-        {badge && <span className="case-card__badge">{badge}</span>}
       </div>
       {actions && <div className="case-card__actions">{actions}</div>}
 
       <div className="case-card__body">
+        <div className="case-card__pills">{badge ?? <Pill tone={domain.tone}>{t(domain.labelKey)}</Pill>}</div>
         <p className="case-card__meta">
           {caseStudy.locationName} · {t('cases.minutes', { n: caseStudy.estimatedMinutes })}
         </p>

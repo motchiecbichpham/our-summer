@@ -7,6 +7,7 @@ import { type LifeScienceCourseDetail } from '../../api/types'
 import { DetailCoverMedia } from '../detail/DetailHeader'
 import { CourseDetailView } from './CourseDetail'
 import { loadCourse } from './courseLoad'
+import { courseListPath } from './lifeDisplay'
 
 // The first seeded course (docs/life-science/001-how-a-seed-grows.md).
 const seed: LifeScienceCourseDetail = {
@@ -31,18 +32,17 @@ const seed: LifeScienceCourseDetail = {
 }
 
 const render = (node: React.ReactNode) => renderToStaticMarkup(<MemoryRouter>{node}</MemoryRouter>)
-const view = (result: Parameters<typeof CourseDetailView>[0]['result'], listSearch = '') =>
-  render(<CourseDetailView result={result} listSearch={listSearch} onRetry={() => {}} />)
+const view = (result: Parameters<typeof CourseDetailView>[0]['result']) =>
+  render(<CourseDetailView result={result} onRetry={() => {}} />)
 
 describe('CourseDetailView', () => {
-  it('T-4: shows the header, meta line and an ordered list of the 4 lesson titles in order', () => {
+  it('T-4: shows the header, the facts and an ordered list of the 4 lesson titles in order', () => {
     const html = view({ data: seed })
     expect(html).toContain('<h1 class="title case-detail__title">How a seed grows</h1>')
     expect(html).toContain('>Plants<')
     expect(html).toContain('alt="Four pots in a row')
     expect(html).toContain('Follow a bean seed')
-    expect(html).toMatch(/20 min · 4 lessons · Primary · <span[^>]*aria-hidden="true">★☆☆<\/span>/)
-    expect(html).toContain('<span class="visually-hidden">Beginner</span>')
+    for (const fact of ['20 min', '4 lessons', 'Primary', 'Beginner']) expect(html).toContain(`<span>${fact}</span>`)
     expect(html).toContain("What you&#x27;ll learn")
     const list = html.match(/<ol class="course-lessons"[^]*?<\/ol>/)?.[0] ?? ''
     const titles = [...list.matchAll(/<p class="course-lessons__title">([^<]*)<\/p>/g)].map((m) => m[1])
@@ -59,7 +59,7 @@ describe('CourseDetailView', () => {
   })
 
   it('uses the singular for one lesson', () => {
-    expect(view({ data: { ...seed, lessons: seed.lessons.slice(0, 1) } })).toContain('20 min · 1 lesson · Primary')
+    expect(view({ data: { ...seed, lessons: seed.lessons.slice(0, 1) } })).toContain('<span>1 lesson</span>')
   })
 
   it('T-5: loading shows a busy header skeleton and 4 lesson-row skeletons', () => {
@@ -71,7 +71,7 @@ describe('CourseDetailView', () => {
   it('T-5: not found shows the message and the back link', () => {
     const html = view({ notFound: true })
     expect(html).toContain('We couldn&#x27;t find this course.')
-    expect(html.match(/href="\/life-science"/g)?.length).toBeGreaterThanOrEqual(2)
+    expect(html).toContain('href="/life-science"')
   })
 
   it('T-5: an error shows the message and a Try again button', () => {
@@ -81,8 +81,8 @@ describe('CourseDetailView', () => {
   })
 
   it('T-6: the back link returns to the list page the child came from, or to the first page', () => {
-    expect(view({ data: seed }, '?page=2')).toContain('class="case-detail__back" href="/life-science?page=2"')
-    expect(view({ data: seed })).toContain('class="case-detail__back" href="/life-science"')
+    expect(courseListPath('?page=2')).toBe('/life-science?page=2')
+    expect(courseListPath('')).toBe('/life-science')
   })
 })
 

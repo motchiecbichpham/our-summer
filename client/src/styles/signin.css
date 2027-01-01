@@ -1,0 +1,302 @@
+/* Sign in and create account: a scene with Pin on one side, the form on the other. Also the shared form fields. */
+
+.signin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100%;
+  background: var(--color-surface);
+}
+
+.signin__scene {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-self: start;
+  height: 100vh;
+  padding: var(--space-7);
+}
+
+.signin__pin {
+  display: grid;
+  align-self: end;
+  justify-items: center;
+  gap: var(--space-5);
+}
+
+.signin__pin .pin {
+  height: clamp(240px, 46vh, 430px);
+}
+
+.signin__pin .bubble {
+  font-size: var(--text-lg);
+}
+
+.signin__side {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-7);
+}
+
+.signin__tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.signin__tools .back-chip {
+  margin-inline-end: auto;
+}
+
+.signin__panel {
+  align-self: center;
+  justify-self: center;
+  width: min(420px, 100%);
+  padding-block: var(--space-4);
+}
+
+.signin__context {
+  margin-bottom: var(--space-2);
+  font-weight: var(--weight-strong);
+  color: var(--color-coral-ink);
+}
+
+.signin__title {
+  font-family: var(--font-title);
+  font-size: 40px;
+  font-weight: var(--weight-title);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.signin__lead {
+  margin-top: var(--space-1);
+  font-size: var(--text-card);
+  color: var(--color-body);
+}
+
+.signin__form {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.signin__submit {
+  width: 100%;
+}
+
+.signin__forgot {
+  justify-self: end;
+}
+
+.signin__privacy {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.signin__switch {
+  margin-top: var(--space-5);
+  text-align: center;
+  font-weight: var(--weight-strong);
+  color: var(--color-body);
+}
+
+/* --- The age field: segmented buttons over radios --- */
+
+.signin__age {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.signin__age-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.signin__age-choice {
+  position: relative;
+  display: grid;
+  cursor: pointer;
+}
+
+.signin__age-choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.signin__age-choice span {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  border: 2.5px solid var(--color-line);
+  border-radius: var(--radius-input);
+  font-weight: var(--weight-strong);
+  color: var(--color-body);
+  transition:
+    background 120ms var(--ease-out),
+    border-color 120ms var(--ease-out);
+}
+
+.signin__age.is-invalid .signin__age-choice span {
+  border-color: var(--color-danger);
+}
+
+.signin__age-choice input:checked + span {
+  background: var(--color-purple-soft);
+  border-color: var(--color-purple);
+  color: var(--color-ink);
+}
+
+.signin__age-choice input:focus-visible + span {
+  outline: 3px solid var(--color-purple);
+  outline-offset: 2px;
+}
+
+/* --- Fields --- */
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field__label {
+  font-weight: var(--weight-strong);
+}
+
+.field__link {
+  font-weight: var(--weight-strong);
+  color: var(--color-purple-ink);
+}
+
+.field__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.field__control {
+  position: relative;
+  display: flex;
+}
+
+.field__control input {
+  width: 100%;
+  height: 56px;
+  padding: 0 var(--space-4);
+  background: var(--color-surface);
+  border: 2.5px solid var(--color-line);
+  border-radius: var(--radius-input);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: var(--weight-strong);
+}
+
+.field__control input:focus {
+  border-color: var(--color-purple);
+  outline: 3px solid var(--color-purple-soft);
+}
+
+.field__control--icon input {
+  padding-inline-start: 52px;
+}
+
+.field__icon {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--space-4);
+  display: grid;
+  place-items: center;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.field__toggle {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 8px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  color: var(--color-muted);
+}
+
+.field__toggle:hover {
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+.field__control input[name='password'] {
+  padding-inline-end: 54px;
+}
+
+.field__hint {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.field.is-invalid input {
+  border-color: var(--color-danger);
+}
+
+.field__error {
+  font-weight: var(--weight-strong);
+  color: var(--color-danger);
+}
+
+@media (max-width: 959px) {
+  .signin {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .signin__scene {
+    position: relative;
+    height: auto;
+    padding: var(--space-4);
+  }
+
+  .signin__pin {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    margin-bottom: -30px;
+  }
+
+  .signin__pin .pin {
+    height: 120px;
+  }
+
+  .signin__pin .bubble::after {
+    bottom: calc(50% - 8px);
+    left: auto;
+    right: -5px;
+    transform: rotate(45deg);
+  }
+
+  .signin__pin .bubble {
+    font-size: var(--text-card);
+  }
+
+  .signin__side {
+    padding: var(--space-4);
+  }
+
+  .signin__title {
+    font-size: var(--text-title);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signin__age-choice span {
+    transition: none;
+  }
+}

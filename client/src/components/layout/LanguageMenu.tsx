@@ -46,7 +46,7 @@ export function LanguageMenu() {
         aria-label={t('lang.current', { name: current.name })}
         onClick={() => setOpen(!open)}
       >
-        <Icon name="globe" />
+        <Icon name="globe" size={20} stroke={2.5} />
         <span className="lang__code">{lang.toUpperCase()}</span>
         <span className="lang__chev">
           <Icon name="chevronDown" size={14} stroke={2.2} />

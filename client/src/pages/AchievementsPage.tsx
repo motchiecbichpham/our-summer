@@ -22,10 +22,9 @@ type LoadResult = { attempt: number; summary: StarSummary } | { attempt: number;
 function AchievementsFrame({ children }: { children?: ReactNode }) {
   const { t } = useI18n()
   return (
-    <PageShell activeNavId="achievements">
+    <PageShell activeNavId="achievements" title={<h1 className="title">{t('achievements.shelf')}</h1>}>
       <main className="home-body">
         <div className="page-container achievements-page">
-          <h1 className="title achievements-page__title">{t('achievements.title')}</h1>
           {children}
         </div>
       </main>
@@ -46,21 +45,16 @@ function AchievementsSkeleton() {
   return (
     <>
       <p className="visually-hidden" role="status">{t('achievements.loading')}</p>
-      <div className="card star-current star-current--skeleton" aria-hidden="true">
-        <span className="skeleton star-current__toy" />
-        <div className="star-current__body">
-          <span className="skeleton skeleton--title" />
-          <span className="skeleton skeleton--line" />
-          <span className="skeleton skeleton--line" />
-        </div>
+      <div className="achievements-page__grid" aria-hidden="true">
+        <span className="skeleton star-current__skeleton" />
+        <ul className="card toy-shelf__grid">
+          {Array.from({ length: BADGE_COUNT }, (_, i) => (
+            <li key={i} className="toy-shelf__slot">
+              <span className="skeleton toy-shelf__skeleton" />
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul className="toy-shelf__grid toy-shelf__grid--skeleton" aria-hidden="true">
-        {Array.from({ length: BADGE_COUNT }, (_, i) => (
-          <li key={i} className="toy-shelf__slot">
-            <span className="skeleton toy-shelf__skeleton" />
-          </li>
-        ))}
-      </ul>
     </>
   )
 }
@@ -119,14 +113,16 @@ function AchievementsContent() {
   return (
     <AchievementsFrame>
       {summary ? (
-        <>
-          <StarCurrent summary={summary} />
-          <ToyShelf summary={summary} />
-          <div className="achievements-page__grid">
+        <div className="achievements-page__grid">
+          <div className="achievements-page__side">
+            <StarCurrent summary={summary} />
             <StarRulesCard />
+          </div>
+          <div className="achievements-page__main">
+            <ToyShelf summary={summary} />
             <StarRecent summary={summary} />
           </div>
-        </>
+        </div>
       ) : (
         <AchievementsSkeleton />
       )}

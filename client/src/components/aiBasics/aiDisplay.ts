@@ -1,8 +1,10 @@
 // Small display helpers for AI Basics (docs/specs/ai-basics.md, 4). The pure ones live in lib/aiText.ts so the mobile
 // app shares them; re-exported here for the web callers, with the web's pill tones.
-import { type AiLessonStatus } from '../../api/types'
+import { type AiLessonStatus, type AiLessonSummary } from '../../api/types'
 import { type MessageKey } from '../../i18n'
 import { aiStatusLabel } from '../../lib/aiText'
+import { type FactTone } from '../ui/FactTiles'
+import { type IconName } from '../ui/Icon'
 import { type PillTone } from '../ui/Pill'
 
 export { aiCtaKey, aiListProgress, aiModes, aiSkipKey } from '../../lib/aiText'
@@ -15,4 +17,13 @@ const TONES: Record<AiLessonStatus, PillTone> = { finished: 'green', in_progress
 export function aiStatusView(status: AiLessonStatus | null): AiStatusView | null {
   const label = aiStatusLabel(status)
   return label && { labelKey: label.labelKey, tone: TONES[label.status], icon: label.icon }
+}
+
+/** Each kind of game's own icon and colour, on its card and its lesson page. */
+export const aiModeLook: Record<AiLessonSummary['mode'], { icon: IconName; tone: FactTone }> = {
+  sort: { icon: 'sort', tone: 'sky' },
+  sequence: { icon: 'list', tone: 'sun' },
+  train: { icon: 'robot', tone: 'purple' },
+  pixels: { icon: 'grid', tone: 'green' },
+  'next-word': { icon: 'chat', tone: 'coral' },
 }

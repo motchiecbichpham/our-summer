@@ -1038,7 +1038,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
         <div className="mission__work lab__work" ref={workRef}>
           <Shelf tiles={tiles} thumbs={thumbs} hand={hand} onPress={shelfPress} onOpen={openFromShelf} onHover={shelfHover} />
           <div
-            className={`board lab-bench ${webgl === 'none' ? 'board--flat' : ''} ${ghost ? 'is-dropping' : ''} ${hand ? 'is-holding' : ''}`.trim()}
+            className={`board scene scene--lab-room lab-bench ${webgl === 'none' ? 'board--flat' : ''} ${ghost ? 'is-dropping' : ''} ${hand ? 'is-holding' : ''}`.trim()}
             ref={benchElRef}
             role="group"
             aria-label={t('labPractice.benchLabel')}

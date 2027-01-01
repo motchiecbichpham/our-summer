@@ -3,27 +3,22 @@ import { type LifeScienceCourseDetail, type LifeScienceLesson } from '../../api/
 import { type MessageKey, useI18n } from '../../i18n'
 import { StorySection } from '../caseStudies/detail/StorySection'
 import { DetailHeader } from '../detail/DetailHeader'
-import { Button, Callout } from '../ui'
+import { PinSays } from '../brand'
+import { Button, Callout, FactTiles } from '../ui'
 import { type CourseLoadResult } from './courseLoad'
-import { difficultyStars, LIFE_PATH, lifeTopics } from './lifeDisplay'
+import { LIFE_PATH, lifeTopics } from './lifeDisplay'
 
 const SKELETON_LESSONS = 4
 
 type CourseDetailViewProps = {
   result: CourseLoadResult | null
-  /** The list's query string (`?page=2`) when the child came from the list, else ''. */
-  listSearch: string
   onRetry: () => void
 }
 
-export function CourseDetailView({ result, listSearch, onRetry }: CourseDetailViewProps) {
+export function CourseDetailView({ result, onRetry }: CourseDetailViewProps) {
   const { t } = useI18n()
   return (
     <div className="page-container case-detail course-detail">
-      <Link className="case-detail__back" to={`${LIFE_PATH}${listSearch}`}>
-        {t('life.backToList')}
-      </Link>
-
       {result === null && <CourseSkeleton />}
 
       {result && 'notFound' in result && (
@@ -44,11 +39,11 @@ export function CourseDetailView({ result, listSearch, onRetry }: CourseDetailVi
       )}
 
       {result && 'data' in result && (
-        <div className="course-detail__main">
+        <div className="course-detail__layout">
           <CourseHeader course={result.data} />
           <StorySection title={t('life.whatYouLearn')}>
             <LessonList lessons={result.data.lessons} />
-            <p className="course-detail__soon">{t('life.lessonsSoon')}</p>
+            <PinSays>{t('life.lessonsSoon')}</PinSays>
           </StorySection>
         </div>
       )}
@@ -85,24 +80,23 @@ function CourseHeader({ course }: { course: LifeScienceCourseDetail }) {
       cover={course.coverImage}
       pill={{ tone: topic.tone, label: t(topic.labelKey) }}
       altOnError
-      meta={
-        <>
-          {t('cases.minutes', { n: course.estimatedMinutes })} · {t(lessonsKey, { count })} ·{' '}
-          {t(`ageGroup.${course.ageGroup}` as MessageKey)} ·{' '}
-          <span className="course-card__stars" aria-hidden="true">
-            {difficultyStars(course.difficulty)}
-          </span>
-          <span className="visually-hidden">{t(`difficulty.${course.difficulty}` as MessageKey)}</span>
-        </>
-      }
     >
       <p className="experiment__lead">{course.shortDescription}</p>
+      <FactTiles
+        facts={[
+          { icon: 'clock', tone: 'sky', text: t('cases.minutes', { n: course.estimatedMinutes }) },
+          { icon: 'book', tone: 'purple', text: t(lessonsKey, { count }) },
+          { icon: 'cake', tone: 'green', text: t(`ageGroup.${course.ageGroup}` as MessageKey) },
+          { icon: 'star', tone: 'sun', text: t(`difficulty.${course.difficulty}` as MessageKey) },
+        ]}
+      />
     </DetailHeader>
   )
 }
 
 /** The lesson titles as plain text: no lesson pages yet (spec FR-2). */
 function LessonList({ lessons }: { lessons: LifeScienceLesson[] }) {
+  const { t } = useI18n()
   return (
     <ol className="course-lessons">
       {lessons.map((lesson) => (
@@ -110,7 +104,10 @@ function LessonList({ lessons }: { lessons: LifeScienceLesson[] }) {
           <span className="course-lessons__number" aria-hidden="true">
             {lesson.position}
           </span>
-          <p className="course-lessons__title">{lesson.title}</p>
+          <div>
+            <p className="course-lessons__n">{t('ai.list.lessonN', { n: lesson.position })}</p>
+            <p className="course-lessons__title">{lesson.title}</p>
+          </div>
         </li>
       ))}
     </ol>

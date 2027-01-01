@@ -1,7 +1,9 @@
 import { Link } from 'react-router'
 import { useI18n } from '../../i18n'
 import { guidePath } from '../../lib/paths'
-import { formatDuration } from './activeTimer'
+import { CoachToggle } from '../coach/CoachToggle'
+import { PlayExit, PlayProgress, PlayTimer, PlayTool } from '../play/PlayBar'
+import { Icon } from '../ui'
 
 type MissionBarProps = {
   slug: string
@@ -23,69 +25,36 @@ type MissionBarProps = {
 export function MissionBar(props: MissionBarProps) {
   const { t } = useI18n()
   const { slug, progress, total, seconds } = props
-  const time = formatDuration(seconds)
   return (
     <div className="mission-bar">
-      <Link to="/practice" className="mission-bar__exit" onClick={props.onExit} aria-label={t('sim.exitShort')}>
-        <span className="mission-bar__long">{t('sim.exit')}</span>
-        <span className="mission-bar__short" aria-hidden="true">←</span>
-      </Link>
+      <PlayExit onExit={props.onExit} />
       <h1 className="mission-bar__name">{props.name}</h1>
-      <div className="mission-bar__progress">
-        <span className="mission-bar__long">{t('sim.progress', { n: progress, total })}</span>
-        <span className="mission-bar__short" aria-hidden="true">{progress}/{total}</span>
-        <div
-          className="mission-bar__meter"
-          role="progressbar"
-          aria-label={t('sim.progressLabel')}
-          aria-valuemin={0}
-          aria-valuemax={total}
-          aria-valuenow={progress}
-          aria-valuetext={t('sim.progress', { n: progress, total })}
-        >
-          <span style={{ width: `${total ? (progress / total) * 100 : 0}%` }} />
-        </div>
-      </div>
-      <p className="mission-bar__timer">
-        <span aria-hidden="true">⏱ </span>
-        <time role="timer" aria-label={t('sim.timerLabel')} dateTime={`PT${seconds}S`}>
-          {time}
-        </time>
-        <span className="mission-bar__estimate mission-bar__long"> / {t('sim.estimate', { n: props.estimatedMinutes })}</span>
-      </p>
-      <button type="button" className="btn btn--ghost mission-bar__photo" onClick={props.onPhoto}>
-        <span aria-hidden="true">📷</span> <span className="mission-bar__long">{t('sim.photo')}</span>
-        <span className="visually-hidden mission-bar__short-label">{t('sim.photo')}</span>
-      </button>
-      <button
-        type="button"
-        className="btn btn--ghost mission-bar__coach"
-        aria-pressed={props.coachEnabled}
-        aria-label={props.coachEnabled ? t('coach.settingOn') : t('coach.settingOff')}
-        title={props.coachEnabled ? t('coach.settingOn') : t('coach.settingOff')}
-        onClick={props.onToggleCoach}
-      >
-        <span aria-hidden="true">🤖</span> <span className="mission-bar__long">{t('coach.setting')}</span>
-      </button>
-      <button
-        type="button"
-        className="btn btn--ghost mission-bar__sound"
+      <PlayProgress
+        done={progress}
+        total={total}
+        label={t('sim.progressLabel')}
+        text={t('sim.progress', { n: progress, total })}
+      />
+      <PlayTimer seconds={seconds} minutes={props.estimatedMinutes} label={t('sim.timerLabel')} />
+      <PlayTool icon="eye" label={t('sim.photo')} className="mission-bar__photo" onClick={props.onPhoto} />
+      <CoachToggle enabled={props.coachEnabled} onToggle={props.onToggleCoach} />
+      <PlayTool
+        icon={props.soundOn ? 'sound' : 'soundOff'}
+        label={t(props.soundOn ? 'sim.soundOn' : 'sim.soundOff')}
+        className="play-tool--icon"
         aria-pressed={props.soundOn}
-        aria-label={props.soundOn ? t('sim.soundOn') : t('sim.soundOff')}
-        title={props.soundOn ? t('sim.soundOn') : t('sim.soundOff')}
+        title={t(props.soundOn ? 'sim.soundOn' : 'sim.soundOff')}
         onClick={props.onToggleSound}
-      >
-        <span aria-hidden="true">{props.soundOn ? '🔊' : '🔇'}</span>
-      </button>
+      />
       <span className="mission-bar__guide-wrap">
         <Link
           to={guidePath(slug)}
-          className={`btn btn--ghost mission-bar__guide ${props.nudgeGuide ? 'is-nudging' : ''}`.trim()}
+          className={`play-tool ${props.nudgeGuide ? 'is-nudging' : ''}`.trim()}
           onClick={props.onGuide}
           aria-describedby={props.nudgeGuide ? 'guide-nudge' : undefined}
         >
-          <span aria-hidden="true">📖</span> <span className="mission-bar__long">{t('sim.guide')}</span>
-          <span className="visually-hidden mission-bar__short-label">{t('sim.guide')}</span>
+          <Icon name="book" size={22} stroke={2.5} />
+          <span className="play-tool__label">{t('sim.guide')}</span>
         </Link>
         {props.nudgeGuide && (
           <span id="guide-nudge" role="tooltip" className="mission-bar__nudge">

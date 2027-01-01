@@ -4,8 +4,9 @@ import { type AiLessonSummary } from '../api/types'
 import { useSession } from '../auth/useSession'
 import { AiLessonCard } from '../components/aiBasics/AiLessonCard'
 import { aiListProgress } from '../components/aiBasics/aiDisplay'
+import { SceneBanner } from '../components/brand'
 import { PageShell } from '../components/layout'
-import { Button, Callout } from '../components/ui'
+import { Button, Callout, ProgressBar } from '../components/ui'
 import { useI18n } from '../i18n'
 
 type Load = { key: string; lessons: AiLessonSummary[] } | { key: string; error: true }
@@ -45,33 +46,31 @@ export function AiBasicsPage() {
   const lessons = current && 'lessons' in current ? current.lessons : null
   const progress = lessons ? aiListProgress(lessons) : null
 
+  // The lesson to play next: the first one that isn't finished.
+  const nextSlug = lessons?.find((lesson) => lesson.hasActivity && lesson.status !== 'finished')?.slug ?? null
+
   return (
-    <PageShell activeNavId="ai">
+    <PageShell
+      activeNavId="ai"
+      title={
+        progress &&
+        (user ? (
+          <div className="ai-basics__progress">
+            <p className="topbar__count">{t('ai.list.progress', { n: progress.finished, total: progress.total })}</p>
+            <ProgressBar value={progress.finished} max={progress.total} label={t('ai.list.progressLabel')} />
+          </div>
+        ) : (
+          <p className="topbar__count">{t('ai.list.signIn')}</p>
+        ))
+      }
+    >
       <main className="home-body">
         <div className="page-container ai-basics">
-          <header className="page-head ai-basics__head">
-            <p className="eyebrow">{t('nav.ai')}</p>
-            <h1 className="title page-head__title">{t('ai.list.heading')}</h1>
-            <p className="ai-basics__lead">{t('ai.list.lead')}</p>
-            {progress &&
-              (user ? (
-                <div className="ai-basics__progress">
-                  <p>{t('ai.list.progress', { n: progress.finished, total: progress.total })}</p>
-                  <div
-                    className="ai-basics__meter"
-                    role="progressbar"
-                    aria-label={t('ai.list.progressLabel')}
-                    aria-valuemin={0}
-                    aria-valuemax={progress.total}
-                    aria-valuenow={progress.finished}
-                  >
-                    <span style={{ width: `${progress.total ? (progress.finished / progress.total) * 100 : 0}%` }} />
-                  </div>
-                </div>
-              ) : (
-                <p className="ai-basics__signed-out">{t('ai.list.signIn')}</p>
-              ))}
-          </header>
+          <SceneBanner
+            scene="ai"
+            title={<h1 className="title page-head__title">{t('nav.ai')}</h1>}
+            lead={`${t('ai.list.heading')}. ${t('ai.list.lead')}`}
+          />
 
           {!current && (
             <ul className="ai-basics__list" aria-busy="true">
@@ -80,11 +79,9 @@ export function AiBasicsPage() {
               </li>
               {Array.from({ length: SKELETONS }, (_, i) => (
                 <li key={i} className="ai-lesson-card card ai-lesson-card--skeleton" aria-hidden="true">
-                  <span className="skeleton ai-lesson-card__cover" />
-                  <span className="ai-lesson-card__body">
-                    <span className="skeleton ai-lesson-card__skeleton-title" />
-                    <span className="skeleton ai-lesson-card__skeleton-line" />
-                  </span>
+                  <span className="skeleton icon-tile" />
+                  <span className="skeleton skeleton--title" />
+                  <span className="skeleton skeleton--line" />
                 </li>
               ))}
             </ul>
@@ -105,7 +102,7 @@ export function AiBasicsPage() {
             <ol className="ai-basics__list">
               {lessons.map((lesson) => (
                 <li key={lesson.slug}>
-                  <AiLessonCard lesson={lesson} />
+                  <AiLessonCard lesson={lesson} next={lesson.slug === nextSlug} />
                 </li>
               ))}
             </ol>

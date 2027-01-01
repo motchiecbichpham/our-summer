@@ -1,16 +1,16 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { type ExperimentSummary } from '../../api/types'
 import { useI18n } from '../../i18n'
-import { splitDevices } from '../caseStudies/caseStudyDisplay'
-import { Pill } from '../ui'
-import { materialKinds, topics } from './labDisplay'
+import { difficultyLabelKeys, difficultyTones } from '../caseStudies/caseStudyDisplay'
+import { Icon, Pill } from '../ui'
+import { topics } from './labDisplay'
 
 export const LAB_PATH = '/chemistry-lab'
 
 type ExperimentCardProps = {
   experiment: ExperimentSummary
-  /** A status pill over the cover (the Practice tab). */
+  /** A status pill in place of the difficulty (My labs). */
   badge?: ReactNode
   footer?: ReactNode
   /** Admin edit and delete controls, over the cover. */
@@ -21,10 +21,7 @@ export function ExperimentCard({ experiment, badge, footer, actions }: Experimen
   const { t, lang } = useI18n()
   const location = useLocation()
   const [coverFailed, setCoverFailed] = useState(false)
-  const materialsId = useId()
   const topic = topics[experiment.topic]
-  const { visible, hidden } = splitDevices(experiment.materials)
-  const hiddenNames = hidden.map((m) => m.name).join(', ')
   const steps = new Intl.PluralRules(lang).select(experiment.stepCount) === 'one' ? 'lab.steps_one' : 'lab.steps_other'
 
   return (
@@ -42,19 +39,11 @@ export function ExperimentCard({ experiment, badge, footer, actions }: Experimen
             onError={() => setCoverFailed(true)}
           />
         )}
-        <span className={`case-card__domain ${badge ? 'case-card__domain--start' : ''}`.trim()}>
-          <Pill kind="label" tone={topic.tone}>
-            {t(topic.labelKey)}
-          </Pill>
-        </span>
-        {badge && <span className="case-card__badge">{badge}</span>}
       </div>
       {actions && <div className="case-card__actions">{actions}</div>}
 
       <div className="case-card__body">
-        <p className="case-card__meta">
-          {t(steps, { count: experiment.stepCount })} · {t('cases.minutes', { n: experiment.estimatedMinutes })}
-        </p>
+        <p className="case-card__meta">{t(topic.labelKey)}</p>
         <h3 className="case-card__name">
           <Link
             className="case-card__link"
@@ -66,33 +55,15 @@ export function ExperimentCard({ experiment, badge, footer, actions }: Experimen
         </h3>
         <p className="case-card__desc">{experiment.shortDescription}</p>
 
-        {experiment.materials.length > 0 && (
-          <>
-            <span id={materialsId} className="visually-hidden">
-              {t('lab.materials')}
-            </span>
-            <ul className="case-card__devices" aria-labelledby={materialsId}>
-              {visible.map((material) => {
-                const kind = materialKinds[material.kind]
-                return (
-                  <li key={material.slug}>
-                    <Pill tone={kind.tone} icon={<span aria-hidden="true">{kind.symbol}</span>}>
-                      <span className="case-card__device-name">{material.name}</span>
-                    </Pill>
-                  </li>
-                )
-              })}
-              {hidden.length > 0 && (
-                <li title={hiddenNames}>
-                  <Pill tone="sand">
-                    <span aria-hidden="true">{t('cases.moreDevices', { n: hidden.length })}</span>
-                    <span className="visually-hidden">{hiddenNames}</span>
-                  </Pill>
-                </li>
-              )}
-            </ul>
-          </>
-        )}
+        <p className="case-card__meta case-card__facts">
+          <Icon name="clock" size={18} stroke={2.5} />
+          {t(steps, { count: experiment.stepCount })} · {t('cases.minutes', { n: experiment.estimatedMinutes })}
+        </p>
+        <div className="case-card__pills">
+          {badge ?? (
+            <Pill tone={difficultyTones[experiment.difficulty]}>{t(difficultyLabelKeys[experiment.difficulty])}</Pill>
+          )}
+        </div>
         {footer && <div className="case-card__footer">{footer}</div>}
       </div>
     </article>

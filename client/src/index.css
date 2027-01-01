@@ -1,15 +1,18 @@
-@import '@fontsource/jetbrains-mono/400.css';
-@import '@fontsource/jetbrains-mono/500.css';
-@import '@fontsource/jetbrains-mono/600.css';
-@import '@fontsource/jetbrains-mono/700.css';
-@import '@fontsource/jetbrains-mono/800.css';
+@import '@fontsource/nunito/600.css';
+@import '@fontsource/nunito/800.css';
+@import '@fontsource/baloo-2/700.css';
+@import './styles/tokens-3d.css';
 @import './styles/tokens.css';
 @import './styles/components.css';
 @import './styles/layout.css';
+@import './styles/scenes.css';
 @import './styles/detail.css';
+@import './styles/objects.css';
+@import './styles/signin.css';
 @import './styles/practice.css';
 @import './styles/profile.css';
 @import './styles/simulation.css';
+@import './styles/play.css';
 @import './styles/lab.css';
 @import './styles/learning.css';
 @import './styles/aiBasics.css';
@@ -38,10 +41,8 @@ body {
   color: var(--color-ink);
   font-family: var(--font);
   font-size: var(--text-base);
+  font-weight: var(--weight-body);
   line-height: 1.4;
-  font-feature-settings:
-    'calt' 0,
-    'liga' 0;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -74,7 +75,7 @@ p {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-rust);
+  outline: 3px solid var(--color-purple);
   outline-offset: 2px;
 }
 

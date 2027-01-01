@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import { AdminError } from '../api/admin'
 import {
   confirmHubDraft,
@@ -142,14 +142,9 @@ function AdminHubDraftPage() {
   }
 
   return (
-    <PageShell activeNavId="hub">
+    <PageShell activeNavId="hub" back={{ to: HUB_PATH, label: t('hubDraft.back') }}>
       <main className="home-body">
         <div className="page-container">
-          <Link className="case-detail__back" to={HUB_PATH}>
-            <span aria-hidden="true">← </span>
-            {t('hubDraft.back')}
-          </Link>
-
           {load.status === 'loading' && (
             <p className="hub-status" role="status">
               {t('hubDraft.loading')}

@@ -1,87 +1,61 @@
 # Design system
 
-The theme and component patterns are adapted from <https://designed-to-scale.vercel.app/#/sharding/1>, an interactive course where each lesson is a diagram you step through. We take the **theme** and the **component patterns** only and will customize them later. Our simulation devices will be **3D**.
+Since 2027-01-01 the website and the mobile app share one look, from the user's Figma file ("Our Summer, kid-friendly redesign": pages for mobile and web). The web design is in `docs/superpowers/specs/2027-01-01-web-playful-redesign-design.md`.
 
-The UI preview is `client/src/pages/DesignPreview.tsx`. Run `npm run dev:client` and open <http://localhost:5173/?preview> to see every component, in light and dark mode.
+See every web component, in light and dark: run `npm run dev:client` and open <http://localhost:5173/?preview> (`client/src/pages/DesignPreview.tsx`).
 
 ## Look and feel
 
-- **Warm paper:** a beige page with a faint paper grain, and cards that are a little lighter.
-- **Ink outlines:** buttons, tags and icon boxes have a dark 1.3–1.5px border.
-- **Pop shadow:** primary buttons have a hard offset shadow (`1.5px 2.5px 0`) and move into it when pressed, like a physical button.
-- **Pastel tiles:** green, violet, mint, sand, blue, amber and red fills mark meaning (tip, insight, warning, chapter).
-- **One monospace font:** JetBrains Mono for everything (it includes Vietnamese and Cyrillic). Headings are weight 800 with tight letter-spacing. Small labels are uppercase.
-- **Dark theme:** the same tokens with warm dark values. It follows the OS until the student picks one with the theme toggle.
+- **Sky page, white cards:** rounded (22 to 30px), a soft shadow, no outline.
+- **Yellow main button:** a solid edge under it that it presses into. The second choice is white with a grey edge (`ghost`).
+- **Tones carry meaning:** sun, coral, purple, green and sky. Each has a base, a `-soft` background and an `-ink` text colour that reads on it (`tokens.test.ts` checks the contrast in both themes).
+- **Two fonts:** Baloo 2 for titles and buttons, Nunito for the rest. Both cover Vietnamese.
+- **Scenes and Pin:** drawn backgrounds on Welcome, Sign in, Home, the subject banners, the lab bench and the done screen, with Pin and a speech bubble.
+- **Night palette:** navy surfaces with the same accents. It follows the OS until the student picks a theme. Scenes stay the same in both themes.
+- **Content images are never redrawn:** covers, materials and toys are the API's images.
 
 ## Files
 
 | File | What it holds |
 | ---- | ------------- |
-| `client/src/styles/tokens.css` | All colours, shadows, radii, type sizes, motion and layout sizes as CSS variables (light and dark) |
-| `client/src/styles/components.css` | Styles for each component below |
-| `client/src/styles/layout.css` | App shell, stage and responsive rules |
-| `client/src/index.css` | Font imports, reset and base styles |
-| `client/src/components/ui/` | Reusable components |
-| `client/src/components/layout/` | `AppShell`, `Stage`, `Topbar` and the header controls |
+| `client/src/styles/tokens.css` | Colours (light and night), shadows, spacing, radii, type and layout sizes |
+| `client/src/styles/tokens-3d.css` | The colours of the 3D scenes (`--color-3d-*`), also loaded by the page the mobile app embeds |
+| `client/src/styles/components.css` | The shared components |
+| `client/src/styles/layout.css` | The shell: side bar, header row, drawer, and the responsive rules |
+| `client/src/styles/scenes.css` | Scenes, Pin, his bubble and the subject banner |
+| `client/src/styles/play.css` | The bar of a mission, lab or AI game, and the done screen |
+| The other files in `client/src/styles/` | One page or area each (`start`, `signin`, `detail`, `objects`, `lab`, `aiBasics`, `stars`, `profile`, `hub`, `admin`, ...) |
+| `client/src/assets/art/` | Interface art. The `scene-*.svg` files are written by `client/tools/make-scenes.mjs`: edit the script, not the files |
 
-Always use tokens (`var(--color-…)`) instead of hex values, so the theme can change in one place.
+Always use tokens (`var(--color-...)`), never hex values, in the other stylesheets and components.
 
 ## Page layout
 
-```
-┌──────────────────────────── topbar (54px) ─────────────────────────────┐
-│ Our Summer                                          [API] [Theme]      │
-├────────────┬──────────────────────────────────────────┬────────────────┤
-│ sidebar    │ sheet                                    │ rail           │
-│ 296px      │  crumb / title / chapter label           │ 376px          │
-│            │  subtitle                                │                │
-│ chapter    │ ┌ stage ───────────────────────────────┐ │ Goals card     │
-│  ├ lesson  │ │ [chip][chip][chip]      [tool][tool] │ │ Tip callout    │
-│  ├ lesson  │ │                                      │ │ Insight callout│
-│  └ lesson  │ │        simulation (3D later)         │ │ Warn callout   │
-│            │ │ legend                               │ │                │
-│            │ └──────────────────────────────────────┘ │                │
-│            │ Steps timeline  ①──②──③──④──⑤           │ [Back] [Next →]│
-└────────────┴──────────────────────────────────────────┴────────────────┘
-```
+`PageShell` frames every page:
 
-- **1200px and wider:** three columns.
-- **960–1199px:** the sidebar is hidden and the sheet and rail remain.
-- **Under 960px:** one column, and the page scrolls.
+- `frame="nav"` (default): the side bar (248px: brand, nav, level card), then a header row and the scrolling page.
+- `frame="full"`: no side bar (Welcome, and the loading and error states of play pages).
+- `frame="bare"`: nothing around the page (Sign in, labs, missions, AI games): the page brings its own bar.
+
+Its header takes `title` (a heading, or the count on list pages) or `back` (a chip to the list). Under 1200px the side bar becomes the menu drawer; on phones the columns stack.
 
 ## Components
 
 | Component | Use it for | Options |
 | --------- | ---------- | ------- |
-| `Button` | Actions | `variant`: `pop` (primary, green), `ghost` (secondary), `tool` (small toolbar) |
-| `Card` | Grouped content in the rail | optional `title` (uppercase eyebrow) |
-| `Pill` | Tags and chapter labels | `kind`: `tag` or `label`. `tone`: sand, green, mint, violet, blue, amber, red, ink |
-| `StatChip` | Live readings over the stage (sensor values, device state) | `status`: `neutral`, `ok` (green bar), `warn` (rust bar). The value animates in when it changes |
-| `Callout` | Story and teaching notes | `tone`: `tip` (green), `insight` (violet, real-world facts), `warn` (red, common mistakes), `plain` |
-| `Toast` | Short notifications in the bottom-right corner, such as an admin create, save or delete succeeding or failing | `useToast()({ tone, title, detail? })`. `tone`: `success` (green tick, 4 s) or `error` (red, 8 s, read out as an alert). `ToastProvider` in `main.tsx` holds them; at most 4 show, each with a close button, in a stack at most 300px wide. Classes are `notification*` (`.toast` is the simulation's centred message) |
-| `Checklist` | Lesson goals and takeaways | items with `done`. Done items get a green tick and turn dark |
-| `Timeline` | Steps in a lesson | `steps`, `current`, `onSelect`. Done steps are filled in, the current step is green |
-| `LessonList` | Sidebar course tree | chapters → lessons, with active and done states |
-| `Stage` | The simulation area | slots: `hud` (chips), `tools` (buttons), `legend`, `children` (the scene) |
-| `AppShell` | Page frame | slots: `topbarActions`, `sidebar`, `rail`, `children` (the sheet) |
-
-## How the patterns map to Our Summer
-
-- **Stage:** the 3D IoT scene (house, sensors, heater) goes inside `Stage`. Dragging, dropping and connecting devices happens there.
-- **StatChips:** live sensor and device values, such as outside and inside temperature, heater on or off, and soil moisture.
-- **Timeline:** the setup process, for example story → add sensor → connect → set rule → test.
-- **Callouts:** the storytelling layer. `insight` holds real facts about the place (Oymyakon, rural Vietnam), `warn` holds common setup mistakes and `tip` holds hints.
-- **Goals checklist:** what the student must get working to solve the story's problem.
-
-## Still to decide
-
-- Our own brand colours and logo (the current values match the reference site).
-- Icon set (the web components use text symbols for now; the mobile app uses Lucide, through `mobile/src/components/ui/Icon.tsx`).
-- Styling for the 3D scene: materials and lighting that match the paper look.
+| `Button` | Actions | `variant`: `pop` (yellow), `ghost` (white), `tool`. `btn--big` for the one main action, `btn--small` in rows |
+| `Card`, `Callout`, `Pill` | Grouped content, notes, tags | `Callout` `tone`: `tip`, `insight`, `warn`, `plain`; `Pill` `tone`: green, mint, violet, blue, amber, red, sand, ink |
+| `FactTiles` | Two to four facts with an icon (time, steps, age) | a `tone` per fact |
+| `ProgressBar` | How far along | `tone`: green, sun, coral |
+| `Icon` | Line icons | `name` |
+| `Toast` | Bottom-right notifications, such as an admin save | `useToast()({ tone, title, detail? })`, `tone`: `success` or `error`; at most 4 show. Classes are `notification*` (`.toast` is the play pages' centred message) |
+| `Scene`, `SceneBanner`, `Pin`, `PinHead`, `PinSays` (`components/brand/`) | The drawn backgrounds and Pin | `PinSays` is a line from Pin with an optional action; use it for empty states and footers |
+| `PlayExit`, `PlayProgress`, `PlayTimer`, `PlayTool`, `DoneDialog` (`components/play/`) | What labs, missions and AI games share | `PlayProgress` draws a segment per step, or one bar over 8 steps |
+| `LevelCard`, `StarChip` (`components/stars/`) | The level in the side bar and the stars in the header | read `useStars()`, filled by `StarsProvider` |
 
 ## Mobile app
 
-Since 2027-01-01 the mobile app has its own look, from the user's Figma file; the web keeps the one above. Only the app's own interface changes: covers, lab items and toys are still the API's images.
+The mobile app follows the same Figma file, with its own token files. Only the app's own interface changes: covers, lab items and toys are still the API's images.
 
 - **Tokens:** `mobile/src/theme/` (`tokens.ts`, `text.ts`, `shadows.ts`, `fonts.ts`) is the only place with colours, sizes and fonts. Headings are Baloo 2, text is Nunito. A tone (sun, coral, purple, green, sky) has a base, a `-soft` background and an `-ink` text colour that reads on it.
 - **Parts:** `components/ui/` (buttons, cards, chips, pills, fields), `components/layout/` (`ScenePage`, `DetailPage`, `CoverCard`, `Grid`, `NumberedList`, `TabBar`), `components/brand/` (scenes, Pin, his bubble) and `components/play/` (what the lab and the AI lessons share).

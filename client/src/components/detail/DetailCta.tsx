@@ -1,12 +1,10 @@
 import { forwardRef } from 'react'
-import { Button, type ButtonVariant } from '../ui'
-
-export type CtaFact = { icon: string; text: string }
+import { Button, FactTiles, type ButtonVariant, type Fact } from '../ui'
 
 type DetailCtaProps = {
   eyebrow: string
   lead: string
-  facts: CtaFact[]
+  facts: Fact[]
   proof: string
   label: string
   variant?: ButtonVariant
@@ -22,15 +20,9 @@ export const DetailCta = forwardRef<HTMLDivElement, DetailCtaProps>(function Det
     <div className="mission-cta" ref={ref}>
       <p className="eyebrow mission-cta__eyebrow">{eyebrow}</p>
       <p className="mission-cta__mission">{lead}</p>
-      <ul className="mission-cta__facts">
-        {facts.map((fact) => (
-          <li key={fact.text}>
-            <span aria-hidden="true">{fact.icon}</span> {fact.text}
-          </li>
-        ))}
-      </ul>
+      <FactTiles facts={facts} />
       <p className="mission-cta__proof">{proof}</p>
-      <Button variant={variant} className="mission-cta__start" onClick={onStart}>
+      <Button variant={variant} className="btn--big mission-cta__start" onClick={onStart}>
         {label}
       </Button>
       <p className="mission-cta__reassure">{reassure}</p>

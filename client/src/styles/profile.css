@@ -1,87 +1,34 @@
 /* Profile page (docs/specs/profile.md). Tokens only. */
 
 .btn--small {
-  height: 30px;
-  padding: 0 11px;
+  height: 40px;
+  padding: 0 var(--space-4);
   gap: 6px;
-  font-size: var(--text-sm);
+  border-radius: var(--radius-pill);
+  font-family: var(--font);
+  font-size: var(--text-chip);
+  font-weight: var(--weight-strong);
 }
 
 .btn--danger {
-  background: var(--color-red);
+  background: var(--color-coral-soft);
   color: var(--color-danger);
 }
 
 .btn--pop.btn--danger:not(:disabled):hover {
-  background: var(--color-red-icon);
+  background: var(--color-coral-soft);
 }
 
 .profile-page {
   display: grid;
-  gap: 22px;
-}
-
-.profile-page__head {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-width: 0;
-}
-
-.profile-page__avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 60px;
-  height: 60px;
-  background: var(--color-green);
-  border: var(--border-ink-strong);
-  border-radius: 50%;
-  font-size: var(--text-xl);
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.profile-page__avatar.skeleton {
-  border-color: transparent;
-}
-
-.profile-page__name {
-  overflow-wrap: anywhere;
-}
-
-.profile-page__since {
-  margin-top: 4px;
-  color: var(--color-muted);
-}
-
-.profile-page__head-skeleton {
-  display: grid;
-  gap: 8px;
-  width: min(260px, 60%);
+  gap: var(--space-6);
 }
 
 .profile-page__grid {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  grid-template-areas:
-    'info progress'
-    'danger progress';
-  grid-template-rows: auto 1fr;
-  gap: 16px 20px;
+  grid-template-columns: 360px minmax(0, 1fr);
   align-items: start;
-}
-
-.profile-info {
-  grid-area: info;
-}
-
-.profile-progress {
-  grid-area: progress;
-}
-
-.profile-danger {
-  grid-area: danger;
+  gap: var(--space-6);
 }
 
 /* My info */
@@ -90,8 +37,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 6px;
-  font-size: var(--text-sm);
+  margin-bottom: var(--space-3);
   color: var(--color-muted);
 }
 
@@ -101,14 +47,15 @@
 
 .profile-info__row {
   display: grid;
-  grid-template-columns: minmax(80px, 9em) minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    'label value action'
+    'icon label action'
+    'icon value action'
     'status status status';
   align-items: center;
-  column-gap: 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--color-line);
+  column-gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-top: 2px solid var(--color-track);
 }
 
 .profile-info__row:first-child {
@@ -117,25 +64,28 @@
 
 .profile-info__row.is-editing {
   grid-template-areas:
-    'label form form'
+    'icon label label'
+    'icon form form'
     'status status status';
   align-items: start;
 }
 
 .profile-info__row.is-editing .profile-info__label {
-  padding-top: 2px;
+  padding-bottom: var(--space-2);
 }
 
 .profile-info__label {
   grid-area: label;
   font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--color-ink-2);
+  font-weight: var(--weight-strong);
+  color: var(--color-muted);
 }
 
 .profile-info__value {
   grid-area: value;
   min-width: 0;
+  font-size: var(--text-card);
+  font-weight: var(--weight-strong);
   overflow-wrap: anywhere;
 }
 
@@ -150,9 +100,8 @@
 
 .profile-info__status {
   grid-area: status;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-success);
+  font-weight: var(--weight-strong);
+  color: var(--color-green-ink);
 }
 
 .profile-info__status:not(:empty) {
@@ -189,12 +138,14 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: 600;
+  font-weight: var(--weight-body);
   cursor: pointer;
 }
 
 .profile-form__lang input {
-  accent-color: var(--color-ink);
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-purple);
 }
 
 .field__control--toggle input {
@@ -214,9 +165,9 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 10px;
-  padding: 10px 0;
-  border-top: 1px solid var(--color-line);
+  gap: 4px var(--space-3);
+  padding: var(--space-4) 0;
+  border-top: 2px solid var(--color-track);
 }
 
 .profile-progress__item:first-child {
@@ -231,7 +182,7 @@
 .profile-progress__dot {
   width: 8px;
   height: 8px;
-  background: var(--color-rust);
+  background: var(--color-coral-ink);
   border-radius: 50%;
   align-self: start;
   margin-top: 6px;
@@ -243,15 +194,15 @@
 
 .profile-progress__title {
   color: var(--color-ink);
-  font-weight: 700;
+  font-size: var(--text-card);
+  font-weight: var(--weight-strong);
   overflow-wrap: anywhere;
-  text-decoration: underline;
-  text-decoration-color: var(--color-line);
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 
 .profile-progress__title:hover {
-  text-decoration-color: currentColor;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .profile-progress__meta {
@@ -261,7 +212,7 @@
 }
 
 .profile-progress__type {
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 
 .profile-progress__empty {
@@ -292,7 +243,7 @@
 .profile-progress__all {
   justify-self: start;
   color: var(--color-ink);
-  font-weight: 700;
+  font-weight: var(--weight-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -304,7 +255,12 @@
 /* Danger zone */
 
 .profile-danger__btn {
+  justify-self: start;
+  padding: var(--space-2);
+  font-weight: var(--weight-strong);
   color: var(--color-danger);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .profile-delete {
@@ -320,39 +276,101 @@
   margin: 0;
 }
 
+.btn--pop.btn--danger {
+  box-shadow: 0 var(--edge) 0 var(--color-coral);
+}
+
+.profile-page__main {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.profile-me {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  overflow: hidden;
+  padding: 0 0 var(--space-6);
+  text-align: center;
+}
+
+.profile-me > :not(.profile-me__scene) {
+  margin-inline: var(--space-6);
+}
+
+.profile-me__scene {
+  justify-self: stretch;
+  height: 190px;
+}
+
+.profile-me__avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 110px;
+  height: 110px;
+  margin-top: -68px;
+  background: var(--color-purple);
+  border: 6px solid var(--color-surface);
+  border-radius: 50%;
+  font-family: var(--font-title);
+  font-size: 52px;
+  font-weight: var(--weight-title);
+  line-height: 1;
+  color: var(--color-on-solid);
+}
+
+.profile-me__name {
+  font-family: var(--font-title);
+  font-size: var(--text-title);
+  font-weight: var(--weight-title);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.profile-me__since {
+  color: var(--color-muted);
+}
+
+.profile-me__action {
+  justify-self: stretch;
+}
+
+.profile-me__skeleton {
+  width: 160px;
+}
+
+.profile-info__icon {
+  grid-area: icon;
+}
+
 @media (max-width: 1023px) {
   .profile-page__grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    grid-template-areas:
-      'progress'
-      'info'
-      'danger';
   }
 }
 
 @media (max-width: 639px) {
-  .profile-page__avatar {
-    width: 48px;
-    height: 48px;
-    font-size: var(--text-lg);
+  .profile-info__row {
+    grid-template-areas:
+      'icon label label'
+      'icon value value'
+      'icon action action'
+      'status status status';
+    row-gap: 2px;
   }
 
-  .profile-info__row,
-  .profile-info__row.is-editing {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'label action'
-      'value value'
-      'status status';
-    row-gap: 4px;
+  .profile-info__action {
+    justify-self: start;
+    margin-top: var(--space-2);
   }
 
   .profile-info__row.is-editing {
     grid-template-areas:
-      'label label'
-      'form form'
-      'status status';
-    row-gap: 8px;
+      'icon label label'
+      'form form form'
+      'status status status';
+    align-items: center;
   }
 }

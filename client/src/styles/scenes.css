@@ -1,0 +1,129 @@
+/* The drawn backgrounds (tools/make-scenes.mjs) and Pin. The pictures are the same in both themes. */
+
+.scene {
+  position: relative;
+  overflow: hidden;
+  background-position: center bottom;
+  background-size: cover;
+}
+
+.scene--welcome { background-image: url('../assets/art/scene-welcome.svg'); }
+.scene--home { background-image: url('../assets/art/scene-home.svg'); }
+.scene--sign-in { background-image: url('../assets/art/scene-sign-in.svg'); }
+.scene--toy-box { background-image: url('../assets/art/scene-toy-box.svg'); }
+.scene--me { background-image: url('../assets/art/scene-me.svg'); }
+.scene--life { background-image: url('../assets/art/scene-life.svg'); }
+.scene--lab { background-image: url('../assets/art/scene-lab.svg'); }
+.scene--lab-room { background-image: url('../assets/art/scene-lab-room.svg'); }
+.scene--ai { background-image: url('../assets/art/scene-ai.svg'); }
+
+/* The scenes stay bright at night: the name on them stays dark. */
+.scene .brand {
+  color: var(--color-on-sun);
+}
+
+.pin {
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 12px color-mix(in srgb, var(--shadow-color) 22%, transparent));
+}
+
+.pin-head {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+
+.pin-says {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-sky);
+  border-radius: var(--radius-card);
+}
+
+.pin-says__text {
+  flex: 1 1 200px;
+  min-width: 0;
+  font-size: var(--text-card);
+  font-weight: var(--weight-strong);
+}
+
+.bubble {
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  padding: 10px 18px;
+  background: var(--color-surface);
+  border-radius: var(--radius-button);
+  box-shadow: var(--shadow-chip);
+  font-family: var(--font-title);
+  font-size: var(--text-card);
+  font-weight: var(--weight-title);
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+
+.bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border-radius: 3px;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* The banner over a subject's list: white text on the scene, in both themes. */
+.scene-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 200px;
+  padding: var(--space-6) 40px;
+  background-position: right bottom;
+  border-radius: 28px;
+  color: var(--color-on-solid);
+}
+
+.scene-banner__text {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 460px;
+}
+
+.scene-banner .title {
+  font-size: var(--text-display);
+}
+
+.scene-banner__lead {
+  font-weight: var(--weight-strong);
+}
+
+.scene-banner__pin {
+  position: absolute;
+  right: 120px;
+  bottom: -46px;
+  height: 210px;
+}
+
+@media (max-width: 767px) {
+  .scene-banner {
+    min-height: 160px;
+    padding: var(--space-5) var(--space-5);
+    padding-inline-end: 120px;
+  }
+  .scene-banner .title {
+    font-size: var(--text-title);
+  }
+  .scene-banner__pin {
+    right: 8px;
+    bottom: -34px;
+    height: 140px;
+  }
+}

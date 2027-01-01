@@ -5,6 +5,7 @@ import { I18nProvider } from './i18n'
 import './index.css'
 import App from './App.tsx'
 import { SessionProvider } from './auth/SessionProvider'
+import { StarsProvider } from './components/stars/StarsProvider'
 import { ToastProvider } from './components/ui'
 
 createRoot(document.getElementById('root')!).render(
@@ -12,9 +13,11 @@ createRoot(document.getElementById('root')!).render(
     <I18nProvider>
       <ToastProvider>
         <SessionProvider>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
+          <StarsProvider>
+            <BrowserRouter>
+              <App />
+            </BrowserRouter>
+          </StarsProvider>
         </SessionProvider>
       </ToastProvider>
     </I18nProvider>

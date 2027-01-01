@@ -20,7 +20,7 @@ export function StarRulesCard() {
       <ul className="star-rules__list">
         {rows.map(([stars, key, params]) => (
           <li key={key} className="star-rules__row">
-            <span className="star-rules__stars">★{stars}</span>
+            <span className="star-rules__stars">★ {stars}</span>
             <span>{t(key, params)}</span>
           </li>
         ))}

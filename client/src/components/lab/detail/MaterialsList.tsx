@@ -72,7 +72,6 @@ function MaterialCard({ material: m }: { material: ExperimentDetailMaterial }) {
   return (
     <li className="material-card">
       <div className="material-card__stage">
-        <span className="material-card__view-name">{viewLabel}</span>
         <img
           className="material-card__image"
           src={image.url}

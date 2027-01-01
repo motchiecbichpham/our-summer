@@ -15,10 +15,10 @@ export function MainNav({ items = mainNavItems, activeId, className = '' }: Main
     <nav className={`nav ${className}`.trim()} aria-label={t('nav.main')}>
       {items.map((item) => {
         const active = item.id === activeId
-        const classes = `nav__item ${active ? 'btn--pop is-active' : ''}`.trim()
+        const classes = `nav__item ${active ? 'is-active' : ''}`.trim()
         const content = (
           <>
-            <Icon name={item.icon} size={17} />
+            <Icon name={item.icon} size={25} stroke={2.5} />
             <span>{t(item.labelKey)}</span>
           </>
         )
