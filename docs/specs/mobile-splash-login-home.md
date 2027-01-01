@@ -2,6 +2,8 @@
 
 Status: Approved · 2026-12-25
 
+> The look (fonts, colours, scenes, Home's layout) was replaced on 2027-01-01: `docs/superpowers/specs/2027-01-01-mobile-playful-redesign-design.md`. The flows and rules here still hold.
+
 Source: [mobile review 2026-12-25](../reviews/2026-12-25-mobile-review.md) (reference images `image.png`, `image-1.png` there). Mobile only; UI only.
 
 ## 1. Overview, problem and goals
@@ -150,16 +152,17 @@ The meadow scene fills the top half, with Pin standing on the hills and the 4 ti
   - Difficulty and minutes pills, then the stars line.
   - The Start / Continue / Do it again button.
   - The coach marks still ring the banner and its stars line.
-- **Categories:** the heading, then a 2-column grid.
-  - Each card has a square cover on a tinted tile (`green`, `amber` or `violet`, one per section), then the section name and a one-line subtitle.
-  - Tapping a card opens that section. An odd last card takes one column.
+- **What do you want to explore?** (2027-01-01; was "Categories"): the heading, then a 2-column grid with one item picked at random from each section.
+  - The section's name sits above the card and opens the section's whole list.
+  - The card is the one from the section's own list (an experiment, a course); an AI lesson, a row in its list, stands up as a card here. Tapping it opens the item.
+  - The pick stays while the app is open and changes at the next launch. Today's mission is not picked again unless it is the section's only item.
+  - A section whose list is empty or can't load shows its own cover and subtitle, and opens its list.
   - The "explore" coach mark rings the whole grid.
 - **States:**
   - Loading: spinner.
   - Error: error state with retry.
   - No age range yet: the age question replaces the banner; the grid still shows.
   - No suggestion: the "nothing new" text replaces the banner.
-  - A cover can't be shown: the tinted tile without a picture.
 
 ## 5. Functional requirements and business rules
 
@@ -167,9 +170,9 @@ The meadow scene fills the top half, with Pin standing on the hills and the 4 ti
 - FR-2: The native and in-app splash share the same Pin picture at the same size and place; the native splash's background is the sky colour the in-app scene shows behind Pin.
 - FR-3: Sign-in and create account share one screen. The bottom link switches mode and clears errors, as mode switching does today.
 - FR-4: Sign-in validation, errors, the pending lock and the redirect to `next` behave as today.
-- FR-5: Home shows, in order, the header; then the banner (or the age question, or the empty text); then the Categories grid.
-- FR-6: The grid lists the visible Learn sections in this order: Life Science, Chemistry Lab, AI Basics. Each card has a cover, a name and a subtitle.
-- BR-1: The grid has 2 columns at every phone width from 320 pt up, and covers are square.
+- FR-5: Home shows, in order, the header; then the banner (or the age question, or the empty text); then the explore grid.
+- FR-6: The grid shows one random item from each visible section, in this order: Chemistry Lab, Life Science, AI Basics, each under its section's name.
+- BR-1: The grid has 2 columns at every phone width from 320 pt up.
 - BR-2: All new text goes through `t()`, in EN, FR and VI.
 - BR-3: No new colours: every colour is an existing token.
 
@@ -196,9 +199,9 @@ N/A: UI only. Home keeps using the existing `GET /api/home` and sign-in keeps th
 - AC-2 (US-2, FR-3, FR-4): GIVEN the sign-in screen WHEN a valid email and password are submitted THEN the button reads "Signing in…", the fields lock and Home opens.
 - AC-3 (US-2, FR-4): GIVEN a wrong password WHEN it is submitted THEN the red notice shows above the button and the password is cleared, as today.
 - AC-4 (US-3, FR-3): GIVEN sign-in mode WHEN "Create an account" is tapped THEN the nickname and age fields appear, the bubble reads "Hi, I'm Pin!" and earlier errors are cleared.
-- AC-5 (US-4, FR-5): GIVEN a signed-in learner with an age range and a suggestion WHEN Home opens THEN the greeting, the "Today's mission" banner and the "Categories" heading show in that order.
-- AC-6 (US-4, FR-6, BR-1): GIVEN Home WHEN it renders on 320 pt and 430 pt wide screens THEN 3 cards show in 2 columns, and tapping "Chemistry Lab" opens the Chemistry Lab list.
-- AC-7 (E-4): GIVEN a cover that can't be shown WHEN Home renders THEN that card shows its tinted tile and its name.
+- AC-5 (US-4, FR-5): GIVEN a signed-in learner with an age range and a suggestion WHEN Home opens THEN the greeting, the "Today's mission" banner and the "What do you want to explore?" heading show in that order.
+- AC-6 (US-4, FR-6, BR-1): GIVEN Home WHEN it renders on 320 pt and 430 pt wide screens THEN 3 cards, one item per section, show in 2 columns, and tapping the name "Chemistry Lab" opens the Chemistry Lab list.
+- AC-7 (E-4): GIVEN a section whose list is empty or can't load WHEN Home renders THEN its card shows the section's cover and subtitle and opens its list.
 - AC-8 (E-5): GIVEN reduced motion WHEN the splash shows THEN nothing animates.
 - AC-9 (BR-2): GIVEN FR or VI WHEN each new screen shows THEN no English text appears.
 - Success metric: none defined.
@@ -206,10 +209,10 @@ N/A: UI only. Home keeps using the existing `GET /api/home` and sign-in keeps th
 ## 9. Test plan
 
 - T-1 (AC-4, FR-3): unit · switching mode clears errors and sets the create-account fields and bubble text.
-- T-2 (AC-6, FR-6): unit · the category list has the 3 visible sections in order, each with a name, subtitle and destination.
+- T-2 (AC-6, FR-6): unit · the category list has the 3 visible sections in order, each with a name, a destination and a fallback cover; the random pick reaches every item and leaves out today's mission.
 - T-3 (AC-5): UI component · Home with the "mini volcano" suggestion shows the greeting, the banner, then the grid. With no age range: the age question and the grid.
 - T-4 (AC-2, AC-3): UI component · sign-in with mocked auth: success goes to `next`; a wrong password shows the notice and clears the password.
-- T-5 (AC-7): UI component · a cover that fails to load leaves the tile without a picture.
+- T-5 (AC-7): UI component · an empty or failing list shows the section's own card.
 - T-6 (AC-1, AC-8): UI manual on the iOS simulator and an Android emulator · cold start, then again with reduced motion on.
 - T-7 (AC-6, E-2, E-3, E-6): UI manual · 320 pt and 430 pt widths, VI language, 200% text, keyboard open on sign-in.
 - T-8 (AC-9): unit · the messages test passes with the new keys in EN, FR and VI.

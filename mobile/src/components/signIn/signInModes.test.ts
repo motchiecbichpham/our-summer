@@ -1,10 +1,10 @@
 import { signInModeView } from './signInModes'
 
 describe('signInModeView (T-1)', () => {
-  it('sign-in: the rainbow, Pin says hi again, no profile fields, Forgot shows, the link goes to create account', () => {
+  it('sign-in: Pin says hi again, no profile fields, Forgot shows, the link goes to create account', () => {
     expect(signInModeView('sign-in')).toEqual({
-      scene: 'rainbow',
-      hero: { height: 260, pinWidth: 130 },
+      scene: 'signIn',
+      hero: { height: 275, pinWidth: 138 },
       bubbleKey: 'mobile.signin.bubbleIn',
       titleKey: 'signin.welcome',
       subtitleKey: 'signin.welcomeBody',
@@ -16,10 +16,10 @@ describe('signInModeView (T-1)', () => {
     })
   })
 
-  it('create account: a smaller meadow, Pin introduces itself, asks nickname and age, the link goes back to sign-in', () => {
+  it('create account: a smaller scene, Pin introduces itself, asks nickname and age, the link goes back to sign-in', () => {
     expect(signInModeView('sign-up')).toEqual({
-      scene: 'meadow',
-      hero: { height: 180, pinWidth: 96 },
+      scene: 'signIn',
+      hero: { height: 190, pinWidth: 96 },
       bubbleKey: 'mobile.signin.bubbleUp',
       titleKey: 'signin.startTitle',
       subtitleKey: 'signin.startBody',

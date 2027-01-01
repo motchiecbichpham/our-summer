@@ -3,7 +3,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native'
 
 import { tokens } from '../../theme/tokens'
 
-const BAR_HEIGHT = 10
+const BAR_HEIGHT = 16
 /** The sliding part's share of the track. */
 const SEGMENT_SHARE = 0.4
 /** One slide across the track. */
@@ -46,10 +46,8 @@ const styles = StyleSheet.create({
   track: {
     height: BAR_HEIGHT,
     borderRadius: BAR_HEIGHT / 2,
-    borderWidth: 1,
-    borderColor: tokens.color['line-strong'],
-    backgroundColor: tokens.color.raised,
+    backgroundColor: tokens.color.surface,
     overflow: 'hidden',
   },
-  segment: { height: '100%', borderRadius: BAR_HEIGHT / 2, backgroundColor: tokens.color['green-2'] },
+  segment: { height: '100%', borderRadius: BAR_HEIGHT / 2, backgroundColor: tokens.color.sun },
 })

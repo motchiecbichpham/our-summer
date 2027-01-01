@@ -3,18 +3,26 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { fetchPractice } from '../../../api/practice'
 import { useFocusedLoad } from '../../../components/data/useLoad'
-import { PracticeCard } from '../../../components/practice/PracticeCard'
-import { PracticeTabs } from '../../../components/practice/PracticeTabs'
-import { EmptyState, ErrorState, Screen, ScreenHeader, Spinner } from '../../../components/ui'
+import { ExperimentCard } from '../../../components/lab/ExperimentCard'
+import { LabListPage } from '../../../components/lab/LabListPage'
+import { CountedGrid } from '../../../components/lists/CountedGrid'
+import { labCounts, startedLabs, type StartedLab } from '../../../components/practice/startedLabs'
+import { EmptyState, ErrorState, FilterChip, Spinner } from '../../../components/ui'
 import { useI18n } from '../../../i18n/useI18n'
 import { CHEMISTRY_LAB_PATH } from '../../../navigation/paths'
-import { filterPractice, parsePracticeTab, practiceItemKey, type PracticeList, type PracticeTab } from '../../../shared'
-import { fontFamily } from '../../../theme/fonts'
+import { filterPractice, parsePracticeTab, practiceTabs, type MessageKey, type PracticeTab } from '../../../shared'
+import { text } from '../../../theme/text'
 import { tokens } from '../../../theme/tokens'
 
-// The Practice tab (docs/specs/practice.md): everything the student has started, as a filter (All, In progress,
-// Finished) over one column of cards. One request, no pagination (at most 100 items); the tab is kept in
-// `?status=`. Shown again, it refreshes.
+// The My labs tab (docs/specs/practice.md): the Chemistry Lab simulations the student has started, in the Chemistry
+// Lab's own page and cards, under a filter (All, In progress, Finished) kept in `?status=`. One request, no pagination
+// (at most 100 items). Shown again, it refreshes.
+
+const TAB_LABELS: Record<PracticeTab, MessageKey> = {
+  all: 'practiceList.tabAll',
+  in_progress: 'practiceList.tabInProgress',
+  finished: 'practiceList.tabFinished',
+}
 
 const EMPTY_TAB: Record<Exclude<PracticeTab, 'all'>, 'practiceList.emptyInProgress' | 'practiceList.emptyFinished'> = {
   in_progress: 'practiceList.emptyInProgress',
@@ -26,36 +34,47 @@ export default function PracticeScreen() {
   const { load, reload } = useFocusedLoad(`practice:${lang}`, (signal) => fetchPractice(lang, signal))
 
   return (
-    <Screen header={<ScreenHeader title={t('nav.practice')} />}>
+    <LabListPage title={t('mobile.tab.labs')} subtitle={t('practiceList.subtitle')}>
       {load.kind === 'loading' ? <Spinner label={t('practiceList.loading')} /> : null}
       {load.kind === 'error' || load.kind === 'notFound' ? (
         <ErrorState message={t(load.kind === 'error' && load.offline ? 'mobile.offline' : 'practiceList.errorTitle')} onRetry={reload} />
       ) : null}
-      {load.kind === 'ready' ? <PracticeBody list={load.data} /> : null}
-    </Screen>
+      {load.kind === 'ready' ? <PracticeBody labs={startedLabs(load.data.items)} /> : null}
+    </LabListPage>
   )
 }
 
-function PracticeBody({ list }: { list: PracticeList }) {
+function PracticeBody({ labs }: { labs: StartedLab[] }) {
   const { t } = useI18n()
   const router = useRouter()
-  const { status } = useLocalSearchParams<{ status?: string }>()
-  const tab = parsePracticeTab(status ?? null)
+  const params = useLocalSearchParams<{ status?: string }>()
+  const tab = parsePracticeTab(params.status ?? null)
   const openLab = () => router.navigate(CHEMISTRY_LAB_PATH as Href)
 
-  if (list.counts.all === 0) {
-    return <EmptyState title={t('practiceList.emptyTitle')} body={t('practiceList.emptyBody')} action={{ label: t('practiceList.openLab'), onPress: openLab }} />
+  if (labs.length === 0) {
+    return <EmptyState title={t('practiceList.emptyTitle')} body={t('mobile.labs.emptyBody')} action={{ label: t('practiceList.openLab'), onPress: openLab }} />
   }
-  const shown = filterPractice(list.items, tab)
+  const counts = labCounts(labs)
+  const shown = startedLabs(filterPractice(labs, tab))
   return (
     <>
-      <PracticeTabs tab={tab} counts={list.counts} onSelect={(next) => router.setParams({ status: next === 'all' ? undefined : next })} />
+      <View role="tablist" accessibilityLabel={t('practiceList.tabs')} style={styles.tabs}>
+        {practiceTabs.map((key) => (
+          <FilterChip
+            key={key}
+            role="tab"
+            label={`${t(TAB_LABELS[key])} ${counts[key]}`}
+            selected={key === tab}
+            onPress={() => router.setParams({ status: key === 'all' ? undefined : key })}
+          />
+        ))}
+      </View>
       {shown.length > 0 ? (
-        <View style={styles.items}>
-          {shown.map((item) => (
-            <PracticeCard key={practiceItemKey(item)} item={item} />
+        <CountedGrid total={shown.length} countOne="lab.count_one" countOther="lab.count_other" columns={2}>
+          {shown.map(({ experiment, status }) => (
+            <ExperimentCard key={experiment.id} experiment={experiment} status={status} />
           ))}
-        </View>
+        </CountedGrid>
       ) : (
         <Text style={styles.lead}>{tab === 'all' ? null : t(EMPTY_TAB[tab])}</Text>
       )}
@@ -64,6 +83,6 @@ function PracticeBody({ list }: { list: PracticeList }) {
 }
 
 const styles = StyleSheet.create({
-  lead: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
-  items: { gap: tokens.space[3] },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space[2] },
+  lead: { ...text.body, textAlign: 'center' },
 })

@@ -38,6 +38,9 @@ const open = async (url: string, routes: Routes, stubs = {}) => {
 const urlsOf = (fetchMock: jest.Mock, path: string) =>
   fetchMock.mock.calls.map(([url]) => String(url)).filter((url) => url.includes(path))
 
+/** Unfolds a filter's options. */
+const openFilter = (name: string) => fireEvent.press(screen.getByRole('button', { name }))
+
 beforeEach(async () => {
   resetSecureStore()
   await AsyncStorage.clear()
@@ -55,7 +58,6 @@ describe('Chemistry lab list', () => {
     expect(screen.getByText('Acids & bases')).toBeTruthy()
     expect(screen.getByText('3 steps · 15 min')).toBeTruthy()
     expect(screen.getByLabelText(miniVolcano.coverImage.alt)).toBeTruthy()
-    expect(screen.getAllByText(/Baking soda/).length).toBeGreaterThan(0)
     const url = urlsOf(fetchMock, '/api/experiments')[0]
     expect(url).toContain('page=1')
     expect(url).toContain('pageSize=12')
@@ -88,8 +90,6 @@ describe('Chemistry lab list', () => {
       },
     })
     await screen.findByText('Mini volcano')
-    await fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
-
     await fireEvent.changeText(screen.getByLabelText('Search experiments'), 'zzz')
 
     expect(await screen.findByText('No experiments match your search.')).toBeTruthy()
@@ -105,7 +105,7 @@ describe('Chemistry lab list', () => {
       },
     })
     await screen.findByText('Mini volcano')
-    await fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
+    await openFilter('Difficulty')
     await fireEvent.press(screen.getByRole('button', { name: 'Advanced' }))
     await fireEvent.changeText(screen.getByLabelText('Search experiments'), 'zzz')
     await screen.findByText('No experiments match your search.')
@@ -126,10 +126,10 @@ describe('Chemistry lab list', () => {
   it('filters by difficulty and by material, and starts again from page 1', async () => {
     const fetchMock = await open('/chemistry-lab', { [LIST]: json(200, experimentList(ALL)) })
     await screen.findByText('Mini volcano')
-    await fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
-
+    await openFilter('Difficulty')
     await fireEvent.press(screen.getByRole('button', { name: 'Intermediate' }))
     await waitFor(() => expect(urlsOf(fetchMock, '/api/experiments').at(-1)).toContain('difficulty=2'))
+    await openFilter('Material')
     await fireEvent.press(screen.getByRole('button', { name: 'Vinegar' }))
 
     await waitFor(() => {
@@ -143,8 +143,8 @@ describe('Chemistry lab list', () => {
   it('still lists experiments when the materials fail to load', async () => {
     await open('/chemistry-lab', { [LIST]: json(200, experimentList(ALL)), [MATERIALS]: SERVER_ERROR })
     expect(await screen.findByText('Mini volcano')).toBeTruthy()
-    await fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
-    expect(screen.queryByRole('button', { name: 'Vinegar' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Difficulty' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Material' })).toBeNull()
   })
 
   it('says the app is unreachable when offline', async () => {

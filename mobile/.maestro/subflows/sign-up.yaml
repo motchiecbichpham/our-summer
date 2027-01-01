@@ -1,4 +1,4 @@
-# Signs up a fresh student and lands on Learn, with the coach marks skipped.
+# Signs up a fresh student and lands on Home, with the coach marks skipped.
 # The email is unique per run, so no flow shares an account with another.
 appId: com.oursummer.app
 ---
@@ -21,7 +21,7 @@ appId: com.oursummer.app
 - extendedWaitUntil:
     visible: "Chemistry Lab.*"
     timeout: 20000
-# The first visit runs the coach marks; they cover Learn until skipped.
+# The first visit runs the coach marks; they cover Home until skipped.
 - runFlow:
     when:
       visible: Skip

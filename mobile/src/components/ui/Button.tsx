@@ -1,37 +1,49 @@
 import { useState } from 'react'
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 
-import { fontFamily } from '../../theme/fonts'
+import { solidEdge } from '../../theme/shadows'
+import { centred, text } from '../../theme/text'
 import { DISABLED_OPACITY, MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
-import { IconText, type IconName } from './Icon'
+import { Icon, splitArrows, type IconName } from './Icon'
 
-export type ButtonVariant = 'pop' | 'amber' | 'ghost'
+export type ButtonVariant = 'primary' | 'secondary'
+
+const HEIGHT = 56
+const ICON_SIZE = 22
+const COMPACT_ICON_SIZE = 18
+/** The coloured edge under the button; pressing sinks the button onto it. */
+const EDGE = 5
+const PRESSED_EDGE = 1
 
 export type ButtonProps = {
   label: string
   onPress: () => void
-  /** `pop` (default): the primary green button. `amber`: the same in yellow, to do something again. `ghost`: a quiet secondary one. */
+  /** `primary` (default): the screen's main action, yellow. `secondary`: any other, white with an outline. */
   variant?: ButtonVariant
   disabled?: boolean
   /** Set on a button that folds or unfolds something: read out as expanded or collapsed. */
   expanded?: boolean
-  /** An icon before the label. A label's own ← / → are drawn as arrow icons. */
+  /** An icon before the label. */
   icon?: IconName
   /** Read out instead of `label` when the label alone is not enough. */
   accessibilityLabel?: string
-  /** Smaller text and sides, for a bar with little room; the touch target stays. */
+  /** Lower, with smaller text, for a bar or a card with little room; the touch target stays. */
   compact?: boolean
+  /** `link` when it opens another screen by its name; `button` (default) otherwise. */
+  role?: 'button' | 'link'
   testID?: string
   style?: StyleProp<ViewStyle>
 }
 
-/** The web `Button`: an ink outline; `pop` darkens and sinks a little while pressed, `amber` only sinks. */
-export function Button({ label, onPress, variant = 'pop', disabled = false, expanded, icon, accessibilityLabel, compact = false, testID, style }: ButtonProps) {
+/** The app's button. The ← and → of shared (web) texts are left out: here a button's shape says it can be pressed. */
+export function Button({ label, onPress, variant = 'primary', disabled = false, expanded, icon, accessibilityLabel, compact = false, role = 'button', testID, style }: ButtonProps) {
   // Kept in state rather than Pressable's style callback so the pressed look can be checked in render tests.
   const [pressed, setPressed] = useState(false)
+  const sunk = pressed && !disabled
+  const edgeColor = variant === 'primary' ? tokens.color['sun-deep'] : tokens.color.line
   return (
     <Pressable
-      role="button"
+      role={role}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={expanded === undefined ? { disabled } : { disabled, expanded }}
       disabled={disabled}
@@ -42,35 +54,39 @@ export function Button({ label, onPress, variant = 'pop', disabled = false, expa
       style={[
         styles.base,
         styles[variant],
-        pressed && !disabled ? styles[`${variant}Pressed`] : null,
+        solidEdge(edgeColor, sunk ? PRESSED_EDGE : EDGE),
+        sunk ? styles.sunk : null,
         disabled ? styles.disabled : null,
         compact ? styles.compact : null,
         style,
       ]}
     >
-      <IconText text={label} icon={icon} style={[styles.label, variant === 'ghost' ? null : styles.strongLabel, compact ? styles.compactLabel : null]} />
+      <View style={styles.row}>
+        {icon ? <Icon name={icon} size={compact ? COMPACT_ICON_SIZE : ICON_SIZE} color={variant === 'secondary' ? tokens.color.purple : tokens.color.ink} /> : null}
+        <Text style={[styles.label, compact ? styles.compactLabel : null]}>{splitArrows(label).text}</Text>
+      </View>
     </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: MIN_TOUCH_TARGET,
+    minHeight: HEIGHT,
     paddingHorizontal: tokens.space[4],
+    paddingVertical: tokens.space[2],
+    // Room for the edge, which takes no space of its own.
+    marginBottom: EDGE,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: tokens.radius.default,
-    borderWidth: 1.5,
+    borderRadius: tokens.radius.button,
+    borderWidth: 2,
   },
-  pop: { backgroundColor: tokens.color.green, borderColor: tokens.color.ink },
-  popPressed: { backgroundColor: tokens.color['green-2'], transform: [{ translateY: 1 }] },
-  amber: { backgroundColor: tokens.color.amber, borderColor: tokens.color.ink },
-  amberPressed: { transform: [{ translateY: 1 }] },
-  ghost: { backgroundColor: 'transparent', borderColor: tokens.color['line-strong'] },
-  ghostPressed: { backgroundColor: tokens.color['bg-2'] },
+  primary: { backgroundColor: tokens.color.sun, borderColor: tokens.color.sun },
+  secondary: { backgroundColor: tokens.color.surface, borderColor: tokens.color.line },
+  sunk: { transform: [{ translateY: EDGE - PRESSED_EDGE }] },
   disabled: { opacity: DISABLED_OPACITY },
-  label: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
-  compact: { minWidth: MIN_TOUCH_TARGET, paddingHorizontal: tokens.space[2] },
-  compactLabel: { fontSize: tokens.font.sm },
-  strongLabel: { fontFamily: fontFamily.extraBold },
+  compact: { minWidth: MIN_TOUCH_TARGET, minHeight: MIN_TOUCH_TARGET, paddingHorizontal: tokens.space[3], paddingVertical: tokens.space[1], borderRadius: tokens.radius.tile },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.space[2] },
+  label: { ...centred(text.button), flexShrink: 1, textAlign: 'center' },
+  compactLabel: centred(text.cardTitle),
 })

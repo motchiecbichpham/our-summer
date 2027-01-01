@@ -33,6 +33,6 @@ export function SvgImage({ url, size, tintColor, label }: SvgImageProps) {
 }
 
 const styles = StyleSheet.create({
-  frame: { borderRadius: tokens.radius.default, backgroundColor: tokens.color['bg-2'], overflow: 'hidden' },
+  frame: { borderRadius: tokens.radius.tile, overflow: 'hidden' },
   image: { width: '100%', height: '100%' },
 })

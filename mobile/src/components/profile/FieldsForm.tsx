@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
 import { type MessageKey, type ProfileErrorField } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
 import { Button, TextField, type TextFieldProps } from '../ui'
 import { useSubmit, type FieldErrors } from './useSubmit'
@@ -96,7 +96,7 @@ export function FormActions({ pending, formError, submitLabel, onSave, onCancel 
       ) : null}
       <View style={styles.actions}>
         <Button label={pending ? t('profile.saving') : (submitLabel ?? t('profile.save'))} onPress={onSave} disabled={pending} />
-        <Button label={t('profile.cancel')} variant="ghost" onPress={onCancel} disabled={pending} />
+        <Button label={t('profile.cancel')} variant="secondary" onPress={onCancel} disabled={pending} />
       </View>
     </>
   )
@@ -105,5 +105,5 @@ export function FormActions({ pending, formError, submitLabel, onSave, onCancel 
 const styles = StyleSheet.create({
   form: { gap: tokens.space[3] },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space[2] },
-  formError: { fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color.danger },
+  formError: { ...text.small, color: tokens.color.danger },
 })

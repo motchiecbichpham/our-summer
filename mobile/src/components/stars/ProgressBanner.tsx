@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { useI18n } from '../../i18n/useI18n'
 import { CHEMISTRY_LAB_PATH } from '../../navigation/paths'
 import { type StarSummary, type WeeklyStars } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
 import { Button, Card } from '../ui'
 import { ToyImage } from './ToyImage'
@@ -21,7 +21,7 @@ export function ProgressBanner({ stars, thisWeek, lastWeek }: ProgressBannerProp
   const router = useRouter()
   const banner = bannerOf(stars, thisWeek, lastWeek)
   return (
-    <Card style={styles.card}>
+    <Card tint="green-soft">
       <View style={styles.row}>
         <View style={styles.words}>
           <Text role="heading" style={styles.title}>
@@ -32,17 +32,15 @@ export function ProgressBanner({ stars, thisWeek, lastWeek }: ProgressBannerProp
         {banner.toy ? <ToyImage url={banner.toy.imageUrl} size={TOY_SIZE} locked={banner.kind !== 'all-awake'} /> : null}
       </View>
       {banner.kind === 'ready' && banner.isNew ? (
-        <Button label={t('achievements.openLab')} variant="ghost" onPress={() => router.navigate(CHEMISTRY_LAB_PATH as Href)} style={styles.cta} />
+        <Button label={t('achievements.openLab')} variant="secondary" onPress={() => router.navigate(CHEMISTRY_LAB_PATH as Href)} />
       ) : null}
     </Card>
   )
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: tokens.color.green, borderColor: tokens.color.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[3] },
   words: { flex: 1, gap: tokens.space[1] },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
-  text: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
-  cta: { borderColor: tokens.color.ink },
+  title: { ...text.heading, color: tokens.color.ink },
+  text: { ...text.body, color: tokens.color.body },
 })

@@ -44,10 +44,10 @@ afterEach(() => jest.restoreAllMocks())
 
 describe('native and in-app splash (FR-2)', () => {
   it('share the sky colour behind Pin and Pin’s width', () => {
-    expect(SPLASH_BACKGROUND).toBe(tokens.color.blue)
+    expect(SPLASH_BACKGROUND).toBe(tokens.color.sky)
     expect(SPLASH_PIN_WIDTH).toBe(IN_APP_PIN_WIDTH)
     const splash = config.plugins?.find((plugin) => Array.isArray(plugin) && plugin[0] === 'expo-splash-screen')
-    expect(splash).toEqual(['expo-splash-screen', { backgroundColor: tokens.color.blue, image: './assets/images/pin@3x.png', imageWidth: 200 }])
+    expect(splash).toEqual(['expo-splash-screen', { backgroundColor: tokens.color.sky, image: './assets/images/pin@3x.png', imageWidth: 226 }])
   })
 })
 
@@ -59,7 +59,6 @@ describe('LaunchSplash', () => {
     await mount()
 
     expect(screen.getByRole('progressbar', { name: 'Getting your lab ready…' })).toBeTruthy()
-    expect(screen.queryByText('Getting your lab ready…')).toBeNull() // no words on screen, as in the mockup
     expect(screen.getByTestId('pin-picture', { includeHiddenElements: true })).toBeTruthy()
 
     answer(json(401, { error: { code: 'unauthorized', message: 'No', details: [] } }))

@@ -10,11 +10,11 @@ export type SpinnerProps = {
 export function Spinner({ label }: SpinnerProps) {
   return (
     <View accessible role="progressbar" accessibilityLabel={label} style={styles.box}>
-      <ActivityIndicator color={tokens.color.ink} />
+      <ActivityIndicator size="large" color={tokens.color.purple} />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  box: { alignItems: 'center', justifyContent: 'center', paddingVertical: tokens.space[6] },
+  box: { alignItems: 'center', justifyContent: 'center', paddingVertical: tokens.space[7] },
 })

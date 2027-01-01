@@ -1,11 +1,11 @@
-// The lab's centred popup (docs/specs/mobile-lab-landscape.md, 4): over the dimmed bench, at most 420 pt wide and 80%
-// of the screen high, scrolling inside. `LabPopup` (Steps, Safety, Pin) closes with ✕, a tap outside or Android back;
-// `LabCardPopup` (the intro, the guess, the end...) closes only with its own buttons and leaves the header in reach.
+// An activity's centred popup (docs/specs/mobile-lab-portrait.md): over the dimmed bench, at most 420 pt wide and 80%
+// of the screen high, scrolling inside. `LabPopup` (Steps, Safety) closes with ✕, a tap outside or Android back;
+// `LabCardPopup` ("Start again?") closes only with its own buttons.
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react'
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
-import { fontFamily } from '../../../theme/fonts'
+import { text } from '../../../theme/text'
 import { BACKDROP, tokens } from '../../../theme/tokens'
 import { IconButton } from '../../ui'
 import { readReducedMotion } from './sceneSetup'
@@ -39,8 +39,6 @@ export function LabPopup({ title, onClose, children }: LabPopupProps) {
       visible
       transparent
       animationType={animated ? 'fade' : 'none'}
-      // iOS shows a modal in portrait only unless told otherwise.
-      supportedOrientations={['portrait', 'landscape', 'landscape-left', 'landscape-right']}
       statusBarTranslucent
       navigationBarTranslucent
       onRequestClose={onClose}
@@ -64,11 +62,11 @@ export function LabPopup({ title, onClose, children }: LabPopupProps) {
   )
 }
 
-/** Covers the bench and the panel, not the header; `children` is a Card. */
-export function LabCardPopup({ children, boxRef }: { children: ReactNode; boxRef: Ref<ComponentRef<typeof View>> }) {
+/** Over the whole activity; `children` is a Card. */
+export function LabCardPopup({ children, boxRef }: { children: ReactNode; boxRef?: Ref<ComponentRef<typeof View>> }) {
   const size = useBoxSize()
   return (
-    <View style={[styles.fill, styles.centre, styles.dim]}>
+    <View style={[styles.fill, styles.centre, styles.dim, styles.above]}>
       <View ref={boxRef} collapsable={false} testID="lab-card" style={[styles.box, size]}>
         <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">
           {children}
@@ -80,14 +78,15 @@ export function LabCardPopup({ children, boxRef }: { children: ReactNode; boxRef
 
 const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
-  centre: { alignItems: 'center', justifyContent: 'center', padding: tokens.space[2] },
+  centre: { alignItems: 'center', justifyContent: 'center', padding: tokens.space[4] },
+  above: { zIndex: 2 },
   dim: { backgroundColor: BACKDROP },
   backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: BACKDROP },
   // `flexShrink`: a card also stays inside what the header leaves.
-  box: { width: '100%', flexShrink: 1, borderRadius: tokens.radius.lg, backgroundColor: tokens.color.sheet, overflow: 'hidden' },
+  box: { width: '100%', flexShrink: 1, borderRadius: tokens.radius.card, backgroundColor: tokens.color.surface, overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center', paddingLeft: tokens.space[4], paddingRight: tokens.space[1] },
   heading: { flex: 1 },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
+  title: { ...text.heading, color: tokens.color.ink },
   scroll: { flexGrow: 0, flexShrink: 1 },
   content: { gap: tokens.space[3], paddingHorizontal: tokens.space[4], paddingBottom: tokens.space[4] },
 })

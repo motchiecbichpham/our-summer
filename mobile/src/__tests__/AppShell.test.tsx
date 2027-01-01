@@ -1,4 +1,4 @@
-import { fireEvent, screen } from 'expo-router/testing-library'
+import { fireEvent, screen, waitFor, within } from 'expo-router/testing-library'
 
 import { homeWith, installFakeApi, json, rainbowMilk, student, type Routes } from '../testing/fakeApi'
 import { openApp, resetSecureStore, storeToken } from '../testing/renderApp'
@@ -34,19 +34,26 @@ describe('app shell', () => {
     await openApp('/')
     expect(await screen.findByText('Hi Mai!')).toBeTruthy()
     expect(screen).toHavePathname('/learn')
-    expect(screen.getByLabelText(/^Learn/)).toBeTruthy()
-    expect(screen.getByLabelText(/^Achievements/)).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Home' })).toBeSelected()
   })
 
-  it('the tab bar shows an icon per tab, named for screen readers, with no text labels', async () => {
+  it('the tab bar has the 6 tabs in order, each with its icon, and shows only the current one’s name', async () => {
     await signedIn()
     await openApp('/')
     expect(await screen.findByText('Hi Mai!')).toBeTruthy()
 
-    for (const [tab, name] of [['learn', 'Learn'], ['practice', 'Practice'], ['achievements', 'Achievements'], ['profile', 'Profile']]) {
-      expect(screen.getAllByTestId(`tab-icon-${tab}`, { includeHiddenElements: true }).length).toBeGreaterThan(0)
-      expect(screen.getByLabelText(new RegExp(`^${name}`))).toBeTruthy()
-      expect(screen.queryByText(name)).toBeNull()
+    const tabs = screen.getAllByRole('tab')
+    expect(tabs.map((tab) => tab.props.accessibilityLabel)).toEqual(['Home', 'My labs', 'Life', 'AI', 'Toy box', 'Me'])
+    for (const tab of tabs) {
+      expect(within(tab).getByTestId(/^tab-icon-/, { includeHiddenElements: true })).toBeTruthy()
+    }
+
+    for (const [name, path] of [['My labs', '/practice'], ['Life', '/life-science'], ['AI', '/ai-basics'], ['Toy box', '/achievements'], ['Me', '/profile'], ['Home', '/learn']] as const) {
+      await fireEvent.press(screen.getByRole('tab', { name }))
+      await waitFor(() => expect(screen).toHavePathname(path))
+      expect(screen.getByRole('tab', { name })).toBeSelected()
+      const shown = screen.getAllByRole('tab').filter((tab) => within(tab).queryByText(/./))
+      expect(shown.map((tab) => tab.props.accessibilityLabel)).toEqual([name])
     }
   })
 

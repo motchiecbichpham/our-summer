@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
 import { type MessageKey } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
 import { HUB_TABS, type HubTab } from './useHubList'
 
@@ -38,11 +38,11 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH_TARGET,
     justifyContent: 'center',
     paddingHorizontal: tokens.space[3],
-    borderRadius: tokens.radius.default,
+    borderRadius: tokens.radius.tile,
     borderWidth: 1,
-    borderColor: tokens.color['line-strong'],
-    backgroundColor: tokens.color.raised,
+    borderColor: tokens.color.line,
+    backgroundColor: tokens.color.surface,
   },
-  tabOn: { backgroundColor: tokens.color.green, borderColor: tokens.color.ink },
-  text: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color.ink },
+  tabOn: { backgroundColor: tokens.color['green-soft'], borderColor: tokens.color.ink },
+  text: { ...text.label, color: tokens.color.ink },
 })

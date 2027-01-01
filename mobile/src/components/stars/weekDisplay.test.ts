@@ -1,5 +1,5 @@
 import { starLevels, starSummary, weekOf } from '../../testing/starFixtures'
-import { badgeOrder, bannerOf, chartTopMinutes, highlightedDay, localDate, minutesText } from './weekDisplay'
+import { bannerOf, chartTopMinutes, highlightedDay, localDate, minutesText } from './weekDisplay'
 
 const MONDAY = '2026-12-21'
 
@@ -25,15 +25,6 @@ describe('highlightedDay', () => {
 
 it('localDate is the phone’s own date', () => {
   expect(localDate(new Date(2026, 0, 5, 0, 1))).toBe('2026-01-05')
-})
-
-describe('badgeOrder', () => {
-  const order = (level: number) => badgeOrder(starLevels, level).map((l) => l.level)
-  it('is the next one, the earned ones newest first, then the rest', () => {
-    expect(order(1)).toEqual([2, 1, 3, 4, 5, 6, 7, 8])
-    expect(order(3)).toEqual([4, 3, 2, 1, 5, 6, 7, 8])
-    expect(order(8)).toEqual([8, 7, 6, 5, 4, 3, 2, 1])
-  })
 })
 
 describe('bannerOf', () => {

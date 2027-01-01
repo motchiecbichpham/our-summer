@@ -3,9 +3,9 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
 import { AGE_GROUPS, ageButtonKeys, type AgeGroup } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
-import { Button } from '../ui'
+import { Button, Card } from '../ui'
 
 export type AgeQuestionProps = {
   /** Saves the range; resolves false when it could not be saved. */
@@ -28,14 +28,14 @@ export function AgeQuestion({ onPick }: AgeQuestionProps) {
   }
 
   return (
-    <View style={styles.box}>
+    <Card style={styles.box}>
       <Text style={styles.question}>{t('start.askAge')}</Text>
       <View style={styles.choices}>
         {AGE_GROUPS.map((ageGroup) => (
           <Button
             key={ageGroup}
             label={t(ageButtonKeys[ageGroup])}
-            variant="ghost"
+            variant="secondary"
             disabled={pending}
             onPress={() => void pick(ageGroup)}
             style={styles.choice}
@@ -47,14 +47,14 @@ export function AgeQuestion({ onPick }: AgeQuestionProps) {
           {t('start.ageSaveError')}
         </Text>
       ) : null}
-    </View>
+    </Card>
   )
 }
 
 const styles = StyleSheet.create({
   box: { gap: tokens.space[3] },
-  question: { fontFamily: fontFamily.medium, fontSize: tokens.font.md, color: tokens.color.ink },
+  question: text.lead,
   choices: { flexDirection: 'row', gap: tokens.space[2] },
   choice: { flex: 1 },
-  error: { fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color.danger },
+  error: { ...text.small, color: tokens.color.danger },
 })

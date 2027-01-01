@@ -1,61 +1,52 @@
 import { useRouter, type Href } from 'expo-router'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
 import { CHEMISTRY_LAB_PATH } from '../../navigation/paths'
-import { splitVisible, type ExperimentSummary } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
-import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
-import { Cover } from '../lifeScience/Cover'
-import { Card, Pill } from '../ui'
-import { materialKinds, topics } from './labDisplay'
+import { type ExperimentSummary, type MessageKey, type PracticeItem } from '../../shared'
+import { text } from '../../theme/text'
+import { tokens } from '../../theme/tokens'
+import { difficultyView } from '../data/factDisplay'
+import { COVER_CARD_HEIGHT, CoverCard } from '../layout'
+import { Pill, type IconName, type Tone } from '../ui'
+import { topics } from './labDisplay'
 
-/** One experiment in the list; the whole card opens it. */
-export function ExperimentCard({ experiment }: { experiment: ExperimentSummary }) {
+type Status = PracticeItem['status']
+const STATUS: Record<Status, { icon: IconName; tone: Tone; labelKey: MessageKey }> = {
+  in_progress: { icon: 'timer', tone: 'sky', labelKey: 'practiceList.statusInProgress' },
+  finished: { icon: 'check', tone: 'green', labelKey: 'practiceList.statusFinished' },
+}
+
+/** One experiment in a two-column list; the whole card opens it. With the student's `status` (My labs), that shows in place of the difficulty. */
+export function ExperimentCard({ experiment, status }: { experiment: ExperimentSummary; status?: Status }) {
   const { t, lang } = useI18n()
   const router = useRouter()
-  const topic = topics[experiment.topic]
   const stepsKey = new Intl.PluralRules(lang).select(experiment.stepCount) === 'one' ? 'lab.steps_one' : 'lab.steps_other'
-  const { visible, hidden } = splitVisible(experiment.materials)
 
   return (
-    <Pressable
-      role="link"
-      accessibilityLabel={experiment.name}
+    <CoverCard
+      label={status ? `${experiment.name}, ${t(STATUS[status].labelKey)}` : experiment.name}
       onPress={() => router.push(`${CHEMISTRY_LAB_PATH}/${experiment.slug}` as Href)}
-      style={styles.press}
+      cover={experiment.coverImage}
+      coverHeight={COVER_CARD_HEIGHT}
     >
-      <Card>
-        <Cover url={experiment.coverImage.url} alt={experiment.coverImage.alt} />
-        <Pill label={t(topic.labelKey)} tone={topic.tone} />
-        <Text style={styles.meta}>
-          {t(stepsKey, { count: experiment.stepCount })} · {t('cases.minutes', { n: experiment.estimatedMinutes })}
-        </Text>
-        <Text style={styles.name}>{experiment.name}</Text>
-        <Text style={styles.desc} numberOfLines={2}>
-          {experiment.shortDescription}
-        </Text>
-        <View role="list" accessibilityLabel={t('lab.materials')} style={styles.materials}>
-          {visible.map((m) => (
-            <View key={m.slug} role="listitem">
-              <Pill label={`${materialKinds[m.kind].symbol} ${m.name}`} tone={materialKinds[m.kind].tone} />
-            </View>
-          ))}
-          {hidden.length > 0 ? (
-            <View role="listitem" accessibilityLabel={hidden.map((m) => m.name).join(', ')}>
-              <Pill label={t('cases.moreDevices', { n: hidden.length })} />
-            </View>
-          ) : null}
-        </View>
-      </Card>
-    </Pressable>
+      <Text style={styles.topic}>{t(topics[experiment.topic].labelKey)}</Text>
+      <Text style={text.cardTitle}>{experiment.name}</Text>
+      <Text style={text.small}>
+        {t(stepsKey, { count: experiment.stepCount })} · {t('cases.minutes', { n: experiment.estimatedMinutes })}
+      </Text>
+      <View style={styles.status}>
+        {status ? (
+          <Pill testID={`practice-status-${status}`} icon={STATUS[status].icon} tone={STATUS[status].tone} label={t(STATUS[status].labelKey)} />
+        ) : (
+          <Pill {...difficultyView(experiment.difficulty, t)} />
+        )}
+      </View>
+    </CoverCard>
   )
 }
 
 const styles = StyleSheet.create({
-  press: { minHeight: MIN_TOUCH_TARGET },
-  name: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
-  desc: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
-  meta: { fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted },
-  materials: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space[2] },
+  topic: { ...text.smallStrong, color: tokens.color.muted },
+  status: { marginTop: 'auto', paddingTop: tokens.space[1] },
 })

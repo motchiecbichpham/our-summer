@@ -2,7 +2,7 @@ import { tokens } from '../../theme/tokens'
 import { SvgImage } from '../ui'
 
 /** A locked toy's silhouette colour. */
-const LOCKED_TINT = tokens.color['line-strong']
+const LOCKED_TINT = tokens.color.line
 
 type ToyImageProps = { url: string; size: number; locked?: boolean }
 

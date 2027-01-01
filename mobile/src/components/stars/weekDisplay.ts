@@ -1,6 +1,6 @@
 // What the weekly progress page shows (docs/specs/mobile-achievements.md, sections 4 and 5). Pure, so the rounding,
-// the chart's scale, the badge order and the banner's state are unit-tested.
-import { badgeState, toGo, type MessageKey, type StarLevel, type StarSummary, type WeeklyStars } from '../../shared'
+// the chart's scale and the banner's state are unit-tested.
+import { toGo, type MessageKey, type StarLevel, type StarSummary, type WeeklyStars } from '../../shared'
 
 export type Week = 'this' | 'last'
 type Day = WeeklyStars['days'][number]
@@ -44,12 +44,6 @@ export function highlightedDay(days: readonly Day[], week: Week, today: string):
   const todayIndex = week === 'this' ? days.findIndex((d) => d.date === today) : -1
   if (todayIndex >= 0) return todayIndex
   return days.findIndex((d) => d.seconds === busiestSeconds(days))
-}
-
-/** The next badge, then the earned ones (newest first), then the rest. */
-export function badgeOrder(levels: readonly StarLevel[], current: number): StarLevel[] {
-  const inState = (state: ReturnType<typeof badgeState>) => levels.filter((l) => badgeState(l.level, current) === state)
-  return [...inState('next'), ...inState('earned').reverse(), ...inState('locked')]
 }
 
 export type Banner =

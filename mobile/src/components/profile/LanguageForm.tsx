@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 import { languages, type LangCode } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
-import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
+import { tokens } from '../../theme/tokens'
+import { FilterChip } from '../ui'
 import { FormActions } from './FieldsForm'
 import { useSubmit } from './useSubmit'
 
@@ -17,23 +17,9 @@ export function LanguageForm({ current, submit, onCancel }: LanguageFormProps) {
   return (
     <View style={styles.form}>
       <View role="radiogroup" style={styles.options}>
-        {languages.map((l) => {
-          const selected = choice === l.code
-          return (
-            <Pressable
-              key={l.code}
-              role="radio"
-              accessibilityLabel={l.name}
-              accessibilityLanguage={l.code}
-              accessibilityState={{ checked: selected, disabled: pending }}
-              disabled={pending}
-              onPress={() => setChoice(l.code)}
-              style={[styles.option, selected ? styles.selected : null]}
-            >
-              <Text style={styles.label}>{l.name}</Text>
-            </Pressable>
-          )
-        })}
+        {languages.map((l) => (
+          <FilterChip key={l.code} role="radio" label={l.name} accessibilityLanguage={l.code} selected={choice === l.code} disabled={pending} onPress={() => setChoice(l.code)} />
+        ))}
       </View>
       <FormActions pending={pending} formError={formError} onSave={() => void run(() => submit(choice))} onCancel={onCancel} />
     </View>
@@ -42,16 +28,5 @@ export function LanguageForm({ current, submit, onCancel }: LanguageFormProps) {
 
 const styles = StyleSheet.create({
   form: { gap: tokens.space[3] },
-  options: { gap: tokens.space[2] },
-  option: {
-    minHeight: MIN_TOUCH_TARGET,
-    justifyContent: 'center',
-    paddingHorizontal: tokens.space[3],
-    borderRadius: tokens.radius.default,
-    borderWidth: 1,
-    borderColor: tokens.color['line-strong'],
-    backgroundColor: tokens.color.raised,
-  },
-  selected: { backgroundColor: tokens.color.green, borderColor: tokens.color.ink },
-  label: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
+  options: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space[2] },
 })

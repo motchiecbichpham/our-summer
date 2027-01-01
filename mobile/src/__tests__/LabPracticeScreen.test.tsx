@@ -11,7 +11,6 @@ import {
   fromShelf,
   lastBench,
   openLab,
-  openSuggestion,
   pressIn,
   SAVE,
   saves,
@@ -47,7 +46,7 @@ beforeEach(async () => {
   screenReader(false)
 })
 
-/** The tap path (the item sheet) is for a screen reader or a phone without 3D (docs/specs/mobile-lab-landscape.md, FR-8). */
+/** The tap path (the item sheet) is for a screen reader or a phone without 3D (docs/specs/mobile-lab-portrait.md). */
 const screenReader = (on: boolean) => jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(on)
 
 describe('lab practice: the scene and the bench', () => {
@@ -281,7 +280,6 @@ describe('lab practice: the scene and the bench', () => {
     await sceneReady()
     await fromShelf('Baking soda', 'Scoop in: Add to…', 'Bottle or cup')
 
-    await openSuggestion()
     expect(await screen.findByText(/You need the tablespoon to measure the baking soda\. Put it on the table first\./)).toBeTruthy()
     expect(sentOf('flash')).toEqual([{ v: 1, type: 'flash', keys: ['baking-soda', 'tablespoon'] }])
     expect(bodiesOf(fetchMock, SAVE)).toHaveLength(0)

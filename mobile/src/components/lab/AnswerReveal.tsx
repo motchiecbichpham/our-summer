@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { StyleSheet, Text } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
 import { Button } from '../ui'
 import { AnswerText } from './AnswerText'
@@ -13,11 +13,11 @@ export function AnswerReveal({ phenomenon, startOpen }: { phenomenon: string; st
   const { t } = useI18n()
   const [open, setOpen] = useState(startOpen)
   return (
-    <Callout tone="insight" title={t('experiment.why')}>
+    <Callout tone="green" icon="suggestion" title={t('experiment.why')}>
       {open ? <AnswerText text={phenomenon} /> : <Text style={styles.guess}>{t('experiment.guess')}</Text>}
       <Button
         label={t(open ? 'experiment.hideAnswer' : 'experiment.showAnswer')}
-        variant="ghost"
+        variant="secondary"
         onPress={() => setOpen(!open)}
         expanded={open}
       />
@@ -26,5 +26,5 @@ export function AnswerReveal({ phenomenon, startOpen }: { phenomenon: string; st
 }
 
 const styles = StyleSheet.create({
-  guess: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color.ink },
+  guess: { ...text.body, color: tokens.color.ink },
 })

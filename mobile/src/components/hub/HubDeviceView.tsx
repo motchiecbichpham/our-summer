@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
 import { type HubDeviceDetail, type HubShelf, type MessageKey } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
 import { SvgImage } from '../ui'
 import { HUB_VIEWS, viewUrl } from './hubViews'
@@ -41,10 +41,10 @@ export function HubDeviceView({ device }: { device: HubDeviceDetail }) {
 
 const styles = StyleSheet.create({
   main: { gap: tokens.space[2] },
-  eyebrow: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color.muted },
+  eyebrow: { ...text.label, color: tokens.color.muted },
   views: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space[3], paddingVertical: tokens.space[3] },
   view: { gap: tokens.space[1], alignItems: 'center' },
-  viewLabel: { fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color.muted },
-  factLabel: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color.muted },
-  fact: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color.ink },
+  viewLabel: { ...text.small, color: tokens.color.muted },
+  factLabel: { ...text.label, color: tokens.color.muted },
+  fact: { ...text.body, color: tokens.color.ink },
 })

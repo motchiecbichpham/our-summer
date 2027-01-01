@@ -3,7 +3,7 @@ import { GestureDetector } from 'react-native-gesture-handler'
 import { WebView } from 'react-native-webview'
 
 import { useI18n } from '../../../i18n/useI18n'
-import { fontFamily } from '../../../theme/fonts'
+import { text } from '../../../theme/text'
 import { tokens } from '../../../theme/tokens'
 import { embedUrl, isEmbedPage, sceneMessage } from './sceneGuard'
 import { type ViewRef } from './measure'
@@ -69,5 +69,5 @@ export function SceneView({ scene, drag, boxRef }: SceneViewProps) {
 const styles = StyleSheet.create({
   box: { flex: 1, overflow: 'hidden', backgroundColor: tokens.color.bg },
   web: { flex: 1, backgroundColor: tokens.color.bg },
-  status: { position: 'absolute', top: 0, left: 0, fontFamily: fontFamily.medium, fontSize: tokens.font.base, color: tokens.color.muted, padding: tokens.space[3] },
+  status: { position: 'absolute', top: 0, left: 0, ...text.small, color: tokens.color.muted, padding: tokens.space[3] },
 })

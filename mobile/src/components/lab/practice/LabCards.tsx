@@ -3,9 +3,9 @@ import { StyleSheet, Text } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
 import { type LabSession } from '../../../shared'
-import { fontFamily } from '../../../theme/fonts'
+import { text } from '../../../theme/text'
 import { tokens } from '../../../theme/tokens'
-import { Button, Card } from '../../ui'
+import { Button } from '../../ui'
 import { SafetyCallout } from '../SafetyCallout'
 
 type LabIntroProps = {
@@ -19,7 +19,8 @@ export function LabIntroCard({ session, tapActions, onStart }: LabIntroProps) {
   const { t } = useI18n()
   const { experiment } = session
   return (
-    <Card eyebrow={t('labIntro.title')}>
+    <>
+      <Text style={styles.eyebrow}>{t('labIntro.title')}</Text>
       <Text role="heading" style={styles.title}>
         {experiment.name}
       </Text>
@@ -27,7 +28,7 @@ export function LabIntroCard({ session, tapActions, onStart }: LabIntroProps) {
       <Text style={styles.text}>{t(tapActions ? 'mobile.lab.introBodyTap' : 'mobile.lab.introBody')}</Text>
       <SafetyCallout notes={session.safety} needsAdult={experiment.needsAdult} />
       <Button label={t('labIntro.go')} onPress={onStart} />
-    </Card>
+    </>
   )
 }
 
@@ -41,7 +42,7 @@ type WhatHappenedProps = {
 export function WhatHappenedCard({ phenomenon, guess, onNext }: WhatHappenedProps) {
   const { t } = useI18n()
   return (
-    <Card>
+    <>
       <Text role="heading" style={styles.title}>
         {t('labWhat.title')}
       </Text>
@@ -52,13 +53,14 @@ export function WhatHappenedCard({ phenomenon, guess, onNext }: WhatHappenedProp
       ) : null}
       <Text style={styles.text}>{phenomenon}</Text>
       <Button label={t('labWhat.next')} onPress={onNext} />
-    </Card>
+    </>
   )
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
-  strong: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
-  right: { color: tokens.color['success-ink'] },
-  text: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
+  eyebrow: { ...text.smallStrong, color: tokens.color['purple-ink'] },
+  title: text.lead,
+  strong: { ...text.strong, color: tokens.color.ink },
+  right: { color: tokens.color['green-ink'] },
+  text: { ...text.body, color: tokens.color.body },
 })

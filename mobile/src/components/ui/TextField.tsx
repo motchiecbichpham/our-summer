@@ -1,85 +1,92 @@
-import { useState } from 'react'
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native'
+import { useState, type ReactNode } from 'react'
+import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
+import { Icon, type IconName } from './Icon'
+import { IconButton } from './IconButton'
+
+const HEIGHT = 54
+const ICON_SIZE = 22
 
 export type TextFieldProps = {
   label: string
   value: string
   onChangeText: (value: string) => void
-  /** Already translated; shown under the input, which is then marked invalid. */
+  icon?: IconName
+  /** Already translated; shown under the input, which is then marked invalid. It replaces the hint. */
   error?: string
   hint?: string
-  /** A password: hidden, with a Show / Hide button (as on sign-in). */
+  /** A password: hidden, with an eye that shows it. */
   secure?: boolean
+  /** Off when the placeholder or the page already says it: the label is then only read out. */
+  showLabel?: boolean
+  placeholder?: string
+  maxLength?: number
+  returnKeyType?: TextInputProps['returnKeyType']
+  keyboardType?: TextInputProps['keyboardType']
   autoComplete?: TextInputProps['autoComplete']
+  autoCapitalize?: TextInputProps['autoCapitalize']
   editable?: boolean
   testID?: string
+  errorTestID?: string
+  /** Shown under the error (the email-taken "sign in instead" link). */
+  children?: ReactNode
 }
 
-/** A labelled text input with its error under it (docs/specs/profile.md, "Errors show under the field"). */
-export function TextField({ label, value, onChangeText, error, hint, secure = false, autoComplete, editable = true, testID }: TextFieldProps) {
+/** The app's text input: its label above, an icon inside, its hint or error under it. */
+export function TextField({ label, value, onChangeText, icon, error, hint, secure = false, showLabel = true, autoCapitalize = 'none', editable = true, testID, errorTestID, children, ...input }: TextFieldProps) {
   const { t } = useI18n()
   const [shown, setShown] = useState(false)
   return (
     <View testID={testID} style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
-      <View style={styles.row}>
+      {showLabel ? <Text style={styles.label}>{label}</Text> : null}
+      <View style={[styles.control, error ? styles.invalid : null]}>
+        {icon ? <Icon name={icon} size={ICON_SIZE} color={tokens.color.muted} /> : null}
         <TextInput
+          {...input}
           accessibilityLabel={label}
           aria-invalid={error ? true : undefined}
-          style={[styles.input, error ? styles.invalid : null]}
+          style={styles.input}
+          placeholderTextColor={tokens.color.muted}
           value={value}
           onChangeText={onChangeText}
           secureTextEntry={secure && !shown}
-          autoCapitalize="none"
+          autoCapitalize={autoCapitalize}
           autoCorrect={false}
-          autoComplete={autoComplete}
           editable={editable}
         />
-        {secure ? (
-          <Pressable
-            role="button"
-            accessibilityLabel={t(shown ? 'signin.hide' : 'signin.show')}
-            accessibilityState={{ selected: shown }}
-            onPress={() => setShown(!shown)}
-            style={styles.toggle}
-          >
-            <Text style={styles.toggleText}>{t(shown ? 'signin.hide' : 'signin.show')}</Text>
-          </Pressable>
-        ) : null}
+        {secure ? <IconButton icon={shown ? 'hide' : 'show'} accessibilityLabel={t(shown ? 'signin.hide' : 'signin.show')} onPress={() => setShown(!shown)} style={styles.eye} /> : null}
       </View>
-      {hint && !error ? <Text style={styles.hint}>{hint}</Text> : null}
+      {hint && !error ? <Text style={text.small}>{hint}</Text> : null}
       {error ? (
-        <Text role="alert" style={styles.error}>
+        <Text role="alert" testID={errorTestID} style={styles.error}>
           {error}
         </Text>
       ) : null}
+      {children}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  field: { gap: tokens.space[2] },
-  label: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color.ink },
-  row: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[2] },
-  input: {
-    flex: 1,
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: tokens.space[3],
-    borderRadius: tokens.radius.default,
-    borderWidth: 1,
-    borderColor: tokens.color['line-strong'],
-    backgroundColor: tokens.color.raised,
-    fontFamily: fontFamily.regular,
-    fontSize: tokens.font.md,
-    color: tokens.color.ink,
+  field: { gap: 6 },
+  label: { ...text.smallStrong, color: tokens.color.body },
+  control: {
+    minHeight: HEIGHT,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: tokens.space[2],
+    paddingHorizontal: tokens.space[4],
+    borderRadius: tokens.radius.input,
+    borderWidth: 2,
+    borderColor: tokens.color.line,
+    backgroundColor: tokens.color.surface,
   },
   invalid: { borderColor: tokens.color.danger },
-  toggle: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center', paddingHorizontal: tokens.space[2] },
-  toggleText: { fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color.muted },
-  hint: { fontFamily: fontFamily.regular, fontSize: tokens.font.sm, color: tokens.color.muted },
-  error: { fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color.danger },
+  // No line height: iOS would draw the typed text low in the field.
+  input: { ...text.body, lineHeight: undefined, flex: 1, minHeight: MIN_TOUCH_TARGET, paddingVertical: 0, color: tokens.color.ink },
+  eye: { marginRight: -tokens.space[3] },
+  error: { ...text.smallStrong, color: tokens.color.danger },
 })

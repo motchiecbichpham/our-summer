@@ -4,11 +4,14 @@ import { StyleSheet, Text, View } from 'react-native'
 import { postAiWhatIf } from '../../../api/aiBasics'
 import { useI18n } from '../../../i18n/useI18n'
 import { type AiActivity, type AiWhatIfView, type WhatIfResult } from '../../../shared'
-import { fontFamily } from '../../../theme/fonts'
+import { text } from '../../../theme/text'
 import { tokens } from '../../../theme/tokens'
 import { WhatIfResultCard } from '../../lab/learning/WhatIfResultCard'
+import { ScenePage } from '../../layout'
 import { Button } from '../../ui'
 import { AiBoard } from '../boards/AiBoard'
+
+const HERO_HEIGHT = 90
 
 type AiWhatIfProps = { slug: string; activity: AiActivity; whatIf: AiWhatIfView; guess: string; onExit: () => void }
 
@@ -33,21 +36,20 @@ export function AiWhatIf({ slug, activity, whatIf, guess, onExit }: AiWhatIfProp
   }, [slug, whatIf.id, guess, lang])
 
   return (
-    <View style={styles.main}>
+    <ScenePage scene="ai" heroHeight={HERO_HEIGHT} close={{ label: t('mobile.back'), onPress: onExit }}>
       <View style={styles.bar}>
         <Text accessibilityLiveRegion="polite" style={styles.strong}>
           {t('learn.whatIfBanner', { label: whatIf.label })}
         </Text>
-        <Button label={t('learn.stop')} variant="ghost" onPress={onExit} />
+        <Button label={t('learn.stop')} variant="secondary" onPress={onExit} />
       </View>
       {whatIf.state ? <AiBoard activity={activity} state={whatIf.state} onChange={ignore} readOnly /> : null}
       <WhatIfResultCard whatIf={whatIf} guessOptionId={guess} result={outcome.result} failed={outcome.failed} onBack={onExit} />
-    </View>
+    </ScenePage>
   )
 }
 
 const styles = StyleSheet.create({
-  main: { gap: tokens.space[3] },
   bar: { gap: tokens.space[2] },
-  strong: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
+  strong: text.heading,
 })

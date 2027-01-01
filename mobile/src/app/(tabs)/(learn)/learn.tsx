@@ -1,25 +1,28 @@
 import { useIsFocused, useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { StyleSheet, Text } from 'react-native'
+import { Text } from 'react-native'
 
 import { markTourDone, updateProfile } from '../../../api/profile'
 import { useAuth, useSession } from '../../../auth/useSession'
 import { AgeQuestion } from '../../../components/home/AgeQuestion'
-import { CategoryGrid } from '../../../components/home/CategoryGrid'
-import { HomeHeader } from '../../../components/home/HomeHeader'
+import { ExploreSection } from '../../../components/home/ExploreSection'
+import { HomeHero } from '../../../components/home/HomeHero'
 import { SuggestionCard } from '../../../components/home/SuggestionCard'
 import { useHome, type HomeState } from '../../../components/home/useHome'
+import { ScenePage } from '../../../components/layout'
 import { CoachMarks } from '../../../components/tour/CoachMarks'
 import { homeCoachSteps } from '../../../components/tour/coachSteps'
-import { ErrorState, Screen, Spinner } from '../../../components/ui'
+import { Card, ErrorState, Spinner } from '../../../components/ui'
 import { useI18n } from '../../../i18n/useI18n'
 import { suggestionPath, type AgeGroup, type PublicUser } from '../../../shared'
-import { fontFamily } from '../../../theme/fonts'
-import { tokens } from '../../../theme/tokens'
+import { text } from '../../../theme/text'
 
-// Home, the Learn tab's first screen (docs/specs/mobile-splash-login-home.md): the greeting, the suggested mission
-// picked by age range as a banner (docs/specs/home-onboarding.md), then the Learn sections as a grid of covers, with
-// the coach marks the first time (docs/specs/product-tour.md).
+// Home, the first tab (docs/specs/mobile-splash-login-home.md): Pin's hello with the level and the stars, the
+// suggested mission picked by age range (docs/specs/home-onboarding.md), then the app's sections, with the coach marks
+// the first time (docs/specs/product-tour.md).
+
+/** The scene's height below the status bar. */
+const HERO_HEIGHT = 283
 
 export default function HomeScreen() {
   const session = useSession()
@@ -45,12 +48,11 @@ function Home({ user }: { user: PublicUser }) {
   }
 
   return (
-    <Screen>
-      <HomeHeader nickname={user.nickname} />
+    <ScenePage scene="meadow" heroHeight={HERO_HEIGHT} body="open" hero={<HomeHero nickname={user.nickname} />}>
       <HomeBody state={state} onRetry={reload} onPickAge={saveAge} highlight={tour.target} />
-      <CategoryGrid highlighted={tour.target === 'explore'} />
+      {state.kind === 'loading' ? null : <ExploreSection highlighted={tour.target === 'explore'} mission={state.kind === 'ready' ? state.home.suggestion?.slug : undefined} />}
       {tour.steps ? <CoachMarks steps={tour.steps} index={tour.index} onIndexChange={tour.setIndex} onEnd={tour.end} /> : null}
-    </Screen>
+    </ScenePage>
   )
 }
 
@@ -64,11 +66,15 @@ type HomeBodyProps = {
 function HomeBody({ state, onRetry, onPickAge, highlight }: HomeBodyProps) {
   const { t } = useI18n()
   const router = useRouter()
-  if (state.kind === 'loading') return <Spinner label={t('start.loading')} />
+  if (state.kind === 'loading') return <Card><Spinner label={t('start.loading')} /></Card>
   if (state.kind === 'error') return <ErrorState message={t(state.offline ? 'mobile.offline' : 'start.error')} onRetry={onRetry} />
   const { ageGroup, suggestion } = state.home
   if (!ageGroup) return <AgeQuestion onPick={onPickAge} />
-  if (!suggestion) return <Text style={styles.lead}>{t('start.empty')}</Text>
+  if (!suggestion) return (
+      <Card>
+        <Text style={text.body}>{t('start.empty')}</Text>
+      </Card>
+    )
   return (
     <SuggestionCard suggestion={suggestion} highlight={highlight} onStart={() => router.push(suggestionPath(suggestion) as Href)} />
   )
@@ -109,7 +115,3 @@ function useHomeTour(user: PublicUser, state: HomeState) {
 
   return { steps, index, setIndex, end, target: steps ? (steps[index]?.target ?? null) : null }
 }
-
-const styles = StyleSheet.create({
-  lead: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
-})

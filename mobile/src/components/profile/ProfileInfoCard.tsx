@@ -4,9 +4,9 @@ import { StyleSheet, Text, View } from 'react-native'
 import { changePassword, updateProfile } from '../../api/profile'
 import { useI18n } from '../../i18n/useI18n'
 import { currentPasswordError, languages, nicknameError, passwordError, type MessageKey, type Profile } from '../../shared'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
-import { Card, Icon, IconButton, type IconName } from '../ui'
+import { Card, IconButton, IconTile, type IconName, type Tone } from '../ui'
 import { FieldsForm } from './FieldsForm'
 import { LanguageForm } from './LanguageForm'
 
@@ -16,16 +16,13 @@ import { LanguageForm } from './LanguageForm'
 type RowId = 'nickname' | 'email' | 'password' | 'language'
 type RowStatus = { row: RowId; message: MessageKey }
 
-/** Each row's icon on its own colour tile (the mockup's blue, amber, pink and green, as the app's pastel tokens). */
-const ROW_ICONS: Record<RowId, { name: IconName; tile: string }> = {
-  nickname: { name: 'user', tile: tokens.color.blue },
-  email: { name: 'mail', tile: tokens.color.amber },
-  password: { name: 'lock', tile: tokens.color.red },
-  language: { name: 'globe', tile: tokens.color.green },
+/** Each row's icon on its own colour tile. */
+const ROW_ICONS: Record<RowId, { icon: IconName; tone: Tone }> = {
+  nickname: { icon: 'user', tone: 'coral' },
+  email: { icon: 'mail', tone: 'purple' },
+  password: { icon: 'key', tone: 'sun' },
+  language: { icon: 'globe', tone: 'sky' },
 }
-const ICON_TILE = 44
-const ROW_ICON_SIZE = 22
-const LOCK_ICON_SIZE = 14
 
 const STATUS_MS = 4000
 /** The password message is longer: it stays a little longer. */
@@ -93,22 +90,14 @@ export function ProfileInfoCard({ profile, onChange }: ProfileInfoCardProps) {
   ]
 
   return (
-    <Card style={styles.card}>
-      <View style={styles.header}>
-        <Text style={styles.eyebrow}>{t('profile.infoTitle')}</Text>
-        <View style={styles.privateNote}>
-          <Icon name="lock" size={LOCK_ICON_SIZE} color={tokens.color.muted} />
-          <Text style={styles.private}>{t('profile.private')}</Text>
-        </View>
-      </View>
+    <>
+    <Card title={t('profile.infoTitle')} style={styles.card}>
       {rows.map((row) => {
         const editing = open === row.id && row.id !== 'email'
         return (
           <View key={row.id} style={styles.row}>
             <View style={styles.view}>
-              <View style={[styles.tile, { backgroundColor: ROW_ICONS[row.id].tile }]} aria-hidden>
-                <Icon name={ROW_ICONS[row.id].name} size={ROW_ICON_SIZE} />
-              </View>
+              <IconTile {...ROW_ICONS[row.id]} />
               <View style={styles.text}>
                 <Text style={styles.label}>{t(row.label)}</Text>
                 {editing ? null : <Text style={styles.value}>{row.value}</Text>}
@@ -127,20 +116,18 @@ export function ProfileInfoCard({ profile, onChange }: ProfileInfoCardProps) {
         )
       })}
     </Card>
+    <Text style={styles.private}>{t('profile.private')}</Text>
+    </>
   )
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 0, backgroundColor: tokens.color.raised, borderWidth: 2, borderColor: tokens.color['line-soft'] },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.space[2], paddingBottom: tokens.space[3] },
-  eyebrow: { fontFamily: fontFamily.bold, fontSize: tokens.font.xs, letterSpacing: 1, textTransform: 'uppercase', color: tokens.color.muted },
-  privateNote: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: tokens.space[1] },
-  private: { flexShrink: 1, fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color.muted },
-  row: { gap: tokens.space[3], paddingVertical: tokens.space[3], borderTopWidth: 1, borderTopColor: tokens.color.line },
+  card: { gap: 0 },
+  private: { ...text.small, textAlign: 'center' },
+  row: { gap: tokens.space[3], paddingVertical: tokens.space[3] },
   view: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[3] },
-  tile: { width: ICON_TILE, height: ICON_TILE, borderRadius: tokens.radius.default, alignItems: 'center', justifyContent: 'center' },
-  text: { flex: 1, gap: tokens.space[1] },
-  label: { fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color.muted },
-  value: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
-  status: { fontFamily: fontFamily.medium, fontSize: tokens.font.sm, color: tokens.color.success },
+  text: { flex: 1 },
+  label: text.small,
+  value: { ...text.strong, color: tokens.color.ink },
+  status: { ...text.smallStrong, color: tokens.color['green-ink'] },
 })

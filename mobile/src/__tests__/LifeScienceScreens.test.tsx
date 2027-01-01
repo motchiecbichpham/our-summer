@@ -51,7 +51,7 @@ describe('Life Science list', () => {
     expect(screen.getByText('Plants')).toBeTruthy()
     expect(screen.getByText('Human body')).toBeTruthy()
     expect(screen.getAllByText('4 lessons · 20 min')).toHaveLength(2)
-    expect(screen.getByText('Primary · ★★☆')).toBeTruthy()
+    expect(screen.getByText('Primary · Intermediate')).toBeTruthy()
     expect(screen.getByLabelText(howASeedGrows.coverImage.alt)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull()
     const url = urlsOf(fetchMock, '/api/life-science-courses')[0]
@@ -182,7 +182,7 @@ describe('Life Science course', () => {
 
     expect(await screen.findByRole('heading', { name: 'How a seed grows' })).toBeTruthy()
     expect(screen.getByText('Plants')).toBeTruthy()
-    expect(screen.getByText('20 min · 4 lessons · Primary · ★☆☆')).toBeTruthy()
+    for (const fact of ['20 min', '4 lessons', 'Primary', 'Beginner']) expect(screen.getByText(fact)).toBeTruthy()
     expect(screen.getByLabelText(howASeedGrows.coverImage.alt)).toBeTruthy()
     const lessons = screen.getAllByTestId('lesson-title').map((title) => title.props.children)
     expect(lessons).toEqual([
@@ -221,8 +221,6 @@ describe('Life Science course', () => {
     })
     await act(async () => router.push('/life-science/how-a-seed-grows'))
     await screen.findByRole('heading', { name: 'How a seed grows' })
-    // The fixed bar above the content: back, then the course's title.
-    expect(within(screen.getByTestId('screen-header')).getByText('How a seed grows')).toBeTruthy()
     await fireEvent.press(screen.getByRole('link', { name: 'Back' }))
 
     expect(await screen.findByText('1 course')).toBeTruthy()

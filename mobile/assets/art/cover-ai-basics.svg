@@ -1,34 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
-  <!-- AI Basics cover: a chip with Pin's camera eye, sorting shapes it has seen. Tokens from client/src/styles/tokens.css. -->
-  <g stroke="#1d1b18" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-    <ellipse cx="120" cy="218" rx="78" ry="7" fill="#c6bbac" stroke="none" opacity="0.5"/>
-    <!-- links from the shapes to the chip -->
-    <path d="M52 52 L86 86 M190 50 L154 86 M44 166 L86 146" fill="none" stroke="#6f6961" stroke-width="3" stroke-dasharray="2 8"/>
-    <!-- chip pins -->
-    <g stroke-width="3" fill="#d9a441">
-      <rect x="92" y="62" width="10" height="18" rx="2"/>
-      <rect x="115" y="62" width="10" height="18" rx="2"/>
-      <rect x="138" y="62" width="10" height="18" rx="2"/>
-      <rect x="92" y="160" width="10" height="18" rx="2"/>
-      <rect x="115" y="160" width="10" height="18" rx="2"/>
-      <rect x="138" y="160" width="10" height="18" rx="2"/>
-      <rect x="62" y="92" width="18" height="10" rx="2"/>
-      <rect x="62" y="115" width="18" height="10" rx="2"/>
-      <rect x="62" y="138" width="18" height="10" rx="2"/>
-      <rect x="160" y="92" width="18" height="10" rx="2"/>
-      <rect x="160" y="115" width="18" height="10" rx="2"/>
-      <rect x="160" y="138" width="18" height="10" rx="2"/>
-    </g>
-    <!-- chip body with the eye -->
-    <rect x="76" y="76" width="88" height="88" rx="14" fill="#bcd99c"/>
-    <circle cx="120" cy="120" r="30" fill="#6f6961"/>
-    <circle cx="120" cy="120" r="22" fill="#34302b" stroke="none"/>
-    <circle cx="120" cy="120" r="11" fill="#6f8fb3" stroke="none"/>
-    <circle cx="115" cy="114" r="3.5" fill="#fbf7f1" stroke="none"/>
-    <!-- shapes -->
-    <circle cx="44" cy="44" r="20" fill="#f2b53c"/>
-    <path d="M196 22 L222 66 H170 Z" fill="#5fae6a"/>
-    <rect x="18" y="158" width="38" height="38" rx="6" fill="#e77fa6"/>
-    <path d="M192 160 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5 z" fill="#fbf7f1" stroke-width="3"/>
-  </g>
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M60 110.5C81.5391 110.5 99 108.933 99 107C99 105.067 81.5391 103.5 60 103.5C38.4609 103.5 21 105.067 21 107C21 108.933 38.4609 110.5 60 110.5Z" fill="#A9DDF5"/>
+<path d="M31 29L31.1667 29.1667M41 39L40.8333 38.8333M88 31L87.85 31.15M79 40L79.15 39.85M29 83L29.1833 82.9M40 77L39.8167 77.1M34.1667 32.1667L34.5 32.5M37.5 35.5L37.8333 35.8333M81.85 37.15L82.15 36.85M84.85 34.15L85.15 33.85M32.4833 81.1L32.85 80.9M36.15 79.1L36.5167 78.9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
+<path d="M46 36V45M60 36V45M74 36V45M46 82V91M60 82V91M74 82V91M31 53H40M31 65H40M80 53H89M80 65H89" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
+<path d="M46 36V45M60 36V45M74 36V45M46 82V91M60 82V91M74 82V91M31 53H40M31 65H40M80 53H89M80 65H89" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#FFC93C"/>
+<path d="M76 42H44C40.134 42 37 45.134 37 49V77C37 80.866 40.134 84 44 84H76C79.866 84 83 80.866 83 77V49C83 45.134 79.866 42 76 42Z" fill="#A6E59A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
+<path d="M60 78C68.2843 78 75 71.2843 75 63C75 54.7157 68.2843 48 60 48C51.7157 48 45 54.7157 45 63C45 71.2843 51.7157 78 60 78Z" fill="#6F7A90" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
+<path d="M60 73C65.5228 73 70 68.5228 70 63C70 57.4772 65.5228 53 60 53C54.4772 53 50 57.4772 50 63C50 68.5228 54.4772 73 60 73Z" fill="#2B3550"/>
+<path d="M60 68.5C63.0376 68.5 65.5 66.0376 65.5 63C65.5 59.9624 63.0376 57.5 60 57.5C56.9624 57.5 54.5 59.9624 54.5 63C54.5 66.0376 56.9624 68.5 60 68.5Z" fill="#3BA7F0"/>
+<path d="M57.5 62.25C58.4665 62.25 59.25 61.4665 59.25 60.5C59.25 59.5335 58.4665 58.75 57.5 58.75C56.5335 58.75 55.75 59.5335 55.75 60.5C55.75 61.4665 56.5335 62.25 57.5 62.25Z" fill="white"/>
+<path d="M23 33C28.5228 33 33 28.5228 33 23C33 17.4772 28.5228 13 23 13C17.4772 13 13 17.4772 13 23C13 28.5228 17.4772 33 23 33Z" fill="#FFC93C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
+<path d="M96 11L109 32H83L96 11Z" fill="#4FBF67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
+<path d="M27 80H14C12.3431 80 11 81.3431 11 83V96C11 97.6569 12.3431 99 14 99H27C28.6569 99 30 97.6569 30 96V83C30 81.3431 28.6569 80 27 80Z" fill="#FF8FB8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
+<path d="M97 80C98 86 101.333 89.3333 107 90C101.333 91 98 94.3333 97 100C96 94.3333 92.6667 91 87 90C92.6667 89.3333 96 86 97 80Z" fill="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
 </svg>

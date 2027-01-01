@@ -1,6 +1,5 @@
 // Puts the lab together: the scene (WebView), the bench and its moves, the item sheet, and the steps around them.
 // The scene reads the bench and hands taps back through a ref, so it always sees the latest of each.
-import * as ScreenOrientation from 'expo-screen-orientation'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { useI18n } from '../../../i18n/useI18n'
@@ -55,17 +54,6 @@ export function useLabPractice({ session, again, whatIf, onAgainHandled, onBack 
     },
   })
   const dragStart = useDragStart(drag)
-
-  // Turned over from one landscape side to the other: what the drag measured moved (E-2).
-  const { cancel } = dragStart
-  const cancelDrag = useRef(cancel)
-  useLayoutEffect(() => {
-    cancelDrag.current = cancel
-  })
-  useEffect(() => {
-    const sub = ScreenOrientation.addOrientationChangeListener(() => cancelDrag.current())
-    return () => sub.remove()
-  }, [])
 
   // The screen reader was turned off with an item's actions open: they go.
   const { close: closeSheet, openShelf } = sheet

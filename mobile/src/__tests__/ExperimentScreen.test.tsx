@@ -19,7 +19,7 @@ const DETAIL = 'GET /api/experiments/mini-volcano'
 const PREDICTION = 'POST /api/experiments/mini-volcano/prediction'
 const RECALL = 'POST /api/experiments/mini-volcano/recall'
 const SERVER_ERROR = json(500, { error: { code: 'internal', message: 'boom', details: [] } })
-const PRACTICE_STUB = { '(tabs)/(learn,practice,stars)/chemistry-lab/[slug]/practice': () => <Text>Practice screen</Text> }
+const PRACTICE_STUB = { '(tabs)/(learn,practice,life,machines,stars)/chemistry-lab/[slug]/practice': () => <Text>Practice screen</Text> }
 const START = 'Try it in the lab →'
 
 const open = async (routes: Routes, stubs: Record<string, () => ReactNode> = PRACTICE_STUB, url = '/chemistry-lab/mini-volcano') => {
@@ -57,11 +57,10 @@ describe('Experiment detail', () => {
 
     expect(await screen.findByRole('heading', { name: 'Mini volcano' })).toBeTruthy()
     expect(screen.getByText('Acids & bases')).toBeTruthy()
-    expect(screen.getByText('15 min · 3 steps · Primary · Beginner')).toBeTruthy()
+    for (const fact of ['15 min', '3 steps', 'Beginner', 'Primary']) expect(screen.getAllByText(fact).length).toBeGreaterThan(0)
     expect(screen.getByText(miniVolcano.shortDescription)).toBeTruthy()
     expect(screen.getByLabelText(miniVolcano.coverImage.alt)).toBeTruthy()
-    expect(screen.getByText('Ingredients')).toBeTruthy()
-    expect(screen.getByText('Equipment')).toBeTruthy()
+    expect(screen.getByText('What you need')).toBeTruthy()
     expect(screen.getByText('2–3 tablespoons')).toBeTruthy()
     expect(screen.getByText('Stay safe')).toBeTruthy()
     expect(screen.getByText(/Don't drink or taste the mixture\./)).toBeTruthy()
@@ -74,22 +73,14 @@ describe('Experiment detail', () => {
     expect(String(fetchMock.mock.calls.find(([u]) => String(u).includes('/api/experiments/mini-volcano'))?.[0])).toContain('lang=en')
   })
 
-  it('shows the practice button once, right after the cover, on the row of the topic tag', async () => {
+  it('keeps the practice button in a bar at the bottom, once', async () => {
     await open({ [DETAIL]: json(200, volcanoDetail()) })
     await screen.findByRole('heading', { name: 'Mini volcano' })
 
     const order = renderedOrder(screen.toJSON())
-    const cover = order.indexOf(miniVolcano.coverImage.alt)
-    const button = order.indexOf(START)
-    expect(cover).toBeGreaterThanOrEqual(0)
-    expect(order.indexOf('Acids & bases')).toBeGreaterThan(cover)
-    expect(button).toBeGreaterThan(order.indexOf('Acids & bases'))
-    expect(button).toBeLessThan(order.indexOf('15 min · 3 steps · Primary · Beginner'))
+    expect(order.indexOf(miniVolcano.coverImage.alt)).toBeLessThan(order.indexOf('Acids & bases'))
+    expect(order.indexOf(START)).toBeGreaterThan(order.indexOf('Slowly pour in the vinegar.'))
     expect(screen.getAllByRole('button', { name: START })).toHaveLength(1)
-
-    const row = within(screen.getByTestId('experiment-top-row'))
-    expect(row.getByText('Acids & bases')).toBeTruthy()
-    expect(row.getByRole('button', { name: START })).toBeTruthy()
   })
 
   it('starts with the adult line when the experiment needs an adult, and hides an empty callout', async () => {
@@ -128,7 +119,6 @@ describe('Experiment detail', () => {
   it('offers to continue or try again by the student status', async () => {
     await open({ [DETAIL]: json(200, volcanoDetail({ myStatus: 'finished' })) })
     const again = await screen.findByRole('button', { name: 'Try it again' })
-    expect(StyleSheet.flatten(again.props.style).backgroundColor).toBe(tokens.color.amber)
     await fireEvent.press(again)
 
     expect(await screen.findByText('Practice screen')).toBeTruthy()

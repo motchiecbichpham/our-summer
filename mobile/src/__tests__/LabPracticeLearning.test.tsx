@@ -9,7 +9,7 @@ import {
   bodiesOf,
   fromShelf,
   openLab,
-  openSuggestion,
+  pinSays,
   PREDICTION,
   pressIn,
   RESTART,
@@ -45,41 +45,39 @@ beforeEach(async () => {
   scene.reset()
   await AsyncStorage.clear()
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
-  // The tap path: the item sheet is for a screen reader or a phone without 3D (docs/specs/mobile-lab-landscape.md, FR-8).
+  // The tap path: the item sheet is for a screen reader or a phone without 3D (docs/specs/mobile-lab-portrait.md, FR-8).
   jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true)
 })
 
 describe('lab practice: Pin, the coach', () => {
-  it("the suggestion opens with Pin's hint", async () => {
+  it('"Help me, Pin" says Pin’s hint', async () => {
     const session = sessionWith(null)
     await openLab(session)
     await fireEvent.press(await screen.findByRole('button', { name: t('labIntro.go') }))
 
-    await openSuggestion()
+    await fireEvent.press(screen.getByRole('button', { name: t('mobile.lab.helpPin') }))
 
     // The shared brain on an empty bench: the first missing step, at level 1.
     const model = labModelOf(session)
     const decision = new LabCoachBrain(model, session.steps.length, 0).ask([], null, 0)
     const hint = t(labCoachKey(model, decision), labCoachParams(model, labText(t, 'en', model), decision))
-    expect(within(screen.getByTestId('coach-chat')).getByText(hint, { exact: false })).toBeTruthy()
+    expect(pinSays().getByText(hint, { exact: false })).toBeTruthy()
   })
 
-  it('shows a move\'s warning in the suggestion, also once Pin is off (saved)', async () => {
+  it('says a move\'s warning, also once Pin is off (saved)', async () => {
     const fetchMock = await openLab(sessionWith(SET_UP.slice(0, 2)), { [SETTINGS]: json(200, { coachEnabled: false }) })
     await screen.findByText(t('labPractice.welcomeBack'))
     const warning = 'You need the tablespoon to measure the baking soda. Put it on the table first.'
 
     await fromShelf('Baking soda', 'Scoop in: Add to…', 'Bottle or cup')
-    await openSuggestion()
-    expect(within(screen.getByTestId('coach-chat')).getByText(warning, { exact: false })).toBeTruthy()
-    await pressIn('lab-popup', t('labPractice.close'))
+    // The item's actions are still open; Pin is above them.
+    expect(pinSays().getByText(warning, { exact: false })).toBeTruthy()
 
-    await pressIn('lab-bar', t('coach.settingOn'))
+    await pressIn('lab-tools', t('coach.settingOn'))
     await waitFor(() => expect(bodiesOf(fetchMock, SETTINGS)).toEqual([{ coachEnabled: false }]))
-    expect(within(screen.getByTestId('lab-bar')).getByRole('button', { name: t('coach.settingOff') })).toBeTruthy()
-    await openSuggestion()
-    expect(screen.queryByTestId('coach-chat')).toBeNull()
-    expect(within(screen.getByTestId('lab-popup')).getByText(warning)).toBeTruthy()
+    expect(within(screen.getByTestId('lab-tools')).getByRole('button', { name: t('coach.settingOff') })).toBeTruthy()
+    expect(pinSays().getByText(warning)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: t('mobile.lab.helpPin') })).toBeNull()
   })
 })
 
@@ -126,14 +124,14 @@ describe('lab practice: the learning loop', () => {
     const fetchMock = await openLab(finished, {
       [WHAT_IF('no-soap')]: json(200, { correct: true, correctOptionId: 'bubbles', why: 'Nothing traps the gas.' }),
     })
-    await fireEvent.press(await screen.findByRole('button', { name: "What if there's no dish soap?" }))
+    await fireEvent.press(await screen.findByRole('link', { name: "What if there's no dish soap?" }))
     await fireEvent.press(screen.getByRole('radio', { name: 'Bubbles, but no foam rising out' }))
     await fireEvent.press(screen.getByRole('button', { name: t('learn.tryIt') }))
 
     expect(await screen.findByText("Trying: What if there's no dish soap?")).toBeTruthy()
     expect(screen.getByText('Not in this What if: Dish soap')).toBeTruthy()
     expect(within(screen.getByTestId('lab-shelf')).queryByRole('button', { name: 'Dish soap' })).toBeNull()
-    expect(screen.queryByTestId('coach-chat')).toBeNull()
+    expect(screen.queryByRole('button', { name: t('mobile.lab.helpPin') })).toBeNull()
 
     await fromShelf('Tray', 'Put down', 'the table, in the middle')
     await fromShelf('Bottle or cup', 'Put down', 'Tray')
@@ -187,12 +185,11 @@ describe('lab practice: saves and restarts', () => {
     await screen.findByText(t('labPractice.welcomeBack'))
     await sceneReady()
 
-    await pressIn('lab-bar', t('labPractice.reset'))
+    await pressIn('lab-tools', t('labPractice.reset'))
     await fireEvent.press(screen.getByRole('button', { name: t('restart.yes') }))
 
     await waitFor(() => expect(bodiesOf(fetchMock, RESTART)).toHaveLength(1))
     expect(sentOf('clear')).toEqual([{ v: 1, type: 'clear', keys: ['bottle-or-cup#1'] }])
     await waitFor(() => expect(screen.getByText('Step 0 of 3')).toBeTruthy())
-    expect(screen.queryByTestId('lab-suggestion-new')).toBeNull()
   })
 })

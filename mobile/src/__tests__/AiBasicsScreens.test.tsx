@@ -16,7 +16,7 @@ const DETAIL = 'GET /api/ai-lessons/data-is-food'
 const PREDICTION = 'POST /api/ai-lessons/data-is-food/prediction'
 const RECALL = 'POST /api/ai-lessons/data-is-food/recall'
 const SERVER_ERROR = json(500, { error: { code: 'internal', message: 'boom', details: [] } })
-const PLAY_STUB = { '(tabs)/(learn,practice,stars)/ai-basics/[slug]/play': () => <Text>Play screen</Text> }
+const PLAY_STUB = { '(tabs)/(learn,practice,life,machines,stars)/ai-basics/[slug]/play': () => <Text>Play screen</Text> }
 
 const open = async (url: string, routes: Routes) => {
   await storeToken()
@@ -40,8 +40,7 @@ describe('AI Basics list', () => {
     expect(await screen.findByText('Is it AI or not?')).toBeTruthy()
     for (const lesson of seedLessons()) expect(screen.getByText(lesson.title)).toBeTruthy()
     expect(screen.getByText('1 of 9 finished')).toBeTruthy()
-    expect(screen.getByText('✓ Finished')).toBeTruthy()
-    expect(screen.getAllByText('Not started')).toHaveLength(8)
+    expect(screen.getAllByTestId('lesson-finished', { includeHiddenElements: true })).toHaveLength(1)
     expect(screen.getByRole('link', { name: 'Remember it?' })).toBeTruthy()
     expect(screen.getByText(`Lesson 4 · Train · ${seedLesson('data-is-food').minutes} min`)).toBeTruthy()
     expect(String(fetchMock.mock.calls.find(([u]) => String(u).includes('/api/ai-lessons'))?.[0])).toContain('lang=en')
@@ -99,7 +98,7 @@ describe('AI lesson', () => {
     await open('/ai-basics/data-is-food', { [DETAIL]: json(200, aiDetail('data-is-food')) })
 
     expect(await screen.findByRole('heading', { name: lesson.title })).toBeTruthy()
-    expect(screen.getByText(`Lesson 4 of 9 · Train · ${lesson.minutes} min`)).toBeTruthy()
+    for (const fact of ['Lesson 4 of 9', 'Train', `${lesson.minutes} min`]) expect(screen.getByText(fact)).toBeTruthy()
     expect(screen.getByText('The puzzle')).toBeTruthy()
     expect(screen.getByText(lesson.hook)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Start the lesson →' })).toBeTruthy()

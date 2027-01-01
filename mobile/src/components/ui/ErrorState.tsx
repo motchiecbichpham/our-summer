@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
-import { fontFamily } from '../../theme/fonts'
+import { text } from '../../theme/text'
 import { tokens } from '../../theme/tokens'
 import { Button } from './Button'
 
@@ -21,7 +21,7 @@ export function ErrorState({ message, onRetry, retryLabel }: ErrorStateProps) {
       <Text role="alert" accessibilityLiveRegion="polite" style={styles.message}>
         {message}
       </Text>
-      <Button label={retryLabel ?? t('mobile.retry')} onPress={onRetry} variant="ghost" style={styles.retry} />
+      <Button label={retryLabel ?? t('mobile.retry')} onPress={onRetry} variant="secondary" style={styles.retry} />
     </View>
   )
 }
@@ -30,11 +30,9 @@ const styles = StyleSheet.create({
   box: {
     gap: tokens.space[3],
     padding: tokens.space[4],
-    borderRadius: tokens.radius.default,
-    borderWidth: 1,
-    borderColor: tokens.color['red-tile-line'],
-    backgroundColor: tokens.color['red-tile'],
+    borderRadius: tokens.radius.card,
+    backgroundColor: tokens.color['coral-soft'],
   },
-  message: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color['red-ink'] },
+  message: { ...text.strong, color: tokens.color['coral-ink'] },
   retry: { alignSelf: 'flex-start' },
 })

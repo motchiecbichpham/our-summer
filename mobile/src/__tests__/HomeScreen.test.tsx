@@ -1,9 +1,12 @@
-import { act, fireEvent, screen, testRouter, waitFor } from 'expo-router/testing-library'
+import { act, fireEvent, screen, testRouter, waitFor, within } from 'expo-router/testing-library'
 import { type ReactNode } from 'react'
 import { Text } from 'react-native'
 
 import { AI_BASICS_PATH, labPracticePath } from '../shared'
+import { aiSummary } from '../testing/aiSeed'
 import { homeWith, installFakeApi, json, rainbowMilk, student, type Routes } from '../testing/fakeApi'
+import { experimentList, miniVolcano, rainbowMilkSummary } from '../testing/labFixtures'
+import { courseList, howASeedGrows } from '../testing/lifeScienceFixtures'
 import { openApp, resetSecureStore, storeToken } from '../testing/renderApp'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -13,10 +16,10 @@ jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' 
 
 // The screens Home links to, built by later tasks: stubs here so the test can follow the links.
 const LINKED_SCREENS = {
-  '(tabs)/(learn,practice,stars)/ai-basics/index': () => <Text>AI Basics screen</Text>,
-  '(tabs)/(learn,practice,stars)/case-studies/index': () => <Text>Case studies screen</Text>,
-  '(tabs)/(learn,practice,stars)/device-hub/index': () => <Text>Device hub screen</Text>,
-  '(tabs)/(learn,practice,stars)/chemistry-lab/[slug]/practice': () => <Text>Practice screen</Text>,
+  '(tabs)/(machines)/ai-basics/index': () => <Text>AI Basics screen</Text>,
+  '(tabs)/(learn,practice,life,machines,stars)/case-studies/index': () => <Text>Case studies screen</Text>,
+  '(tabs)/(learn,practice,life,machines,stars)/device-hub/index': () => <Text>Device hub screen</Text>,
+  '(tabs)/(learn,practice,life,machines,stars)/chemistry-lab/[slug]/practice': () => <Text>Practice screen</Text>,
 }
 
 const openHome = async (routes: Routes, stubs: Record<string, () => ReactNode> = {}) => {
@@ -40,7 +43,7 @@ describe('Home', () => {
     expect(screen.getByText("Today's mission")).toBeTruthy()
     expect(screen.getByText('Beginner')).toBeTruthy()
     expect(screen.getByText('10 min')).toBeTruthy()
-    expect(screen.getByText('Finish it to earn ★ 100 Summer Stars, +50 with no mistakes.')).toBeTruthy()
+    expect(screen.getByText('Finish it to earn 100 Summer Stars')).toBeTruthy()
     expect(screen.queryByText('Made for younger students — a quick warm-up.')).toBeNull()
     expect(callsTo(fetchMock, 'GET', '/api/home')[0][0]).toContain('lang=en')
 
@@ -91,7 +94,7 @@ describe('Home', () => {
 
   it('links to the Learn sections at the web path shapes, with Home under them for Back', async () => {
     await openHome({ 'GET /api/home': json(200, homeWith(null)) })
-    await fireEvent.press(await screen.findByRole('link', { name: /^AI Basics/ }))
+    await fireEvent.press(await screen.findByRole('link', { name: 'AI Basics' }))
     expect(await screen.findByText('AI Basics screen')).toBeTruthy()
     expect(screen).toHavePathname(AI_BASICS_PATH)
     await testRouter.back()
@@ -100,7 +103,7 @@ describe('Home', () => {
 
   it('hides Case Studies and the Device hub while the IoT lab is rebuilt', async () => {
     await openHome({ 'GET /api/home': json(200, homeWith(null)) })
-    expect(await screen.findByRole('link', { name: /^Life Science/ })).toBeTruthy()
+    expect(await screen.findByRole('link', { name: 'Life Science' })).toBeTruthy()
     expect(screen.queryByRole('link', { name: /^Case Studies/ })).toBeNull()
     expect(screen.queryByRole('link', { name: /^Device hub/ })).toBeNull()
   })
@@ -145,12 +148,11 @@ describe('Home layout (docs/specs/mobile-splash-login-home.md)', () => {
     return found
   }
 
-  it('shows the greeting, the Today’s mission banner, then the Categories grid, in that order (AC-5, T-3)', async () => {
+  it('shows the greeting, the Today’s mission banner, then the sections, in that order (AC-5, T-3)', async () => {
     await openHome({ 'GET /api/home': json(200, homeWith(rainbowMilk())) })
     expect(await screen.findByText('Rainbow milk')).toBeTruthy()
     expect(screen.getByText("Let's learn something!")).toBeTruthy()
-    expect(screen.getByText('M', { includeHiddenElements: true })).toBeTruthy() // the first-letter badge, hidden from screen readers
-    expect(textOrder('Hi Mai!', "Today's mission", 'Categories')).toEqual(['Hi Mai!', "Today's mission", 'Categories'])
+    expect(textOrder('Hi Mai!', "Today's mission", 'What do you want to explore?')).toEqual(['Hi Mai!', "Today's mission", 'What do you want to explore?'])
   })
 
   it('with no age range, the age question replaces the banner and the grid still shows (T-3)', async () => {
@@ -160,31 +162,45 @@ describe('Home layout (docs/specs/mobile-splash-login-home.md)', () => {
     })
     expect(await screen.findByText("How old are you? We'll pick a first mission that fits.")).toBeTruthy()
     expect(screen.queryByText("Today's mission")).toBeNull()
-    expect(screen.getByText('Categories')).toBeTruthy()
+    expect(screen.getByText('What do you want to explore?')).toBeTruthy()
   })
 
-  it('lists 3 cards with a cover, name and subtitle; Chemistry Lab opens its list (AC-6)', async () => {
-    await openHome({ 'GET /api/home': json(200, homeWith(null)) }, { '(tabs)/(learn,practice,stars)/chemistry-lab/index': () => <Text>Chemistry Lab list</Text> })
-    const cards = await screen.findAllByRole('link', { name: /, / })
-    expect(cards.map((card) => card.props.accessibilityLabel)).toEqual([
-      'Life Science, Plants, animals and you',
-      'Chemistry Lab, Kitchen experiments',
-      'AI Basics, How machines learn',
-    ])
-    expect(screen.getAllByTestId(/^category-cover-/, { includeHiddenElements: true })).toHaveLength(3)
+  const LISTS: Routes = {
+    'GET /api/experiments': json(200, experimentList([rainbowMilkSummary, miniVolcano])),
+    'GET /api/life-science-courses': json(200, courseList([howASeedGrows])),
+    'GET /api/ai-lessons': json(200, { data: [aiSummary('is-it-ai')] }),
+  }
+  const pick = (path: string) => within(screen.getByTestId(`explore-${path}`))
 
-    await fireEvent.press(screen.getByRole('link', { name: /^Chemistry Lab/ }))
+  it('offers one item from each section in its own card, but not today’s mission again', async () => {
+    await openHome({ 'GET /api/home': json(200, homeWith(rainbowMilk())), ...LISTS }, { '(tabs)/(learn,practice,life,machines,stars)/ai-basics/[slug]/index': () => <Text>Lesson screen</Text> })
+    expect(await screen.findByText('Is it AI or not?')).toBeTruthy()
+    expect(pick('/chemistry-lab').getByText('Mini volcano')).toBeTruthy()
+    expect(pick('/chemistry-lab').getByText('3 steps · 15 min')).toBeTruthy()
+    expect(pick('/life-science').getByText('How a seed grows')).toBeTruthy()
+    expect(screen.getAllByText('Rainbow milk')).toHaveLength(1)
+
+    await fireEvent.press(screen.getByRole('link', { name: 'Is it AI or not?' }))
+    expect(await screen.findByText('Lesson screen')).toBeTruthy()
+  })
+
+  it('opens a section’s whole list from its name (AC-6)', async () => {
+    await openHome({ 'GET /api/home': json(200, homeWith(null)), ...LISTS }, { '(tabs)/(learn,practice,life,machines,stars)/chemistry-lab/index': () => <Text>Chemistry Lab list</Text> })
+    await fireEvent.press(await screen.findByRole('link', { name: 'Chemistry Lab' }))
     expect(await screen.findByText('Chemistry Lab list')).toBeTruthy()
     expect(screen).toHavePathname('/chemistry-lab')
   })
 
-  it('a cover that can’t be shown leaves its tinted tile and the name (AC-7, T-5)', async () => {
-    await openHome({ 'GET /api/home': json(200, homeWith(null)) })
-    const cover = await screen.findByTestId('category-cover-amber', { includeHiddenElements: true })
-    await fireEvent(cover, 'error')
-    expect(screen.queryByTestId('category-cover-amber', { includeHiddenElements: true })).toBeNull()
-    expect(screen.getAllByTestId(/^category-cover-/, { includeHiddenElements: true })).toHaveLength(2)
-    expect(screen.getByRole('link', { name: /^Chemistry Lab/ })).toBeTruthy()
+  it('shows the section itself when its list is empty or can’t load', async () => {
+    await openHome({
+      'GET /api/home': json(200, homeWith(null)),
+      ...LISTS,
+      'GET /api/experiments': json(200, experimentList([])),
+      'GET /api/life-science-courses': 'offline',
+    })
+    expect(await screen.findByRole('link', { name: 'Chemistry Lab, Kitchen experiments' })).toBeTruthy()
+    expect(await screen.findByRole('link', { name: 'Life Science, Plants, animals and you' })).toBeTruthy()
+    expect(await screen.findByText('Is it AI or not?')).toBeTruthy()
   })
 })
 

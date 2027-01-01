@@ -2,7 +2,7 @@
 appId: com.oursummer.app
 ---
 - runFlow: subflows/sign-up.yaml
-- tapOn: "AI Basics.*"
+- tapOn: AI
 - tapOn: Is it AI or not?
 - tapOn: Start the lesson →
 - runFlow:
@@ -14,5 +14,5 @@ appId: com.oursummer.app
     visible: A calculator adding 2 + 2
     timeout: 15000
 - tapOn: A calculator adding 2 + 2
-- tapOn: "Follows fixed rules: Put here"
+- tapOn: "Follows fixed rules: Put it here"
 - assertVisible: A calculator adding 2 + 2, Right

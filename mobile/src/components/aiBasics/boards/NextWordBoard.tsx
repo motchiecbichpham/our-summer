@@ -2,10 +2,12 @@ import { Pressable, Text, View } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
 import { aiBoard, aiRules, type AiNextWordActivity } from '../../../shared'
-import { Button } from '../../ui'
+import { Button, Card, ProgressBar } from '../../ui'
 import { type BoardProps, useReport } from './boardProps'
 import { board } from './boardStyles'
-import { Meter } from './Meter'
+
+const METER_HEIGHT = 8
+const FULL = 100
 
 /**
  * Next word (lesson 7): build each sentence one word at a time from the machine's 3 likeliest next words. The
@@ -24,10 +26,7 @@ export function NextWordBoard({ activity, state, onChange, readOnly }: BoardProp
         const complete = words.length >= sentence.length
         const least = aiRules.leastLikely(activity, last)
         return (
-          <View key={sentence.id} testID={`sentence-${sentence.id}`} style={board.section}>
-            <Text role="heading" style={board.title}>
-              {t(sentence.kind === 'likely' ? 'ai.words.likely' : 'ai.words.unlikely')}
-            </Text>
+          <Card key={sentence.id} testID={`sentence-${sentence.id}`} title={t(sentence.kind === 'likely' ? 'ai.words.likely' : 'ai.words.unlikely')}>
             <Text accessibilityLiveRegion="polite" style={board.strong}>
               {[sentence.start, ...words].map(text).join(' ')}
               {complete ? ' ✓' : ' ___'}
@@ -52,16 +51,16 @@ export function NextWordBoard({ activity, state, onChange, readOnly }: BoardProp
                         <Text style={board.strong}>{text(option.word)}</Text>
                         <Text style={board.text}>{percent}</Text>
                       </View>
-                      <Meter percent={option.percent} />
+                      <ProgressBar ratio={option.percent / FULL} color="purple" height={METER_HEIGHT} />
                     </Pressable>
                   )
                 })}
               </View>
             )}
             {!readOnly && words.length > 0 ? (
-              <Button label={t('ai.words.clear')} variant="ghost" onPress={() => report(aiBoard.clearSentence(state, sentence.id))} />
+              <Button compact label={t('ai.words.clear')} variant="secondary" onPress={() => report(aiBoard.clearSentence(state, sentence.id))} />
             ) : null}
-          </View>
+          </Card>
         )
       })}
     </View>

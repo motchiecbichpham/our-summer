@@ -1,6 +1,6 @@
-# Mini volcano (seeds/009 and 018): open the practice screen in landscape, use the side panel and the Steps popup, and leave.
+# Mini volcano (seeds/009 and 018): open the lab, ask Pin for help, open the Steps popup, and leave.
 # With the 3D bench items are dragged after a hold, which Maestro can't do: the drags are covered by Jest
-# (src/__tests__/LabPracticeDrag.test.tsx, LabLandscape.test.tsx).
+# (src/__tests__/LabPracticeDrag.test.tsx, LabPortrait.test.tsx).
 appId: com.oursummer.app
 ---
 - runFlow: subflows/sign-up.yaml
@@ -11,14 +11,11 @@ appId: com.oursummer.app
 - extendedWaitUntil:
     visible: Bottle or cup
     timeout: 20000
-- tapOn: Hide items
-- assertNotVisible: Bottle or cup
-- tapOn: Show items
-- assertVisible: Bottle or cup
+- tapOn: Help me, Pin
 - tapOn: Steps
 - assertVisible:
     id: lab-popup
 - tapOn: Close
 - tapOn: Exit
 - assertNotVisible:
-    id: lab-bar
+    id: lab-tools

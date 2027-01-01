@@ -3,7 +3,7 @@ import { Text } from 'react-native'
 
 import { fontFamily } from '../../theme/fonts'
 import { DISABLED_OPACITY, MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
-import { Avatar, Button, Card, EmptyState, ErrorState, IconButton, ListItem, Pill, ScreenHeader, Spinner, SvgImage } from './index'
+import { Avatar, Button, Card, Chip, EmptyState, ErrorState, FactTiles, FilterChip, IconButton, ListItem, Pill, ProgressBar, ScreenHeader, Spinner, SvgImage } from './index'
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack, replace: mockReplace, canGoBack: () => mockCanGoBack }) }))
 const mockBack = jest.fn()
@@ -21,12 +21,19 @@ describe('Button', () => {
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
-  it('shows the pressed style while held', async () => {
+  it('sinks onto its edge while held', async () => {
     await render(<Button label="Start it" onPress={() => {}} />)
     const button = screen.getByRole('button', { name: 'Start it' })
-    expect(flatStyle(button).backgroundColor).toBe(tokens.color.green)
+    expect(flatStyle(button)).toMatchObject({ backgroundColor: tokens.color.sun })
+    expect(flatStyle(button).transform).toBeUndefined()
     await fireEvent(button, 'pressIn')
-    expect(flatStyle(screen.getByRole('button', { name: 'Start it' })).backgroundColor).toBe(tokens.color['green-2'])
+    expect(flatStyle(screen.getByRole('button', { name: 'Start it' })).transform).toEqual([{ translateY: expect.any(Number) }])
+  })
+
+  it('leaves the arrow of a shared text out of sight, but keeps the name', async () => {
+    await render(<Button label="Start it →" onPress={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Start it →' })).toBeTruthy()
+    expect(screen.getByText('Start it')).toBeTruthy()
   })
 
   it('ignores presses and says so when disabled', async () => {
@@ -39,17 +46,9 @@ describe('Button', () => {
     expect(flatStyle(button).opacity).toBe(DISABLED_OPACITY)
   })
 
-  it('has a quiet ghost variant', async () => {
-    await render(<Button label="Skip" variant="ghost" onPress={() => {}} />)
-    expect(flatStyle(screen.getByRole('button', { name: 'Skip' })).backgroundColor).toBe('transparent')
-  })
-
-  it('has a yellow variant that sinks while held', async () => {
-    await render(<Button label="Again" variant="amber" onPress={() => {}} />)
-    const button = screen.getByRole('button', { name: 'Again' })
-    expect(flatStyle(button)).toMatchObject({ backgroundColor: tokens.color.amber, borderColor: tokens.color.ink })
-    await fireEvent(button, 'pressIn')
-    expect(flatStyle(screen.getByRole('button', { name: 'Again' })).transform).toEqual([{ translateY: 1 }])
+  it('has a white secondary variant', async () => {
+    await render(<Button label="Skip" variant="secondary" onPress={() => {}} />)
+    expect(flatStyle(screen.getByRole('button', { name: 'Skip' })).backgroundColor).toBe(tokens.color.surface)
   })
 
   it('reads out as expanded or collapsed when it folds something', async () => {
@@ -61,7 +60,7 @@ describe('Button', () => {
 describe('Card', () => {
   it('renders its eyebrow and children', async () => {
     await render(
-      <Card eyebrow="Chemistry Lab">
+      <Card title="Chemistry Lab">
         <Text>Rainbow milk</Text>
       </Card>,
     )
@@ -71,7 +70,7 @@ describe('Card', () => {
 
   it('draws a ring when highlighted', async () => {
     await render(<Card testID="card" highlighted><Text>x</Text></Card>)
-    expect(flatStyle(screen.getByTestId('card')).borderColor).toBe(tokens.color.ink)
+    expect(flatStyle(screen.getByTestId('card')).borderColor).toBe(tokens.color.purple)
   })
 })
 
@@ -79,7 +78,7 @@ describe('Pill', () => {
   it('renders its label in the tone colour', async () => {
     await render(<Pill label="Beginner" tone="green" testID="pill" />)
     expect(screen.getByText('Beginner')).toBeTruthy()
-    expect(flatStyle(screen.getByTestId('pill')).backgroundColor).toBe(tokens.color.green)
+    expect(flatStyle(screen.getByTestId('pill')).backgroundColor).toBe(tokens.color['green-soft'])
   })
 })
 
@@ -150,7 +149,7 @@ describe('Avatar', () => {
     expect(screen.queryByText('M')).toBeNull()
     expect(screen.getByText('M', { includeHiddenElements: true })).toBeTruthy()
     const circle = screen.getByTestId('avatar', { includeHiddenElements: true })
-    expect(flatStyle(circle)).toMatchObject({ width: 48, height: 48, borderRadius: 24, backgroundColor: tokens.color.amber })
+    expect(flatStyle(circle)).toMatchObject({ width: 48, height: 48, borderRadius: 24, backgroundColor: tokens.color.purple })
   })
 
   it('looks the same at every size but the size', async () => {
@@ -182,9 +181,9 @@ describe('IconButton', () => {
 describe('ScreenHeader', () => {
   it('centres the title, in the title style, between equal sides', async () => {
     await render(<ScreenHeader title="Practice" />)
-    expect(flatStyle(screen.getByRole('heading', { name: 'Practice' }))).toMatchObject({ flex: 1, textAlign: 'center', fontFamily: fontFamily.extraBold })
+    expect(flatStyle(screen.getByRole('heading', { name: 'Practice' }))).toMatchObject({ flex: 1, textAlign: 'center', fontFamily: fontFamily.title })
     const [left, right] = ['left', 'right'].map((side) => flatStyle(screen.getByTestId(`screen-header-${side}`, { includeHiddenElements: true })).width)
-    expect(left).toBe(MIN_TOUCH_TARGET)
+    expect(left).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
     expect(right).toBe(left)
     expect(screen.queryByRole('link')).toBeNull()
   })
@@ -199,5 +198,46 @@ describe('ScreenHeader', () => {
     await fireEvent.press(screen.getByRole('link', { name: 'Back' }))
     expect(mockBack).toHaveBeenCalledTimes(1)
     expect(mockReplace).toHaveBeenCalledWith('/chemistry-lab')
+  })
+})
+
+describe('Chip and FilterChip', () => {
+  it('is a button only when it does something', async () => {
+    const onPress = jest.fn()
+    await render(
+      <>
+        <Chip label="0:12" />
+        <Chip label="Steps" onPress={onPress} />
+      </>,
+    )
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+    await fireEvent.press(screen.getByRole('button', { name: 'Steps' }))
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it('says when a filter is chosen', async () => {
+    await render(<FilterChip label="Beginner" selected onPress={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Beginner' })).toBeSelected()
+  })
+})
+
+describe('ProgressBar', () => {
+  it.each([
+    [0.5, '50%'],
+    [1.4, '100%'],
+    [-1, '0%'],
+    [Number.NaN, '0%'],
+  ])('fills %s of its track as %s', async (ratio, width) => {
+    await render(<ProgressBar ratio={ratio} a11y={{ label: 'Progress', max: 8, now: 4, text: '4 of 8' }} />)
+    expect(flatStyle(screen.getByTestId('progress-fill', { includeHiddenElements: true })).width).toBe(width)
+    expect(screen.getByRole('progressbar', { name: 'Progress' })).toHaveAccessibilityValue({ max: 8, now: 4, text: '4 of 8' })
+  })
+})
+
+describe('FactTiles', () => {
+  it('shows every fact', async () => {
+    await render(<FactTiles facts={[{ icon: 'timer', label: '15 min', tone: 'sky' }, { icon: 'age', label: 'Primary', tone: 'sun' }]} />)
+    expect(screen.getByText('15 min')).toBeTruthy()
+    expect(screen.getByText('Primary')).toBeTruthy()
   })
 })

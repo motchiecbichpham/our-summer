@@ -1,7 +1,7 @@
 // The item sheet (it replaces the web's LabActionMenu and ItemTooltip): a tap on the shelf, on the scene or on the 2D
 // bench opens an item's actions (the shared `menuOptions`); "Put down" and "Add to…" then ask for a place or a
 // container, picked in the sheet or tapped on the scene; an add leaves a stepper open to add more. Only with a screen
-// reader or without 3D: else items are dragged (docs/specs/mobile-lab-landscape.md, 4 "Item actions").
+// reader or without 3D: else items are dragged (docs/specs/mobile-lab-portrait.md "Item actions").
 import { useCallback, useRef, useState } from 'react'
 
 import { labRules, shelfRef, type LabRef, type LabSpot } from '../../../shared'

@@ -47,7 +47,7 @@ export function DraggableCard({ label, picked, disabled, onPick, onDrop, childre
         accessibilityState={{ selected: picked, disabled }}
         disabled={disabled}
         onPress={onPick}
-        style={[board.tile, picked ? board.picked : null, dragging ? styles.lifted : null, { transform: [{ translateX: offset.x }, { translateY: offset.y }] }]}
+        style={[board.tile, board.grow, picked ? board.picked : null, dragging ? styles.lifted : null, { transform: [{ translateX: offset.x }, { translateY: offset.y }] }]}
       >
         {children}
       </Pressable>

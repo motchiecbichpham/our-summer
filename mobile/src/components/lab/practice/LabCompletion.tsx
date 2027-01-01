@@ -1,49 +1,32 @@
-import { StyleSheet, Text } from 'react-native'
-
 import { useI18n } from '../../../i18n/useI18n'
-import { formatDuration, type LabProgress, type LabSession, type StarResult, type WhatIfView } from '../../../shared'
-import { fontFamily } from '../../../theme/fonts'
-import { tokens } from '../../../theme/tokens'
-import { StarsLine } from '../../aiBasics/play/AiCompletion'
-import { WhatIfPanel } from '../../aiBasics/play/WhatIfPanel'
-import { Button, Card } from '../../ui'
+import { type LabProgress, type LabSession, type StarResult, type WhatIfView } from '../../../shared'
+import { DoneCover } from '../../play/DoneCover'
+import { type CoverClose } from '../../play/PlayCover'
+import { WhatIfPanel } from '../../play/WhatIfPanel'
+import { Button, TextLink } from '../../ui'
+import { type ViewRef } from './measure'
 import { SafetyCallout } from '../SafetyCallout'
 
 type LabCompletionProps = {
   session: LabSession
   progress: LabProgress
-  /** The stars of the save that finished the attempt; null after a reload (no stars line then). */
   stars: StarResult | null
-  onBack: () => void
+  close: CoverClose
+  boxRef: ViewRef
   onAgain: () => void
   onToExperiment: () => void
   onWhatIf: (whatIf: WhatIfView, guessOptionId: string) => void
 }
 
 /** The web's LabCompletionDialog: time, mistakes, best, stars, the What ifs (4.3), "Now try it for real" and safety. */
-export function LabCompletion({ session, progress, stars, onBack, onAgain, onToExperiment, onWhatIf }: LabCompletionProps) {
+export function LabCompletion({ session, progress, stars, close, boxRef, onAgain, onToExperiment, onWhatIf }: LabCompletionProps) {
   const { t } = useI18n()
   return (
-    <Card>
-      <Text role="heading" style={styles.title}>
-        {t('labDone.title')}
-      </Text>
-      <Text style={styles.text}>{t('labDone.time', { time: formatDuration(progress.activeSeconds) })}</Text>
-      <Text style={styles.text}>{progress.mistakes === 0 ? t('done.noMistakes') : t('done.mistakes', { n: progress.mistakes })}</Text>
-      {progress.attempt > 1 && progress.bestSeconds !== null ? <Text style={styles.text}>{t('done.best', { time: formatDuration(progress.bestSeconds) })}</Text> : null}
-      {stars ? <StarsLine stars={stars} /> : null}
+    <DoneCover title={t('labDone.title')} progress={progress} stars={stars} close={close} boxRef={boxRef}>
       <WhatIfPanel whatIfs={session.learning.whatIfs} onStart={onWhatIf} />
-      <Text style={styles.strong}>{t('labDone.forReal')}</Text>
+      <Button label={t('labCta.again')} variant="secondary" onPress={onAgain} />
+      <TextLink role="link" label={t('labDone.forReal')} onPress={onToExperiment} />
       <SafetyCallout notes={session.safety} needsAdult={session.experiment.needsAdult} />
-      <Button label={t('done.back')} onPress={onBack} />
-      <Button label={t('labCta.again')} variant="ghost" onPress={onAgain} />
-      <Button label={t('signin.backToExperiment')} variant="ghost" onPress={onToExperiment} />
-    </Card>
+    </DoneCover>
   )
 }
-
-const styles = StyleSheet.create({
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
-  strong: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
-  text: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
-})

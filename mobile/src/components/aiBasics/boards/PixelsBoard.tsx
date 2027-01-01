@@ -2,8 +2,9 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
 import { aiBoard, type AiPixelsActivity } from '../../../shared'
-import { fontFamily } from '../../../theme/fonts'
+import { text } from '../../../theme/text'
 import { MIN_TOUCH_TARGET, tokens } from '../../../theme/tokens'
+import { Section } from '../../layout'
 import { Button } from '../../ui'
 import { type BoardProps, useReport } from './boardProps'
 import { board } from './boardStyles'
@@ -23,10 +24,7 @@ export function PixelsBoard({ activity, state, onChange, readOnly }: BoardProps<
 
   return (
     <View style={board.area}>
-      <View style={board.section}>
-        <Text role="heading" style={board.title}>
-          {t('ai.px.target')}
-        </Text>
+      <Section title={t('ai.px.target')}>
         <View role="img" accessibilityLabel={t('ai.px.targetLabel')} style={styles.mini}>
           {target.map((row, r) => (
             <View key={r} style={styles.row}>
@@ -36,12 +34,9 @@ export function PixelsBoard({ activity, state, onChange, readOnly }: BoardProps<
             </View>
           ))}
         </View>
-      </View>
+      </Section>
 
-      <View style={board.section}>
-        <Text role="heading" style={board.title}>
-          {t('ai.px.paint')}
-        </Text>
+      <Section title={t('ai.px.paint')}>
         <ScrollView horizontal style={styles.bleed} contentContainerStyle={styles.fill}>
           <View style={styles.grid}>
             {rows.map((row, r) => (
@@ -67,19 +62,16 @@ export function PixelsBoard({ activity, state, onChange, readOnly }: BoardProps<
             {wrongCells === 0 ? `✓ ${t('ai.px.match')}` : `✕ ${t('ai.px.wrongCells', { n: wrongCells })}`}
           </Text>
         ) : null}
-      </View>
+      </Section>
 
-      <View style={board.section}>
-        <Text role="heading" style={board.title}>
-          {t('ai.px.numbers')}
-        </Text>
+      <Section title={t('ai.px.numbers')}>
         {rows.map((row, r) => (
           <Text key={r} style={styles.numbers} accessibilityLabel={row === target[r] ? `${[...row].join(' ')}, ${t('ai.px.rowRight')}` : undefined}>
             {[...row].join(' ')}
             {row === target[r] ? '  ✓' : ''}
           </Text>
         ))}
-      </View>
+      </Section>
     </View>
   )
 }
@@ -88,12 +80,12 @@ const styles = StyleSheet.create({
   mini: { alignSelf: 'flex-start', gap: StyleSheet.hairlineWidth },
   // The work area fills the screen on a phone (spec 4, "Under 640px"): the grid runs edge to edge over the screen's
   // padding, so 8 cells on a 360 dp phone are 45 dp each. A wider grid scrolls sideways rather than shrink its cells.
-  bleed: { marginHorizontal: -tokens.space[4] },
+  bleed: { marginHorizontal: -tokens.space[5] },
   fill: { flexGrow: 1 },
-  grid: { flexGrow: 1, borderWidth: 1, borderColor: tokens.color['line-strong'] },
+  grid: { flexGrow: 1, borderWidth: 1, borderColor: tokens.color.line },
   row: { flexDirection: 'row' },
-  cell: { flex: 1, aspectRatio: 1, minWidth: MIN_TOUCH_TARGET, minHeight: MIN_TOUCH_TARGET, borderWidth: StyleSheet.hairlineWidth, borderColor: tokens.color.line, backgroundColor: tokens.color.raised },
-  dot: { width: tokens.space[2], height: tokens.space[2], marginRight: StyleSheet.hairlineWidth, backgroundColor: tokens.color['bg-2'] },
-  on: { backgroundColor: tokens.color.ink },
-  numbers: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color.ink },
+  cell: { flex: 1, aspectRatio: 1, minWidth: MIN_TOUCH_TARGET, minHeight: MIN_TOUCH_TARGET, borderWidth: StyleSheet.hairlineWidth, borderColor: tokens.color.line, backgroundColor: tokens.color.surface },
+  dot: { width: tokens.space[2], height: tokens.space[2], marginRight: StyleSheet.hairlineWidth, backgroundColor: tokens.color['sky-soft'] },
+  on: { backgroundColor: tokens.color.purple },
+  numbers: { ...text.body, color: tokens.color.ink },
 })

@@ -28,7 +28,7 @@ describe('ToyImage', () => {
 
   it('tints a locked toy into a silhouette', async () => {
     await render(<ToyImage url={URL} size={64} locked />)
-    expect(screen.getByTestId('expo-image', HIDDEN).props.tintColor).toBe(tokens.color['line-strong'])
+    expect(screen.getByTestId('expo-image', HIDDEN).props.tintColor).toBe(tokens.color.line)
   })
 
   it('leaves the frame empty when the image fails, with no placeholder art', async () => {

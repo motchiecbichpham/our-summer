@@ -1,45 +1,75 @@
-import { useState } from 'react'
+import { useRouter, type Href } from 'expo-router'
+import { StyleSheet, Text, View } from 'react-native'
 
-import { getStars, getWeekly } from '../../../api/stars'
+import { getStars } from '../../../api/stars'
 import { useFocusedLoad } from '../../../components/data/useLoad'
-import { BadgeRow } from '../../../components/stars/BadgeRow'
-import { ProgressBanner } from '../../../components/stars/ProgressBanner'
-import { StudyChart } from '../../../components/stars/StudyChart'
-import { WeeklyOverview } from '../../../components/stars/WeeklyOverview'
-import { type Week } from '../../../components/stars/weekDisplay'
-import { ErrorState, Screen, ScreenHeader, Spinner } from '../../../components/ui'
+import { ScenePage } from '../../../components/layout'
+import { LevelCard } from '../../../components/stars/LevelCard'
+import { StarRecent } from '../../../components/stars/StarRecent'
+import { StarRulesCard } from '../../../components/stars/StarRulesCard'
+import { ToyImage } from '../../../components/stars/ToyImage'
+import { ToyShelf } from '../../../components/stars/ToyShelf'
+import { Button, Card, ErrorState, Spinner } from '../../../components/ui'
 import { useI18n } from '../../../i18n/useI18n'
-import { type ContentLang } from '../../../shared'
+import { WEEK_PATH } from '../../../navigation/paths'
+import { type StarSummary } from '../../../shared'
+import { text } from '../../../theme/text'
+import { tokens } from '../../../theme/tokens'
 
-// The week's progress (docs/specs/mobile-achievements.md): the overview, study time per day, the badges and the next
-// toy. Both weeks load together, so the period menu answers at once and the banner always knows this week. Any failed
-// request is the page's error (E-1). Shown again (after a mission), it refreshes.
+// The Toy box tab (docs/specs/achievements.md, "Achievements page"): the newest toy awake, the level, the toys on their
+// shelves, the way to the week's progress, how to earn stars and the latest awards, all from GET /api/stars. Shown
+// again (after a mission), it refreshes.
 
-async function loadProgress(lang: ContentLang, signal: AbortSignal) {
-  const [stars, thisWeek, lastWeek] = await Promise.all([getStars(lang, signal), getWeekly('this', signal), getWeekly('last', signal)])
-  return { stars, weeks: { this: thisWeek, last: lastWeek } }
-}
+const HERO_HEIGHT = 283
+const TOY_SIZE = 184
 
-export default function AchievementsScreen() {
+export default function ToyBoxScreen() {
   const { t, lang } = useI18n()
-  const [week, setWeek] = useState<Week>('this')
-  const { load, reload } = useFocusedLoad(`progress:${lang}`, (signal) => loadProgress(lang, signal))
+  const { load, reload } = useFocusedLoad(`stars:${lang}`, (signal) => getStars(lang, signal))
 
   return (
-    <Screen header={<ScreenHeader title={t('achievements.title')} />}>
-      {load.kind === 'loading' ? <Spinner label={t('progress.loading')} /> : null}
+    <ScenePage scene="toyBox" heroHeight={HERO_HEIGHT} body="open" hero={<Hero summary={load.kind === 'ready' ? load.data : null} />}>
+      {load.kind === 'loading' ? (
+        <Card>
+          <Spinner label={t('achievements.loading')} />
+        </Card>
+      ) : null}
       {load.kind === 'error' || load.kind === 'notFound' ? (
-        <ErrorState message={t(load.kind === 'error' && load.offline ? 'mobile.offline' : 'progress.error')} onRetry={reload} />
+        <ErrorState message={t(load.kind === 'error' && load.offline ? 'mobile.offline' : 'achievements.error')} onRetry={reload} />
       ) : null}
-      {load.kind === 'ready' ? (
-        <>
-          <WeeklyOverview data={load.data.weeks[week]} week={week} onSelect={setWeek} />
-          {/* Keyed by week, so choosing a period forgets the day tapped in the other one. */}
-          <StudyChart key={load.data.weeks[week].weekStart} data={load.data.weeks[week]} week={week} />
-          <BadgeRow summary={load.data.stars} />
-          <ProgressBanner stars={load.data.stars} thisWeek={load.data.weeks.this} lastWeek={load.data.weeks.last} />
-        </>
-      ) : null}
-    </Screen>
+      {load.kind === 'ready' ? <ToyBox summary={load.data} /> : null}
+    </ScenePage>
   )
 }
+
+function Hero({ summary }: { summary: StarSummary | null }) {
+  const { t } = useI18n()
+  const toy = summary?.levels.find((l) => l.level === summary.level)
+  return (
+    <View style={styles.hero}>
+      <Text role="heading" style={styles.title}>
+        {t('achievements.shelf')}
+      </Text>
+      {toy ? <ToyImage url={toy.imageUrl} size={TOY_SIZE} /> : null}
+    </View>
+  )
+}
+
+function ToyBox({ summary }: { summary: StarSummary }) {
+  const { t } = useI18n()
+  const router = useRouter()
+  return (
+    <>
+      <LevelCard summary={summary} />
+      <ToyShelf summary={summary} />
+      <Button icon="chart" variant="secondary" role="link" label={t('mobile.toys.week')} onPress={() => router.push(WEEK_PATH as Href)} />
+      <StarRulesCard />
+      <StarRecent summary={summary} />
+    </>
+  )
+}
+
+const styles = StyleSheet.create({
+  hero: { flexGrow: 1, alignItems: 'center', justifyContent: 'space-between', paddingTop: tokens.space[2], paddingBottom: tokens.space[2] },
+  title: text.title,
+})

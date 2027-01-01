@@ -3,4 +3,4 @@
 // values; splash.test.ts checks they agree.
 
 /** Pin's width on both splashes, in points (expo-splash-screen's `imageWidth`). */
-export const SPLASH_PIN_WIDTH = 200
+export const SPLASH_PIN_WIDTH = 226

@@ -1,21 +1,21 @@
-// The tone tables of the case study screens (PillTone differs from the web's); the pure helpers (splitVisible,
+// The tone tables of the case study screens (Tone differs from the web's); the pure helpers (splitVisible,
 // paragraphs) come from `shared`.
 import { type CaseDomain, type CaseStudyDevice, type DeviceKind, type MessageKey } from '../../shared'
-import { type PillTone } from '../ui'
+import { type Tone } from '../ui'
 
-export const deviceKinds: Record<DeviceKind, { tone: PillTone; symbol: string }> = {
+export const deviceKinds: Record<DeviceKind, { tone: Tone; symbol: string }> = {
   sensor: { tone: 'green', symbol: '●' },
-  controller: { tone: 'violet', symbol: '■' },
-  actuator: { tone: 'amber', symbol: '▲' },
+  controller: { tone: 'purple', symbol: '■' },
+  actuator: { tone: 'sun', symbol: '▲' },
   connectivity: { tone: 'neutral', symbol: '◆' },
   component: { tone: 'neutral', symbol: '◇' },
 }
 
-export const domains: Record<CaseDomain, { labelKey: MessageKey; tone: PillTone }> = {
+export const domains: Record<CaseDomain, { labelKey: MessageKey; tone: Tone }> = {
   smart_home: { labelKey: 'domain.smart_home', tone: 'neutral' },
   smart_city: { labelKey: 'domain.smart_city', tone: 'neutral' },
   smart_farm: { labelKey: 'domain.smart_farm', tone: 'green' },
-  health: { labelKey: 'domain.health', tone: 'red' },
+  health: { labelKey: 'domain.health', tone: 'coral' },
   environment: { labelKey: 'domain.environment', tone: 'green' },
 }
 

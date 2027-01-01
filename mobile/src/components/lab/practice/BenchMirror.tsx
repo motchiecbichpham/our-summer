@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
 import { type MirrorEntry } from '../../../shared'
-import { fontFamily } from '../../../theme/fonts'
+import { text } from '../../../theme/text'
 import { MIN_TOUCH_TARGET, tokens } from '../../../theme/tokens'
 
 type BenchMirrorProps = {
@@ -41,10 +41,10 @@ export function BenchMirror({ entries, onOpen, fallback, reaction }: BenchMirror
 
 const styles = StyleSheet.create({
   box: { gap: tokens.space[2] },
-  note: { fontFamily: fontFamily.regular, fontSize: tokens.font.base, color: tokens.color.muted },
-  title: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
+  note: { ...text.small, color: tokens.color.muted },
+  title: { ...text.strong, color: tokens.color.ink },
   list: { gap: tokens.space[2] },
-  item: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center', padding: tokens.space[3], borderRadius: tokens.radius.default, borderWidth: 1, borderColor: tokens.color['line-strong'], backgroundColor: tokens.color.raised },
-  wrong: { backgroundColor: tokens.color['red-tile'], borderColor: tokens.color['red-tile-line'] },
-  text: { fontFamily: fontFamily.medium, fontSize: tokens.font.md, color: tokens.color.ink },
+  item: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center', padding: tokens.space[3], borderRadius: tokens.radius.tile, borderWidth: 1, borderColor: tokens.color.line, backgroundColor: tokens.color.surface },
+  wrong: { backgroundColor: tokens.color['coral-soft'], borderColor: tokens.color.coral },
+  text: { ...text.body, color: tokens.color.ink },
 })

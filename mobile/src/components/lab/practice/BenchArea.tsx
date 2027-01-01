@@ -1,11 +1,10 @@
-// The bench's part of the screen (docs/specs/mobile-lab-landscape.md, 4): the 3D scene, or the 2D list when it can't
-// run (both side by side with a screen reader), with the suggestion and "Empty and rinse" over the scene.
-import { type ReactNode } from 'react'
+// The bench's part of the screen (docs/specs/mobile-lab-portrait.md): the 3D scene, or the 2D list when it can't
+// run (both side by side with a screen reader), with "Empty and rinse" over the scene.
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
 import { labRules, menuLabel, mirrorEntriesOf } from '../../../shared'
-import { fontFamily } from '../../../theme/fonts'
+import { text } from '../../../theme/text'
 import { tokens } from '../../../theme/tokens'
 import { Button } from '../../ui'
 import { BenchMirror } from './BenchMirror'
@@ -16,11 +15,9 @@ type BenchAreaProps = {
   lab: ReturnType<typeof useLabPractice>
   /** Short lines at the bottom left: a toast, offline, "Stuck?". */
   notes: string[]
-  /** The light bulb, at the bottom right. */
-  suggestion: ReactNode
 }
 
-export function BenchArea({ lab, notes, suggestion }: BenchAreaProps) {
+export function BenchArea({ lab, notes }: BenchAreaProps) {
   const { t } = useI18n()
   const { scene, play, sheet, rinse, dragStart, dragEnabled, screenReader } = lab
   const { model, bench } = play
@@ -57,14 +54,14 @@ export function BenchArea({ lab, notes, suggestion }: BenchAreaProps) {
             </Text>
           ))}
         </View>
-        {suggestion}
       </View>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  area: { flex: 1 },
+  // A framed window standing in the purple scene.
+  area: { flex: 1, marginHorizontal: tokens.space[4], overflow: 'hidden', borderRadius: tokens.radius.card, borderWidth: 4, borderColor: tokens.color.surface, backgroundColor: tokens.color.bg },
   bench: { flex: 1, flexDirection: 'row' },
   list: { padding: tokens.space[2] },
   top: { position: 'absolute', top: tokens.space[2], left: 0, right: 0, alignItems: 'center' },
@@ -75,11 +72,10 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingHorizontal: tokens.space[2],
     paddingVertical: tokens.space[1],
-    borderRadius: tokens.radius.sm,
-    backgroundColor: tokens.color.raised,
-    fontFamily: fontFamily.bold,
-    fontSize: tokens.font.sm,
-    color: tokens.color['ink-2'],
+    borderRadius: tokens.radius.tile,
+    backgroundColor: tokens.color.surface,
+    ...text.smallStrong,
+    color: tokens.color.body,
     overflow: 'hidden',
   },
 })

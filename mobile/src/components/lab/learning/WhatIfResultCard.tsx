@@ -2,9 +2,9 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../../i18n/useI18n'
 import { type LearningOption, type WhatIfResult } from '../../../shared'
-import { fontFamily } from '../../../theme/fonts'
+import { text } from '../../../theme/text'
 import { tokens } from '../../../theme/tokens'
-import { Button, Card } from '../../ui'
+import { Button } from '../../ui'
 
 type WhatIfResultCardProps = {
   whatIf: { label: string; options: LearningOption[] }
@@ -20,7 +20,7 @@ export function WhatIfResultCard({ whatIf, guessOptionId, result, failed, onBack
   const { t } = useI18n()
   const text = (id: string | undefined) => whatIf.options.find((o) => o.id === id)?.text ?? ''
   return (
-    <Card>
+    <>
       <Text role="heading" style={styles.title}>
         {whatIf.label}
       </Text>
@@ -37,14 +37,14 @@ export function WhatIfResultCard({ whatIf, guessOptionId, result, failed, onBack
         ) : null}
       </View>
       <Button label={t('learn.backToResults')} onPress={onBack} />
-    </Card>
+    </>
   )
 }
 
 const styles = StyleSheet.create({
   main: { gap: tokens.space[3] },
-  title: { fontFamily: fontFamily.extraBold, fontSize: tokens.font.lg, color: tokens.color.ink },
-  strong: { fontFamily: fontFamily.bold, fontSize: tokens.font.md, color: tokens.color.ink },
-  text: { fontFamily: fontFamily.regular, fontSize: tokens.font.md, color: tokens.color['ink-2'] },
-  error: { fontFamily: fontFamily.bold, fontSize: tokens.font.base, color: tokens.color.danger },
+  title: { ...text.heading, color: tokens.color.ink },
+  strong: { ...text.strong, color: tokens.color.ink },
+  text: { ...text.body, color: tokens.color.body },
+  error: { ...text.label, color: tokens.color.danger },
 })

@@ -5,11 +5,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { postAiPrediction, restartAiLesson } from '../../../api/aiBasics'
 import { useI18n } from '../../../i18n/useI18n'
 import { aiBoard, aiFeedback, aiRules, type AiPredictionResult, type AiProgress, type AiSession, type AiState } from '../../../shared'
-import { feedbackIcons } from '../aiDisplay'
+import { type Feedback } from '../../play/FeedbackLine'
 import { RETRY_MS, useAiSaves } from './useAiSaves'
 
 export type Phase = 'intro' | 'restart' | 'guess' | 'playing' | 'explain' | 'done'
-export type FeedbackView = { tone: keyof typeof feedbackIcons; text: string } | null
+export type FeedbackView = Feedback | null
 
 const firstPhase = (again: boolean, p: AiProgress): Phase => {
   if (again) return 'restart'
