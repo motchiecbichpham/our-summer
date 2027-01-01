@@ -2,24 +2,22 @@
 
 **Hands-on science and tech for students.** Students run kitchen chemistry on a virtual 3D lab bench, explore real electronic parts in 3D, and get help from an AI coach. In English, French and Vietnamese.
 
-![The Chemistry Lab: a grid of kitchen experiments with search and filters](docs/images/readme/lab-list.jpg)
+| ![Home in the mobile app: Pin says hello above today's mission, the mini volcano](docs/images/readme/mobile-home.jpg) | ![The Chemistry Lab list with search, filters and experiment cards](docs/images/readme/mobile-lab-list.jpg) | ![The elephant toothpaste page with its time, steps, difficulty and age](docs/images/readme/mobile-experiment.jpg) | ![The 3D lab bench with Pin's advice and the items to drag](docs/images/readme/mobile-lab-bench.jpg) |
+| --- | --- | --- | --- |
+| **Home:** today's mission | **Chemistry Lab:** kitchen experiments | **Experiment:** what you need | **Lab bench:** drag, pour, watch |
 
 ## Highlights
 
+- **Web and mobile.** A website and an Expo app for iOS and Android share one API, one set of lab rules and the same content.
 - **3D lab bench.** Pick substances and tools, add real amounts in any order, watch the reaction. Wrong mixes can be fixed by emptying and rinsing; unsafe moves are refused with the safety rule.
 - **Pin, the AI coach.** Client rules decide _when_ to speak; Claude writes _what_ to say, from server facts. It guides, never gives the answer away.
 - **Device Hub.** 54 real electronic parts plus the lab's ingredients, each in 3D from every side.
 - **Summer Stars.** Labs earn stars, stars unlock levels and toys. No leaderboards, no streaks.
-- **EN · FR · VI** field by field, with English as fallback. **Light and dark** themes from one set of tokens.
+- **EN · FR · VI** field by field, with English as fallback. **Light and dark** themes on the web.
 
-|                                                                                                                                |                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| ![The lab bench for the mini volcano, with the shelf, the steps and Pin the coach](docs/images/readme/lab-bench.jpg)           | ![The elephant toothpaste experiment page](docs/images/readme/experiment.jpg)   |
-| **Lab bench:** the shelf, the goal, the steps and Pin                                                                          | **Experiment page:** what you need and safety notes                             |
-| ![The Device Hub's chemistry lab materials: baking soda, vinegar, lemon juice and more](docs/images/readme/device-hub-lab.jpg) | ![An Arduino Uno shown in 3D with view controls](docs/images/readme/device.jpg) |
-| **Device Hub:** the chemistry lab's 28 materials in 3D                                                                         | **Device view:** spin or jump to any side                                       |
-| ![The Achievements page with levels and the toy box](docs/images/readme/achievements.jpg)                                      | ![The Device Hub in dark mode](docs/images/readme/device-hub-dark.jpg)          |
-| **Achievements:** stars, levels and the toy box                                                                                | **Dark mode**                                                                   |
+| ![My labs: the started experiments, in progress or finished](docs/images/readme/mobile-my-labs.jpg) | ![The Life Science course list](docs/images/readme/mobile-life-science.jpg) | ![AI Basics: nine short lessons with the progress](docs/images/readme/mobile-ai-basics.jpg) | ![The toy box: the level, the stars and the toys](docs/images/readme/mobile-toy-box.jpg) |
+| --- | --- | --- | --- |
+| **My labs:** pick up where you left off | **Life Science:** short courses | **AI Basics:** how machines learn | **Toy box:** stars wake up toys |
 
 ## How it teaches and motivates
 
