@@ -1,2 +1,5 @@
 export { CourseCard } from './CourseCard'
-export { LIFE_PATH } from './lifeDisplay'
+export { ExerciseCard } from './ExerciseCard'
+export { AgeRangeFilter } from './AgeRangeFilter'
+export { LifeTabs } from './LifeTabs'
+export { EXERCISES_PATH, LIFE_PATH } from './lifeDisplay'

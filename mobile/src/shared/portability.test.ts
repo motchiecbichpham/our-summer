@@ -21,6 +21,8 @@ const ALLOW_LIST = [
   'api/aiSave',
   'lib/aiText',
   'lib/aiPracticeRun',
+  'lib/exerciseQuiz',
+  'lib/exerciseText',
   'lib/syncLimits',
   'components/simulation/activeTimer',
   'auth/signInForm',

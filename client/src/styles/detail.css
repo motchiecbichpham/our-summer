@@ -482,3 +482,102 @@ li:nth-child(3n) > .course-lessons__number {
   height: 90px;
   border-radius: 24px;
 }
+
+/* Life Science exercises: the age choice above the list, and one exercise's task, answer and credit. */
+.age-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.age-filter .filter-menu__btn {
+  padding-inline: var(--space-5);
+}
+
+.age-filter .filter-menu__btn.is-active {
+  background: var(--color-purple-soft);
+  color: var(--color-purple-ink);
+}
+
+.exercise-detail {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.exercise-detail__credit {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+/* An exercise's questions; the options reuse the lab's `.choices` (learning.css). */
+.exercise-quiz {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.exercise-quiz__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.exercise-quiz__label {
+  font-size: var(--text-card);
+  font-weight: var(--weight-strong);
+  color: var(--color-ink);
+}
+
+.exercise-quiz__hint {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.exercise-quiz__input {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px var(--space-4);
+  font: inherit;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 2.5px solid var(--color-line);
+  border-radius: var(--radius-input);
+}
+
+.exercise-quiz__input:focus-visible {
+  outline: 2px solid var(--color-purple);
+  outline-offset: 2px;
+}
+
+.exercise-quiz__input.is-right {
+  background: var(--color-green-soft);
+  border-color: var(--color-green);
+}
+
+.exercise-quiz__input.is-wrong {
+  background: var(--color-coral-soft);
+  border-color: var(--color-coral);
+}
+
+.exercise-quiz__mark {
+  font-weight: var(--weight-strong);
+}
+
+.exercise-quiz__mark.is-right {
+  color: var(--color-green-ink);
+}
+
+.exercise-quiz__mark.is-wrong {
+  color: var(--color-coral-ink);
+}
+
+.exercise-quiz__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.exercise-quiz__score {
+  font-weight: var(--weight-strong);
+  color: var(--color-ink);
+}

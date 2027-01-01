@@ -76,6 +76,60 @@ export type LifeScienceLesson = { position: number; title: string };
 
 export type LifeScienceCourseDetail = Omit<LifeScienceCourseSummary, "lessonCount"> & { lessons: LifeScienceLesson[] };
 
+export type ExerciseTopic = LifeScienceTopic | "living_things";
+export type ExerciseAgeRange = "3-5" | "6-8" | "9-10" | "11-12";
+export type ExerciseKind =
+  | "match"
+  | "choose"
+  | "move"
+  | "order"
+  | "outdoor"
+  | "count"
+  | "riddle"
+  | "draw"
+  | "quiz"
+  | "sort"
+  | "hands_on"
+  | "investigate"
+  | "think"
+  | "compare"
+  | "fill_gaps"
+  | "calculate";
+
+/** The book behind an exercise. `adapted`: it follows the book closely, so the licence requires the credit. */
+export type ExerciseCredit = {
+  title: string;
+  people: string;
+  licence: string;
+  licenceUrl: string;
+  sourceUrl: string;
+  adapted: boolean;
+};
+
+export type LifeScienceExerciseSummary = {
+  id: number;
+  slug: string;
+  name: string;
+  task: string;
+  coverImage: { url: string; alt: string };
+  topic: ExerciseTopic;
+  ageRange: ExerciseAgeRange;
+  difficulty: number;
+  kind: ExerciseKind;
+  durationMinutes: number | null;
+};
+
+/** A question the child answers on the page. `correct`: the right options by position. `accept`: the best answer first. */
+export type ExerciseQuestion =
+  | { type: "choice"; prompt: string; options: string[]; correct: number[] }
+  | { type: "text"; prompt: string; accept: string[] };
+
+export type LifeScienceExerciseDetail = LifeScienceExerciseSummary & {
+  answer: string;
+  credit: ExerciseCredit;
+  questions: ExerciseQuestion[];
+};
+
 export type MaterialKind = "ingredient" | "equipment";
 export type ExperimentTopic =
   "acid_base" | "gases" | "colour_change" | "mixtures" | "crystals";

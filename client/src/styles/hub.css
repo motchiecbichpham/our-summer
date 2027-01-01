@@ -43,6 +43,7 @@
   box-shadow: var(--shadow-chip);
   font-weight: var(--weight-strong);
   color: var(--color-ink);
+  text-decoration: none;
 }
 
 .hub-tabs__tab:hover {

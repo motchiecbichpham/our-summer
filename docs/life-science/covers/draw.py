@@ -216,8 +216,9 @@ COVER_CYCLE = svg(loop + stage(CX, CY - RY, egg, 1) + stage(CX + RX, CY, caterpi
                   + stage(CX, CY + RY - 20, chrysalis, 3) + stage(CX - RX, CY, butterfly, 4)
                   + dot(640, 340, 7, GREEN2) + dot(668, 312, 4, GREEN2))
 
-here = Path(__file__).parent
-for slug, content in [('how-a-seed-grows', COVER_SEED), ('where-animals-live', COVER_ANIMALS),
-                      ('how-your-heart-pumps', COVER_HEART), ('caterpillar-to-butterfly', COVER_CYCLE)]:
-    (here / f'{slug}.svg').write_text(content)
-    print(slug, len(content))
+if __name__ == '__main__':
+    here = Path(__file__).parent
+    for slug, content in [('how-a-seed-grows', COVER_SEED), ('where-animals-live', COVER_ANIMALS),
+                          ('how-your-heart-pumps', COVER_HEART), ('caterpillar-to-butterfly', COVER_CYCLE)]:
+        (here / f'{slug}.svg').write_text(content)
+        print(slug, len(content))

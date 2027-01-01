@@ -10,6 +10,7 @@ API returns a URL for each image, and the client only renders the URLs it receiv
 | ----- | --------- | --- |
 | Case study cover | `case_study.cover_image`, `cover_image_type`, `cover_image_sha256` | the case row |
 | Experiment cover | `experiment.cover_image`, `cover_image_type`, `cover_image_sha256` | the experiment row |
+| Life Science course or exercise cover | `life_science_course` / `life_science_exercise`: the same three columns | the course or exercise row |
 | View of a Device Hub object (ingredient, equipment, IoT device) | not stored: drawn from `hub_device.model` | `(slug, view)` |
 
 `<view>` is `front-right`, `back-right`, `back-left`, `front-left`, `top` or `bottom`: the 6 cameras of the 3D
@@ -49,6 +50,8 @@ for material views.
 | --- | ----- |
 | `GET /api/case-studies/:slug/images/cover` | Case cover (published cases only) |
 | `GET /api/experiments/:slug/images/cover` | Experiment cover (published experiments only) |
+| `GET /api/life-science-courses/:slug/images/cover` | Course cover (published courses only) |
+| `GET /api/life-science-exercises/:slug/images/cover` | Exercise cover (published exercises only) |
 | `GET /api/device-hub/:slug/images/:view` | View of a hub object, drawn as SVG (public, like the hub) |
 
 - Anything else returns 404.

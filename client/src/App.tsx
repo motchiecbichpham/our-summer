@@ -16,6 +16,8 @@ import { HomePage } from "./pages/HomePage";
 import { LabPage } from "./pages/LabPage";
 import { LabPracticePage } from "./pages/LabPracticePage";
 import { LifeScienceCoursePage } from "./pages/LifeScienceCoursePage";
+import { LifeScienceExercisePage } from "./pages/LifeScienceExercisePage";
+import { LifeScienceExercisesPage } from "./pages/LifeScienceExercisesPage";
 import { LifeSciencePage } from "./pages/LifeSciencePage";
 import { PracticeListPage } from "./pages/PracticeListPage";
 import { PracticePage } from "./pages/PracticePage";
@@ -41,6 +43,8 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<StartPage />} />
       <Route path="/life-science" element={<LifeSciencePage />} />
+      <Route path="/life-science/exercises" element={<LifeScienceExercisesPage />} />
+      <Route path="/life-science/exercises/:slug" element={<LifeScienceExercisePage />} />
       <Route path="/life-science/:slug" element={<LifeScienceCoursePage />} />
       <Route path="/case-studies" element={<HomePage />} />
       <Route path="/practice" element={<PracticeListPage />} />

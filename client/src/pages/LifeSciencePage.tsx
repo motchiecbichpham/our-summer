@@ -4,7 +4,7 @@ import { type LifeScienceCourseSummary } from '../api/types'
 import { CaseStudyCardSkeleton } from '../components/caseStudies'
 import { SceneBanner } from '../components/brand'
 import { PageShell } from '../components/layout'
-import { CourseCard, LIFE_PATH } from '../components/lifeScience'
+import { CourseCard, LIFE_PATH, LifeTabs } from '../components/lifeScience'
 import { ListResults, type ListResultsTexts } from '../components/lists/ListResults'
 import { type FetchListPage, pastEndPage, usePagedList } from '../components/lists/usePagedList'
 import { useI18n } from '../i18n'
@@ -56,6 +56,8 @@ export function LifeSciencePage() {
             }
             lead={t('life.heading')}
           />
+
+          <LifeTabs />
 
           <ListResults
             query={list.query}

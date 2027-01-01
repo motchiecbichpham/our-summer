@@ -4,6 +4,7 @@ export const LEARN_PATH = '/learn'
 
 // The web has no helper for the list pages; these are its routes.
 export const LIFE_SCIENCE_PATH = '/life-science'
+export const LIFE_EXERCISES_PATH = '/life-science/exercises'
 export const CHEMISTRY_LAB_PATH = '/chemistry-lab'
 
 // The Practice tab (docs/specs/practice.md).

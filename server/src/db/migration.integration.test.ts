@@ -26,6 +26,7 @@ const TABLES = [
   'hub_device_draft',
   'kit',
   'life_science_course',
+  'life_science_exercise',
   'material',
   'star_award',
   'star_level',

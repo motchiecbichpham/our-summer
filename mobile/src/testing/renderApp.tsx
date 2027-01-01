@@ -26,6 +26,8 @@ import ExperimentScreen from '../app/(tabs)/(learn,practice,life,machines,stars)
 import LabPracticeScreen from '../app/(tabs)/(learn,practice,life,machines,stars)/chemistry-lab/[slug]/practice'
 import LifeScienceListScreen from '../app/(tabs)/(life)/life-science/index'
 import LifeScienceCourseScreen from '../app/(tabs)/(learn,practice,life,machines,stars)/life-science/[slug]'
+import LifeExercisesScreen from '../app/(tabs)/(life)/life-science/exercises/index'
+import LifeExerciseScreen from '../app/(tabs)/(learn,practice,life,machines,stars)/life-science/exercises/[slug]'
 import PracticeScreen from '../app/(tabs)/(practice)/practice'
 import ProfileScreen from '../app/(tabs)/profile/index'
 import NotFoundScreen from '../app/+not-found'
@@ -62,6 +64,8 @@ const ROUTES = {
   '(tabs)/(learn,practice,life,machines,stars)/ai-basics/mix/[level]': AiMixScreen,
   '(tabs)/(life)/life-science/index': LifeScienceListScreen,
   '(tabs)/(learn,practice,life,machines,stars)/life-science/[slug]': LifeScienceCourseScreen,
+  '(tabs)/(life)/life-science/exercises/index': LifeExercisesScreen,
+  '(tabs)/(learn,practice,life,machines,stars)/life-science/exercises/[slug]': LifeExerciseScreen,
   '(tabs)/(practice)/practice': PracticeScreen,
   '(tabs)/(stars)/achievements': AchievementsScreen,
   '(tabs)/(stars)/week': WeekScreen,

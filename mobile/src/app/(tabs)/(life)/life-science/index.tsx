@@ -1,6 +1,7 @@
 import { StyleSheet, Text } from 'react-native'
 
 import { CourseCard } from '../../../../components/lifeScience/CourseCard'
+import { LifeTabs } from '../../../../components/lifeScience/LifeTabs'
 import { useCourseList, type CourseListState } from '../../../../components/lifeScience/useCourseList'
 import { Button, EmptyState, ErrorState, Spinner } from '../../../../components/ui'
 import { ScenePage, TitleHero } from '../../../../components/layout'
@@ -8,7 +9,7 @@ import { useI18n } from '../../../../i18n/useI18n'
 import { text } from '../../../../theme/text'
 
 // The Life tab: the Life Science list (docs/specs/life-science-list.md): a course per card, 12 a page. The spec has no search or
-// filters, so there are none here either; "Show more" loads the next page into the same list.
+// filters, so there are none here either; "Show more" loads the next page into the same list. The exercises are its other tab.
 
 const HERO_HEIGHT = 205
 
@@ -17,6 +18,7 @@ export default function LifeScienceListScreen() {
   const { state, loadMore, reload } = useCourseList(lang)
   return (
     <ScenePage scene="life" heroHeight={HERO_HEIGHT} hero={<TitleHero title={t('nav.life')} subtitle={t('life.heading')} />}>
+      <LifeTabs active="courses" />
       <Body state={state} loadMore={loadMore} reload={reload} />
     </ScenePage>
   )
