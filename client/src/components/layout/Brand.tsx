@@ -5,26 +5,12 @@ export function Brand() {
   const { t } = useI18n()
   return (
     <Link className="brand" to="/" aria-label={t('brand.home')}>
-      <svg
-        className="brand__logo"
-        width="30"
-        height="30"
-        viewBox="0 0 32 32"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M5 15L16 6l11 9" />
-        <path d="M8 13v13h16V13" />
-        <path d="M13 26v-6h6v6" />
-        <path d="M21 4.5a5 5 0 0 1 5 5M21 1a8.5 8.5 0 0 1 8.5 8.5" />
-      </svg>
-      <span className="brand__name">
-        Our <span className="brand__mark">Summer</span>
+      <span className="brand__mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </svg>
       </span>
+      <span className="brand__name">Our Summer</span>
     </Link>
   )
 }

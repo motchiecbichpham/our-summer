@@ -6,7 +6,7 @@ import { MainNav } from '../components/layout/MainNav'
 import { mainNavItems } from '../components/layout/navItems'
 import { STAR_VALUES } from '../components/stars/starRules'
 import { suggestionPath } from '../lib/homeSuggestion'
-import { StartAgeQuestion, StartSuggestion, StartWelcome } from './StartPage'
+import { Greeting, StartAgeQuestion, StartSuggestion, StartWelcome } from './StartPage'
 
 const rainbowMilk: HomeSuggestion = {
   kind: 'experiment',
@@ -32,7 +32,7 @@ describe('StartPage', () => {
     expect(mainNavItems.map((i) => i.id)).not.toEqual(expect.arrayContaining(['cases']))
     expect(mainNavItems.map((i) => i.id)).not.toEqual(expect.arrayContaining(['hub']))
     expect(html).toContain('<span>Life Science</span>')
-    expect(html).toMatch(/^<nav[^>]*><a class="nav__item btn--pop is-active" aria-current="page" href="\/"/)
+    expect(html).toMatch(/^<nav[^>]*><a class="nav__item is-active" aria-current="page" href="\/"/)
     expect(html).toContain('<span>Home</span>')
     expect(html).toMatch(/<a [^>]*data-tour="achievements"[^>]*>|<a [^>]*href="\/achievements"[^>]*data-tour="achievements"/)
     expect(html.match(/data-tour="achievements"/g)).toHaveLength(1)
@@ -42,22 +42,24 @@ describe('StartPage', () => {
     const html = render(<StartWelcome />)
     expect(html).toContain('href="/sign-in?mode=sign-up&amp;next=%2F"')
     expect(html).toContain('href="/sign-in?next=%2F"')
-    expect(html).toContain('href="/case-studies"')
-    expect(html).toContain('href="/chemistry-lab"')
+    for (const subject of ['life-science', 'chemistry-lab', 'ai-basics']) expect(html).toContain(`href="/${subject}"`)
   })
 
   it('no age range: asks with three buttons', () => {
-    const html = render(<StartAgeQuestion nickname="Minh" onPick={async () => true} />)
-    expect(html).toContain('Hi Minh!')
+    const html = render(<StartAgeQuestion onPick={async () => true} />)
     expect(html).toContain('How old are you?')
     for (const label of ['6–10', '11–15', '16–18']) expect(html).toContain(`>${label}</button>`)
   })
 
-  it('a suggestion: the greeting, the card and a Start it button to the practice page, no note', () => {
-    const html = render(<StartSuggestion nickname="Minh" suggestion={rainbowMilk} />)
-    expect(html).toContain('<h1 class="title start-page__greeting">Hi Minh!</h1>')
+  it('greets the student by nickname', () => {
+    expect(render(<Greeting nickname="Minh" />)).toContain('<h1 class="title start-page__greeting">Hi Minh!</h1>')
+  })
+
+  it('a suggestion: the card and a Start it button to the practice page, no note', () => {
+    const html = render(<StartSuggestion suggestion={rainbowMilk} />)
     expect(html).toContain('Rainbow milk')
-    expect(html).toContain('Beginner · 10 min')
+    expect(html).toContain('Beginner')
+    expect(html).toContain('10 min')
     expect(html).toContain('src="/api/experiments/rainbow-milk/images/cover?v=abcdef123456"')
     expect(html).toContain('href="/chemistry-lab/rainbow-milk/practice"')
     expect(html).toContain('Start it →')
@@ -66,16 +68,16 @@ describe('StartPage', () => {
   })
 
   it('says what finishing earns, from the star rules, and nothing once finished', () => {
-    const lab = render(<StartSuggestion nickname="Minh" suggestion={rainbowMilk} />)
+    const lab = render(<StartSuggestion suggestion={rainbowMilk} />)
     expect(lab).toContain(
       `Finish it to earn ★ ${STAR_VALUES.firstExperiment} Summer Stars, +${STAR_VALUES.clean} with no mistakes.`,
     )
     expect(lab).toContain('data-tour="stars"')
     expect(lab).toContain('data-tour="suggestion"')
     expect(lab).toContain('data-tour="explore"')
-    const study = render(<StartSuggestion nickname="Minh" suggestion={{ ...rainbowMilk, kind: 'case-study' }} />)
+    const study = render(<StartSuggestion suggestion={{ ...rainbowMilk, kind: 'case-study' }} />)
     expect(study).toContain(`★ ${STAR_VALUES.firstCase} Summer Stars`)
-    const done = render(<StartSuggestion nickname="Minh" suggestion={{ ...rainbowMilk, status: 'finished' }} />)
+    const done = render(<StartSuggestion suggestion={{ ...rainbowMilk, status: 'finished' }} />)
     expect(done).not.toContain('Summer Stars')
     expect(done).not.toContain('data-tour="stars"')
   })
@@ -83,25 +85,25 @@ describe('StartPage', () => {
   it('the mismatch note, needs an adult, and no cover when the URL is null', () => {
     const html = render(
       <StartSuggestion
-        nickname="Minh"
+       
         suggestion={{ ...rainbowMilk, matchesAgeGroup: false, needsAdult: true, coverImageUrl: null }}
       />,
     )
     expect(html).toContain('Made for younger students')
     expect(html).toContain('Needs an adult')
-    expect(html).not.toContain('<img')
+    expect(html).not.toContain('start-mission__cover')
   })
 
-  it('no suggestion: the greeting, then new missions are on their way', () => {
-    const html = render(<StartSuggestion nickname="Minh" suggestion={null} />)
-    expect(html).toContain('Hi Minh!')
+  it('no suggestion: new missions are on their way', () => {
+    const html = render(<StartSuggestion suggestion={null} />)
     expect(html).toContain('New missions are on their way.')
-    expect(html).not.toContain('start-suggestion')
+    expect(html).not.toContain('start-mission')
+    expect(html).toContain('data-tour="explore"')
   })
 
   it('the button follows the status', () => {
-    expect(render(<StartSuggestion nickname="Minh" suggestion={{ ...rainbowMilk, status: 'in_progress' }} />)).toContain('Continue →')
-    expect(render(<StartSuggestion nickname="Minh" suggestion={{ ...rainbowMilk, status: 'finished' }} />)).toContain('Do it again →')
+    expect(render(<StartSuggestion suggestion={{ ...rainbowMilk, status: 'in_progress' }} />)).toContain('Continue →')
+    expect(render(<StartSuggestion suggestion={{ ...rainbowMilk, status: 'finished' }} />)).toContain('Do it again →')
     expect(suggestionPath({ ...rainbowMilk, status: 'finished' })).toBe('/chemistry-lab/rainbow-milk/practice?again=1')
     expect(suggestionPath({ ...rainbowMilk, kind: 'case-study', slug: 'hanoi-study-room' })).toBe(
       '/case-studies/hanoi-study-room/practice',

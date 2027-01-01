@@ -80,14 +80,9 @@ export function DetailedDevicePage() {
   const backTo = `${HUB_PATH}${listSearch}`;
 
   return (
-    <PageShell activeNavId="hub">
+    <PageShell activeNavId="hub" back={{ to: backTo, label: t("hub.backToList") }}>
       <main className="home-body">
         <div className="page-container">
-          <Link className="case-detail__back" to={backTo}>
-            <span aria-hidden="true">← </span>
-            {t("hub.backToList")}
-          </Link>
-
           {!current && (
             <p className="hub-status" role="status">
               {t("hub.detailLoading")}

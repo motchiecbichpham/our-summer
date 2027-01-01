@@ -1,5 +1,6 @@
 import { type StarSummary } from '../../api/types'
 import { useI18n } from '../../i18n'
+import { Scene } from '../brand'
 import { StarBar } from './StarBar'
 import { levelProgress } from './starDisplay'
 import { ToyImage } from './ToyImage'
@@ -11,10 +12,13 @@ export function StarCurrent({ summary }: { summary: StarSummary }) {
   const progress = levelProgress(summary.total, summary.levels)
   return (
     <section className="card star-current" aria-labelledby="star-current-name">
-      {current && <ToyImage className="star-current__toy" src={current.imageUrl} />}
+      <Scene name="toy-box" className="star-current__scene">
+        {current && <ToyImage className="star-current__toy" src={current.imageUrl} />}
+      </Scene>
       <div className="star-current__body">
-        <h2 id="star-current-name" className="star-current__name">
-          {t('stars.levelName', { n: summary.level, name: current?.name ?? '' })}
+        <h2 id="star-current-name">
+          <span className="star-current__level">{t('achievements.level', { n: summary.level })}</span>
+          <span className="star-current__name">{current?.name}</span>
         </h2>
         {current && <p className="star-current__tagline">{current.tagline}</p>}
         <p className="star-current__total">

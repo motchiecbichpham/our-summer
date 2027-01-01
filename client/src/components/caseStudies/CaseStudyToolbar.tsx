@@ -30,7 +30,7 @@ export function CaseStudyToolbar({ query, devices, count, onChange }: CaseStudyT
   return (
     <ListToolbar
       query={query}
-      slugFilter={{ label: t('filters.device'), options }}
+      slugFilter={{ label: t('filters.device'), options, icon: 'chip' }}
       texts={texts}
       panelId="case-filter-panel"
       count={count}

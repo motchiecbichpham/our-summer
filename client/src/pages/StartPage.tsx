@@ -5,11 +5,14 @@ import { SignInRequiredError } from '../api/practice'
 import { markTourDone, ProfileError, updateProfile } from '../api/profile'
 import { type AgeGroup, type HomeResponse, type HomeSuggestion, type PublicUser } from '../api/types'
 import { useAuth, useSession } from '../auth/useSession'
-import { difficultyLabelKeys } from '../components/caseStudies/caseStudyDisplay'
+import { difficultyLabelKeys, difficultyTones } from '../components/caseStudies/caseStudyDisplay'
+import { Pin, PinSays, Scene } from '../components/brand'
 import { PageShell } from '../components/layout'
+import { AccountDeletedNotice } from '../components/profile/AccountDeletedNotice'
 import { STAR_VALUES } from '../components/stars/starRules'
+import { SubjectCards } from '../components/start/SubjectCards'
 import { ProductTour } from '../components/tour/ProductTour'
-import { Button, Callout, Card } from '../components/ui'
+import { Button, Callout, Pill } from '../components/ui'
 import { useI18n, type MessageKey } from '../i18n'
 import { AGE_GROUPS, ageButtonKeys } from '../lib/ageGroups'
 import { suggestionPath } from '../lib/homeSuggestion'
@@ -30,18 +33,23 @@ export function StartPage() {
     }
   }, [])
 
-  return (
-    <PageShell activeNavId="home">
-      <main className="home-body">
-        <div className="page-container start-page">
-          {session.status === 'loading' ? (
-            <StartSkeleton />
-          ) : session.status === 'signed-out' ? (
+  if (session.status === 'signed-out') {
+    return (
+      <PageShell activeNavId="home" frame="full" scene="welcome">
+        <main className="home-body">
+          <AccountDeletedNotice />
+          <div className="page-container welcome-page">
             <StartWelcome />
-          ) : (
-            <StartSignedIn user={session.user} />
-          )}
-        </div>
+          </div>
+        </main>
+      </PageShell>
+    )
+  }
+  const user = session.status === 'signed-in' ? session.user : null
+  return (
+    <PageShell activeNavId="home" title={user && <Greeting nickname={user.nickname} />}>
+      <main className="home-body">
+        <div className="page-container start-page">{user ? <StartSignedIn user={user} /> : <StartSkeleton />}</div>
       </main>
     </PageShell>
   )
@@ -112,68 +120,66 @@ function StartSignedIn({ user }: { user: PublicUser }) {
       .catch(() => {
         // Not saved: the tour shows again on the next visit, which is acceptable.
       })
-    requestAnimationFrame(() => document.querySelector<HTMLElement>('.start-suggestion__action')?.focus())
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('.start-mission__action')?.focus())
   }
 
-  if (!current) return <StartSkeleton nickname={user.nickname} />
-  if ('error' in current) return <StartError nickname={user.nickname} onRetry={() => setAttempt((n) => n + 1)} />
-  if (!current.home.ageGroup) return <StartAgeQuestion nickname={user.nickname} onPick={saveAge} />
+  if (!current) return <StartSkeleton />
+  if ('error' in current) return <StartError onRetry={() => setAttempt((n) => n + 1)} />
+  if (!current.home.ageGroup) return <StartAgeQuestion onPick={saveAge} />
   // Automatic once per visit while not done; on request any time (a new request after the end runs it again).
   const showTour = tourRequested || (!tourEnded && user.tourDoneAt === null)
   return (
     <>
-      <StartSuggestion nickname={user.nickname} suggestion={current.home.suggestion} />
+      <StartSuggestion suggestion={current.home.suggestion} />
       {showTour && <ProductTour onEnd={endTour} />}
     </>
   )
 }
 
-function Greeting({ nickname }: { nickname: string }) {
-  const { t } = useI18n()
-  return <h1 className="title start-page__greeting">{t('start.greeting', { name: nickname })}</h1>
-}
-
-function LookAround() {
-  const { t } = useI18n()
-  return (
-    <p className="start-page__links" data-tour="explore">
-      {t('start.lookAround')} <Link to="/case-studies">{t('nav.cases')}</Link>
-      <span aria-hidden="true"> · </span>
-      <Link to="/chemistry-lab">{t('nav.lab')}</Link>
-    </p>
-  )
-}
-
-function StartSkeleton({ nickname }: { nickname?: string }) {
+export function Greeting({ nickname }: { nickname: string }) {
   const { t } = useI18n()
   return (
     <>
-      {nickname && <Greeting nickname={nickname} />}
-      <p className="visually-hidden" role="status">
-        {t('start.loading')}
-      </p>
-      <div className="card start-suggestion start-suggestion--skeleton" aria-hidden="true">
-        <span className="skeleton start-suggestion__cover" />
-        <div className="start-suggestion__body">
-          <span className="skeleton skeleton--title" />
-          <span className="skeleton skeleton--line" />
-        </div>
-      </div>
+      <h1 className="title start-page__greeting">{t('start.greeting', { name: nickname })}</h1>
+      <p className="topbar__sub">{t('start.sub')}</p>
     </>
   )
 }
 
-function StartError({ nickname, onRetry }: { nickname: string; onRetry: () => void }) {
+function Explore() {
+  const { t } = useI18n()
+  return (
+    <section className="start-explore" data-tour="explore" aria-labelledby="start-explore-title">
+      <h2 id="start-explore-title" className="eyebrow">
+        {t('start.explore')}
+      </h2>
+      <SubjectCards variant="tall" />
+    </section>
+  )
+}
+
+function StartSkeleton() {
   const { t } = useI18n()
   return (
     <>
-      <Greeting nickname={nickname} />
+      <p className="visually-hidden" role="status">
+        {t('start.loading')}
+      </p>
+      <span className="skeleton start-mission__skeleton" aria-hidden="true" />
+    </>
+  )
+}
+
+function StartError({ onRetry }: { onRetry: () => void }) {
+  const { t } = useI18n()
+  return (
+    <>
       <Callout tone="warn" title={t('start.error')}>
         <Button className="btn--small" onClick={onRetry}>
           {t('start.retry')}
         </Button>
       </Callout>
-      <LookAround />
+      <Explore />
     </>
   )
 }
@@ -182,25 +188,33 @@ export function StartWelcome() {
   const { t } = useI18n()
   const next = new URLSearchParams({ next: '/' })
   return (
-    <section className="start-welcome">
-      <h1 className="title start-welcome__title">{t('start.welcomeTitle')}</h1>
-      <p className="start-welcome__body">{t('start.welcomeBody')}</p>
-      <div className="start-welcome__actions">
-        <Link className="btn btn--pop" to={`/sign-in?mode=sign-up&${next}`}>
-          {t('start.createAccount')}
-        </Link>
-        <span className="start-welcome__sign-in">
-          {t('start.haveAccount')} <Link to={`/sign-in?${next}`}>{t('start.signIn')}</Link>
-        </span>
+    <>
+      <div className="welcome">
+        <section className="welcome__card">
+          <h1 className="welcome__title">{t('start.welcomeTitle')}</h1>
+          <p className="welcome__body">{t('start.welcomeBody')}</p>
+          <div className="welcome__actions">
+            <Link className="btn btn--pop btn--big" to={`/sign-in?mode=sign-up&${next}`}>
+              {t('start.createAccount')}
+            </Link>
+            <Link className="btn btn--ghost btn--big" to={`/sign-in?${next}`}>
+              {t('start.haveAccount')}
+            </Link>
+          </div>
+        </section>
+        <div className="welcome__pin">
+          <p className="bubble">{t('start.pinHi')}</p>
+          <Pin />
+        </div>
       </div>
-      <LookAround />
-    </section>
+      <SubjectCards variant="row" />
+    </>
   )
 }
 
-type StartAgeQuestionProps = { nickname: string; onPick: (ageGroup: AgeGroup) => Promise<boolean> }
+type StartAgeQuestionProps = { onPick: (ageGroup: AgeGroup) => Promise<boolean> }
 
-export function StartAgeQuestion({ nickname, onPick }: StartAgeQuestionProps) {
+export function StartAgeQuestion({ onPick }: StartAgeQuestionProps) {
   const { t } = useI18n()
   const [pending, setPending] = useState<AgeGroup | null>(null)
   const [failed, setFailed] = useState(false)
@@ -216,8 +230,7 @@ export function StartAgeQuestion({ nickname, onPick }: StartAgeQuestionProps) {
 
   return (
     <>
-      <Greeting nickname={nickname} />
-      <section className="start-age" aria-labelledby="start-age-question" aria-busy={pending !== null}>
+      <section className="card start-age" aria-labelledby="start-age-question" aria-busy={pending !== null}>
         <p id="start-age-question" className="start-age__question">
           {t('start.askAge')}
         </p>
@@ -235,7 +248,7 @@ export function StartAgeQuestion({ nickname, onPick }: StartAgeQuestionProps) {
         </div>
         <div aria-live="polite">{failed && <p className="field__error">{t('start.ageSaveError')}</p>}</div>
       </section>
-      <LookAround />
+      <Explore />
     </>
   )
 }
@@ -246,18 +259,18 @@ const ACTION_KEYS: Record<HomeSuggestion['status'], MessageKey> = {
   finished: 'start.again',
 }
 
-type StartSuggestionProps = { nickname: string; suggestion: HomeSuggestion | null }
+type StartSuggestionProps = { suggestion: HomeSuggestion | null }
 
-export function StartSuggestion({ nickname, suggestion }: StartSuggestionProps) {
+/** Today's mission: the one suggestion, on a scene with its cover and Pin, then the three subjects. */
+export function StartSuggestion({ suggestion }: StartSuggestionProps) {
   const { t } = useI18n()
   const [coverFailed, setCoverFailed] = useState(false)
 
   if (!suggestion) {
     return (
       <>
-        <Greeting nickname={nickname} />
-        <p className="start-page__lead">{t('start.empty')}</p>
-        <LookAround />
+        <PinSays>{t('start.empty')}</PinSays>
+        <Explore />
       </>
     )
   }
@@ -265,38 +278,48 @@ export function StartSuggestion({ nickname, suggestion }: StartSuggestionProps) 
   const showCover = suggestion.coverImageUrl !== null && !coverFailed
   return (
     <>
-      <Greeting nickname={nickname} />
-      <p className="start-page__lead">{t('start.lead')}</p>
-      <Card className={`start-suggestion ${showCover ? '' : 'start-suggestion--no-cover'}`.trim()} data-tour="suggestion">
-        {showCover && (
-          <div className="start-suggestion__cover">
-            {/* Decorative: the title next to it names the item. */}
-            <img src={suggestion.coverImageUrl ?? undefined} alt="" onError={() => setCoverFailed(true)} />
-          </div>
-        )}
-        <div className="start-suggestion__body">
-          <p className="eyebrow start-suggestion__kind">{t(suggestion.kind === 'experiment' ? 'nav.lab' : 'nav.cases')}</p>
-          <h2 className="start-suggestion__title">{suggestion.title}</h2>
-          <p className="start-suggestion__meta">
-            <span className={`start-suggestion__dot start-suggestion__dot--${suggestion.difficulty}`} aria-hidden="true" />
-            {t(difficultyLabelKeys[suggestion.difficulty])} · {t('cases.minutes', { n: suggestion.estimatedMinutes })}
-            {suggestion.needsAdult && <> · {t('start.needsAdult')}</>}
+      <Scene name="home" className="start-mission">
+        <section className="start-mission__card" data-tour="suggestion" aria-labelledby="start-mission-title">
+          <p className="start-mission__kind">{t('start.today')}</p>
+          <h2 id="start-mission-title" className="title">
+            {suggestion.title}
+          </h2>
+          <p className="start-mission__facts">
+            <Pill tone={suggestion.kind === 'experiment' ? 'violet' : 'blue'}>
+              {t(suggestion.kind === 'experiment' ? 'nav.lab' : 'nav.cases')}
+            </Pill>
+            <Pill tone={difficultyTones[suggestion.difficulty]}>{t(difficultyLabelKeys[suggestion.difficulty])}</Pill>
+            <Pill tone="blue">{t('cases.minutes', { n: suggestion.estimatedMinutes })}</Pill>
+            {suggestion.needsAdult && <Pill tone="red">{t('start.needsAdult')}</Pill>}
           </p>
           {suggestion.status !== 'finished' && (
-            <p className="start-suggestion__stars" data-tour="stars">
+            <p className="start-mission__stars" data-tour="stars">
               {t('start.stars', {
                 stars: suggestion.kind === 'experiment' ? STAR_VALUES.firstExperiment : STAR_VALUES.firstCase,
                 clean: STAR_VALUES.clean,
               })}
             </p>
           )}
-          {!suggestion.matchesAgeGroup && <p className="start-suggestion__note">{t('start.mismatch')}</p>}
-          <Link className="btn btn--pop start-suggestion__action" to={suggestionPath(suggestion)}>
+          {!suggestion.matchesAgeGroup && <p className="start-mission__note">{t('start.mismatch')}</p>}
+          <Link className="btn btn--pop btn--big start-mission__action" to={suggestionPath(suggestion)}>
             {t(ACTION_KEYS[suggestion.status])}
           </Link>
+        </section>
+        {showCover && (
+          // Decorative: the title next to it names the item.
+          <img
+            className="start-mission__cover"
+            src={suggestion.coverImageUrl ?? undefined}
+            alt=""
+            onError={() => setCoverFailed(true)}
+          />
+        )}
+        <div className="start-mission__pin">
+          <p className="bubble">{t('start.pinPick')}</p>
+          <Pin />
         </div>
-      </Card>
-      <LookAround />
+      </Scene>
+      <Explore />
     </>
   )
 }

@@ -1,0 +1,16 @@
+<svg width="1440" height="900" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd25a"/><stop offset="1" stop-color="#ffd25a"/></linearGradient></defs>
+<rect x="0" y="0" width="1440" height="900" fill="url(#g)"/>
+<path d="M720 380L1920 380L1879 691Z" fill="#ffffff" fill-opacity="0.28"/>
+<path d="M720 380L1759 980L1569 1229Z" fill="#ffffff" fill-opacity="0.28"/>
+<path d="M720 380L1320 1419L1031 1539Z" fill="#ffffff" fill-opacity="0.28"/>
+<path d="M720 380L720 1580L409 1539Z" fill="#ffffff" fill-opacity="0.28"/>
+<path d="M720 380L120 1419L-129 1229Z" fill="#ffffff" fill-opacity="0.28"/>
+<path d="M720 380L-319 980L-439 691Z" fill="#ffffff" fill-opacity="0.28"/>
+<path d="M720 380L-480 380L-439 69Z" fill="#ffffff" fill-opacity="0.28"/>
+<path d="M720 380L-319 -220L-129 -469Z" fill="#ffffff" fill-opacity="0.28"/>
+<path d="M720 380L120 -659L409 -779Z" fill="#ffffff" fill-opacity="0.28"/>
+<path d="M720 380L720 -820L1031 -779Z" fill="#ffffff" fill-opacity="0.28"/>
+<path d="M720 380L1320 -659L1569 -469Z" fill="#ffffff" fill-opacity="0.28"/>
+<path d="M720 380L1759 -220L1879 69Z" fill="#ffffff" fill-opacity="0.28"/>
+</svg>

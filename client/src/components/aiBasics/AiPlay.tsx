@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import {
   fetchAiSession,
   postAiPrediction,
@@ -19,7 +19,9 @@ import {
 import { onBeforeSignOut } from '../../auth/beforeSignOut'
 import { useAuth } from '../../auth/useSession'
 import { useI18n } from '../../i18n'
+import { PinHead } from '../brand'
 import { GuessCard } from '../lab/learning/GuessCard'
+import { PlayExit, PlayProgress, PlayTimer, PlayTool } from '../play/PlayBar'
 import { FeedbackBox, type FeedbackView } from '../simulation/FeedbackBox'
 import { RestartScreen } from '../simulation/RestartScreen'
 import { formatDuration } from '../simulation/activeTimer'
@@ -288,41 +290,11 @@ export function AiPlay({ session, again, onAgainHandled, onWhatIf }: AiPlayProps
   return (
     <div className="mission ai-play">
       <div className="mission-bar ai-bar">
-        <Link to="/practice" className="mission-bar__exit" aria-label={t('sim.exitShort')}>
-          <span className="mission-bar__long">{t('sim.exit')}</span>
-          <span className="mission-bar__short" aria-hidden="true">←</span>
-        </Link>
+        <PlayExit />
         <h1 className="mission-bar__name">{session.lesson.title}</h1>
-        <div className="mission-bar__progress">
-          <span className="mission-bar__long">{progressText}</span>
-          <span className="mission-bar__short" aria-hidden="true">
-            {step.done}/{step.total}
-          </span>
-          <div
-            className="mission-bar__meter"
-            role="progressbar"
-            aria-label={t('ai.play.progressLabel')}
-            aria-valuemin={0}
-            aria-valuemax={step.total}
-            aria-valuenow={step.done}
-            aria-valuetext={progressText}
-          >
-            <span style={{ width: `${step.total ? (step.done / step.total) * 100 : 0}%` }} />
-          </div>
-        </div>
-        <p className="mission-bar__timer">
-          <span aria-hidden="true">⏱ </span>
-          <time role="timer" aria-label={t('ai.play.timerLabel')} dateTime={`PT${seconds}S`}>
-            {formatDuration(seconds)}
-          </time>
-          <span className="mission-bar__estimate mission-bar__long"> / {t('sim.estimate', { n: session.lesson.minutes })}</span>
-        </p>
-        {phase === 'playing' && (
-          <button type="button" className="btn btn--ghost ai-bar__reset" onClick={openRestart}>
-            <span aria-hidden="true">↺</span> <span className="mission-bar__long">{t('ai.play.reset')}</span>
-            <span className="visually-hidden mission-bar__short-label">{t('ai.play.reset')}</span>
-          </button>
-        )}
+        <PlayProgress done={step.done} total={step.total} tone="sun" label={t('ai.play.progressLabel')} text={progressText} />
+        <PlayTimer seconds={seconds} minutes={session.lesson.minutes} label={t('ai.play.timerLabel')} />
+        {phase === 'playing' && <PlayTool icon="restart" label={t('ai.play.reset')} onClick={openRestart} />}
       </div>
 
       <div className="ai-play__body">
@@ -345,6 +317,7 @@ export function AiPlay({ session, again, onAgainHandled, onWhatIf }: AiPlayProps
       {phase === 'intro' && (
         <div className="sim-cover">
           <section className="card sim-cover__card ai-intro" aria-labelledby="ai-intro-title">
+            <PinHead />
             <p className="eyebrow">{t('ai.play.introEyebrow', { n: session.lesson.number })}</p>
             <h2 id="ai-intro-title" className="title">
               {session.lesson.title}

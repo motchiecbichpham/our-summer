@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Icon } from './Icon'
+import { Icon, type IconName } from './Icon'
 import { type PillTone } from './Pill'
 
 export type FilterOption = {
@@ -41,6 +41,7 @@ export function FilterOptions({ options, selected, onToggle, autoFocusFirst }: F
 }
 
 type FilterMenuProps = {
+  icon?: IconName
   label: string
   activeLabel: string
   options: FilterOption[]
@@ -48,7 +49,7 @@ type FilterMenuProps = {
   onToggle: (value: string) => void
 }
 
-export function FilterMenu({ label, activeLabel, options, selected, onToggle }: FilterMenuProps) {
+export function FilterMenu({ icon, label, activeLabel, options, selected, onToggle }: FilterMenuProps) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -84,6 +85,11 @@ export function FilterMenu({ label, activeLabel, options, selected, onToggle }: 
         aria-controls={panelId}
         onClick={() => setOpen(!open)}
       >
+        {icon && (
+          <span className="filter-menu__lead">
+            <Icon name={icon} size={22} stroke={2.5} />
+          </span>
+        )}
         <span>{active ? activeLabel : label}</span>
         <span className="filter-menu__chev">
           <Icon name="chevronDown" size={14} stroke={2.2} />

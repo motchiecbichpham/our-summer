@@ -52,14 +52,17 @@ Layered by type, so each layer only calls the one below it.
 | `pages/` | One `*Page.tsx` per route. Pages fetch and compose; logic lives in components or helpers |
 | `api/` | One fetch module per server resource, plus `types.ts` |
 | `components/ui/` | Design-system primitives (Button, Card, Pill, …), see `docs/design-system.md` |
-| `components/layout/` | App shell, top bar, navigation |
+| `components/layout/` | `PageShell` (side bar, header row, drawer) and the header controls |
+| `components/brand/` | The drawn scenes, the subject banner and Pin |
+| `components/play/` | The bar and the done screen shared by labs, missions and AI games |
 | `components/lists/`, `components/detail/` | Parts shared by list pages and by detail pages |
 | `components/<feature>/` | One folder per feature, named like its API module: `caseStudies`, `lab` (experiments), `lifeScience`, `hub` (Device Hub drafts), `simulation` (case practice board), `lab/practice` (lab bench), `aiBasics` (AI Basics lessons: `aiRules.ts` mirrors `server/src/ai/check.ts`, `boards/` holds one work area per mode), `practice` (the Practice list), `stars`, `coach`, `profile`, `tour`, `admin` |
 | `auth/` | Session provider and hooks, sign-in form rules and error messages |
 | `i18n/` | `messages.ts` (EN, FR, VI) and `useI18n` |
 | `lib/` | Small helpers with no feature of their own: `paths.ts` (every in-app URL), `safeNext.ts`, `pagination.ts`, `listQuery.ts`, `ageGroups.ts`, `homeSuggestion.ts` |
 | `three/` | All three.js code, loaded as a lazy chunk; `three/lab/` is the 3D lab bench |
-| `styles/` | `tokens.css` and one stylesheet per area |
+| `styles/` | `tokens.css`, `tokens-3d.css` and one stylesheet per area |
+| `assets/art/` | Interface art; `scene-*.svg` are written by `client/tools/make-scenes.mjs` |
 
 ## Mobile (`mobile/`)
 

@@ -37,7 +37,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={t(next === 'dark' ? 'theme.toDark' : 'theme.toLight')}
     >
-      <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={17} />
+      <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={22} stroke={2.5} />
     </button>
   )
 }

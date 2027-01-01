@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { fetchCourses } from '../api/lifeScience'
 import { type LifeScienceCourseSummary } from '../api/types'
 import { CaseStudyCardSkeleton } from '../components/caseStudies'
+import { SceneBanner } from '../components/brand'
 import { PageShell } from '../components/layout'
 import { CourseCard, LIFE_PATH } from '../components/lifeScience'
 import { ListResults, type ListResultsTexts } from '../components/lists/ListResults'
@@ -36,17 +37,25 @@ export function LifeSciencePage() {
   const plural = count === null ? null : new Intl.PluralRules(lang).select(count)
 
   return (
-    <PageShell activeNavId="life">
+    <PageShell
+      activeNavId="life"
+      title={
+        <p className="topbar__count" aria-live="polite">
+          {plural !== null && t(plural === 'one' ? 'life.count_one' : 'life.count_other', { count: count ?? 0 })}
+        </p>
+      }
+    >
       <main className="home-body" ref={scrollRef}>
         <div className="page-container">
-          <header className="page-head">
-            <h1 className="title page-head__title" ref={headingRef} tabIndex={-1}>
-              {t('life.heading')}
-            </h1>
-          </header>
-          <p className="case-toolbar__count" aria-live="polite">
-            {plural !== null && t(plural === 'one' ? 'life.count_one' : 'life.count_other', { count: count ?? 0 })}
-          </p>
+          <SceneBanner
+            scene="life"
+            title={
+              <h1 className="title page-head__title" ref={headingRef} tabIndex={-1}>
+                {t('nav.life')}
+              </h1>
+            }
+            lead={t('life.heading')}
+          />
 
           <ListResults
             query={list.query}
@@ -58,6 +67,7 @@ export function LifeSciencePage() {
             hrefFor={list.hrefFor}
             goTo={list.goTo}
             retry={list.retry}
+            columns={2}
           />
         </div>
       </main>

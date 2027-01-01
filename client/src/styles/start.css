@@ -1,260 +1,355 @@
-/* Home: the welcome view, the age question and the one suggestion (docs/specs/home-onboarding.md, "Page").
-   Tokens only, so light and dark both follow tokens.css. */
+/* Welcome (signed out) and Home: today's mission, the age question and the three subjects
+   (docs/specs/home-onboarding.md, "Page"). Tokens only, so light and dark both follow tokens.css. */
 
-.start-page {
+/* --- Welcome --- */
+
+.welcome-page {
+  align-content: space-between;
+  min-height: 100%;
+}
+
+.welcome {
   display: grid;
-  gap: 16px;
-  max-width: 880px;
+  grid-template-columns: minmax(0, 590px) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-7);
 }
 
-.start-page__greeting {
-  margin: 0;
-}
-
-.start-page__lead {
-  margin: 0;
-  font-size: var(--text-md);
-  color: var(--color-ink-2);
-}
-
-.start-page__links {
-  margin: 8px 0 0;
-  font-size: var(--text-base);
-  color: var(--color-muted);
-}
-
-.start-page__links a,
-.start-welcome__sign-in a {
-  font-weight: 700;
-  color: var(--color-ink);
-}
-
-/* --- The suggestion card --- */
-
-.start-suggestion {
+.welcome__card {
   display: grid;
-  grid-template-columns: minmax(200px, 300px) 1fr;
-  gap: 20px;
+  gap: var(--space-4);
+  align-self: center;
+  padding: 40px 44px;
+  background: var(--color-surface);
+  border-radius: 36px;
+  box-shadow: var(--shadow-menu);
+}
+
+.welcome__title {
+  font-family: var(--font-title);
+  font-size: var(--text-hero);
+  font-weight: var(--weight-title);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.welcome__body {
+  font-size: var(--text-lg);
+  color: var(--color-body);
+}
+
+.welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.welcome__pin {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+}
+
+.welcome__pin .pin {
+  height: clamp(220px, 42vh, 380px);
+}
+
+/* --- The three subjects --- */
+
+.subjects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+  list-style: none;
+}
+
+.subject-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  padding: 16px;
-}
-
-.start-suggestion--no-cover {
-  grid-template-columns: 1fr;
-}
-
-.start-suggestion__cover {
-  display: block;
-  aspect-ratio: 4 / 3;
+  height: 100%;
   overflow: hidden;
-  background: var(--color-stage);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: transform 0.15s var(--ease-out);
 }
 
-.start-suggestion__cover img {
+.subject-card:hover {
+  transform: translateY(-3px);
+}
+
+.subject-card__cover {
+  display: block;
+  grid-column: 1 / -1;
+  height: 176px;
+  overflow: hidden;
+}
+
+.subject-card__cover img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
-.start-suggestion__body {
+.subject-card__text {
   display: grid;
-  gap: 8px;
-  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
 }
 
-.start-suggestion__kind {
-  margin: 0;
-  font-size: var(--text-sm);
+.subject-card .icon {
+  margin-inline-end: var(--space-5);
   color: var(--color-muted);
 }
 
-.start-suggestion__title {
-  margin: 0;
+.subject-card__title {
+  font-family: var(--font-title);
   font-size: var(--text-lg);
+  font-weight: var(--weight-title);
+  line-height: 1.2;
 }
 
-.start-suggestion__meta {
+.subject-card__sub {
+  font-weight: var(--weight-strong);
+  color: var(--color-muted);
+}
+
+.subjects--row .subject-card {
+  grid-template-columns: 96px minmax(0, 1fr);
+  padding: var(--space-3);
+}
+
+.subjects--row .subject-card__cover {
+  grid-column: auto;
+  width: 96px;
+  height: 96px;
+  border-radius: 20px;
+}
+
+.subjects--row .subject-card__text {
+  padding: 0 var(--space-3) 0 var(--space-4);
+}
+
+/* --- Today's mission --- */
+
+.start-page__greeting {
+  font-size: var(--text-display);
+}
+
+.start-mission {
+  display: grid;
+  grid-template-columns: minmax(0, 430px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: 320px;
+  padding: var(--space-6);
+  border-radius: var(--radius-panel);
+}
+
+.start-mission__card {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-menu);
+}
+
+.start-mission__card .title {
+  overflow-wrap: anywhere;
+}
+
+.start-mission__kind {
+  font-weight: var(--weight-strong);
+  color: var(--color-coral-ink);
+}
+
+.start-mission__facts {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-ink-2);
+  gap: var(--space-2);
 }
 
-.start-suggestion__dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--color-green-3);
+.start-mission__stars {
+  font-weight: var(--weight-strong);
+  color: var(--color-sun-ink);
 }
 
-.start-suggestion__dot--2 {
-  background: var(--color-3d-gold);
+.start-mission__note {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-sun-soft);
+  border-radius: var(--radius-tile);
+  color: var(--color-body);
 }
 
-.start-suggestion__dot--3 {
-  background: var(--color-rust);
+.start-mission__action {
+  margin-top: var(--space-1);
 }
 
-.start-suggestion__stars {
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-ink-2);
+.start-mission__cover {
+  justify-self: center;
+  width: min(100%, 300px);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 5px solid var(--color-on-solid);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-menu);
+  transform: rotate(-2deg);
 }
 
-.start-suggestion__note {
-  margin: 0;
-  padding: 6px 10px;
-  font-size: var(--text-sm);
-  color: var(--color-ink-2);
-  background: var(--color-sand);
-  border-radius: var(--radius-sm);
+.start-mission__pin {
+  display: grid;
+  grid-column: 3;
+  align-self: end;
+  justify-items: center;
+  gap: var(--space-3);
+  width: 220px;
+  margin-bottom: calc(-1 * var(--space-6) - 20px);
 }
 
-.start-suggestion__action {
-  margin-top: 6px;
-  text-decoration: none;
+.start-mission__pin .pin {
+  height: 210px;
 }
 
-.start-suggestion--skeleton .start-suggestion__body {
-  width: 100%;
+.start-mission__skeleton {
+  height: 320px;
+  border-radius: var(--radius-panel);
+}
+
+.start-explore {
+  display: grid;
+  gap: var(--space-4);
 }
 
 /* --- The age question (accounts made before sign-up asked it) --- */
 
 .start-age {
   display: grid;
-  gap: 10px;
+  gap: var(--space-4);
+  padding: var(--space-6);
 }
 
 .start-age__question {
-  margin: 0;
-  font-size: var(--text-md);
+  font-family: var(--font-title);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-title);
 }
 
 .start-age__choices {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-3);
 }
 
 .start-age__choice {
-  min-width: 88px;
+  min-width: 110px;
 }
 
-/* --- The welcome view (signed out) --- */
-
-.start-welcome {
-  display: grid;
-  gap: 12px;
-  padding: 24px 0;
-}
-
-.start-welcome__title {
-  margin: 0;
-}
-
-.start-welcome__body {
-  margin: 0;
-  font-size: var(--text-md);
-  color: var(--color-ink-2);
-}
-
-.start-welcome__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  margin-top: 4px;
-}
-
-.start-welcome__actions .btn {
-  text-decoration: none;
-}
-
-/* --- The age field on the create-account form: segmented buttons over radios --- */
-
-.signin__age {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.signin__age-choices {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 4px;
-  background: var(--color-bg-2);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius);
-}
-
-.signin__age.is-invalid .signin__age-choices {
-  border-color: var(--color-danger);
-}
-
-.signin__age-choice {
-  position: relative;
-  display: grid;
-  cursor: pointer;
-}
-
-.signin__age-choice input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.signin__age-choice span {
-  display: grid;
-  place-items: center;
-  height: 34px;
-  font-weight: 700;
-  color: var(--color-muted);
-  border: 1.3px solid transparent;
-  border-radius: var(--radius-sm);
-  transition: background 120ms var(--ease-out), color 120ms var(--ease-out);
-}
-
-.signin__age-choice input:checked + span {
-  background: var(--color-raised);
-  border-color: var(--color-ink);
-  color: var(--color-ink);
-  box-shadow: var(--shadow-press);
-}
-
-.signin__age-choice input:focus-visible + span {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
-@media (max-width: 600px) {
-  .start-suggestion {
-    grid-template-columns: 1fr;
+@media (max-width: 1199px) {
+  .start-mission {
+    grid-template-columns: minmax(0, 430px) minmax(0, 1fr);
   }
 
-  .start-suggestion__body {
-    justify-items: stretch;
+  .start-mission__cover {
+    display: none;
   }
 
-  .start-suggestion__action {
-    justify-content: center;
+  .start-mission__pin {
+    grid-column: 2;
+    justify-self: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .welcome {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .welcome__card {
+    padding: var(--space-6);
+    border-radius: var(--radius-panel);
+  }
+
+  .welcome__title {
+    font-size: var(--text-display);
+  }
+
+  .welcome__body {
+    font-size: var(--text-base);
+  }
+
+  .welcome__actions .btn,
+  .start-mission__action {
+    width: 100%;
+  }
+
+  .welcome__pin {
+    order: -1;
+  }
+
+  .welcome__pin .pin {
+    height: 150px;
+  }
+
+  .subjects {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .subjects--tall .subject-card {
+    grid-template-columns: 110px minmax(0, 1fr) auto;
+  }
+
+  .subjects--tall .subject-card__cover {
+    grid-column: auto;
+    height: 100%;
+    min-height: 96px;
+  }
+
+  .start-mission {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: var(--space-4);
+  }
+
+  .start-mission__card {
+    padding: var(--space-5);
+  }
+
+  .start-mission__pin {
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    width: 100%;
+    margin-bottom: -40px;
+  }
+
+  .start-mission__pin .pin {
+    height: 130px;
+  }
+
+  .start-mission__pin .bubble::after {
+    bottom: calc(50% - 8px);
+    left: auto;
+    right: -5px;
+    transform: rotate(45deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .signin__age-choice span {
+  .subject-card {
     transition: none;
+  }
+
+  .subject-card:hover {
+    transform: none;
   }
 }

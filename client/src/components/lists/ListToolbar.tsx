@@ -11,7 +11,7 @@ import {
   type ListQuery,
 } from '../../lib/listQuery'
 import { ageGroupLabelKeys, difficultyLabelKeys } from '../caseStudies/caseStudyDisplay'
-import { FilterMenu, FilterOptions, Icon, SearchField, type FilterOption } from '../ui'
+import { FilterMenu, FilterOptions, Icon, SearchField, type FilterOption, type IconName } from '../ui'
 
 const SEARCH_DELAY_MS = 300
 
@@ -24,16 +24,17 @@ export type ListToolbarTexts = {
 
 type ListToolbarProps = {
   query: ListQuery
-  slugFilter: { label: string; options: FilterOption[] | null }
+  slugFilter: { label: string; options: FilterOption[] | null; icon: IconName }
   texts: ListToolbarTexts
   panelId: string
-  count: number | null
+  /** The number of results, under the filters; left out when the page shows it in its header. */
+  count?: number | null
   onChange: (next: ListQuery, replace: boolean) => void
 }
 
-type FilterGroup = { key: ListFilterKey; label: string; options: FilterOption[]; selected: string[] }
+type FilterGroup = { key: ListFilterKey; icon: IconName; label: string; options: FilterOption[]; selected: string[] }
 
-export function ListToolbar({ query, slugFilter, texts, panelId, count, onChange }: ListToolbarProps) {
+export function ListToolbar({ query, slugFilter, texts, panelId, count = null, onChange }: ListToolbarProps) {
   const { t, lang } = useI18n()
   const [text, setText] = useState(query.q)
   const [syncedQ, setSyncedQ] = useState(query.q)
@@ -59,19 +60,21 @@ export function ListToolbar({ query, slugFilter, texts, panelId, count, onChange
   const groups: FilterGroup[] = [
     {
       key: 'ages',
+      icon: 'cake',
       label: t('filters.age'),
       options: AGE_GROUPS.map((a) => ({ value: a, label: t(ageGroupLabelKeys[a]) })),
       selected: query.ages,
     },
     {
       key: 'difficulties',
+      icon: 'sprout',
       label: t('filters.difficulty'),
       options: DIFFICULTIES.map((d) => ({ value: String(d), label: t(difficultyLabelKeys[d]) })),
       selected: query.difficulties.map(String),
     },
   ]
   if (slugFilter.options && slugFilter.options.length > 0) {
-    groups.push({ key: 'slugs', label: slugFilter.label, options: slugFilter.options, selected: query.slugs })
+    groups.push({ key: 'slugs', icon: slugFilter.icon, label: slugFilter.label, options: slugFilter.options, selected: query.slugs })
   }
 
   const toggle = (key: ListFilterKey, value: string) => onChange(toggleFilter(query, key, value), false)
@@ -112,6 +115,7 @@ export function ListToolbar({ query, slugFilter, texts, panelId, count, onChange
         {groups.map((group) => (
           <FilterMenu
             key={group.key}
+            icon={group.icon}
             label={group.label}
             activeLabel={withCount(group.label, group.selected.length)}
             options={group.options}
@@ -178,9 +182,11 @@ export function ListToolbar({ query, slugFilter, texts, panelId, count, onChange
         </div>
       )}
 
-      <p className="case-toolbar__count" aria-live="polite">
-        {plural !== null && t(plural === 'one' ? texts.countOne : texts.countOther, { count: count ?? 0 })}
-      </p>
+      {plural !== null && (
+        <p className="case-toolbar__count" aria-live="polite">
+          {t(plural === 'one' ? texts.countOne : texts.countOther, { count: count ?? 0 })}
+        </p>
+      )}
     </div>
   )
 }

@@ -4,6 +4,9 @@ import { type PillTone } from '../ui'
 
 export const LIFE_PATH = '/life-science'
 
+/** Back to the list page the child came from (`?page=2`), or to the first page. */
+export const courseListPath = (listSearch: string) => `${LIFE_PATH}${listSearch}`
+
 export const lifeTopics: Record<LifeScienceTopic, { labelKey: MessageKey; tone: PillTone }> = {
   plants: { labelKey: 'lifeTopic.plants', tone: 'green' },
   animals: { labelKey: 'lifeTopic.animals', tone: 'amber' },

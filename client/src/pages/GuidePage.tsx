@@ -16,8 +16,8 @@ export function GuidePage() {
     }
   }, [t])
   return (
-    <RequireSession loading={<PageShell activeNavId="practice" sideNav={false}>{null}</PageShell>}>
-      <PageShell activeNavId="practice" sideNav={false}>
+    <RequireSession loading={<PageShell activeNavId="practice" frame="full">{null}</PageShell>}>
+      <PageShell activeNavId="practice" frame="full">
         <main className="home-body">
           <div className="page-container page-state page-state--message">
             <h1 className="title">{t('guide.title')}</h1>

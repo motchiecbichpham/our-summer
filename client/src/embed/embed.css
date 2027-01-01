@@ -1,12 +1,12 @@
 /* The renderer-only page the mobile app shows in a WebView: the bench fills the screen, nothing else. */
-@import '../styles/tokens.css';
+@import '../styles/tokens-3d.css';
 
 html,
 body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: var(--color-bg);
+  background: var(--color-3d-page);
 }
 
 .embed {

@@ -4,6 +4,7 @@ import { type ExperimentSummary, type MaterialOption } from "../api/types";
 import { useAdminListControls } from "../components/admin/AdminContentControls";
 import { CaseStudyCardSkeleton } from "../components/caseStudies";
 import { ExperimentCard, LAB_PATH, LabToolbar } from "../components/lab";
+import { SceneBanner } from "../components/brand";
 import { PageShell } from "../components/layout";
 import {
   ListResults,
@@ -62,29 +63,34 @@ export function LabPage() {
     return () => controller.abort();
   }, [lang]);
 
+  const count = list.state.status === "loaded" ? list.state.data.total : null;
+  const plural = count === null ? null : new Intl.PluralRules(lang).select(count);
+
   return (
-    <PageShell activeNavId="lab">
+    <PageShell
+      activeNavId="lab"
+      title={
+        <p className="topbar__count" aria-live="polite">
+          {count !== null && t(plural === "one" ? "lab.count_one" : "lab.count_other", { count })}
+        </p>
+      }
+      headerExtra={admin?.newButton}
+    >
       <main className="home-body" ref={scrollRef}>
         <div className="page-container">
-          <header
-            className={`page-head ${admin ? "page-head--admin" : ""}`.trim()}
-          >
-            <h1
-              className="title page-head__title"
-              ref={headingRef}
-              tabIndex={-1}
-            >
-              {t("lab.heading")}
-            </h1>
-            {admin?.newButton}
-          </header>
+          <SceneBanner
+            scene="lab"
+            title={
+              <h1 className="title page-head__title" ref={headingRef} tabIndex={-1}>
+                {t("nav.lab")}
+              </h1>
+            }
+            lead={t("lab.heading")}
+          />
 
           <LabToolbar
             query={list.query}
             materials={materials}
-            count={
-              list.state.status === "loaded" ? list.state.data.total : null
-            }
             onChange={list.goTo}
           />
 
@@ -103,6 +109,7 @@ export function LabPage() {
             hrefFor={list.hrefFor}
             goTo={list.goTo}
             retry={list.retry}
+            columns={4}
           />
         </div>
       </main>

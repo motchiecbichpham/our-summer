@@ -1,0 +1,14 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M60 110.5C79.8823 110.5 96 108.933 96 107C96 105.067 79.8823 103.5 60 103.5C40.1177 103.5 24 105.067 24 107C24 108.933 40.1177 110.5 60 110.5Z" fill="#A9DE8C"/>
+<path d="M60 74V37" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#2F9A50"/>
+<path d="M60 56C50.6667 39.3333 39.6667 32.6667 27 36C31.6667 50.6667 42.6667 57.3333 60 56Z" fill="#9BDB6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
+<path d="M60 46C59.3334 32 69.6667 26 91 28C90.3334 44 80 50 60 46Z" fill="#4FBF67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
+<path d="M62 40C56.6667 29.3333 57.6667 20.6667 65 14C71 22 70 30.6667 62 40Z" fill="#9BDB6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
+<path d="M80 40.5C83.5899 40.5 86.5 37.5899 86.5 34C86.5 30.4101 83.5899 27.5 80 27.5C76.4101 27.5 73.5 30.4101 73.5 34C73.5 37.5899 76.4101 40.5 80 40.5Z" fill="#FF6B4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
+<path d="M75 30L85 38" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
+<path d="M78 38C78.5523 38 79 37.5523 79 37C79 36.4477 78.5523 36 78 36C77.4477 36 77 36.4477 77 37C77 37.5523 77.4477 38 78 38Z" fill="#22304A"/>
+<path d="M82.5 33C83.0523 33 83.5 32.5523 83.5 32C83.5 31.4477 83.0523 31 82.5 31C81.9477 31 81.5 31.4477 81.5 32C81.5 32.5523 81.9477 33 82.5 33Z" fill="#22304A"/>
+<path d="M83 72H37C35.3431 72 34 73.3431 34 75V80C34 81.6569 35.3431 83 37 83H83C84.6569 83 86 81.6569 86 80V75C86 73.3431 84.6569 72 83 72Z" fill="#FF6B4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
+<path d="M39 83H81L77 105H43L39 83Z" fill="#D99A5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#22304A"/>
+<path d="M46 92H74" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#FFE1D4"/>
+</svg>

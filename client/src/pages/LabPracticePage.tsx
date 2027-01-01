@@ -19,7 +19,7 @@ export function LabPracticePage() {
   return (
     <RequireSession
       loading={
-        <PageShell activeNavId="lab" sideNav={false}>
+        <PageShell activeNavId="lab" frame="full">
           <main className="home-body">
             <div className="page-container page-state page-state--message" aria-busy="true">
               <p role="status">{t('session.loading')}</p>
@@ -91,7 +91,7 @@ function LabLoader({ slug }: { slug: string }) {
     const { session } = load
     const removed = whatIfRemoved(session, whatIf.view)
     return (
-      <PageShell activeNavId="lab" sideNav={false}>
+      <PageShell activeNavId="lab" frame="bare">
         <main className="mission-page">
           <LabPractice
             key={`${slug}:what-if:${whatIf.view.id}`}
@@ -111,7 +111,7 @@ function LabLoader({ slug }: { slug: string }) {
 
   if (load.status === 'ready' && load.session.goal.length > 0) {
     return (
-      <PageShell activeNavId="lab" sideNav={false}>
+      <PageShell activeNavId="lab" frame="bare">
         <main className="mission-page">
           <LabPractice
             key={`${slug}:${load.session.progress.attempt}`}
@@ -126,7 +126,7 @@ function LabLoader({ slug }: { slug: string }) {
   }
 
   return (
-    <PageShell activeNavId="lab" sideNav={false}>
+    <PageShell activeNavId="lab" frame="full">
       <main className="home-body">
         <div className="page-container page-state page-state--message" aria-busy={load.status === 'loading'}>
           {load.status === 'loading' && <p role="status">{t('labPractice.loading')}</p>}

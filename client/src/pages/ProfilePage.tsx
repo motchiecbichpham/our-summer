@@ -1,23 +1,26 @@
 import { startTransition, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { getProfile } from '../api/profile'
 import { type Profile } from '../api/types'
 import { RequireSession } from '../auth/RequireSession'
 import { useAuth } from '../auth/useSession'
+import { Scene } from '../components/brand'
 import { PageShell } from '../components/layout'
 import { shortDate } from '../components/practice/practiceDisplay'
 import { DeleteAccountDialog } from '../components/profile/DeleteAccountDialog'
 import { ACCOUNT_DELETED_NOTICE, initialOf, profileErrorView } from '../components/profile/profileDisplay'
 import { ProfileInfoCard } from '../components/profile/ProfileInfoCard'
 import { ProfileProgressCard } from '../components/profile/ProfileProgressCard'
-import { Button, Callout, Card } from '../components/ui'
+import { useStars } from '../components/stars/starsContext'
+import { Button, Callout, Card, Icon, Pill } from '../components/ui'
 import { useI18n } from '../i18n'
 
 type LoadResult = { attempt: number; profile: Profile } | { attempt: number; error: true }
 
 function ProfileFrame({ children }: { children?: ReactNode }) {
+  const { t } = useI18n()
   return (
-    <PageShell activeNavId="">
+    <PageShell activeNavId="" title={<p className="title">{t('profile.myProfile')}</p>}>
       <main className="home-body">
         <div className="page-container profile-page">{children}</div>
       </main>
@@ -35,7 +38,8 @@ export function ProfilePage() {
 
 function ProfileContent() {
   const { t, lang } = useI18n()
-  const { refresh, setUser, markSignedOut } = useAuth()
+  const { refresh, setUser, markSignedOut, signOut } = useAuth()
+  const { summary: stars } = useStars()
   const navigate = useNavigate()
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<LoadResult | null>(null)
@@ -88,7 +92,7 @@ function ProfileContent() {
   const onDeleted = () => {
     // One transition, so the page leaves before RequireSession sees the signed-out session.
     startTransition(() => {
-      navigate('/case-studies', { replace: true, state: { notice: ACCOUNT_DELETED_NOTICE } })
+      navigate('/', { replace: true, state: { notice: ACCOUNT_DELETED_NOTICE } })
       markSignedOut()
     })
   }
@@ -109,59 +113,75 @@ function ProfileContent() {
 
   return (
     <ProfileFrame>
-      <header className="profile-page__head">
-        {profile ? (
-          <>
-            <span className="profile-page__avatar" aria-hidden="true">
-              {initialOf(profile.nickname)}
-            </span>
-            <div>
-              <h1 className="title profile-page__name">{profile.nickname}</h1>
-              <p className="profile-page__since">
-                <time dateTime={profile.createdAt}>
-                  {t('profile.memberSince', { date: shortDate(profile.createdAt, lang) })}
-                </time>
-              </p>
-            </div>
-          </>
-        ) : (
-          <>
-            <p className="visually-hidden" role="status">
-              {t('profile.loading')}
-            </p>
-            <span className="profile-page__avatar skeleton" aria-hidden="true" />
-            <div className="profile-page__head-skeleton" aria-hidden="true">
-              <span className="skeleton skeleton--title" />
-              <span className="skeleton skeleton--line" />
-            </div>
-          </>
-        )}
-      </header>
-
       <div className="profile-page__grid">
-        {profile ? (
-          <ProfileInfoCard profile={profile} onChange={onChange} onSignedOut={onSignedOut} />
-        ) : (
-          <Card title={t('profile.infoTitle')} className="profile-info">
-            <div className="profile-info__rows" aria-hidden="true">
-              {Array.from({ length: 4 }, (_, i) => (
-                <div key={i} className="profile-info__row">
-                  <span className="skeleton skeleton--line" />
-                </div>
-              ))}
-            </div>
-          </Card>
-        )}
+        <div className="profile-page__side">
+          <section className="card profile-me">
+            <Scene name="me" className="profile-me__scene" />
+            {profile ? (
+              <>
+                <span className="profile-me__avatar" aria-hidden="true">
+                  {initialOf(profile.nickname)}
+                </span>
+                <h1 className="profile-me__name">{profile.nickname}</h1>
+                <p className="profile-me__since">
+                  <time dateTime={profile.createdAt}>
+                    {t('profile.memberSince', { date: shortDate(profile.createdAt, lang) })}
+                  </time>
+                </p>
+                {stars && (
+                  <p className="case-card__pills">
+                    <Pill tone="blue">{t('achievements.level', { n: stars.level })}</Pill>
+                    <Pill tone="amber">{t('stars.total', { n: stars.total })}</Pill>
+                  </p>
+                )}
+                <Link className="btn btn--pop profile-me__action" to="/?tour=1">
+                  {t('tour.take')}
+                </Link>
+                <Button
+                  className="profile-me__action"
+                  onClick={() => {
+                    signOut().catch((err: unknown) => console.error(err))
+                  }}
+                >
+                  <Icon name="signOut" size={22} stroke={2.5} />
+                  {t('profile.signOut')}
+                </Button>
+              </>
+            ) : (
+              <>
+                <p className="visually-hidden" role="status">
+                  {t('profile.loading')}
+                </p>
+                <span className="profile-me__avatar skeleton" aria-hidden="true" />
+                <span className="skeleton skeleton--title profile-me__skeleton" aria-hidden="true" />
+              </>
+            )}
+          </section>
+        </div>
 
-        <ProfileProgressCard onSignedOut={onSignedOut} />
+        <div className="profile-page__main">
+          {profile ? (
+            <ProfileInfoCard profile={profile} onChange={onChange} onSignedOut={onSignedOut} />
+          ) : (
+            <Card title={t('profile.infoTitle')} className="profile-info">
+              <div className="profile-info__rows" aria-hidden="true">
+                {Array.from({ length: 4 }, (_, i) => (
+                  <div key={i} className="profile-info__row">
+                    <span className="skeleton skeleton--line" />
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
 
-        {profile && (
-          <div className="profile-danger">
-            <Button ref={deleteButtonRef} className="btn--small profile-danger__btn" onClick={() => setDeleting(true)}>
+          <ProfileProgressCard onSignedOut={onSignedOut} />
+
+          {profile && (
+            <button ref={deleteButtonRef} type="button" className="profile-danger__btn" onClick={() => setDeleting(true)}>
               {t('profile.deleteButton')}
-            </Button>
-          </div>
-        )}
+            </button>
+          )}
+        </div>
       </div>
 
       {deleting && <DeleteAccountDialog onClose={closeDelete} onDeleted={onDeleted} onSignedOut={onSignedOut} />}

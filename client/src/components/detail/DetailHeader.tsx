@@ -5,7 +5,8 @@ type DetailHeaderProps = {
   name: string
   cover: { url: string; alt: string }
   pill: { tone: PillTone; label: string }
-  meta: ReactNode
+  /** One line under the title; a page with fact tiles leaves it out. */
+  meta?: ReactNode
   /** When the cover fails, show its alt text instead of the name's first letter. */
   altOnError?: boolean
   children?: ReactNode
@@ -14,24 +15,20 @@ type DetailHeaderProps = {
 export function DetailHeader({ name, cover, pill, meta, altOnError = false, children }: DetailHeaderProps) {
   return (
     <header className="case-detail__head">
-      <DetailCover key={cover.url} name={name} cover={cover} pill={pill} altOnError={altOnError} />
-      <p className="case-detail__meta">{meta}</p>
+      <DetailCover key={cover.url} name={name} cover={cover} altOnError={altOnError} />
+      <Pill tone={pill.tone}>{pill.label}</Pill>
       <h1 className="title case-detail__title">{name}</h1>
+      {meta && <p className="case-detail__meta">{meta}</p>}
       {children}
     </header>
   )
 }
 
-function DetailCover({ name, cover, pill, altOnError }: Pick<DetailHeaderProps, 'name' | 'cover' | 'pill' | 'altOnError'>) {
+function DetailCover({ name, cover, altOnError }: Pick<DetailHeaderProps, 'name' | 'cover' | 'altOnError'>) {
   const [failed, setFailed] = useState(false)
   return (
     <div className="case-detail__cover">
       <DetailCoverMedia name={name} cover={cover} failed={failed} altOnError={altOnError} onError={() => setFailed(true)} />
-      <span className="case-card__domain">
-        <Pill kind="label" tone={pill.tone}>
-          {pill.label}
-        </Pill>
-      </span>
     </div>
   )
 }

@@ -30,6 +30,9 @@ export const ageGroupLabelKeys: Record<AgeGroup, MessageKey> = {
   high_school: 'ageGroup.high_school',
 }
 
+/** Easy to hard: green, yellow, coral. */
+export const difficultyTones: Record<number, PillTone> = { 1: 'green', 2: 'amber', 3: 'red' }
+
 export const difficultyLabelKeys: Record<number, MessageKey> = {
   1: 'difficulty.1',
   2: 'difficulty.2',

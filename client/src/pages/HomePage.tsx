@@ -8,7 +8,6 @@ import {
 } from "../components/caseStudies";
 import { useAdminListControls } from "../components/admin/AdminContentControls";
 import { PageShell } from "../components/layout";
-import { AccountDeletedNotice } from "../components/profile/AccountDeletedNotice";
 import { ListResults, type ListResultsTexts } from "../components/lists/ListResults";
 import { usePagedList, type FetchListPage } from "../components/lists/usePagedList";
 import { useI18n } from "../i18n";
@@ -52,11 +51,10 @@ export function HomePage() {
   }, [lang]);
 
   return (
-    <PageShell activeNavId="cases">
+    <PageShell activeNavId="cases" headerExtra={admin?.newButton}>
       <main className="home-body" ref={scrollRef}>
-        <AccountDeletedNotice />
         <div className="page-container">
-          <header className={`page-head ${admin ? "page-head--admin" : ""}`.trim()}>
+          <header className="page-head">
             <h1
               className="title page-head__title"
               ref={headingRef}
@@ -64,7 +62,6 @@ export function HomePage() {
             >
               {t("cases.heading")}
             </h1>
-            {admin?.newButton}
           </header>
 
           <CaseStudyToolbar

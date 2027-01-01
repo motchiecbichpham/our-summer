@@ -14,11 +14,10 @@ const texts: ListToolbarTexts = {
 type LabToolbarProps = {
   query: ListQuery
   materials: MaterialOption[] | null
-  count: number | null
   onChange: (next: ListQuery, replace: boolean) => void
 }
 
-export function LabToolbar({ query, materials, count, onChange }: LabToolbarProps) {
+export function LabToolbar({ query, materials, onChange }: LabToolbarProps) {
   const { t } = useI18n()
   const options =
     materials?.map((m) => ({
@@ -30,10 +29,9 @@ export function LabToolbar({ query, materials, count, onChange }: LabToolbarProp
   return (
     <ListToolbar
       query={query}
-      slugFilter={{ label: t('filters.material'), options }}
+      slugFilter={{ label: t('filters.material'), options, icon: 'flask' }}
       texts={texts}
       panelId="lab-filter-panel"
-      count={count}
       onChange={onChange}
     />
   )

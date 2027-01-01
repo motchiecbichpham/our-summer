@@ -43,18 +43,14 @@ describe('ExperimentCard', () => {
     expect(render({ ...volcano, stepCount: 1 })).toContain('1 step · 15 min')
   })
 
-  it('shows 3 materials and "+2 more" with the rest in the tooltip', () => {
-    const html = render(volcano)
-    expect(html).toContain('Bottle or cup')
-    expect(html).toContain('Food colouring')
-    expect(html).toContain('+2 more')
-    expect(html).toContain('title="Dish soap, Vinegar"')
-    expect(html).toContain('pill--blue')
-    expect(html).toContain('pill--mint')
-  })
-
-  it('shows up to 4 materials without an overflow pill, and none when empty', () => {
-    expect(render({ ...volcano, materials: volcano.materials.slice(0, 4) })).not.toContain('more')
-    expect(render({ ...volcano, materials: [] })).not.toContain('case-card__devices')
+  it('shows the difficulty, or the status pill in its place', () => {
+    expect(render(volcano)).toContain('Beginner')
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <ExperimentCard experiment={volcano} badge={<span>In progress</span>} />
+      </MemoryRouter>,
+    )
+    expect(html).toContain('In progress')
+    expect(html).not.toContain('Beginner')
   })
 })

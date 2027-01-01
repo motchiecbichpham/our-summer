@@ -11,6 +11,7 @@ type SortBoardProps = {
 }
 
 const DRAG_TYPE = 'text/plain'
+const BIN_TONES = ['sky', 'purple', 'sun', 'green'] as const
 
 /** Sort (lessons 1, 8, 9): pick a card on the tray, then a bin; or drag it there. A wrong bin shows the card's why. */
 export function SortBoard({ activity, state, onChange, readOnly }: SortBoardProps) {
@@ -61,16 +62,16 @@ export function SortBoard({ activity, state, onChange, readOnly }: SortBoardProp
       </section>
 
       <div className="ai-sort__bins">
-        {activity.bins.map((bin) => {
+        {activity.bins.map((bin, i) => {
           const cards = state.placed
             .filter((p) => p.bin === bin.id)
             .flatMap((p) => activity.cards.filter((c) => c.id === p.card))
           return (
-            <section key={bin.id} className="ai-bin" onDragOver={(e) => e.preventDefault()} onDrop={onDrop(bin.id)}>
+            <section key={bin.id} className={`ai-bin ai-bin--${BIN_TONES[i % BIN_TONES.length]}`} onDragOver={(e) => e.preventDefault()} onDrop={onDrop(bin.id)}>
               <h3 className="ai-bin__title">{bin.label}</h3>
               <button
                 type="button"
-                className="btn btn--ghost ai-bin__put"
+                className="ai-bin__put"
                 disabled={readOnly || !pickedCard}
                 onClick={() => drop(bin.id, pickedCard?.id ?? null)}
               >

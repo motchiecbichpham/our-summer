@@ -19,7 +19,7 @@ export function AiLessonPlayPage() {
   return (
     <RequireSession
       loading={
-        <PageShell activeNavId="ai" sideNav={false}>
+        <PageShell activeNavId="ai" frame="full">
           <main className="home-body">
             <div className="page-container page-state page-state--message" aria-busy="true">
               <p role="status">{t('session.loading')}</p>
@@ -86,7 +86,7 @@ function PlayLoader({ slug }: { slug: string }) {
   if (load.status === 'ready') {
     const { session } = load
     return (
-      <PageShell activeNavId="ai" sideNav={false}>
+      <PageShell activeNavId="ai" frame="bare">
         <main className="mission-page">
           {whatIf ? (
             <AiWhatIf
@@ -112,7 +112,7 @@ function PlayLoader({ slug }: { slug: string }) {
   }
 
   return (
-    <PageShell activeNavId="ai" sideNav={false}>
+    <PageShell activeNavId="ai" frame="full">
       <main className="home-body">
         <div className="page-container page-state page-state--message" aria-busy={load.status === 'loading'}>
           {load.status === 'loading' && <p role="status">{t('ai.play.loading')}</p>}

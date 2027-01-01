@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { type LabSession } from '../../../api/types'
 import { useI18n } from '../../../i18n'
+import { PinHead } from '../../brand'
 import { SafetyCallout } from '../detail/SafetyCallout'
 
 export function LabIntro({ session, onStart }: { session: LabSession; onStart: () => void }) {
@@ -10,6 +11,7 @@ export function LabIntro({ session, onStart }: { session: LabSession; onStart: (
   return (
     <div className="sim-cover">
       <section className="card sim-cover__card lab-intro" aria-labelledby="lab-intro-title">
+        <PinHead />
         <p className="eyebrow">{t('labIntro.title')}</p>
         <h2 id="lab-intro-title" className="title">{session.experiment.name}</h2>
         <p className="sim-cover__mission">{session.experiment.shortDescription}</p>
