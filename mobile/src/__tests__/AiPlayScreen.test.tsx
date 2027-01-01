@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from 'expo-router/testing-library'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
-import { aiDetail, aiProgress, aiSession, correctOptionOf, seedLesson } from '../testing/aiSeed'
+import { aiDetail, aiProgress, aiSession, correctOptionOf, seedLesson, seedPrediction } from '../testing/aiSeed'
 import { installFakeApi, json, student, type Routes } from '../testing/fakeApi'
 import { openApp, resetSecureStore, storeToken } from '../testing/renderApp'
 import { runBeforeSignOut, type AiProgress, type AiSortActivity, type AiSortState, type StarResult } from '../shared'
@@ -11,7 +11,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 )
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }))
 
-const SLUG = 'is-it-ai'
+const SLUG = 'what-can-ai-do'
 const BASE = `/api/ai-practice/${SLUG}`
 const START = `POST ${BASE}/start`
 const SESSION = `GET ${BASE}/session`
@@ -22,7 +22,7 @@ const LESSON = `GET /api/ai-lessons/${SLUG}`
 const SERVER_ERROR = json(500, { error: { code: 'internal', message: 'boom', details: [] } })
 const NOT_FOUND = json(404, { error: { code: 'not_found', message: 'nope', details: [] } })
 const STARTED = json(200, { status: 'in_progress', startedAt: '2026-12-09T10:00:00.000Z', lastOpenedAt: '2026-12-09T10:00:00.000Z', finishedAt: null })
-const STARS: StarResult = { awards: [{ kind: 'first', stars: 20, contentKind: 'ai_lesson', contentSlug: SLUG, contentTitle: 'Is it AI or not?', awardedAt: '2026-12-09T10:05:00.000Z' }], totalBefore: 0, totalAfter: 20, levelBefore: 1, levelAfter: 1 }
+const STARS: StarResult = { awards: [{ kind: 'first', stars: 20, contentKind: 'ai_lesson', contentSlug: SLUG, contentTitle: 'Can, can’t, partly', awardedAt: '2026-12-09T10:05:00.000Z' }], totalBefore: 0, totalAfter: 20, levelBefore: 1, levelAfter: 1 }
 
 const lesson = seedLesson(SLUG)
 const activity = lesson.activity as AiSortActivity
@@ -63,7 +63,7 @@ beforeEach(async () => {
 
 describe('AI lesson play', () => {
   it('plays a lesson: intro, moves saved, the guess before the last card, what happened, then done with stars', async () => {
-    const prediction = lesson.learning.prediction
+    const prediction = seedPrediction(SLUG)
     const right = correctOptionOf(prediction)
     const fetchMock = await open({
       [SESSION]: json(200, aiSession(SLUG)),
@@ -72,7 +72,9 @@ describe('AI lesson play', () => {
     })
 
     expect(await screen.findByText(lesson.hook)).toBeTruthy()
+    expect(screen.getByText(lesson.goal)).toBeTruthy()
     await fireEvent.press(screen.getByRole('button', { name: "Let's go" }))
+    expect(screen.getByText(lesson.task)).toBeTruthy()
 
     const cards = activity.cards
     for (const card of cards.slice(0, -1)) await place(card)
@@ -99,9 +101,24 @@ describe('AI lesson play', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Next' }))
 
     expect(await screen.findByText('Lesson done!')).toBeTruthy()
+    expect(screen.getByText('What you learned')).toBeTruthy()
     expect(screen.getByText('No mistakes!')).toBeTruthy()
     expect(screen.getByText('+20 Summer Stars')).toBeTruthy()
     expect(screen.getByText('Try a “What if?”')).toBeTruthy()
+  })
+
+  it('shows a Primary lesson’s worked example first', async () => {
+    const primary = seedLesson('tool-or-friend')
+    await storeToken()
+    installFakeApi({
+      'GET /api/auth/me': json(200, { user: student() }),
+      'POST /api/ai-practice/tool-or-friend/start': STARTED,
+      'GET /api/ai-practice/tool-or-friend/session': json(200, aiSession('tool-or-friend')),
+    })
+    await openApp('/ai-basics/tool-or-friend/play')
+
+    expect(await screen.findByText('Watch one first')).toBeTruthy()
+    expect(screen.getByText(primary.worked_example ?? '')).toBeTruthy()
   })
 
   it('counts a wrong bin with its why, and takes the card back out', async () => {

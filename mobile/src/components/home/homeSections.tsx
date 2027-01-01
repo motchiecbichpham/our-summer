@@ -5,7 +5,7 @@ import { fetchAiLessons } from '../../api/aiBasics'
 import { fetchExperiments } from '../../api/experiments'
 import { fetchCourses } from '../../api/lifeScience'
 import { CHEMISTRY_LAB_PATH, LIFE_SCIENCE_PATH } from '../../navigation/paths'
-import { AI_BASICS_PATH, type ContentLang, type MessageKey } from '../../shared'
+import { AI_BASICS_PATH, defaultAiLevel, lessonsAt, type AgeGroup, type ContentLang, type MessageKey } from '../../shared'
 import { type ColorName } from '../../theme/tokens'
 import { AiLessonTile } from '../aiBasics/AiLessonTile'
 import { ExperimentCard } from '../lab/ExperimentCard'
@@ -19,7 +19,7 @@ export type HomeSection = {
   /** Where the section's name leads: its list, at the web's path. */
   path: string
   /** What Home picks one of. */
-  offers: (lang: ContentLang, signal: AbortSignal) => Promise<Offer[]>
+  offers: (lang: ContentLang, signal: AbortSignal, ageGroup: AgeGroup | null) => Promise<Offer[]>
   /** Shown when there is nothing to offer (the list is empty or can't load): the section itself. */
   fallback: { subtitleKey: MessageKey; tint: ColorName; cover: ImageSourcePropType }
 }
@@ -53,9 +53,9 @@ export const HOME_SECTIONS: readonly HomeSection[] = [
   {
     nameKey: 'nav.ai',
     path: AI_BASICS_PATH,
-    offers: async (lang, signal) => {
+    offers: async (lang, signal, ageGroup) => {
       const { data } = await fetchAiLessons(lang, signal)
-      return data.map((lesson) => ({ slug: lesson.slug, card: <AiLessonTile lesson={lesson} /> }))
+      return lessonsAt(data, defaultAiLevel(ageGroup)).map((lesson) => ({ slug: lesson.slug, card: <AiLessonTile lesson={lesson} /> }))
     },
     fallback: { subtitleKey: 'mobile.home.aiSub', tint: 'sky', cover: require('../../../assets/images/cover-ai-basics.png') },
   },

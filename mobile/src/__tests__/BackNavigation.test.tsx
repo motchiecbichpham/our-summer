@@ -25,9 +25,9 @@ const ROUTES: Routes = {
   'GET /api/practice': json(200, { items: [volcano], counts: { all: 1, inProgress: 1, finished: 0 } }),
   [`GET /api/experiments/${SLUG}`]: json(200, volcanoDetail()),
   'GET /api/ai-lessons': json(200, { data: seedLessons().map((l) => aiSummary(l.slug)) }),
-  'GET /api/ai-lessons/is-it-ai': json(200, aiDetail('is-it-ai')),
-  'POST /api/ai-practice/is-it-ai/start': json(200, { status: 'in_progress', startedAt: STARTED_AT, lastOpenedAt: STARTED_AT, finishedAt: null }),
-  'GET /api/ai-practice/is-it-ai/session': json(200, aiSession('is-it-ai')),
+  'GET /api/ai-lessons/tool-or-friend': json(200, aiDetail('tool-or-friend')),
+  'POST /api/ai-practice/tool-or-friend/start': json(200, { status: 'in_progress', startedAt: STARTED_AT, lastOpenedAt: STARTED_AT, finishedAt: null }),
+  'GET /api/ai-practice/tool-or-friend/session': json(200, aiSession('tool-or-friend')),
 }
 
 const openAt = (path: string) => openLab(sessionWith(null), ROUTES, path)
@@ -92,8 +92,8 @@ describe('back from the other pages', () => {
     ['/achievements', DETAIL],
     ['/learn', DETAIL],
     ['/practice', '/chemistry-lab'],
-    ['/practice', '/ai-basics/is-it-ai'],
-    ['/achievements', '/ai-basics/is-it-ai'],
+    ['/practice', '/ai-basics/tool-or-friend'],
+    ['/achievements', '/ai-basics/tool-or-friend'],
   ])('from %s to %s and back', async (from, to) => {
     await openAt(from)
     await go(to)
@@ -102,28 +102,28 @@ describe('back from the other pages', () => {
   })
 
   it('an AI activity goes back to its lesson', async () => {
-    await openAt('/ai-basics/is-it-ai')
-    await go('/ai-basics/is-it-ai/play')
+    await openAt('/ai-basics/tool-or-friend')
+    await go('/ai-basics/tool-or-friend/play')
     await screen.findByRole('button', { name: "Let's go" })
     await headerBack()
-    await at('/ai-basics/is-it-ai')
+    await at('/ai-basics/tool-or-friend')
   })
 
   it('the next lesson goes back to the lesson before it', async () => {
-    await openAt('/ai-basics/is-it-ai')
+    await openAt('/ai-basics/tool-or-friend')
     await fireEvent.press(await screen.findByRole('link', { name: /^Next: / }))
-    await waitFor(() => expect(screen).not.toHavePathname('/ai-basics/is-it-ai'))
+    await waitFor(() => expect(screen).not.toHavePathname('/ai-basics/tool-or-friend'))
     await headerBack()
-    await at('/ai-basics/is-it-ai')
+    await at('/ai-basics/tool-or-friend')
   })
 })
 
 describe('buttons that name where they go', () => {
   it('"Back to the lesson" opens the lesson, even from an activity opened in Practice', async () => {
-    await openLab(sessionWith(null), { ...ROUTES, 'GET /api/ai-practice/is-it-ai/session': json(200, aiSession('is-it-ai', { status: 'finished', attemptFinishedAt: STARTED_AT })) }, '/practice')
-    await go('/ai-basics/is-it-ai/play')
+    await openLab(sessionWith(null), { ...ROUTES, 'GET /api/ai-practice/tool-or-friend/session': json(200, aiSession('tool-or-friend', { status: 'finished', attemptFinishedAt: STARTED_AT })) }, '/practice')
+    await go('/ai-basics/tool-or-friend/play')
     await fireEvent.press(await screen.findByRole('button', { name: 'Back to the lesson' }))
-    await at('/ai-basics/is-it-ai')
+    await at('/ai-basics/tool-or-friend')
     await headerBack()
     await at('/practice')
   })

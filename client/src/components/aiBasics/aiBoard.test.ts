@@ -4,20 +4,20 @@ import {
   type AiActivity,
   type AiNextWordActivity,
   type AiNextWordState,
-  type AiPixelsState,
   type AiSequenceState,
   type AiSortActivity,
   type AiSortState,
+  type AiStoryActivity,
+  type AiStoryState,
   type AiTrainState,
 } from '../../api/types'
 import {
   addStep,
-  checkNow,
   chooseWord,
   clearSentence,
-  flipCell,
   isKeyMoment,
   moveStep,
+  pickChoice,
   placeCard,
   removeStep,
   runNow,
@@ -34,7 +34,7 @@ const activity = (slug: string): AiActivity => {
 }
 
 describe('sort', () => {
-  const sort = activity('is-it-ai') as AiSortActivity
+  const sort = activity('what-can-ai-do') as AiSortActivity
   const empty = initialState(sort) as AiSortState
 
   it('places a card once, moving it when placed again, and takes it out', () => {
@@ -58,7 +58,7 @@ describe('sort', () => {
 })
 
 describe('train', () => {
-  const train = activity('data-is-food')
+  const train = activity('feed-the-machine')
   const start = initialState(train) as AiTrainState
 
   it('toggles examples and tests with the set as it is', () => {
@@ -95,19 +95,31 @@ describe('sequence', () => {
   })
 })
 
-describe('pixels', () => {
-  it('flips a cell both ways and checks the grid', () => {
-    const grid: AiPixelsState = { mode: 'pixels', grid: '0000', checks: [] }
-    const on = flipCell(grid, 2)
-    expect(on.grid).toBe('0010')
-    expect(flipCell(on, 2).grid).toBe('0000')
-    expect(flipCell(grid, 9)).toBe(grid)
-    expect(checkNow(on).checks).toEqual(['0010'])
+describe('story', () => {
+  const story = activity('the-perfect-essay') as AiStoryActivity
+  const empty = initialState(story) as AiStoryState
+
+  it('keeps every choice in order, and the last good one is the key moment', () => {
+    const choiceIn = (i: number, good: boolean) => {
+      const scene = story.scenes[i]
+      const choice = scene?.choices.find((c) => c.good === good)
+      if (!scene || !choice) throw new Error('Bad fixture')
+      return [scene.id, choice.id] as const
+    }
+    const wrong = pickChoice(empty, ...choiceIn(0, false))
+    expect(isKeyMoment(empty, wrong, story)).toBe(false)
+    const beforeLast = story.scenes.slice(0, -1).reduce((s, _, i) => pickChoice(s, ...choiceIn(i, true)), wrong)
+    const all = pickChoice(beforeLast, ...choiceIn(story.scenes.length - 1, true))
+    expect(all.picks).toHaveLength(story.scenes.length + 1)
+    expect(isKeyMoment(beforeLast, all, story)).toBe(true)
+    expect(isDone(beforeLast, story)).toBe(false)
+    expect(isDone(all, story)).toBe(true)
+    expect(empty.picks).toEqual([])
   })
 })
 
 describe('next word', () => {
-  const words = activity('guess-the-next-word') as AiNextWordActivity
+  const words = activity('why-chatbots-make-things-up') as AiNextWordActivity
   const empty = initialState(words) as AiNextWordState
 
   it('adds words to one sentence, clears it, and the last word is the key moment', () => {

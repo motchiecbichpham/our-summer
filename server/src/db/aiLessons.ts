@@ -15,6 +15,7 @@ import {
   type AiMode,
   type AiPredictionResult,
 } from '../types/aiBasics.js'
+import { type AgeGroup } from '../types/caseStudy.js'
 import { type ContentLang } from '../types/lang.js'
 import { type ProgressStatus } from '../types/practice.js'
 import { type RecallAnswer, type RecallResult, type RecallRound } from '../types/learning.js'
@@ -96,6 +97,8 @@ export async function findLesson(db: Db, slug: string, lang: ContentLang): Promi
 type SummaryRow = {
   id: number
   slug: string
+  level: AgeGroup
+  unit: number
   number: number
   title: string
   summary: string
@@ -105,7 +108,7 @@ type SummaryRow = {
   status: ProgressStatus | null
 } & Partial<LearningRow>
 
-const SUMMARY_COLUMNS = (lang: string) => `al.id, al.slug, al.number, ${translated('al', lang, 'title')} as title,
+const SUMMARY_COLUMNS = (lang: string) => `al.id, al.slug, al.level, al.unit, al.number, ${translated('al', lang, 'title')} as title,
             ${translated('al', lang, 'summary')} as summary, al.mode, al.minutes, al.activity is not null as has_activity`
 
 const statusOf = (signedIn: boolean, status: ProgressStatus | null): AiLessonStatus | null =>
@@ -115,6 +118,8 @@ function toSummary(row: SummaryRow, signedIn: boolean, now: Date): AiLessonSumma
   const learning = row.recall_round === undefined ? undefined : (row as LearningRow)
   return {
     slug: row.slug,
+    level: row.level,
+    unit: row.unit,
     number: row.number,
     title: row.title,
     summary: row.summary,
@@ -126,6 +131,9 @@ function toSummary(row: SummaryRow, signedIn: boolean, now: Date): AiLessonSumma
   }
 }
 
+/** The levels from the youngest up, each in its own order. */
+const LEVEL_ORDER = `array_position(array['primary', 'secondary', 'high_school'], al.level), al.number`
+
 const PROGRESS_JOINS = `left join ai_lesson_progress p on p.lesson_id = al.id and p.user_id = $2
        left join ai_lesson_learning l on l.lesson_id = al.id and l.user_id = $2`
 
@@ -136,7 +144,7 @@ export async function listLessons(userId: number | null, lang: ContentLang): Pro
        from ai_lesson al
        ${PROGRESS_JOINS}
       where al.status = 'published'
-      order by al.number`,
+      order by ${LEVEL_ORDER}`,
     [lang, userId],
   )
   const now = clock.now()
@@ -157,13 +165,25 @@ export async function lessonSummaries(userId: number, ids: number[], lang: Conte
   return new Map(result.rows.map((row) => [row.id, toSummary(row, true, now)]))
 }
 
-type DetailRow = SummaryRow & { hook: string; big_idea: string; learning: AiLearningObject; total: number }
+type DetailRow = SummaryRow & {
+  goal: string
+  task: string
+  hook: string
+  big_idea: string
+  worked_example: string | null
+  mission: string
+  learning: AiLearningObject
+  total: number
+}
 
 export async function getLesson(slug: string, userId: number | null, lang: ContentLang): Promise<AiLessonDetail | null> {
   const result = await pool.query<DetailRow>(
-    `select ${SUMMARY_COLUMNS('$1')}, ${translated('al', '$1', 'hook')} as hook,
-            ${translated('al', '$1', 'big_idea')} as big_idea, al.learning, p.status,
-            (select count(*)::int from ai_lesson x where x.status = 'published') as total
+    `select ${SUMMARY_COLUMNS('$1')}, ${translated('al', '$1', 'goal')} as goal, ${translated('al', '$1', 'task')} as task,
+            ${translated('al', '$1', 'hook')} as hook,
+            ${translated('al', '$1', 'big_idea')} as big_idea,
+            ${translated('al', '$1', 'worked_example')} as worked_example, ${translated('al', '$1', 'mission')} as mission,
+            al.learning, p.status,
+            (select count(*)::int from ai_lesson x where x.status = 'published' and x.level = al.level) as total
        from ai_lesson al
        left join ai_lesson_progress p on p.lesson_id = al.id and p.user_id = $2
       where al.slug = $3 and al.status = 'published'`,
@@ -173,24 +193,31 @@ export async function getLesson(slug: string, userId: number | null, lang: Conte
   if (!row) return null
   const next = await pool.query<{ slug: string; title: string }>(
     `select al.slug, ${translated('al', '$1', 'title')} as title from ai_lesson al
-      where al.status = 'published' and al.number > $2 order by al.number limit 1`,
-    [lang, row.number],
+      where al.status = 'published' and al.level = $2 and al.number > $3 order by al.number limit 1`,
+    [lang, row.level, row.number],
   )
   const learning = userId === null ? undefined : await loadLearning(pool, userId, row.id)
   const round = dueRound(recallState(learning), clock.now())
+  const { prediction } = row.learning
   return {
     slug: row.slug,
+    level: row.level,
+    unit: row.unit,
     number: row.number,
     total: row.total,
     title: row.title,
     summary: row.summary,
+    goal: row.goal,
+    task: row.task,
     hook: row.hook,
     bigIdea: row.big_idea,
+    workedExample: row.worked_example,
+    mission: row.mission,
     mode: row.mode,
     minutes: row.minutes,
     hasActivity: row.has_activity,
     status: statusOf(userId !== null, row.status),
-    prediction: predictionView(row.learning, toLearningState(learning), !!learning?.finished_at, lang),
+    prediction: prediction && predictionView({ prediction }, toLearningState(learning), !!learning?.finished_at, lang),
     recall: round === null ? null : recallView(row.learning, round, lang),
     next: next.rows[0] ?? null,
   }
@@ -205,6 +232,7 @@ export async function saveAiPrediction(userId: number, slug: string, optionId: s
   const lesson = await findLesson(pool, slug, lang)
   if (!lesson) return { kind: 'not-found' }
   const { prediction } = lesson.learning
+  if (!prediction) return { kind: 'invalid', message: 'This lesson has no guess' }
   const option = prediction.options.find((o) => o.id === optionId)
   if (!option) return { kind: 'invalid', message: 'Not one of the options' }
   await pool.query(

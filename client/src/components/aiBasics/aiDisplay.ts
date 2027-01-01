@@ -7,7 +7,7 @@ import { type FactTone } from '../ui/FactTiles'
 import { type IconName } from '../ui/Icon'
 import { type PillTone } from '../ui/Pill'
 
-export { aiCtaKey, aiListProgress, aiModes, aiSkipKey } from '../../lib/aiText'
+export { aiCtaKey, aiListProgress, aiModes, aiSkipKey, aiUnits, defaultAiLevel, isAiMixOpen, lessonsAt, type AiUnit } from '../../lib/aiText'
 
 export type AiStatusView = { labelKey: MessageKey; tone: PillTone; icon: string | null }
 
@@ -24,6 +24,6 @@ export const aiModeLook: Record<AiLessonSummary['mode'], { icon: IconName; tone:
   sort: { icon: 'sort', tone: 'sky' },
   sequence: { icon: 'list', tone: 'sun' },
   train: { icon: 'robot', tone: 'purple' },
-  pixels: { icon: 'grid', tone: 'green' },
+  story: { icon: 'book', tone: 'green' },
   'next-word': { icon: 'chat', tone: 'coral' },
 }

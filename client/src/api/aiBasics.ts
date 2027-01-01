@@ -4,8 +4,11 @@ import { AiConflictError, type AiStateSave, type AiStateSaved } from './aiSave'
 import { NotFoundError } from './caseStudies'
 import { SignInRequiredError } from './practice'
 import {
+  type AgeGroup,
   type AiLessonDetail,
   type AiLessonList,
+  type AiPracticeResult,
+  type AiPracticeSet,
   type AiPredictionResult,
   type AiProgress,
   type AiSession,
@@ -84,4 +87,18 @@ export async function restartAiLesson(slug: string): Promise<{ progress: AiProgr
 
 export async function postAiWhatIf(slug: string, id: string, guessOptionId: string, lang: ContentLang): Promise<WhatIfResult> {
   return readJson(await post(`${practice(slug)}/what-ifs/${encodeURIComponent(id)}${langQuery(lang)}`, { guessOptionId }))
+}
+
+/** The lesson's practice questions; `AiNotStartedError` until the lesson is finished. */
+export async function fetchAiPractice(slug: string, lang: ContentLang, signal?: AbortSignal): Promise<AiPracticeSet> {
+  return readJson(await fetch(`${practice(slug)}/items${langQuery(lang)}`, { signal }))
+}
+
+/** Questions from the level's finished lessons; none until 2 are finished. */
+export async function fetchAiMix(level: AgeGroup, lang: ContentLang, signal?: AbortSignal): Promise<AiPracticeSet> {
+  return readJson(await fetch(`/api/ai-practice/mix?${new URLSearchParams({ level, lang })}`, { signal }))
+}
+
+export async function postAiPracticeAnswer(slug: string, itemId: string, optionId: string, lang: ContentLang): Promise<AiPracticeResult> {
+  return readJson(await post(`${practice(slug)}/answers${langQuery(lang)}`, { itemId, optionId }))
 }

@@ -46,9 +46,9 @@ export function checkTexts(report: Report, path: string, item: Record<string, un
   checkAllTranslated(report, `${path}.translations`, translations, fields)
 }
 
-export function checkOptions(report: Report, path: string, options: LearningOptionObject[]) {
-  if (!Array.isArray(options) || options.length < OPTIONS_MIN || options.length > OPTIONS_MAX) {
-    return report(path, `must hold ${OPTIONS_MIN} to ${OPTIONS_MAX} options`)
+export function checkOptions(report: Report, path: string, options: LearningOptionObject[], min = OPTIONS_MIN) {
+  if (!Array.isArray(options) || options.length < min || options.length > OPTIONS_MAX) {
+    return report(path, `must hold ${min} to ${OPTIONS_MAX} options`)
   }
   const ids = new Set<string>()
   options.forEach((o, i) => {

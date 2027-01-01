@@ -3,20 +3,20 @@
 import {
   type AiActivity,
   type AiNextWordState,
-  type AiPixelsState,
   type AiSequenceState,
   type AiSortState,
   type AiState,
+  type AiStoryState,
   type AiTrainState,
 } from '../../api/types'
 import { type MessageKey } from '../../i18n/messages'
-import { runProgram, scoreOf } from './aiRules'
+import { choiceOf, runProgram, scoreOf } from './aiRules'
 
 export type AiFeedback = { tone: 'error' | 'warn' | 'ok'; key: MessageKey; values: Record<string, string | number> }
 
 const last = <T>(list: readonly T[]): T | undefined => list[list.length - 1]
 
-/** What `after` adds over `before` that deserves a line: a card placed, a test, a run, a check, a sentence done. */
+/** What `after` adds over `before` that deserves a line: a card placed, a test, a run, a sentence done, a choice made. */
 export function aiFeedback(before: AiState, after: AiState, activity: AiActivity): AiFeedback | null {
   if (before.mode !== after.mode || after.mode !== activity.mode) return null
   switch (activity.mode) {
@@ -49,19 +49,21 @@ export function aiFeedback(before: AiState, after: AiState, activity: AiActivity
         ? { tone: 'error', key: 'ai.fb.runStopped', values: { message: run.message } }
         : { tone: 'warn', key: 'ai.fb.runShort', values: { message: run.message } }
     }
-    case 'pixels': {
-      const checks = (after as AiPixelsState).checks
-      if (checks.length === (before as AiPixelsState).checks.length) return null
-      const grid = last(checks) ?? ''
-      const wrong = [...grid].filter((c, i) => c !== activity.target[i]).length
-      return wrong === 0 ? { tone: 'ok', key: 'ai.fb.pxMatch', values: {} } : { tone: 'error', key: 'ai.fb.pxWrong', values: { n: wrong } }
-    }
     case 'next-word': {
       const length = (s: AiNextWordState, id: string) => s.sentences.find((x) => x.sentence === id)?.words.length ?? 0
       const finished = activity.sentences.find(
         (s) => length(before as AiNextWordState, s.id) < s.length && length(after as AiNextWordState, s.id) === s.length,
       )
       return finished ? { tone: 'ok', key: 'ai.fb.sentenceDone', values: {} } : null
+    }
+    case 'story': {
+      const picks = (after as AiStoryState).picks
+      const pick = last(picks)
+      if (!pick || picks.length === (before as AiStoryState).picks.length) return null
+      const choice = choiceOf(activity, pick)
+      if (!choice) return null
+      // Where the choice leads is under it on the board.
+      return choice.good ? { tone: 'ok', key: 'ai.fb.storyGood', values: {} } : { tone: 'warn', key: 'ai.fb.storyTry', values: {} }
     }
   }
 }

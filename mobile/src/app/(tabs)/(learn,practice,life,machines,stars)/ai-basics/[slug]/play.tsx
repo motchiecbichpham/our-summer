@@ -9,7 +9,7 @@ import { EmptyState, ErrorState, Screen, ScreenHeader, Spinner } from '../../../
 import { useI18n } from '../../../../../i18n/useI18n'
 import { useHiddenTabBar } from '../../../../../navigation/useHiddenTabBar'
 import { useGoBack } from '../../../../../navigation/useGoBack'
-import { aiLessonPath, type AiWhatIfView } from '../../../../../shared'
+import { aiLessonPath, aiPracticePath, type AiWhatIfView } from '../../../../../shared'
 import { text } from '../../../../../theme/text'
 
 // An AI lesson's activity (docs/specs/ai-basics.md, 4), or "Coming soon" for a lesson without one. `?again=1` (from a
@@ -25,6 +25,8 @@ export default function AiPlayScreen() {
   const goBack = useGoBack(aiLessonPath(slug))
   // "Back to the lesson" names where it goes: the lesson behind the activity, or a new one if it isn't there.
   const toLesson = useCallback(() => router.dismissTo(aiLessonPath(slug) as Href), [router, slug])
+  // In place of the finished activity, so Back from the practice is the lesson.
+  const toPractice = useCallback(() => router.replace(aiPracticePath(slug) as Href), [router, slug])
   const clearAgain = useCallback(() => router.setParams({ again: undefined }), [router])
   const exitWhatIf = useCallback(() => {
     // Back to the finished lesson, fresh from the server (the What if's ✓ included).
@@ -45,6 +47,7 @@ export default function AiPlayScreen() {
         onAgainHandled={clearAgain}
         onBack={goBack}
         onToLesson={toLesson}
+        onPractise={toPractice}
         onWhatIf={(view, guess) => setWhatIf({ view, guess })}
       />
     )

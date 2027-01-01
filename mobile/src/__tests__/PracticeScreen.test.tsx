@@ -37,7 +37,7 @@ const volcano: PracticeItem = {
 }
 const isItAi: PracticeItem = {
   type: 'ai_lesson',
-  aiLesson: aiSummary('is-it-ai', { status: 'finished' }),
+  aiLesson: aiSummary('tool-or-friend', { status: 'finished' }),
   recallDue: true,
   status: 'finished',
   startedAt: '2026-12-01T09:00:00.000Z',
@@ -154,7 +154,7 @@ describe('Practice list', () => {
   it('leaves AI lessons out of the cards and the counts', async () => {
     await open({ [LIST]: json(200, listOf([volcano, isItAi])) })
     expect(await screen.findByText('Mini volcano')).toBeTruthy()
-    expect(screen.queryByText('Is it AI or not?')).toBeNull()
+    expect(screen.queryByText('Tool or friend?')).toBeNull()
     for (const name of ['All 1', 'In progress 1', 'Finished 0']) expect(screen.getByRole('tab', { name })).toBeTruthy()
   })
 

@@ -1,16 +1,16 @@
 import {
   type AiActivity,
   type AiNextWordState,
-  type AiPixelsState,
   type AiSequenceState,
   type AiSortState,
   type AiState,
+  type AiStoryState,
   type AiTrainState,
 } from '../../../api/types'
 import { NextWordBoard } from './NextWordBoard'
-import { PixelsBoard } from './PixelsBoard'
 import { SequenceBoard } from './SequenceBoard'
 import { SortBoard } from './SortBoard'
+import { StoryBoard } from './StoryBoard'
 import { TrainBoard } from './TrainBoard'
 
 type AiBoardProps = {
@@ -30,8 +30,8 @@ export function AiBoard({ activity, state, onChange, readOnly = false }: AiBoard
       return <TrainBoard activity={activity} state={state as AiTrainState} onChange={onChange} readOnly={readOnly} />
     case 'sequence':
       return <SequenceBoard activity={activity} state={state as AiSequenceState} onChange={onChange} readOnly={readOnly} />
-    case 'pixels':
-      return <PixelsBoard activity={activity} state={state as AiPixelsState} onChange={onChange} readOnly={readOnly} />
+    case 'story':
+      return <StoryBoard activity={activity} state={state as AiStoryState} onChange={onChange} readOnly={readOnly} />
     case 'next-word':
       return <NextWordBoard activity={activity} state={state as AiNextWordState} onChange={onChange} readOnly={readOnly} />
   }

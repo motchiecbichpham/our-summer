@@ -15,6 +15,8 @@ import HomeScreen from '../app/(tabs)/(learn)/learn'
 import AiBasicsScreen from '../app/(tabs)/(machines)/ai-basics/index'
 import AiLessonScreen from '../app/(tabs)/(learn,practice,life,machines,stars)/ai-basics/[slug]/index'
 import AiPlayScreen from '../app/(tabs)/(learn,practice,life,machines,stars)/ai-basics/[slug]/play'
+import AiPracticeScreen from '../app/(tabs)/(learn,practice,life,machines,stars)/ai-basics/[slug]/practice'
+import AiMixScreen from '../app/(tabs)/(learn,practice,life,machines,stars)/ai-basics/mix/[level]'
 import CaseStudyListScreen from '../app/(tabs)/(learn,practice,life,machines,stars)/case-studies/index'
 import CaseStudyScreen from '../app/(tabs)/(learn,practice,life,machines,stars)/case-studies/[slug]'
 import DeviceHubScreen from '../app/(tabs)/(learn,practice,life,machines,stars)/device-hub/index'
@@ -56,6 +58,8 @@ const ROUTES = {
   '(tabs)/(machines)/ai-basics/index': AiBasicsScreen,
   '(tabs)/(learn,practice,life,machines,stars)/ai-basics/[slug]/index': AiLessonScreen,
   '(tabs)/(learn,practice,life,machines,stars)/ai-basics/[slug]/play': AiPlayScreen,
+  '(tabs)/(learn,practice,life,machines,stars)/ai-basics/[slug]/practice': AiPracticeScreen,
+  '(tabs)/(learn,practice,life,machines,stars)/ai-basics/mix/[level]': AiMixScreen,
   '(tabs)/(life)/life-science/index': LifeScienceListScreen,
   '(tabs)/(learn,practice,life,machines,stars)/life-science/[slug]': LifeScienceCourseScreen,
   '(tabs)/(practice)/practice': PracticeScreen,

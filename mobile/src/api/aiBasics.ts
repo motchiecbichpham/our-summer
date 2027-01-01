@@ -3,8 +3,11 @@
 // becomes the shared `AiConflictError` with the saved progress, as on the web.
 import {
   AiConflictError,
+  type AgeGroup,
   type AiLessonDetail,
   type AiLessonList,
+  type AiPracticeResult,
+  type AiPracticeSet,
   type AiPredictionResult,
   type AiProgress,
   type AiSession,
@@ -75,4 +78,23 @@ export function restartAiLesson(slug: string): Promise<{ progress: AiProgress }>
 
 export function postAiWhatIf(slug: string, id: string, guessOptionId: string, lang: ContentLang): Promise<WhatIfResult> {
   return apiFetch(`${practice(slug)}/what-ifs/${encodeURIComponent(id)}${langQuery(lang)}`, { method: 'POST', body: { guessOptionId } })
+}
+
+/** The lesson's practice questions; none until the lesson is finished (the server's 409). */
+export async function fetchAiPractice(slug: string, lang: ContentLang, signal?: AbortSignal): Promise<AiPracticeSet> {
+  try {
+    return await apiFetch<AiPracticeSet>(`${practice(slug)}/items${langQuery(lang)}`, { signal })
+  } catch (err) {
+    if (err instanceof ApiRequestError && err.status === CONFLICT) return { bigIdea: null, items: [] }
+    throw err
+  }
+}
+
+/** Questions from the level's finished lessons; none until 2 are finished. */
+export function fetchAiMix(level: AgeGroup, lang: ContentLang, signal?: AbortSignal): Promise<AiPracticeSet> {
+  return apiFetch(`/api/ai-practice/mix?${new URLSearchParams({ level, lang })}`, { signal })
+}
+
+export function postAiPracticeAnswer(slug: string, itemId: string, optionId: string, lang: ContentLang): Promise<AiPracticeResult> {
+  return apiFetch(`${practice(slug)}/answers${langQuery(lang)}`, { method: 'POST', body: { itemId, optionId } })
 }

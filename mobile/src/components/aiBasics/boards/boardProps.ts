@@ -5,13 +5,13 @@ import {
   type AiActivity,
   type AiNextWordActivity,
   type AiNextWordState,
-  type AiPixelsActivity,
-  type AiPixelsState,
   type AiSequenceActivity,
   type AiSequenceState,
   type AiSortActivity,
   type AiSortState,
   type AiState,
+  type AiStoryActivity,
+  type AiStoryState,
   type AiTrainActivity,
   type AiTrainState,
 } from '../../../shared'
@@ -23,8 +23,8 @@ export type StateOf<A extends AiActivity> = A extends AiSortActivity
     ? AiTrainState
     : A extends AiSequenceActivity
       ? AiSequenceState
-      : A extends AiPixelsActivity
-        ? AiPixelsState
+      : A extends AiStoryActivity
+        ? AiStoryState
         : A extends AiNextWordActivity
           ? AiNextWordState
           : AiState

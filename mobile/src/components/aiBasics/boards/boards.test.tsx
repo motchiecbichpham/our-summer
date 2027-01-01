@@ -1,8 +1,7 @@
-// Each board on the real seeded lessons (server/db/seeds/042_ai-basics.sql), played through its tap path: it reports
+// Each board on the real seeded lessons (server/db/seeds/044 to 046), played through its tap path: it reports
 // "done" with every change, and that report must match the shared aiRules.isDone on the same state.
 import { fireEvent, render, screen, within } from '@testing-library/react-native'
 import { useState, type ComponentType } from 'react'
-import { StyleSheet } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { I18nProvider } from '../../../i18n/I18nProvider'
@@ -10,20 +9,19 @@ import {
   aiRules,
   type AiActivity,
   type AiNextWordActivity,
-  type AiPixelsActivity,
   type AiSequenceActivity,
   type AiSortActivity,
   type AiState,
+  type AiStoryActivity,
   type AiTrainActivity,
 } from '../../../shared'
 import { aiActivity } from '../../../testing/aiSeed'
-import { MIN_TOUCH_TARGET } from '../../../theme/tokens'
 import { AiBoard } from './AiBoard'
 import { type BoardProps } from './boardProps'
 import { NextWordBoard } from './NextWordBoard'
-import { PixelsBoard } from './PixelsBoard'
 import { SequenceBoard } from './SequenceBoard'
 import { SortBoard } from './SortBoard'
+import { StoryBoard } from './StoryBoard'
 import { TrainBoard } from './TrainBoard'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -89,22 +87,22 @@ async function sortAll(activity: AiSortActivity, reports: Report[]) {
 
 describe('AI boards', () => {
   it('SortBoard reports done exactly when aiRules.isDone is true', async () => {
-    const activity = aiActivity('is-it-ai') as AiSortActivity
+    const activity = aiActivity('what-can-ai-do') as AiSortActivity
     const reports = await play(SortBoard, activity)
     await sortAll(activity, reports)
   })
 
   it('AiBoard reports done exactly when aiRules.isDone is true', async () => {
-    const activity = aiActivity('ai-and-me') as AiSortActivity
+    const activity = aiActivity('my-ai-rules') as AiSortActivity
     const reports = await play(AiBoard, activity as AiActivity)
     await sortAll(activity, reports)
   })
 
   it('TrainBoard reports done exactly when aiRules.isDone is true', async () => {
-    const activity = aiActivity('data-is-food') as AiTrainActivity
+    const activity = aiActivity('feed-the-machine') as AiTrainActivity
     const reports = await play(TrainBoard, activity)
 
-    // The 3 seeded examples score below the target.
+    // The examples at the start score below the target.
     await press('button', 'Test it')
     expectReport(reports, activity, false)
     for (const e of activity.examples.filter((x) => !activity.start.includes(x.id))) {
@@ -116,7 +114,7 @@ describe('AI boards', () => {
   })
 
   it('SequenceBoard reports done exactly when aiRules.isDone is true', async () => {
-    const activity = aiActivity('exact-instructions') as AiSequenceActivity
+    const activity = aiActivity('build-it-in-order') as AiSequenceActivity
     const label = (id: string) => activity.steps.find((s) => s.id === id)?.label ?? id
     const reports = await play(SequenceBoard, activity)
 
@@ -133,36 +131,23 @@ describe('AI boards', () => {
     expectReport(reports, activity, true)
   })
 
-  it('PixelsBoard reports done exactly when aiRules.isDone is true', async () => {
-    const activity = aiActivity('patterns-everywhere') as AiPixelsActivity
-    const reports = await play(PixelsBoard, activity)
-    const on = [...activity.target].flatMap((c, i) => (c === '1' ? [i] : []))
-
-    await press('button', 'Check')
-    expectReport(reports, activity, false)
-    for (const i of on) {
-      await press('checkbox', `Row ${Math.floor(i / activity.width) + 1}, column ${(i % activity.width) + 1}`)
+  it('StoryBoard reports done exactly when aiRules.isDone is true', async () => {
+    const activity = aiActivity('the-perfect-essay') as AiStoryActivity
+    const reports = await play(StoryBoard, activity)
+    for (const [i, scene] of activity.scenes.entries()) {
+      const wrong = scene.choices.find((c) => !c.good)
+      const good = scene.choices.find((c) => c.good)
+      if (!wrong || !good) throw new Error('Bad scene')
+      await press('button', wrong.text)
       expectReport(reports, activity, false)
-    }
-    await press('button', 'Check')
-    expectReport(reports, activity, true)
-  })
-
-  it('PixelsBoard cells are at least the minimum touch target', async () => {
-    const activity = aiActivity('patterns-everywhere') as AiPixelsActivity
-    await play(PixelsBoard, activity)
-
-    const cells = screen.getAllByRole('checkbox')
-    expect(cells).toHaveLength(activity.width * activity.height)
-    for (const cell of cells) {
-      const style = StyleSheet.flatten(cell.props.style) as { minWidth?: number; minHeight?: number }
-      expect(style.minWidth).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
-      expect(style.minHeight).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET)
+      expect(screen.getByText(wrong.result)).toBeTruthy()
+      await press('button', good.text)
+      expectReport(reports, activity, i === activity.scenes.length - 1)
     }
   })
 
   it('NextWordBoard reports done exactly when aiRules.isDone is true', async () => {
-    const activity = aiActivity('guess-the-next-word') as AiNextWordActivity
+    const activity = aiActivity('why-chatbots-make-things-up') as AiNextWordActivity
     const text = (id: string) => activity.words.find((w) => w.id === id)?.text ?? id
     const reports = await play(NextWordBoard, activity)
 

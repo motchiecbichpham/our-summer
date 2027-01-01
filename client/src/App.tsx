@@ -4,6 +4,7 @@ import { AdminEditPage } from "./pages/AdminEditPage";
 import { AiBasicsPage } from "./pages/AiBasicsPage";
 import { AiLessonPage } from "./pages/AiLessonPage";
 import { AiLessonPlayPage } from "./pages/AiLessonPlayPage";
+import { AiMixPage, AiPracticePage } from "./pages/AiPracticePage";
 import { CaseStudyPage } from "./pages/CaseStudyPage";
 import { DesignPreview } from "./pages/DesignPreviewPage";
 import { DetailedDevicePage } from "./pages/DetailedDevicePage";
@@ -59,6 +60,8 @@ function AppRoutes() {
       <Route path="/ai-basics" element={<AiBasicsPage />} />
       <Route path="/ai-basics/:slug" element={<AiLessonPage />} />
       <Route path="/ai-basics/:slug/play" element={<AiLessonPlayPage />} />
+      <Route path="/ai-basics/:slug/practice" element={<AiPracticePage />} />
+      <Route path="/ai-basics/mix/:level" element={<AiMixPage />} />
       <Route path="/device-hub" element={<DeviceHubPage />} />
       <Route path="/device-hub/drafts/:id" element={<HubDraftPage />} />
       <Route path="/device-hub/:slug" element={<DetailedDevicePage />} />

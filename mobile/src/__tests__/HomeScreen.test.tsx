@@ -168,19 +168,19 @@ describe('Home layout (docs/specs/mobile-splash-login-home.md)', () => {
   const LISTS: Routes = {
     'GET /api/experiments': json(200, experimentList([rainbowMilkSummary, miniVolcano])),
     'GET /api/life-science-courses': json(200, courseList([howASeedGrows])),
-    'GET /api/ai-lessons': json(200, { data: [aiSummary('is-it-ai')] }),
+    'GET /api/ai-lessons': json(200, { data: [aiSummary('tool-or-friend')] }),
   }
   const pick = (path: string) => within(screen.getByTestId(`explore-${path}`))
 
   it('offers one item from each section in its own card, but not today’s mission again', async () => {
     await openHome({ 'GET /api/home': json(200, homeWith(rainbowMilk())), ...LISTS }, { '(tabs)/(learn,practice,life,machines,stars)/ai-basics/[slug]/index': () => <Text>Lesson screen</Text> })
-    expect(await screen.findByText('Is it AI or not?')).toBeTruthy()
+    expect(await screen.findByText('Tool or friend?')).toBeTruthy()
     expect(pick('/chemistry-lab').getByText('Mini volcano')).toBeTruthy()
     expect(pick('/chemistry-lab').getByText('3 steps · 15 min')).toBeTruthy()
     expect(pick('/life-science').getByText('How a seed grows')).toBeTruthy()
     expect(screen.getAllByText('Rainbow milk')).toHaveLength(1)
 
-    await fireEvent.press(screen.getByRole('link', { name: 'Is it AI or not?' }))
+    await fireEvent.press(screen.getByRole('link', { name: 'Tool or friend?' }))
     expect(await screen.findByText('Lesson screen')).toBeTruthy()
   })
 
@@ -200,7 +200,7 @@ describe('Home layout (docs/specs/mobile-splash-login-home.md)', () => {
     })
     expect(await screen.findByRole('link', { name: 'Chemistry Lab, Kitchen experiments' })).toBeTruthy()
     expect(await screen.findByRole('link', { name: 'Life Science, Plants, animals and you' })).toBeTruthy()
-    expect(await screen.findByText('Is it AI or not?')).toBeTruthy()
+    expect(await screen.findByText('Tool or friend?')).toBeTruthy()
   })
 })
 

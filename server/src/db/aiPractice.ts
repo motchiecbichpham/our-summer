@@ -14,6 +14,7 @@ import {
   type AiSessionLearning,
   type AiState,
 } from '../types/aiBasics.js'
+import { type AgeGroup } from '../types/caseStudy.js'
 import { type ContentLang } from '../types/lang.js'
 import { type WhatIfResult } from '../types/learning.js'
 import { type ProgressInfo, type ProgressStatus } from '../types/practice.js'
@@ -81,21 +82,27 @@ export async function startLesson(userId: number, slug: string): Promise<Progres
 type SessionRow = {
   id: number
   slug: string
+  level: AgeGroup
   number: number
   title: string
+  goal: string
+  task: string
   hook: string
+  big_idea: string
   summary: string
   minutes: number
+  worked_example: string | null
   activity: AiActivityObject | null
   learning: AiLearningObject
 }
 
 function learningView(learning: AiLearningObject, state: LearningState, lang: ContentLang): AiSessionLearning {
+  const { prediction } = learning
   return {
-    prediction: {
-      question: localize(learning.prediction, lang, LEARNING_QUESTION_FIELDS).question,
-      options: optionsFor(learning.prediction.options, lang),
-      myGuess: guessOf(learning, state),
+    prediction: prediction && {
+      question: localize(prediction, lang, LEARNING_QUESTION_FIELDS).question,
+      options: optionsFor(prediction.options, lang),
+      myGuess: guessOf({ prediction }, state),
     },
     whatIfs: learning.what_ifs.map((w) => {
       const text = localize(w, lang, AI_WHAT_IF_FIELDS)
@@ -118,8 +125,9 @@ export type AiSessionResult = { kind: 'ok'; session: AiSession } | { kind: 'not-
 export async function getAiSession(userId: number, slug: string, lang: ContentLang): Promise<AiSessionResult> {
   const tr = (column: string) => translated('al', '$2', column)
   const result = await pool.query<SessionRow>(
-    `select al.id, al.slug, al.number, ${tr('title')} as title, ${tr('hook')} as hook, ${tr('summary')} as summary,
-            al.minutes, al.activity, al.learning
+    `select al.id, al.slug, al.level, al.number, ${tr('title')} as title, ${tr('goal')} as goal,
+            ${tr('task')} as task, ${tr('hook')} as hook, ${tr('big_idea')} as big_idea, ${tr('summary')} as summary,
+            al.minutes, ${tr('worked_example')} as worked_example, al.activity, al.learning
        from ai_lesson al where al.slug = $1 and al.status = 'published'`,
     [slug, lang],
   )
@@ -135,7 +143,19 @@ export async function getAiSession(userId: number, slug: string, lang: ContentLa
   return {
     kind: 'ok',
     session: {
-      lesson: { slug: row.slug, number: row.number, title: row.title, hook: row.hook, summary: row.summary, minutes: row.minutes },
+      lesson: {
+        slug: row.slug,
+        level: row.level,
+        number: row.number,
+        title: row.title,
+        goal: row.goal,
+        task: row.task,
+        hook: row.hook,
+        summary: row.summary,
+        bigIdea: row.big_idea,
+        minutes: row.minutes,
+        workedExample: row.worked_example,
+      },
       activity: localizeActivity(row.activity, lang),
       progress: toProgress(progressRow),
       learning: learningView(row.learning, learning, lang),

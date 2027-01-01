@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
+import { type AgeGroup } from '../../shared'
 import { text } from '../../theme/text'
 import { MIN_TOUCH_TARGET, tokens } from '../../theme/tokens'
 import { useFocusedLoad } from '../data/useLoad'
@@ -14,17 +15,19 @@ type ExploreSectionProps = {
   highlighted: boolean
   /** Today's mission, already on Home: not offered a second time. */
   mission?: string
+  /** The student's age range: the AI lessons offered are at that level. */
+  ageGroup: AgeGroup | null
 }
 
 /** Home's "What do you want to explore?": from each section one item at random, in its own list's card. */
-export function ExploreSection({ highlighted, mission }: ExploreSectionProps) {
+export function ExploreSection({ highlighted, mission, ageGroup }: ExploreSectionProps) {
   const { t } = useI18n()
   return (
     <View testID="explore" style={[styles.box, highlighted ? styles.ring : null]}>
       <Section title={t('mobile.home.explore')}>
         <Grid columns={2}>
           {HOME_SECTIONS.map((section) => (
-            <SectionPick key={section.path} section={section} mission={mission} />
+            <SectionPick key={section.path} section={section} mission={mission} ageGroup={ageGroup} />
           ))}
         </Grid>
       </Section>
@@ -33,12 +36,12 @@ export function ExploreSection({ highlighted, mission }: ExploreSectionProps) {
 }
 
 /** A section's name, which opens its whole list, over the item picked from it. */
-function SectionPick({ section, mission }: { section: HomeSection; mission?: string }) {
+function SectionPick({ section, mission, ageGroup }: { section: HomeSection; mission?: string; ageGroup: AgeGroup | null }) {
   const { t, lang } = useI18n()
   const router = useRouter()
   // Drawn once, so the card stays while Home is open and when it refreshes; the next launch draws again.
   const [seed] = useState(Math.random)
-  const { load } = useFocusedLoad(`explore:${section.path}:${lang}`, (signal) => section.offers(lang, signal))
+  const { load } = useFocusedLoad(`explore:${section.path}:${lang}:${ageGroup}`, (signal) => section.offers(lang, signal, ageGroup))
   const openList = () => router.navigate(section.path as Href)
   const offer = load.kind === 'ready' ? pickOffer(load.data, seed, mission) : undefined
   return (

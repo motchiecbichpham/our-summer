@@ -3,16 +3,24 @@
 import { initialState, isDone, leastLikely, nextWords, scoreOf, stateProblem } from '../ai/check.js'
 import { AI_MODES, type AiActivity } from '../types/aiBasics.js'
 import {
+  AI_BIN_FIELDS,
   AI_CARD_FIELDS,
+  AI_CHOICE_FIELDS,
+  AI_HINT_FIELDS,
   AI_LABEL_FIELDS,
   AI_LESSON_FIELDS,
+  AI_OPTION_FIELDS,
+  AI_PRACTICE_FIELDS,
   AI_PREDICTION_FIELDS,
+  AI_QUESTION_FIELDS,
+  AI_SCENE_FIELDS,
   AI_SEQUENCE_FIELDS,
   AI_STEP_FIELDS,
   AI_WHAT_IF_FIELDS,
   AI_WORD_FIELDS,
   type AiActivityObject,
   type AiLessonObject,
+  type AiPracticeObject,
   localizeActivity,
 } from './aiShapes.js'
 import { type LimitKey } from './limits.js'
@@ -22,13 +30,21 @@ import { checkIds, checkOptions, checkTexts as checkLearningTexts, RECALL_QUESTI
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/
 export const AI_WHAT_IFS = 2
-const GRID_MIN = 2
-const GRID_MAX = 12
 const NEXT_WORDS = 3
+const UNITS = 8
+/** Primary lessons may ask with 2 choices; the others always give 3 or more. */
+const PRIMARY_OPTIONS_MIN = 2
+const SCENE_CHOICES_MIN = 2
+/** The first questions of a practice set come with a hint, the others without. */
+export const AI_GUIDED_ITEMS = 3
+export const AI_ALONE_ITEMS = 5
 
 const LIMIT_OF: Record<string, LimitKey> = {
   title: 'ai.title',
   summary: 'ai.summary',
+  goal: 'ai.goal',
+  task: 'ai.task',
+  means: 'ai.means',
   hook: 'ai.hook',
   big_idea: 'ai.big_idea',
   label: 'ai.label',
@@ -38,13 +54,16 @@ const LIMIT_OF: Record<string, LimitKey> = {
   success: 'ai.fail',
   text: 'ai.word',
   question: 'learning.question',
+  worked_example: 'ai.worked_example',
+  mission: 'ai.mission',
 }
 
 /** The fields' English text, their lengths, and their FR and VI (all required). */
-function checkTexts(report: Report, path: string, item: Record<string, unknown>, fields: readonly string[]) {
-  const limits = Object.fromEntries(fields.map((f) => [f, LIMIT_OF[f] as LimitKey]))
-  for (const field of fields) checkText(report, `${path}.${field}`, item[field], LIMIT_OF[field] as LimitKey, false)
-  const translations = item.translations as Translations<string> | undefined
+function checkTexts(report: Report, path: string, item: object, fields: readonly string[], limitOf = LIMIT_OF) {
+  const values = item as Record<string, unknown>
+  const limits = Object.fromEntries(fields.map((f) => [f, limitOf[f] as LimitKey]))
+  for (const field of fields) checkText(report, `${path}.${field}`, values[field], limitOf[field] as LimitKey, false)
+  const translations = values.translations as Translations<string> | undefined
   checkTranslations(report, `${path}.translations`, translations, limits)
   for (const lang of TRANSLATION_LANGS) {
     for (const field of fields) {
@@ -56,8 +75,11 @@ function checkTexts(report: Report, path: string, item: Record<string, unknown>,
 function checkItems<T extends { id: string }>(report: Report, path: string, items: T[], fields: readonly string[], min = 1) {
   if (items.length < min) report(path, `must hold at least ${min}`)
   checkIds(report, path, items)
-  items.forEach((item, i) => checkTexts(report, `${path}[${i}]`, item as unknown as Record<string, unknown>, fields))
+  items.forEach((item, i) => checkTexts(report, `${path}[${i}]`, item, fields))
 }
+
+const CHOICE_LIMITS: Record<string, LimitKey> = { text: 'ai.choice', result: 'ai.result' }
+const ITEM_LIMITS: Record<string, LimitKey> = { text: 'ai.item', why: 'ai.why', hint: 'ai.hint' }
 
 const known = (report: Report, path: string, ids: readonly string[], set: ReadonlySet<string>, kind: string) =>
   ids.forEach((id, i) => {
@@ -65,7 +87,7 @@ const known = (report: Report, path: string, ids: readonly string[], set: Readon
   })
 
 function checkSort(report: Report, a: Extract<AiActivityObject, { mode: 'sort' }>) {
-  checkItems(report, 'activity.bins', a.bins, AI_LABEL_FIELDS, 2)
+  checkItems(report, 'activity.bins', a.bins, AI_BIN_FIELDS, 2)
   checkItems(report, 'activity.cards', a.cards, AI_CARD_FIELDS, 2)
   const bins = new Set(a.bins.map((b) => b.id))
   a.cards.forEach((c, i) => {
@@ -98,22 +120,11 @@ function checkTrain(report: Report, a: Extract<AiActivityObject, { mode: 'train'
 
 function checkSequence(report: Report, a: Extract<AiActivityObject, { mode: 'sequence' }>) {
   checkItems(report, 'activity.steps', a.steps, AI_STEP_FIELDS, 2)
-  checkTexts(report, 'activity', a as unknown as Record<string, unknown>, AI_SEQUENCE_FIELDS)
+  checkTexts(report, 'activity', a, AI_SEQUENCE_FIELDS)
   const steps = new Set(a.steps.map((s) => s.id))
   a.steps.forEach((s, i) => known(report, `activity.steps[${i}].needs`, s.needs, steps, 'step'))
   known(report, 'activity.goal', a.goal, steps, 'step')
   if (a.goal.length === 0) report('activity.goal', 'must name at least 1 step')
-}
-
-function checkPixels(report: Report, a: Extract<AiActivityObject, { mode: 'pixels' }>) {
-  for (const side of ['width', 'height'] as const) {
-    if (!Number.isInteger(a[side]) || a[side] < GRID_MIN || a[side] > GRID_MAX) {
-      report(`activity.${side}`, `must be ${GRID_MIN} to ${GRID_MAX}`)
-    }
-  }
-  if (a.target.length !== a.width * a.height || !/^[01]+$/.test(a.target) || !a.target.includes('1')) {
-    report('activity.target', `must be ${a.width * a.height} cells of 0 or 1, with at least one 1`)
-  }
 }
 
 function checkNextWord(report: Report, a: Extract<AiActivityObject, { mode: 'next-word' }>) {
@@ -152,12 +163,46 @@ function checkNextWord(report: Report, a: Extract<AiActivityObject, { mode: 'nex
   })
 }
 
+function checkStory(report: Report, a: Extract<AiActivityObject, { mode: 'story' }>) {
+  if (a.scenes.length < 2) report('activity.scenes', 'must hold at least 2')
+  checkIds(report, 'activity.scenes', a.scenes)
+  a.scenes.forEach((scene, i) => {
+    const at = `activity.scenes[${i}]`
+    checkTexts(report, at, scene, AI_SCENE_FIELDS, { text: 'ai.scene' })
+    checkIds(report, `${at}.choices`, scene.choices)
+    if (scene.choices.length < SCENE_CHOICES_MIN) report(`${at}.choices`, `must hold at least ${SCENE_CHOICES_MIN}`)
+    scene.choices.forEach((c, j) => checkTexts(report, `${at}.choices[${j}]`, c, AI_CHOICE_FIELDS, CHOICE_LIMITS))
+    if (!scene.choices.some((c) => c.good)) report(`${at}.choices`, 'must have a good choice')
+    if (scene.choices.every((c) => c.good)) report(`${at}.choices`, 'must have a choice that goes badly')
+  })
+}
+
+function checkPractice(report: Report, practice: AiPracticeObject) {
+  checkTexts(report, 'practice', practice, AI_QUESTION_FIELDS, { question: 'ai.question' })
+  checkItems(report, 'practice.options', practice.options, AI_OPTION_FIELDS, 2)
+  checkIds(report, 'practice.items', practice.items)
+  const options = new Set(practice.options.map((o) => o.id))
+  if (practice.items.length !== AI_GUIDED_ITEMS + AI_ALONE_ITEMS) {
+    report('practice.items', `must hold ${AI_GUIDED_ITEMS + AI_ALONE_ITEMS}`)
+  }
+  practice.items.forEach((item, i) => {
+    const at = `practice.items[${i}]`
+    const guided = i < AI_GUIDED_ITEMS
+    if (!options.has(item.answer)) report(`${at}.answer`, `names no option: ${item.answer}`)
+    if (guided !== (item.hint !== null)) report(`${at}.hint`, guided ? 'is required' : 'must be null: the student works alone')
+    checkTexts(report, at, item, item.hint === null ? AI_PRACTICE_FIELDS : [...AI_PRACTICE_FIELDS, ...AI_HINT_FIELDS], ITEM_LIMITS)
+  })
+  for (const o of practice.options) {
+    if (!practice.items.some((i) => i.answer === o.id)) report('practice.options', `is never the answer: ${o.id}`)
+  }
+}
+
 function checkActivity(report: Report, mode: string, a: AiActivityObject) {
   if (a.mode !== mode) return report('activity.mode', `must be the lesson's mode: ${mode}`)
   if (a.mode === 'sort') checkSort(report, a)
   else if (a.mode === 'train') checkTrain(report, a)
   else if (a.mode === 'sequence') checkSequence(report, a)
-  else if (a.mode === 'pixels') checkPixels(report, a)
+  else if (a.mode === 'story') checkStory(report, a)
   else checkNextWord(report, a)
 }
 
@@ -173,11 +218,15 @@ function checkFinishable(report: Report, a: AiActivity) {
   if (a.mode === 'sequence' && !isDone({ mode: 'sequence', program: a.goal, runs: [a.goal] }, a)) {
     report('activity.goal', 'fails when run in this order: list the goal steps in an order that works')
   }
+  if (a.mode === 'story') {
+    const picks = a.scenes.flatMap((s) => s.choices.filter((c) => c.good).slice(0, 1).map((c) => ({ scene: s.id, choice: c.id })))
+    if (!isDone({ mode: 'story', picks }, a)) report('activity', 'can’t be finished')
+  }
 }
 
 export function validateAiLesson(lesson: AiLessonObject): Problem[] {
   const { problems, report } = reporter(`ai_lesson:${lesson.slug}`)
-  checkTexts(report, 'lesson', lesson as unknown as Record<string, unknown>, AI_LESSON_FIELDS)
+  checkTexts(report, 'lesson', lesson, lesson.worked_example === null ? AI_LESSON_FIELDS : [...AI_LESSON_FIELDS, 'worked_example'])
   if (!(AI_MODES as readonly string[]).includes(lesson.mode)) report('mode', `is not one of ${AI_MODES.join(', ')}`)
 
   let activity: AiActivity | null = null
@@ -191,16 +240,25 @@ export function validateAiLesson(lesson: AiLessonObject): Problem[] {
   }
 
   const { prediction, what_ifs: whatIfs, recall } = lesson.learning
-  if (!ID.test(prediction.id)) report('learning.prediction.id', 'must be a slug')
-  checkTexts(report, 'learning.prediction', prediction as unknown as Record<string, unknown>, AI_PREDICTION_FIELDS)
-  checkOptions(report, 'learning.prediction.options', prediction.options)
+  const isPrimary = lesson.level === 'primary'
+  const optionsMin = isPrimary ? PRIMARY_OPTIONS_MIN : undefined
+  if (!Number.isInteger(lesson.unit) || lesson.unit < 1 || lesson.unit > UNITS) report('unit', `must be 1 to ${UNITS}`)
+  // Young children see an example solved first; older students guess first (docs/specs/ai-basics.md, "Method").
+  if (isPrimary !== (lesson.worked_example !== null)) report('worked_example', isPrimary ? 'is required' : 'is for Primary only')
+  if (isPrimary !== (prediction === null)) report('learning.prediction', isPrimary ? 'must be null in Primary' : 'is required')
+  if (prediction) {
+    if (!ID.test(prediction.id)) report('learning.prediction.id', 'must be a slug')
+    checkTexts(report, 'learning.prediction', prediction, AI_PREDICTION_FIELDS)
+    checkOptions(report, 'learning.prediction.options', prediction.options)
+  }
+  checkPractice(report, lesson.practice)
 
   if (whatIfs.length !== AI_WHAT_IFS) report('learning.what_ifs', `must hold ${AI_WHAT_IFS} What ifs`)
   checkIds(report, 'learning.what_ifs', whatIfs)
   whatIfs.forEach((w, i) => {
     const at = `learning.what_ifs[${i}]`
-    checkTexts(report, at, w as unknown as Record<string, unknown>, AI_WHAT_IF_FIELDS)
-    checkOptions(report, `${at}.options`, w.options)
+    checkTexts(report, at, w, AI_WHAT_IF_FIELDS)
+    checkOptions(report, `${at}.options`, w.options, optionsMin)
     if (w.state === null) return
     if (!activity) return report(`${at}.state`, 'needs an activity to run on')
     const problem = stateProblem(w.state, activity)
@@ -211,7 +269,7 @@ export function validateAiLesson(lesson: AiLessonObject): Problem[] {
   checkIds(report, 'learning.recall', recall)
   recall.forEach((q, i) => {
     checkLearningTexts(report, `learning.recall[${i}]`, q as unknown as Record<string, unknown>, LEARNING_RECALL_FIELDS)
-    checkOptions(report, `learning.recall[${i}].options`, q.options)
+    checkOptions(report, `learning.recall[${i}].options`, q.options, optionsMin)
   })
   return problems
 }

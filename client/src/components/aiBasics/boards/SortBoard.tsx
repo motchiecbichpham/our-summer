@@ -69,6 +69,7 @@ export function SortBoard({ activity, state, onChange, readOnly }: SortBoardProp
           return (
             <section key={bin.id} className={`ai-bin ai-bin--${BIN_TONES[i % BIN_TONES.length]}`} onDragOver={(e) => e.preventDefault()} onDrop={onDrop(bin.id)}>
               <h3 className="ai-bin__title">{bin.label}</h3>
+              <p className="ai-bin__means">{bin.means}</p>
               <button
                 type="button"
                 className="ai-bin__put"

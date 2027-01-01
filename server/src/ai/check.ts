@@ -5,18 +5,18 @@ import {
   type AiActivity,
   type AiNextWordActivity,
   type AiNextWordState,
-  type AiPixelsActivity,
-  type AiPixelsState,
   type AiSequenceActivity,
   type AiSequenceState,
   type AiSortActivity,
   type AiSortState,
   type AiState,
+  type AiStoryActivity,
+  type AiStoryState,
   type AiTrainActivity,
   type AiTrainState,
 } from '../types/aiBasics.js'
 
-/** The most presses of Test it, Run or Check one attempt keeps. */
+/** The most presses of Test it or Run one attempt keeps. */
 export const MAX_AI_TRIES = 50
 
 // --- Train: the nearest-example rule (FR-4) ---
@@ -98,6 +98,16 @@ export function leastLikely(activity: AiNextWordActivity, word: string): string 
 
 const lastWord = (start: string, words: readonly string[]) => (words.length > 0 ? words[words.length - 1] : start)
 
+// --- Story ---
+
+/** The choice a pick names, or undefined when the story has none like it. */
+export const choiceOf = (activity: AiStoryActivity, pick: { scene: string; choice: string }) =>
+  activity.scenes.find((s) => s.id === pick.scene)?.choices.find((c) => c.id === pick.choice)
+
+/** How many scenes are over: each ends at its first good choice, and they play in order. */
+export const scenesDone = (state: AiStoryState, activity: AiStoryActivity): number =>
+  state.picks.filter((p) => choiceOf(activity, p)?.good).length
+
 // --- One mode at a time ---
 
 export function initialState(activity: AiActivity): AiState {
@@ -108,10 +118,10 @@ export function initialState(activity: AiActivity): AiState {
       return { mode: 'train', training: [...activity.start], tests: [] }
     case 'sequence':
       return { mode: 'sequence', program: [], runs: [] }
-    case 'pixels':
-      return { mode: 'pixels', grid: '0'.repeat(activity.width * activity.height), checks: [] }
     case 'next-word':
       return { mode: 'next-word', sentences: activity.sentences.map((s) => ({ sentence: s.id, words: [] })) }
+    case 'story':
+      return { mode: 'story', picks: [] }
   }
 }
 
@@ -150,13 +160,6 @@ function sequenceProblem(state: AiSequenceState, activity: AiSequenceActivity): 
   return state.runs.length > MAX_AI_TRIES ? `At most ${MAX_AI_TRIES} runs` : null
 }
 
-function pixelsProblem(state: AiPixelsState, activity: AiPixelsActivity): string | null {
-  const cells = activity.width * activity.height
-  const valid = (grid: string) => grid.length === cells && /^[01]*$/.test(grid)
-  if (!valid(state.grid) || !state.checks.every(valid)) return `A grid must be ${cells} cells of 0 or 1`
-  return state.checks.length > MAX_AI_TRIES ? `At most ${MAX_AI_TRIES} checks` : null
-}
-
 function nextWordProblem(state: AiNextWordState, activity: AiNextWordActivity): string | null {
   if (repeats(state.sentences.map((s) => s.sentence))) return 'A sentence is listed twice'
   for (const s of state.sentences) {
@@ -174,7 +177,22 @@ function nextWordProblem(state: AiNextWordState, activity: AiNextWordActivity): 
   return null
 }
 
-/** Why `state` can't be saved for `activity` (an unknown card, bin, step or cell…), or null when it can. */
+function storyProblem(state: AiStoryState, activity: AiStoryActivity): string | null {
+  let scene = 0
+  const seen = new Set<string>()
+  for (const pick of state.picks) {
+    const choice = choiceOf(activity, pick)
+    if (!choice) return `Unknown choice: ${pick.scene}:${pick.choice}`
+    if (activity.scenes[scene]?.id !== pick.scene) return `Scene ${pick.scene} is out of order`
+    const key = `${pick.scene}:${pick.choice}`
+    if (seen.has(key)) return `Choice picked twice: ${key}`
+    seen.add(key)
+    if (choice.good) scene++
+  }
+  return null
+}
+
+/** Why `state` can't be saved for `activity` (an unknown card, bin, step or choice…), or null when it can. */
 export function stateProblem(state: AiState, activity: AiActivity): string | null {
   if (state.mode !== activity.mode) return `This lesson's mode is ${activity.mode}`
   switch (state.mode) {
@@ -184,16 +202,16 @@ export function stateProblem(state: AiState, activity: AiActivity): string | nul
       return trainProblem(state, activity as AiTrainActivity)
     case 'sequence':
       return sequenceProblem(state, activity as AiSequenceActivity)
-    case 'pixels':
-      return pixelsProblem(state, activity as AiPixelsActivity)
     case 'next-word':
       return nextWordProblem(state, activity as AiNextWordActivity)
+    case 'story':
+      return storyProblem(state, activity as AiStoryActivity)
   }
 }
 
 /**
- * The state's errors, as keys (BR-1): a card in a wrong bin, a failed run, a check with wrong cells. Train and Next
- * word have none. A key that wasn't in the previous save is one new mistake.
+ * The state's errors, as keys (BR-1): a card in a wrong bin, a failed run, a choice that goes badly. Train and
+ * Next word have none. A key that wasn't in the previous save is one new mistake.
  */
 export function stateErrors(state: AiState, activity: AiActivity): string[] {
   switch (state.mode) {
@@ -205,10 +223,10 @@ export function stateErrors(state: AiState, activity: AiActivity): string[] {
     }
     case 'sequence':
       return state.runs.flatMap((run, i) => (runProgram(run, activity as AiSequenceActivity).ok ? [] : [`run:${i + 1}`]))
-    case 'pixels': {
-      const target = (activity as AiPixelsActivity).target
-      return state.checks.flatMap((grid, i) => (grid === target ? [] : [`check:${i + 1}`]))
-    }
+    case 'story':
+      return state.picks
+        .filter((p) => !choiceOf(activity as AiStoryActivity, p)?.good)
+        .map((p) => `story:${p.scene}:${p.choice}`)
     default:
       return []
   }
@@ -241,19 +259,14 @@ export function progressOf(state: AiState, activity: AiActivity): AiProgressStep
       const played = last ? last.slice(0, runProgram(last, a).played) : []
       return { done: a.goal.filter((g) => played.includes(g)).length, total: a.goal.length }
     }
-    case 'pixels': {
-      const a = activity as AiPixelsActivity
-      let rows = 0
-      for (let r = 0; r < a.height; r++) {
-        const at = r * a.width
-        if (state.grid.slice(at, at + a.width) === a.target.slice(at, at + a.width)) rows++
-      }
-      return { done: rows, total: a.height }
-    }
     case 'next-word': {
       const a = activity as AiNextWordActivity
       const words = state.sentences.reduce((sum, s) => sum + s.words.length, 0)
       return { done: words, total: a.sentences.reduce((sum, s) => sum + s.length, 0) }
+    }
+    case 'story': {
+      const a = activity as AiStoryActivity
+      return { done: scenesDone(state, a), total: a.scenes.length }
     }
   }
 }
@@ -275,11 +288,13 @@ export function isDone(state: AiState, activity: AiActivity): boolean {
       const last = state.runs[state.runs.length - 1]
       return !!last && runProgram(last, activity as AiSequenceActivity).ok
     }
-    case 'pixels':
-      return state.checks[state.checks.length - 1] === (activity as AiPixelsActivity).target
     case 'next-word': {
       const a = activity as AiNextWordActivity
       return a.sentences.every((s) => state.sentences.find((x) => x.sentence === s.id)?.words.length === s.length)
+    }
+    case 'story': {
+      const a = activity as AiStoryActivity
+      return scenesDone(state, a) === a.scenes.length
     }
   }
 }

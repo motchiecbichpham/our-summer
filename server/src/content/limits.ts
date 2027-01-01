@@ -30,12 +30,23 @@ export const LIMITS = {
   'learning.why': [1, 300],
   'ai.title': [1, 80],
   'ai.summary': [1, 200],
+  'ai.goal': [1, 200],
+  'ai.task': [1, 300],
+  'ai.means': [1, 140],
+  'ai.question': [1, 160],
   'ai.hook': [1, 300],
   'ai.big_idea': [1, 600],
   'ai.label': [1, 100],
   'ai.why': [1, 200],
   'ai.fail': [1, 160],
   'ai.word': [1, 40],
+  'ai.worked_example': [1, 400],
+  'ai.mission': [1, 300],
+  'ai.scene': [1, 240],
+  'ai.choice': [1, 120],
+  'ai.result': [1, 200],
+  'ai.item': [1, 140],
+  'ai.hint': [1, 100],
 } as const satisfies Record<string, Limit>
 
 export type LimitKey = keyof typeof LIMITS

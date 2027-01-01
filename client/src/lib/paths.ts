@@ -1,5 +1,5 @@
 // Every in-app path built or read in more than one place.
-import { type AdminKind } from '../api/types'
+import { type AdminKind, type AgeGroup } from '../api/types'
 
 /** The list page each kind is created and edited from, and its editor's paths under it. */
 export const ADMIN_BASE: Record<AdminKind, string> = { 'case-studies': '/case-studies', experiments: '/chemistry-lab' }
@@ -21,6 +21,13 @@ export const AI_BASICS_PATH = '/ai-basics'
 export const aiLessonPath = (slug: string) => `${AI_BASICS_PATH}/${slug}`
 
 export const aiPlayPath = (slug: string) => `${aiLessonPath(slug)}/play`
+
+export const aiPracticePath = (slug: string) => `${aiLessonPath(slug)}/practice`
+
+/** The lesson list, open at a level. */
+export const aiLevelPath = (level: AgeGroup) => `${AI_BASICS_PATH}?${new URLSearchParams({ level })}`
+
+export const aiMixPath = (level: AgeGroup) => `${AI_BASICS_PATH}/mix/${level}`
 
 export const signInPath = (next: string) => `/sign-in?${new URLSearchParams({ next })}`
 

@@ -154,7 +154,7 @@ describe.skipIf(!testUrl)('GET /api/stars/weekly against a test database', () =>
 
   it('FR-2: AI lesson ticks and saves count too', async () => {
     const minh = await newStudent('Minh')
-    const base = '/api/ai-practice/is-it-ai'
+    const base = '/api/ai-practice/what-can-ai-do'
     await server.post(`${base}/start`, {}, { cookie: minh })
     await server.post(`${base}/session/tick`, { seconds: 20 }, { cookie: minh })
     advance(30)

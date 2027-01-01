@@ -10,7 +10,6 @@ type Parsed<T> = { ok: true; value: T } | { ok: false; field: string; error: str
 
 export const MAX_STATE_BYTES = 16 * 1024
 const MAX_IDS = 60
-const MAX_GRID = 144
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isId = (v: unknown): v is string => typeof v === 'string' && v.length <= 60 && SLUG.test(v)
@@ -26,8 +25,6 @@ const idLists = (v: unknown): string[][] | null => {
   const lists = v.map(ids)
   return lists.every((l) => l !== null) ? (lists as string[][]) : null
 }
-
-const grid = (v: unknown): v is string => typeof v === 'string' && v.length <= MAX_GRID && /^[01]*$/.test(v)
 
 /** One state's shape, by its mode; null when it is not a state. */
 export function parseAiState(v: unknown): AiState | null {
@@ -48,10 +45,6 @@ export function parseAiState(v: unknown): AiState | null {
       const runs = idLists(v.runs)
       return program && runs ? { mode: 'sequence', program, runs } : null
     }
-    case 'pixels': {
-      if (!grid(v.grid) || !Array.isArray(v.checks) || v.checks.length > MAX_AI_TRIES || !v.checks.every(grid)) return null
-      return { mode: 'pixels', grid: v.grid, checks: v.checks as string[] }
-    }
     case 'next-word': {
       if (!Array.isArray(v.sentences) || v.sentences.length > MAX_IDS) return null
       const sentences = v.sentences.map((s) => {
@@ -61,6 +54,11 @@ export function parseAiState(v: unknown): AiState | null {
       return sentences.every((s) => s !== null)
         ? { mode: 'next-word', sentences: sentences as { sentence: string; words: string[] }[] }
         : null
+    }
+    case 'story': {
+      if (!Array.isArray(v.picks) || v.picks.length > MAX_IDS) return null
+      const picks = v.picks.map((p) => (isRecord(p) && isId(p.scene) && isId(p.choice) ? { scene: p.scene, choice: p.choice } : null))
+      return picks.every((p) => p !== null) ? { mode: 'story', picks: picks as { scene: string; choice: string }[] } : null
     }
     default:
       return null
@@ -81,4 +79,11 @@ export function parseAiWhatIf(body: unknown): Parsed<{ guessOptionId: string }> 
   if (!isRecord(body)) return fail('body', 'Expected an object')
   if (!isId(body.guessOptionId)) return fail('guessOptionId', 'guessOptionId must be an option id')
   return { ok: true, value: { guessOptionId: body.guessOptionId } }
+}
+
+export function parsePracticeAnswer(body: unknown): Parsed<{ itemId: string; optionId: string }> {
+  if (!isRecord(body)) return fail('body', 'Expected an object')
+  if (!isId(body.itemId)) return fail('itemId', 'itemId must be a question id')
+  if (!isId(body.optionId)) return fail('optionId', 'optionId must be an option id')
+  return { ok: true, value: { itemId: body.itemId, optionId: body.optionId } }
 }

@@ -12,6 +12,8 @@ import { PlayTop } from '../../play/PlayTop'
 import { LabCardPopup } from '../../lab/practice/LabPopup'
 import { Button } from '../../ui'
 import { AiBoard } from '../boards/AiBoard'
+import { LessonGuide, Line } from '../LessonGuide'
+import { WorkedExample } from '../WorkedExample'
 import { AiCompletion } from './AiCompletion'
 import { useAiPlay, type AiPlayApi } from './useAiPlay'
 
@@ -26,11 +28,13 @@ type AiPlayProps = {
   onBack: () => void
   /** "Back to the lesson", at the end. */
   onToLesson: () => void
+  /** "Practise", at the end. */
+  onPractise: () => void
   onWhatIf: (whatIf: AiWhatIfView, guessOptionId: string) => void
 }
 
 /** An AI lesson's activity (docs/specs/ai-basics.md, 4): the bar, a covering card when one is due, the board, the feedback. */
-export function AiPlay({ session, again, onAgainHandled, onBack, onToLesson, onWhatIf }: AiPlayProps) {
+export function AiPlay({ session, again, onAgainHandled, onBack, onToLesson, onPractise, onWhatIf }: AiPlayProps) {
   const { t } = useI18n()
   const play = useAiPlay({ session, again, onAgainHandled, onBack })
   const { activity, lesson } = session
@@ -64,20 +68,21 @@ export function AiPlay({ session, again, onAgainHandled, onBack, onToLesson, onW
               {t('ai.play.offline')}
             </Text>
           ) : null}
+          <Line label={t('ai.guide.task')} value={lesson.task} />
           <FeedbackLine feedback={play.feedback} hint={t(`ai.hint.${activity.mode}` as MessageKey)} />
           <AiBoard activity={activity} state={play.state} onChange={(next) => play.change(next)} readOnly={covered} />
           {play.phase === 'playing' ? <Button icon="reset" variant="secondary" label={t('ai.play.reset')} onPress={play.openRestart} /> : null}
         </ScenePage>
       </View>
-      <Cover play={play} session={session} close={close} onToLesson={onToLesson} onWhatIf={onWhatIf} />
+      <Cover play={play} session={session} close={close} onToLesson={onToLesson} onPractise={onPractise} onWhatIf={onWhatIf} />
     </View>
   )
 }
 
-type CoverProps = { play: AiPlayApi; session: AiSession; close: CoverClose; onToLesson: () => void; onWhatIf: AiPlayProps['onWhatIf'] }
+type CoverProps = { play: AiPlayApi; session: AiSession; close: CoverClose; onToLesson: () => void; onPractise: () => void; onWhatIf: AiPlayProps['onWhatIf'] }
 
 /** What covers the work area for the current step, if anything. */
-function Cover({ play, session, close, onToLesson, onWhatIf }: CoverProps) {
+function Cover({ play, session, close, onToLesson, onPractise, onWhatIf }: CoverProps) {
   const { t } = useI18n()
   const { lesson, activity } = session
   const prediction = session.learning.prediction
@@ -91,7 +96,10 @@ function Cover({ play, session, close, onToLesson, onWhatIf }: CoverProps) {
             hook={lesson.hook}
             intro={t(`ai.intro.${activity.mode}` as MessageKey)}
             onGo={play.go}
-          />
+          >
+            <WorkedExample text={lesson.workedExample} />
+            <LessonGuide goal={lesson.goal} task={lesson.task} />
+          </IntroCard>
         </PlayCover>
       )
     case 'restart':
@@ -128,7 +136,7 @@ function Cover({ play, session, close, onToLesson, onWhatIf }: CoverProps) {
       )
     }
     case 'done':
-      return <AiCompletion session={session} progress={play.progress} stars={play.stars} close={close} onToLesson={onToLesson} onAgain={play.openRestart} onWhatIf={onWhatIf} />
+      return <AiCompletion session={session} progress={play.progress} stars={play.stars} close={close} onToLesson={onToLesson} onPractise={onPractise} onAgain={play.openRestart} onWhatIf={onWhatIf} />
     default:
       return null
   }

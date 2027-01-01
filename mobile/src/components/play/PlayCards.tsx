@@ -1,6 +1,6 @@
 // What the covers of an activity hold, the lab's and the AI lessons' (docs/specs/ai-basics.md, 4): the intro, the guess, "What happened?" and
 // "Start again?". Each is a modal step: the board under it is read-only and hidden from screen readers.
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { useI18n } from '../../i18n/useI18n'
@@ -10,7 +10,10 @@ import { tokens } from '../../theme/tokens'
 import { ChoiceList } from '../lab/learning/ChoiceList'
 import { Button, Card } from '../ui'
 
-export function IntroCard({ eyebrow, title, hook, intro, onGo }: { eyebrow: string; title: string; hook: string; intro: string; onGo: () => void }) {
+type IntroCardProps = { eyebrow: string; title: string; hook: string; intro: string; onGo: () => void; children?: ReactNode }
+
+/** `children` come between the hook and how to play (an AI lesson's worked example). */
+export function IntroCard({ eyebrow, title, hook, intro, onGo, children }: IntroCardProps) {
   const { t } = useI18n()
   return (
     <>
@@ -19,6 +22,7 @@ export function IntroCard({ eyebrow, title, hook, intro, onGo }: { eyebrow: stri
         {title}
       </Text>
       <Text style={styles.strong}>{hook}</Text>
+      {children}
       <Text style={styles.text}>{intro}</Text>
       <Button label={t('ai.play.go')} onPress={onGo} />
     </>

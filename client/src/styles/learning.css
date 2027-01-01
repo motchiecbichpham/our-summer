@@ -60,6 +60,12 @@
 .choices__text {
   flex: 1 1 12ch;
 }
+.choices__means {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-body);
+  color: var(--color-body);
+}
 .choices__tag {
   padding: 2px 8px;
   font-size: var(--text-xs);

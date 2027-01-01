@@ -8,6 +8,6 @@ export const modeViews: Record<AiLessonSummary['mode'], { icon: IconName; tone: 
   sort: { icon: 'sort', tone: 'sky' },
   sequence: { icon: 'list', tone: 'sun' },
   train: { icon: 'teach', tone: 'purple' },
-  pixels: { icon: 'grid', tone: 'green' },
+  story: { icon: 'lessons', tone: 'green' },
   'next-word': { icon: 'chat', tone: 'coral' },
 }

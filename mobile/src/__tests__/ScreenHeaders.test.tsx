@@ -58,7 +58,7 @@ describe('screen headers', () => {
   })
 
   it('an AI activity shows its lesson, one way back and no tab bar', async () => {
-    const slug = 'is-it-ai'
+    const slug = 'tool-or-friend'
     const session = aiSession(slug)
     await open(`/ai-basics/${slug}/play`, {
       [`POST /api/ai-practice/${slug}/start`]: json(200, { status: 'in_progress', startedAt: '2026-12-09T10:00:00.000Z', lastOpenedAt: '2026-12-09T10:00:00.000Z', finishedAt: null }),

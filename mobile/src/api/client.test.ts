@@ -60,7 +60,7 @@ describe('apiFetch', () => {
     const reply = { error: { code: 'stale_progress', message: 'Changed', details: [] }, progress: { stateVersion: 4 } }
     fetchMock.mockResolvedValue(json(409, reply))
 
-    const err = await apiFetch('/api/ai-practice/is-it-ai/session/state', { method: 'POST', body: {} }).catch((e: unknown) => e)
+    const err = await apiFetch('/api/ai-practice/tool-or-friend/session/state', { method: 'POST', body: {} }).catch((e: unknown) => e)
 
     expect((err as ApiRequestError).code).toBe('stale_progress')
     expect((err as ApiRequestError).body).toEqual(reply)

@@ -872,12 +872,13 @@ export type WhatIfOutcome = { effect: LabEffect | 'none'; colourToken: string | 
 
 // --- AI Basics (server/src/types/aiBasics.ts, docs/specs/ai-basics.md) ---
 
-export const AI_MODES = ['sort', 'train', 'sequence', 'pixels', 'next-word'] as const
+export const AI_MODES = ['sort', 'train', 'sequence', 'next-word', 'story'] as const
 export type AiMode = (typeof AI_MODES)[number]
 
 // --- Activities (the rules each mode runs on; text already in the request's language) ---
 
-export type AiBin = { id: string; label: string }
+/** `means`: what belongs in the bin, in a few words. */
+export type AiBin = { id: string; label: string; means: string }
 /** A Sort card: `bin` is the right bin, `why` the line shown when it lands in a wrong one. */
 export type AiCard = { id: string; emoji: string; label: string; bin: string; why: string }
 export type AiSortActivity = { mode: 'sort'; bins: AiBin[]; cards: AiCard[] }
@@ -908,14 +909,6 @@ export type AiSequenceActivity = {
   success: string
 }
 
-export type AiPixelsActivity = {
-  mode: 'pixels'
-  width: number
-  height: number
-  /** The picture to paint, row by row, as `0` and `1`. */
-  target: string
-}
-
 export type AiWord = { id: string; text: string }
 export type AiNextWord = { word: string; percent: number }
 /** The machine's table: after `word`, its 3 likeliest next words, most likely first. */
@@ -924,7 +917,12 @@ export type AiWordRow = { word: string; next: AiNextWord[] }
 export type AiSentence = { id: string; kind: 'likely' | 'unlikely'; start: string; length: number }
 export type AiNextWordActivity = { mode: 'next-word'; words: AiWord[]; table: AiWordRow[]; sentences: AiSentence[] }
 
-export type AiActivity = AiSortActivity | AiTrainActivity | AiSequenceActivity | AiPixelsActivity | AiNextWordActivity
+/** What a character can do in a scene, and what happens then. A `good` choice moves the story on. */
+export type AiChoice = { id: string; text: string; good: boolean; result: string }
+export type AiScene = { id: string; text: string; choices: AiChoice[] }
+export type AiStoryActivity = { mode: 'story'; scenes: AiScene[] }
+
+export type AiActivity = AiSortActivity | AiTrainActivity | AiSequenceActivity | AiNextWordActivity | AiStoryActivity
 
 // --- States (what the student did; saved as is) ---
 
@@ -934,12 +932,13 @@ export type AiSortState = { mode: 'sort'; placed: AiPlacement[] }
 export type AiTrainState = { mode: 'train'; training: string[]; tests: string[][] }
 /** `runs`: the program at each press of "Run", oldest first. */
 export type AiSequenceState = { mode: 'sequence'; program: string[]; runs: string[][] }
-/** `checks`: the grid at each press of "Check", oldest first. */
-export type AiPixelsState = { mode: 'pixels'; grid: string; checks: string[] }
 export type AiSentenceState = { sentence: string; words: string[] }
 export type AiNextWordState = { mode: 'next-word'; sentences: AiSentenceState[] }
+export type AiPick = { scene: string; choice: string }
+/** `picks`: every choice made, oldest first; a scene is over at its first good one. */
+export type AiStoryState = { mode: 'story'; picks: AiPick[] }
 
-export type AiState = AiSortState | AiTrainState | AiSequenceState | AiPixelsState | AiNextWordState
+export type AiState = AiSortState | AiTrainState | AiSequenceState | AiNextWordState | AiStoryState
 
 // --- Lessons ---
 
@@ -947,6 +946,10 @@ export type AiLessonStatus = ProgressStatus | 'not_started'
 
 export type AiLessonSummary = {
   slug: string
+  level: AgeGroup
+  /** The curriculum unit, 1 to 8: the same units come back at every level. */
+  unit: number
+  /** The lesson's place in its level, from 1. */
   number: number
   title: string
   summary: string
@@ -962,12 +965,23 @@ export type AiLessonList = { data: AiLessonSummary[] }
 
 export type AiLessonDetail = {
   slug: string
+  level: AgeGroup
+  unit: number
   number: number
+  /** Lessons in this level. */
   total: number
   title: string
   summary: string
+  /** What the student learns. */
+  goal: string
+  /** What to do in the activity, and when it is done. */
+  task: string
   hook: string
   bigIdea: string
+  /** An example solved step by step, shown before the activity (Primary only). */
+  workedExample: string | null
+  /** Something to do away from the app. */
+  mission: string
   mode: AiMode
   minutes: number
   hasActivity: boolean
@@ -1017,8 +1031,48 @@ export type AiSessionLearning = {
 }
 
 export type AiSession = {
-  lesson: { slug: string; number: number; title: string; hook: string; summary: string; minutes: number }
+  lesson: {
+    slug: string
+    level: AgeGroup
+    number: number
+    title: string
+    goal: string
+    task: string
+    hook: string
+    summary: string
+    bigIdea: string
+    minutes: number
+    workedExample: string | null
+  }
   activity: AiActivity
   progress: AiProgress
   learning: AiSessionLearning
 }
+
+// --- Practice after the lesson ---
+
+/** `means`: when this answer is the right one. */
+export type AiPracticeOption = LearningOption & { means: string }
+
+export type AiPracticeItem = {
+  /** The lesson the question comes from. */
+  lesson: { slug: string; title: string }
+  id: string
+  /** What is asked about `text`. */
+  question: string
+  text: string
+  /** Help for the first questions; null once the student works alone. */
+  hint: string | null
+  options: AiPracticeOption[]
+  /** null: never answered. */
+  lastCorrect: boolean | null
+}
+
+/** A lesson's practice, or a level's mix of finished lessons. Never says which option is right. */
+export type AiPracticeSet = {
+  /** What to remember at the end; null for a mix. */
+  bigIdea: string | null
+  items: AiPracticeItem[]
+}
+
+export type AiPracticeResult = { correct: boolean; correctOptionId: string; why: string }

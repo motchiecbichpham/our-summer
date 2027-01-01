@@ -3,13 +3,13 @@
 import {
   type AiActivity,
   type AiNextWordState,
-  type AiPixelsState,
   type AiSequenceState,
   type AiSortState,
   type AiState,
+  type AiStoryState,
   type AiTrainState,
 } from '../../api/types'
-import { MAX_AI_TRIES } from './aiRules'
+import { MAX_AI_TRIES, scenesDone } from './aiRules'
 
 /** Keeps the latest tries only, so a long attempt stays within what the server takes. */
 const lastTries = <T>(tries: T[]): T[] => tries.slice(-MAX_AI_TRIES)
@@ -60,18 +60,6 @@ export function runNow(state: AiSequenceState): AiSequenceState {
   return state.program.length === 0 ? state : { ...state, runs: lastTries([...state.runs, [...state.program]]) }
 }
 
-// --- Pixels ---
-
-export function flipCell(state: AiPixelsState, index: number): AiPixelsState {
-  if (index < 0 || index >= state.grid.length) return state
-  const cell = state.grid[index] === '1' ? '0' : '1'
-  return { ...state, grid: `${state.grid.slice(0, index)}${cell}${state.grid.slice(index + 1)}` }
-}
-
-export function checkNow(state: AiPixelsState): AiPixelsState {
-  return { ...state, checks: lastTries([...state.checks, state.grid]) }
-}
-
 // --- Next word ---
 
 export function chooseWord(state: AiNextWordState, sentence: string, word: string): AiNextWordState {
@@ -85,13 +73,19 @@ export function clearSentence(state: AiNextWordState, sentence: string): AiNextW
   return { ...state, sentences: state.sentences.map((s) => (s.sentence === sentence ? { ...s, words: [] } : s)) }
 }
 
+// --- Story ---
+
+export function pickChoice(state: AiStoryState, scene: string, choice: string): AiStoryState {
+  return { ...state, picks: [...state.picks, { scene, choice }] }
+}
+
 // --- The guess ---
 
 const wordCount = (state: AiNextWordState) => state.sentences.reduce((sum, s) => sum + s.words.length, 0)
 
 /**
  * Whether going from `before` to `after` is the lesson's key moment, which the guess comes before (4): the last
- * card, the first Test it, the first Run, the first Check, the last word.
+ * card, the first Test it, the first Run, the last word, the end of the story.
  */
 export function isKeyMoment(before: AiState, after: AiState, activity: AiActivity): boolean {
   if (before.mode !== after.mode) return false
@@ -104,11 +98,13 @@ export function isKeyMoment(before: AiState, after: AiState, activity: AiActivit
       return (before as AiTrainState).tests.length === 0 && (after as AiTrainState).tests.length > 0
     case 'sequence':
       return (before as AiSequenceState).runs.length === 0 && (after as AiSequenceState).runs.length > 0
-    case 'pixels':
-      return (before as AiPixelsState).checks.length === 0 && (after as AiPixelsState).checks.length > 0
     case 'next-word': {
       const total = activity.sentences.reduce((sum, s) => sum + s.length, 0)
       return wordCount(before as AiNextWordState) < total && wordCount(after as AiNextWordState) === total
+    }
+    case 'story': {
+      const scenes = activity.scenes.length
+      return scenesDone(before as AiStoryState, activity) < scenes && scenesDone(after as AiStoryState, activity) === scenes
     }
   }
 }

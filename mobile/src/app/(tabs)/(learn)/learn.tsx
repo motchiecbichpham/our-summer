@@ -50,7 +50,7 @@ function Home({ user }: { user: PublicUser }) {
   return (
     <ScenePage scene="meadow" heroHeight={HERO_HEIGHT} body="open" hero={<HomeHero nickname={user.nickname} />}>
       <HomeBody state={state} onRetry={reload} onPickAge={saveAge} highlight={tour.target} />
-      {state.kind === 'loading' ? null : <ExploreSection highlighted={tour.target === 'explore'} mission={state.kind === 'ready' ? state.home.suggestion?.slug : undefined} />}
+      {state.kind === 'loading' ? null : <ExploreSection ageGroup={user.ageGroup} highlighted={tour.target === 'explore'} mission={state.kind === 'ready' ? state.home.suggestion?.slug : undefined} />}
       {tour.steps ? <CoachMarks steps={tour.steps} index={tour.index} onIndexChange={tour.setIndex} onEnd={tour.end} /> : null}
     </ScenePage>
   )

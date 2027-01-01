@@ -1,9 +1,11 @@
 import { Router, type NextFunction, type Request, type Response } from 'express'
 import { getUser, requireUser } from '../auth/sessionMiddleware.js'
 import { addAiTime, getAiSession, restartAiLesson, runAiWhatIf, saveAiState, startLesson } from '../db/aiPractice.js'
+import { checkPracticeAnswer, getPracticeItems, getPracticeMix } from '../db/aiPracticeItems.js'
 import { type AiProgress } from '../types/aiBasics.js'
+import { type AgeGroup } from '../types/caseStudy.js'
 import { type PublicUser } from '../types/user.js'
-import { parseAiWhatIf, parseStateSave } from './aiBasicsInput.js'
+import { parseAiWhatIf, parsePracticeAnswer, parseStateSave } from './aiBasicsInput.js'
 import { parseTick } from './simulationInput.js'
 import { errorBody, fieldErrors, sendError, UNSUPPORTED_MEDIA_TYPE } from './shared/errors.js'
 import { LANG_ERROR, parseLang, SLUG } from './shared/params.js'
@@ -12,6 +14,7 @@ import { LANG_ERROR, parseLang, SLUG } from './shared/params.js'
 export const aiPracticeRouter = Router()
 
 const NOT_FOUND = 'Lesson not found'
+const FINISH_FIRST = 'Finish the lesson first'
 
 aiPracticeRouter.use((_req: Request, res: Response, next: NextFunction) => {
   res.set('Cache-Control', 'no-store')
@@ -48,6 +51,48 @@ function readLang(req: Request, res: Response) {
   if (lang === null) sendError(res, 400, LANG_ERROR)
   return lang
 }
+
+const LEVELS: readonly AgeGroup[] = ['primary', 'secondary', 'high_school']
+
+// Before the `/:slug` routes: no lesson is called "mix".
+aiPracticeRouter.get('/mix', async (req: Request, res: Response) => {
+  const lang = readLang(req, res)
+  if (!lang) return
+  const level = LEVELS.find((l) => l === req.query.level)
+  if (!level) {
+    sendError(res, 400, `level must be one of ${LEVELS.join(', ')}`)
+    return
+  }
+  res.json(await getPracticeMix(student(res), level, lang))
+})
+
+aiPracticeRouter.get('/:slug/items', async (req: Request, res: Response) => {
+  const lang = readLang(req, res)
+  if (!lang) return
+  const slug = readSlug(req, res)
+  if (!slug) return
+  const result = await getPracticeItems(student(res), slug, lang)
+  if (result.kind === 'ok') res.json(result.set)
+  else if (result.kind === 'not-found') sendError(res, 404, NOT_FOUND)
+  else sendError(res, 409, FINISH_FIRST)
+})
+
+aiPracticeRouter.post('/:slug/answers', async (req: Request, res: Response) => {
+  const lang = readLang(req, res)
+  if (!lang) return
+  const slug = readSlug(req, res)
+  if (!slug) return
+  const body = parsePracticeAnswer(req.body)
+  if (!body.ok) {
+    sendError(res, 422, body.error, fieldErrors(body.field, body.error))
+    return
+  }
+  const checked = await checkPracticeAnswer(student(res), slug, body.value, lang)
+  if (checked.kind === 'ok') res.json(checked.result)
+  else if (checked.kind === 'not-found') sendError(res, 404, NOT_FOUND)
+  else if (checked.kind === 'not-finished') sendError(res, 409, FINISH_FIRST)
+  else sendError(res, 422, checked.message, fieldErrors(checked.field, checked.message))
+})
 
 aiPracticeRouter.post('/:slug/start', async (req: Request, res: Response) => {
   const slug = readSlug(req, res)
@@ -125,6 +170,6 @@ aiPracticeRouter.post('/:slug/what-ifs/:id', async (req: Request, res: Response)
   const run = await runAiWhatIf(student(res), slug, id, body.value.guessOptionId, lang)
   if (run.kind === 'ok') res.json(run.result)
   else if (run.kind === 'not-found') sendError(res, 404, 'What if not found')
-  else if (run.kind === 'not-finished') sendError(res, 409, 'Finish the lesson first')
+  else if (run.kind === 'not-finished') sendError(res, 409, FINISH_FIRST)
   else sendError(res, 422, run.message, fieldErrors('guessOptionId', run.message))
 })

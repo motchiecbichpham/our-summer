@@ -20,6 +20,7 @@ import { onBeforeSignOut } from '../../auth/beforeSignOut'
 import { useAuth } from '../../auth/useSession'
 import { useI18n } from '../../i18n'
 import { PinHead } from '../brand'
+import { StoryText } from '../caseStudies/detail/StorySection'
 import { GuessCard } from '../lab/learning/GuessCard'
 import { PlayExit, PlayProgress, PlayTimer, PlayTool } from '../play/PlayBar'
 import { FeedbackBox, type FeedbackView } from '../simulation/FeedbackBox'
@@ -31,6 +32,7 @@ import { aiFeedback } from './aiFeedback'
 import { initialState, isDone, progressOf } from './aiRules'
 import { AiSync, type AiSyncHandlers } from './aiSync'
 import { AiCompletionDialog } from './AiCompletionDialog'
+import { LessonGuide } from './LessonGuide'
 import { AiBoard } from './boards/AiBoard'
 
 type Phase = 'intro' | 'restart' | 'guess' | 'playing' | 'explain' | 'done'
@@ -308,6 +310,9 @@ export function AiPlay({ session, again, onAgainHandled, onWhatIf }: AiPlayProps
             {t('ai.play.offline')}
           </p>
         )}
+        <p className="ai-task">
+          <strong>{t('ai.guide.task')}:</strong> {session.lesson.task}
+        </p>
         <div className="ai-play__work" inert={phase !== 'playing' ? true : undefined}>
           <AiBoard activity={activity} state={state} onChange={change} readOnly={phase !== 'playing'} />
         </div>
@@ -323,6 +328,13 @@ export function AiPlay({ session, again, onAgainHandled, onWhatIf }: AiPlayProps
               {session.lesson.title}
             </h2>
             <p className="sim-cover__mission">{session.lesson.hook}</p>
+            {session.lesson.workedExample && (
+              <div className="ai-intro__example">
+                <strong>{t('ai.worked.title')}</strong>
+                <StoryText text={session.lesson.workedExample} />
+              </div>
+            )}
+            <LessonGuide goal={session.lesson.goal} task={session.lesson.task} />
             <p>{t(`ai.intro.${activity.mode}`)}</p>
             <IntroGo onGo={() => setPhase('playing')} label={t('ai.play.go')} />
           </section>

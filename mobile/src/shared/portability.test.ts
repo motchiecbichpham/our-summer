@@ -20,6 +20,7 @@ const ALLOW_LIST = [
   'components/aiBasics/aiSync',
   'api/aiSave',
   'lib/aiText',
+  'lib/aiPracticeRun',
   'lib/syncLimits',
   'components/simulation/activeTimer',
   'auth/signInForm',

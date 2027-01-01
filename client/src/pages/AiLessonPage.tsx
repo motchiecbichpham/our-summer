@@ -5,6 +5,7 @@ import { NotFoundError } from '../api/caseStudies'
 import { type AiLessonDetail, type ContentLang } from '../api/types'
 import { useGatedStart } from '../auth/useGatedStart'
 import { aiCtaKey, aiModeLook, aiModes, aiSkipKey } from '../components/aiBasics/aiDisplay'
+import { LessonGuide } from '../components/aiBasics/LessonGuide'
 import { SignInGate } from '../components/auth/SignInGate'
 import { StoryText } from '../components/caseStudies/detail/StorySection'
 import { skippedToday } from '../components/lab/learning/learningDisplay'
@@ -14,7 +15,8 @@ import { Pin, PinSays, Scene } from '../components/brand'
 import { PageShell } from '../components/layout'
 import { Button, Callout, FactTiles, Icon, Pill } from '../components/ui'
 import { useI18n } from '../i18n'
-import { AI_BASICS_PATH, aiLessonPath, aiPlayPath } from '../lib/paths'
+import { ageLongLabel } from '../lib/ageGroups'
+import { AI_BASICS_PATH, aiLessonPath, aiLevelPath, aiPlayPath, aiPracticePath } from '../lib/paths'
 
 type LoadResult = { key: string; data: AiLessonDetail } | { key: string; notFound: true } | { key: string; error: true }
 
@@ -59,7 +61,7 @@ export function AiLessonPage() {
   const status = gated.signedIn ? (lesson?.status ?? null) : null
 
   return (
-    <PageShell activeNavId="ai" back={{ to: AI_BASICS_PATH, label: t('ai.lesson.back') }}>
+    <PageShell activeNavId="ai" back={{ to: lesson ? aiLevelPath(lesson.level) : AI_BASICS_PATH, label: t('ai.lesson.back') }}>
       <main className="home-body">
         <div className="page-container ai-lesson">
           {!current && (
@@ -98,6 +100,7 @@ export function AiLessonPage() {
                     <Pin />
                   </Scene>
                   <p className="case-card__pills">
+                    <Pill tone="blue">{ageLongLabel(t, lesson.level)}</Pill>
                     <Pill tone="violet">{t('ai.lesson.of', { n: lesson.number, total: lesson.total })}</Pill>
                   </p>
                   <h1 className="title case-detail__title">{lesson.title}</h1>
@@ -136,6 +139,23 @@ export function AiLessonPage() {
                 <div className="case-detail__main">
                   <Callout tone="warn" title={t('ai.lesson.hook')} icon={<Icon name="bulb" size={24} stroke={2.5} />}>
                     <StoryText text={lesson.hook} />
+                    <LessonGuide goal={lesson.goal} task={lesson.task} />
+                  </Callout>
+                  {lesson.workedExample && (
+                    <Callout tone="tip" title={t('ai.worked.title')} icon={<Icon name="eye" size={24} stroke={2.5} />}>
+                      <StoryText text={lesson.workedExample} />
+                    </Callout>
+                  )}
+                  {status === 'finished' && (
+                    <Callout tone="insight" title={t('ai.practice.title')} icon={<Icon name="pencil" size={24} stroke={2.5} />}>
+                      <p>{t('ai.practice.lead')}</p>
+                      <Link className="btn btn--pop" to={aiPracticePath(lesson.slug)}>
+                        {t('ai.practice.cta')}
+                      </Link>
+                    </Callout>
+                  )}
+                  <Callout tone="plain" title={t('ai.mission.title')} icon={<Icon name="home" size={24} stroke={2.5} />}>
+                    <StoryText text={lesson.mission} />
                   </Callout>
                   {lesson.next && (
                     <PinSays

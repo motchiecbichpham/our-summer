@@ -73,6 +73,7 @@ export function SortBoard({ activity, state, onChange, readOnly }: BoardProps<Ai
           <Text role="heading" style={styles.binTitle}>
             {bin.label}
           </Text>
+          <Text style={[text.label, styles.centre]}>{bin.means}</Text>
           <Pressable
             role="button"
             accessibilityLabel={`${bin.label}: ${t('ai.sort.putHere')}`}

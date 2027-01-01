@@ -6,7 +6,8 @@ type ChoiceListProps = {
   /** The radio group's name, unique on the page. */
   name: string
   legend: ReactNode
-  options: LearningOption[]
+  /** `means`: a small line on when this answer is right (AI Basics practice). */
+  options: (LearningOption & { means?: string })[]
   value: string | null
   onChange?: (id: string) => void
   /** Read-only once answered. */
@@ -41,7 +42,10 @@ export function ChoiceList(props: ChoiceListProps) {
               disabled={props.disabled}
               onChange={() => props.onChange?.(o.id)}
             />
-            <span className="choices__text">{o.text}</span>
+            <span className="choices__text">
+              {o.text}
+              {o.means && <span className="choices__means">{o.means}</span>}
+            </span>
             {props.showGuessTag && guessId === o.id && <span className="choices__tag">{t('learn.yourGuess')}</span>}
             {right && <span className="choices__tag choices__tag--right">✓ {t('learn.rightAnswer')}</span>}
             {props.note?.id === o.id && <span className="choices__note">{props.note.text}</span>}
