@@ -10,6 +10,10 @@ const TICK_MS = 1000
 const inFront = () => AppState.currentState === 'active' || AppState.currentState === null
 
 export function useActiveTimer(running: boolean, send: (seconds: number) => Promise<void>) {
+  // The React Compiler takes `timer.seconds` for plain state and makes a new `refresh` each second, and its callers then
+  // reset the clock: it never moves on.
+  'use no memo'
+
   const [timer] = useState(() => new ActiveTimer({ now: () => Date.now(), send }))
   const [seconds, setSeconds] = useState(0)
 
