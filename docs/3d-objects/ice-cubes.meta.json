@@ -1,0 +1,17 @@
+{
+  "slug": "ice-cubes",
+  "shelf": "lab",
+  "category": "liquids",
+  "role": "Frozen water: melts at 0 °C, or lower with salt",
+  "modelledOn": "Salt and ice, colder than freezing",
+  "fr": {
+    "name": "Glaçons",
+    "role": "De l’eau gelée : elle fond à 0 °C, ou moins avec du sel",
+    "modelledOn": "Le sel et la glace, plus froid que zéro"
+  },
+  "vi": {
+    "name": "Đá viên",
+    "role": "Nước đóng băng: tan ở 0 °C, thấp hơn nếu có muối",
+    "modelledOn": "Muối và đá, lạnh hơn 0 °C"
+  }
+}

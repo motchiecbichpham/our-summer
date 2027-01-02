@@ -1,0 +1,17 @@
+{
+  "slug": "baking-soda-solution",
+  "shelf": "lab",
+  "category": "acids-bases",
+  "role": "A mild base in drops, so it can be counted",
+  "modelledOn": "Titrating vinegar, secret messages",
+  "fr": {
+    "name": "Solution de bicarbonate",
+    "role": "Une base douce en gouttes, facile à compter",
+    "modelledOn": "Doser le vinaigre, messages secrets"
+  },
+  "vi": {
+    "name": "Dung dịch baking soda",
+    "role": "Bazơ nhẹ dạng giọt nên đếm được",
+    "modelledOn": "Chuẩn độ giấm, thư bí mật"
+  }
+}

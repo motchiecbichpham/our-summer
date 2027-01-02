@@ -346,7 +346,7 @@ Reloading a finished mission shows the finished board, the stopped final time an
 
 ## Exit and coming back
 
-- **← Exit** saves the board and time and goes to `/practice`. No "Are you sure?" dialog: everything is already saved.
+- **← Exit** saves the board and time and goes to `/case-studies`. No "Are you sure?" dialog: everything is already saved.
 - Browser Back works the same way.
 - Coming back from any device restores the board (with its red parts), the time and the mistakes.
 - **Signing out** saves first, then signs out and goes to sign-in.
@@ -562,7 +562,7 @@ Route handlers validate the body and call the `db` functions, as elsewhere.
 16c. **Pull off:** dragging the LED module out of its panel and letting go on the mat detaches it to the tray. Dragging a placed sensor with a cable onto the tray removes it and its cable. Letting go on its own spot, or pressing Esc, puts it back unchanged. A screwed-down part flashes red with the loosen warning and settles back.
 17. When the board matches the goal with nothing red, the "it works" moment plays, the completion dialog shows the time, mistakes and photo, and Practice shows the case as **Finished**. Reloading shows the finished state and the dialog again.
 18. **Practice again** → **Start again** gives the start board, 0:00, and the case stays Finished. Finishing faster shows the new best time.
-19. **← Exit** and browser Back go to `/practice`, and the saved time is right on return. With two tabs open, the time doesn't double, and an action in one tab makes the other reload its board.
+19. **← Exit** goes to `/case-studies`, and the saved time is right on return. With two tabs open, the time doesn't double, and an action in one tab makes the other reload its board.
 20. At 1440, 1024 and 375px the layout matches "Page layout" and nothing scrolls sideways. Light and dark themes both look right, including red and glow highlights.
 21. Reduced motion: no action animations, no flashes (steady red instead), no Guide pulse, no "it works" animation.
 22. Everything works in EN, FR and VI.

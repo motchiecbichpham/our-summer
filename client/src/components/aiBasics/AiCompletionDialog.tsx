@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { type AiSession, type AiWhatIfView, type StarResult } from '../../api/types'
 import { useI18n } from '../../i18n'
-import { aiLessonPath, aiPracticePath } from '../../lib/paths'
+import { aiLessonPath, aiLevelPath, aiPracticePath } from '../../lib/paths'
 import { WhatIfPanel } from '../lab/learning/WhatIfPanel'
 import { formatDuration } from '../simulation/activeTimer'
 import { DoneDialog } from '../play/DoneDialog'
@@ -40,18 +40,18 @@ export function AiCompletionDialog(props: AiCompletionDialogProps) {
       {props.stars && <StarsCelebration stars={props.stars} />}
       <WhatIfPanel whatIfs={props.session.learning.whatIfs} onStart={props.onWhatIf} />
       <div className="done__actions">
-        <Link className="btn btn--pop btn--big" to={aiPracticePath(lesson.slug)}>
-          {t('ai.practice.cta')}
+        <Link className="btn btn--pop btn--big" to={aiLevelPath(lesson.level)}>
+          {t('ai.practice.toLessons')}
         </Link>
-        <Link className="btn btn--ghost btn--big" to={aiLessonPath(lesson.slug)}>
-          {t('ai.done.toLesson')}
+        <Link className="btn btn--ghost btn--big" to={aiPracticePath(lesson.slug)}>
+          {t('ai.practice.cta')}
         </Link>
         <button type="button" className="btn btn--ghost btn--big" onClick={props.onAgain}>
           {t('labCta.again')}
         </button>
       </div>
-      <Link className="done__link" to="/practice">
-        {t('done.back')}
+      <Link className="done__link" to={aiLessonPath(lesson.slug)}>
+        {t('ai.done.toLesson')}
       </Link>
     </DoneDialog>
   )

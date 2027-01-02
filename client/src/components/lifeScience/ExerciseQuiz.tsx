@@ -1,4 +1,5 @@
 import { type FormEvent, useId, useState } from 'react'
+import { Link } from 'react-router'
 import { type ExerciseQuestion } from '../../api/types'
 import { useI18n } from '../../i18n'
 import { emptyAnswers, isAnswered, isRight, pickOption, picksSeveral, type QuizAnswer, type QuizMark } from '../../lib/exerciseQuiz'
@@ -6,10 +7,15 @@ import { StorySection } from '../caseStudies/detail/StorySection'
 import { AnswerReveal } from '../lab/detail/AnswerReveal'
 import { Button } from '../ui'
 
-type ExerciseQuizProps = { questions: ExerciseQuestion[]; answer: string }
+type ExerciseQuizProps = {
+  questions: ExerciseQuestion[]
+  answer: string
+  /** The exercise list, as the student left it. */
+  listPath: string
+}
 
 /** An exercise's questions, to pick or to type, checked on the page; the written answer opens once all are right. */
-export function ExerciseQuiz({ questions, answer }: ExerciseQuizProps) {
+export function ExerciseQuiz({ questions, answer, listPath }: ExerciseQuizProps) {
   const { t, lang } = useI18n()
   const [answers, setAnswers] = useState<QuizAnswer[]>(() => emptyAnswers(questions))
   const [marks, setMarks] = useState<QuizMark[]>(() => questions.map(() => null))
@@ -47,6 +53,11 @@ export function ExerciseQuiz({ questions, answer }: ExerciseQuizProps) {
       </StorySection>
       {/* The key opens the answer when the last question turns right. */}
       <AnswerReveal key={String(allRight)} phenomenon={answer} startOpen={allRight} titleKey="exercise.answer" guessKey="exercise.tryFirst" />
+      {allRight && (
+        <Link className="btn btn--pop exercise-quiz__done" to={listPath}>
+          {t('exercise.backToList')}
+        </Link>
+      )}
     </>
   )
 }

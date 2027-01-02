@@ -4,11 +4,11 @@ import { useI18n } from '../../i18n'
 import { formatDuration } from '../simulation/activeTimer'
 import { Icon, type IconName } from '../ui'
 
-/** The round X that leaves a mission, a lab or an AI game. */
-export function PlayExit({ onExit }: { onExit?: () => void }) {
+/** The round X that leaves a mission, a lab or an AI game for the list it belongs to (`to`). */
+export function PlayExit({ to, onExit }: { to: string; onExit?: () => void }) {
   const { t } = useI18n()
   return (
-    <Link to="/practice" className="play-exit" onClick={onExit} aria-label={t('sim.exitShort')} title={t('sim.exitShort')}>
+    <Link to={to} className="play-exit" onClick={onExit} aria-label={t('sim.exitShort')} title={t('sim.exitShort')}>
       <Icon name="close" size={24} stroke={3} />
     </Link>
   )

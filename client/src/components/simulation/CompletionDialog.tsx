@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { type PracticeSession, type StarResult } from '../../api/types'
 import { useI18n } from '../../i18n'
+import { CASES_PATH } from '../../lib/paths'
 import { DoneDialog } from '../play/DoneDialog'
 import { StarsCelebration } from '../stars/StarsCelebration'
 import { formatDuration } from './activeTimer'
@@ -33,7 +34,7 @@ export function CompletionDialog(props: CompletionDialogProps) {
       {props.stars && <StarsCelebration stars={props.stars} />}
       <OutputPhoto image={props.image} />
       <div className="done__actions">
-        <Link className="btn btn--pop btn--big" to="/practice">{t('done.back')}</Link>
+        <Link className="btn btn--pop btn--big" to={CASES_PATH}>{t('detail.back')}</Link>
         <button type="button" className="btn btn--ghost btn--big" onClick={props.onAgain}>{t('done.again')}</button>
       </div>
       <Link className="done__link" to={`/case-studies/${props.slug}`}>{t('signin.backToCase')}</Link>

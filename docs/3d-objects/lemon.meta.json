@@ -1,0 +1,17 @@
+{
+  "slug": "lemon",
+  "shelf": "lab",
+  "category": "foods",
+  "role": "Acid juice inside that lets charges move between two metals",
+  "modelledOn": "Lemon battery",
+  "fr": {
+    "name": "Citron",
+    "role": "Son jus acide laisse passer les charges entre deux métaux",
+    "modelledOn": "Pile au citron"
+  },
+  "vi": {
+    "name": "Quả chanh vàng",
+    "role": "Nước chanh axit giúp điện tích di chuyển giữa hai kim loại",
+    "modelledOn": "Pin chanh"
+  }
+}

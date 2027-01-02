@@ -60,6 +60,7 @@ export function useLabFlow({ play, send, closeSheet, onAgainHandled, onBack }: F
       play.saves.applyServer(fresh)
       play.setFeedback(null)
       play.setReactionText(null)
+      play.setCaption(null)
       setRestartFrom(null)
       play.setPhase('playing')
       onAgainHandled()

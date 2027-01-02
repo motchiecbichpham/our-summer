@@ -1,0 +1,17 @@
+{
+  "slug": "multimeter",
+  "shelf": "lab",
+  "category": "metals",
+  "role": "Measures a voltage in volts",
+  "modelledOn": "Checking a lemon battery",
+  "fr": {
+    "name": "Multimètre",
+    "role": "Mesure une tension en volts",
+    "modelledOn": "Vérifier une pile au citron"
+  },
+  "vi": {
+    "name": "Đồng hồ đo điện",
+    "role": "Đo điện áp bằng đơn vị vôn",
+    "modelledOn": "Kiểm tra pin chanh"
+  }
+}

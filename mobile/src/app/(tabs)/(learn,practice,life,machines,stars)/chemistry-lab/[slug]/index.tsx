@@ -26,11 +26,13 @@ export default function ExperimentScreen() {
       heroHeight={HERO_HEIGHT}
       backFallback={CHEMISTRY_LAB_PATH}
       hero={(experiment) => <CoverHero url={experiment.coverImage.url} alt={experiment.coverImage.alt} />}
-      footer={(experiment) => (
-        <StartBar hint={t('mobile.lab.startHint')}>
-          <StartLabButton experiment={experiment} />
-        </StartBar>
-      )}
+      footer={(experiment) =>
+        experiment.hasLab ? (
+          <StartBar hint={t('mobile.lab.startHint')}>
+            <StartLabButton experiment={experiment} />
+          </StartBar>
+        ) : null
+      }
     >
       {(experiment) => <ExperimentDetailView experiment={experiment} />}
     </DetailPage>

@@ -9,9 +9,13 @@ export function useReactions(model: labRules.LabModel, tx: LabText, benchRef: Re
   /** What the last reaction looked like, in words (the 2D bench's hint). */
   const [reactionText, setReactionText] = useState<string | null>(null)
 
+  /** The reaction just played, said over the scene until the next move. */
+  const [caption, setCaption] = useState<string | null>(null)
+
   const playReaction = useCallback(
-    (container: LabRef, before: labRules.ReactionState | null, next: LabFact[]) => {
-      const play = reactionToPlay(model, before, next, container)
+    (container: LabRef, before: labRules.ReactionState | null, next: LabFact[], stirred = false) => {
+      const play = reactionToPlay(model, before, next, container, stirred)
+      setCaption(play ? tx.effect(play) : null)
       if (!play) return
       send({ type: 'effect', key: labRules.refKey(container), effect: play.reaction.effect, strength: play.strength, tint: play.tint, instant: false })
       setReactionText(tx.effect(play))
@@ -27,5 +31,5 @@ export function useReactions(model: labRules.LabModel, tx: LabText, benchRef: Re
     })
   }, [model, benchRef])
 
-  return { reactionText, setReactionText, playReaction, replay }
+  return { reactionText, setReactionText, caption, setCaption, playReaction, replay }
 }

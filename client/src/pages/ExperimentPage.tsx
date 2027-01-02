@@ -119,13 +119,15 @@ export function ExperimentPage() {
                 <ExperimentHeader experiment={experiment} />
 
                 <aside className="case-detail__aside">
-                  <ExperimentCta
-                    ref={ctaRef}
-                    experiment={experiment}
-                    label={label}
-                    variant={variant}
-                    onStart={gated.start}
-                  />
+                  {experiment.hasLab && (
+                    <ExperimentCta
+                      ref={ctaRef}
+                      experiment={experiment}
+                      label={label}
+                      variant={variant}
+                      onStart={gated.start}
+                    />
+                  )}
                   <SafetyCallout notes={experiment.safety} needsAdult={experiment.needsAdult} />
                   <LearningSections
                     key={`${experiment.slug}:${lang}`}
@@ -153,7 +155,7 @@ export function ExperimentPage() {
               </div>
 
               <StickyCtaBar
-                visible={!ctaInView}
+                visible={experiment.hasLab && !ctaInView}
                 name={experiment.name}
                 label={label}
                 variant={variant}
@@ -226,7 +228,8 @@ const ExperimentCta = forwardRef<HTMLDivElement, ExperimentCtaProps>(function Ex
       facts={[
         { icon: 'clock', tone: 'sky', text: t('cta.minutes', { n: experiment.estimatedMinutes }) },
         { icon: 'flask', tone: 'purple', text: t(materialsKey, { n: count }) },
-        { icon: 'home', tone: 'green', text: t('labCta.kitchen') },
+        // Older students' experiments also use things like iodine or a multimeter.
+        ...(experiment.ageGroup === 'primary' ? [{ icon: 'home' as const, tone: 'green' as const, text: t('labCta.household') }] : []),
       ]}
       proof={t(proof.key, proof.n === undefined ? undefined : { n: new Intl.NumberFormat(lang).format(proof.n) })}
       label={label}

@@ -96,9 +96,9 @@ describe.skipIf(!testUrl)('admin CRUD against a test database', () => {
 
   it('lists every experiment, and no case studies while none are seeded', async () => {
     const experiments = await server.get('/api/admin/experiments', { cookie: admin })
-    expect((experiments.body as { items: AdminContentSummary[] }).items.map((i) => i.slug).sort()).toEqual([
-      'elephant-toothpaste', 'mini-volcano', 'rainbow-milk', 'red-cabbage-indicator',
-    ])
+    const slugs = (experiments.body as { items: AdminContentSummary[] }).items.map((i) => i.slug)
+    expect(slugs).toHaveLength(34)
+    expect(slugs).toEqual(expect.arrayContaining(['mini-volcano', 'floating-egg', 'milk-plastic', 'iodine-clock']))
     const cases = await server.get('/api/admin/case-studies', { cookie: admin })
     expect(cases.body).toEqual({ items: [] })
     expect((await server.get('/api/admin/case-studies/hanoi-study-room', { cookie: admin })).status).toBe(404)
@@ -225,8 +225,8 @@ describe.skipIf(!testUrl)('admin CRUD against a test database', () => {
   })
 
   it('lists a lab-shelf hub object as a material, with its quantity and unit, making its material row', async () => {
-    const before = await pool.query('select 1 from material where slug = $1', ['sugar'])
-    expect(before.rowCount).toBe(0)
+    // Every lab-shelf object has its material in the seeds, so take one away first.
+    await pool.query('delete from material where slug = $1', ['sugar'])
     const milk = await getExperiment('rainbow-milk')
     const res = await server.put(
       '/api/admin/experiments/rainbow-milk',

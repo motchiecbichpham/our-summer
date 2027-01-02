@@ -14,7 +14,10 @@ import { loadContentObjects } from './contentObjects.js'
 import { listSqlFiles, runSqlFiles } from './runSqlFiles.js'
 import { type ExperimentLearning, type ExperimentPractice } from '../content/shapes.js'
 import { validateLearning } from '../content/validateLearning.js'
+import { benchErrors, benchProblem, isDone, whatIfOutcome, whatIfRules } from '../lab/check.js'
 import { WHAT_IFS } from '../lab/fixtures.js'
+import { LAB_SPOTS, type LabFact, type LabRules } from '../types/labPractice.js'
+import { loadRules } from './labPractice.js'
 
 const seed = async () => runSqlFiles(pool, await listSqlFiles('seed'))
 
@@ -29,6 +32,31 @@ const hubSlugs = async (shelf: HubShelf) =>
 
 const categorySlugs = async (shelf: HubShelf) =>
   new Set((await pool.query<{ slug: string }>(`select slug from hub_category where shelf = $1`, [shelf])).rows.map((r) => r.slug))
+
+/** Every seeded lab as the rules the server plays, with its learning content. */
+async function seededLabs(): Promise<{ slug: string; rules: LabRules; learning: ExperimentLearning }[]> {
+  const { rows } = await pool.query<{ id: number; slug: string; learning: ExperimentLearning }>(
+    `select id, slug, learning from experiment where jsonb_array_length(practice->'goal') > 0 order by slug`,
+  )
+  return Promise.all(rows.map(async ({ id, slug, learning }) => ({ slug, learning, rules: await loadRules(pool, id) })))
+}
+
+/** The bench of a learner who follows the goal rows in order, adding the least or the most of each. */
+function benchFromGoal(rules: LabRules, units: 'minUnits' | 'maxUnits'): LabFact[] {
+  return rules.goal.flatMap((g, seq): LabFact[] => {
+    if (g.action === 'place') {
+      const copies = rules.items.find((i) => i.slug === g.subject)?.quantity ?? 1
+      return Array.from({ length: copies }, (_, n) => ({
+        action: 'place',
+        subject: { item: g.subject!, instance: n + 1 },
+        target: g.target ? { item: g.target, instance: 1 } : { spot: LAB_SPOTS[n]! },
+      }))
+    }
+    const target = { item: g.target!, instance: g.instance ?? 1 }
+    if (g.action === 'stir') return [{ action: 'stir', target, seq: seq + 1 }]
+    return [{ action: 'add', subject: { item: g.subject! }, target, units: g[units] ?? 1, seq: seq + 1 }]
+  })
+}
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)('seeded content objects', () => {
   beforeAll(async () => {
@@ -59,10 +87,12 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('seeded content objects', () => 
     const { rows } = await pool.query<{ slug: string; learning: ExperimentLearning | null; practice: ExperimentPractice }>(
       `select slug, learning, practice from experiment where jsonb_array_length(practice->'goal') > 0 order by slug`,
     )
-    expect(rows.length).toBe(4)
+    expect(rows.length).toBe(32)
     expect(rows.filter((r) => r.learning === null).map((r) => r.slug)).toEqual([])
     expect(rows.flatMap((r) => (r.learning ? validateLearning(r.slug, r.learning, r.practice) : []))).toEqual([])
-    const seeded = rows.flatMap((r) =>
+    // The 4 first labs also have hand-written reference benches, which the client tests share.
+    const withBenches = new Set(WHAT_IFS.map((w) => w.slug))
+    const seeded = rows.filter((r) => withBenches.has(r.slug)).flatMap((r) =>
       (r.learning?.what_ifs ?? []).map((w) => ({
         slug: r.slug,
         id: w.id,
@@ -77,6 +107,37 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('seeded content objects', () => 
         key(a).localeCompare(key(b)),
       ),
     )
+  })
+
+  it('every lab can be done by following its goal, at the least and at the most units', async () => {
+    for (const { slug, rules } of await seededLabs()) {
+      for (const units of ['minUnits', 'maxUnits'] as const) {
+        const bench = benchFromGoal(rules, units)
+        expect({ slug, units, problem: benchProblem(bench, rules), errors: benchErrors(bench, rules), done: isDone(bench, rules) }).toEqual({
+          slug, units, problem: null, errors: [], done: true,
+        })
+      }
+    }
+  })
+
+  it('every What if ends the way its answer says, and really changes the lab', async () => {
+    for (const { slug, rules, learning } of await seededLabs()) {
+      for (const { id, remove, swap, watch, answer } of learning.what_ifs) {
+        const changed = whatIfRules(rules, { remove, swap })
+        const bench = benchFromGoal(changed, 'minUnits')
+        expect(rules.goal.some((g) => [...remove, ...swap.map((s) => s.from)].includes(g.subject ?? '')), `${slug}/${id}`).toBe(true)
+        expect({ slug, id, problem: benchProblem(bench, changed), outcome: whatIfOutcome(bench, changed, watch) }).toEqual({
+          slug, id, problem: null, outcome: { effect: answer.effect, colourToken: answer.colour_token },
+        })
+      }
+    }
+  })
+
+  it('has 10 or more experiments for each age level', async () => {
+    const { rows } = await pool.query<{ age_group: string; n: number }>(
+      `select age_group, count(*)::int as n from experiment where status = 'published' group by age_group`,
+    )
+    expect(Object.fromEntries(rows.map((r) => [r.age_group, r.n]))).toEqual({ primary: 14, secondary: 10, high_school: 10 })
   })
 
   it('rejects learning content with two right options', async () => {

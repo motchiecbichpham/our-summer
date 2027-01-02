@@ -48,7 +48,7 @@ export function BenchArea({ lab, notes }: BenchAreaProps) {
       {/* Over the scene; under the 2D list, which it would hide. */}
       <View pointerEvents="box-none" style={[styles.bottom, listShown ? null : styles.over]}>
         <View pointerEvents="box-none" style={styles.messages}>
-          {notes.map((note) => (
+          {(sceneShown && play.caption ? [play.caption, ...notes] : notes).map((note) => (
             <Text key={note} role="status" accessibilityLiveRegion="polite" style={styles.note}>
               {note}
             </Text>

@@ -6,6 +6,7 @@ import { type Fact, type PracticeSession, type SessionProgress, type StarResult 
 import { onBeforeSignOut } from '../../auth/beforeSignOut'
 import { useAuth } from '../../auth/useSession'
 import { useI18n } from '../../i18n'
+import { CASES_PATH } from '../../lib/paths'
 import { predictError } from '../coach/coach'
 import { CoachCorner } from '../coach/CoachCorner'
 import { useCoach } from '../coach/useCoach'
@@ -1070,7 +1071,7 @@ export function Mission({ session, again, onAgainHandled }: MissionProps) {
             <RestartScreen
               pending={restartPending}
               onRestart={() => void restart()}
-              onCancel={() => navigate('/practice')}
+              onCancel={() => navigate(CASES_PATH)}
             />
           )}
         </div>

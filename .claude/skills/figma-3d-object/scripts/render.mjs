@@ -20,18 +20,18 @@ function findRepo() {
   throw new Error('Cannot find the repo (client/src/three/parts.ts). Run from inside our-summer.')
 }
 
-// Palette keys and their CSS tokens come from parts.ts; hex values from the light theme in tokens.css.
+// Palette keys and their CSS tokens come from parts.ts; hex values from the light theme in tokens-3d.css.
 function loadPalette(repo) {
   const parts = readFileSync(join(repo, 'client/src/three/parts.ts'), 'utf8')
   const block = parts.slice(parts.indexOf('PALETTE_TOKENS = {'), parts.indexOf('} as const'))
   const tokens = {}
   for (const m of block.matchAll(/'?([\w-]+)'?\s*:\s*'(--[\w-]+)'/g)) tokens[m[1]] = m[2]
-  const css = readFileSync(join(repo, 'client/src/styles/tokens.css'), 'utf8')
+  const css = readFileSync(join(repo, 'client/src/styles/tokens-3d.css'), 'utf8')
   const root = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')))
   const hex = {}
   for (const [key, token] of Object.entries(tokens)) {
     const m = root.match(new RegExp(`${token}:\\s*(#[0-9a-fA-F]{3,8})`))
-    if (!m) throw new Error(`Token ${token} (palette key "${key}") has no hex in the :root block of tokens.css`)
+    if (!m) throw new Error(`Token ${token} (palette key "${key}") has no hex in the :root block of tokens-3d.css`)
     hex[key] = m[1]
   }
   return { tokens, hex }

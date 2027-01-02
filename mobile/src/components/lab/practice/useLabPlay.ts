@@ -30,7 +30,7 @@ import { useReactions } from './useReactions'
 import { type SceneCommand } from './useScene'
 
 /** The reaction plays fully before "What happened?". */
-const FINISH_MS = 2600
+const FINISH_MS = 5000
 const TOAST_MS = RETRY_MS
 
 export type MoveResult = 'applied' | 'warning' | 'ignored'
@@ -71,7 +71,7 @@ export function useLabPlay({ session, again, whatIf, send }: PlayOptions) {
   const finishShown = useRef(false)
   const lastItem = useRef<string | null>(null)
   const reduced = useRef(false)
-  const { reactionText, setReactionText, playReaction, replay } = useReactions(model, tx, benchRef, send)
+  const { reactionText, setReactionText, caption, setCaption, playReaction, replay } = useReactions(model, tx, benchRef, send)
 
   useEffect(() => {
     void readReducedMotion().then((value) => {
@@ -156,6 +156,7 @@ export function useLabPlay({ session, again, whatIf, send }: PlayOptions) {
       const container = intent.kind === 'add' || intent.kind === 'stir' || intent.kind === 'empty' ? intent.container : null
       const reactionBefore = container && intent.kind !== 'empty' ? labRules.leadReaction(model, before, container) : null
       setBench(outcome.bench)
+      setCaption(null)
       const notice: CoachNotice | null = outcome.error
         ? { tone: 'error', text: tx.error(outcome.error) }
         : outcome.fixed
@@ -166,7 +167,7 @@ export function useLabPlay({ session, again, whatIf, send }: PlayOptions) {
       coach.outcome(outcome.bench, outcome, notice)
       if (intent.kind === 'empty') setReactionText(null)
       if (intent.kind === 'stir') send({ type: 'stir', key: labRules.refKey(intent.container) })
-      if (container && intent.kind !== 'empty') playReaction(container, reactionBefore, outcome.bench)
+      if (container && intent.kind !== 'empty') playReaction(container, reactionBefore, outcome.bench, intent.kind === 'stir')
       if (whatIf) {
         // A sandbox: nothing is saved until its changed steps are done.
         if (labRules.whatIfOutcome(outcome.bench, model, whatIf.view.watch)) finishWhatIf(whatIf, outcome.bench)
@@ -179,13 +180,13 @@ export function useLabPlay({ session, again, whatIf, send }: PlayOptions) {
       }
       return 'applied'
     },
-    [model, tx, t, prediction, saves, lastStep, whatIf, setPhase, setBench, send, coach, playReaction, finishWhatIf],
+    [model, tx, t, prediction, saves, lastStep, whatIf, setPhase, setBench, setCaption, send, coach, playReaction, finishWhatIf],
   )
 
   // prettier-ignore
   return {
     model, tx, slug, bench, benchRef, setBench, phase, phaseRef, setPhase, feedback, setFeedback, toast, setToast,
-    mistakes, reactionText, setReactionText, prediction, setPrediction, guessedAttempt, pendingAdd, whatIfResult,
+    mistakes, reactionText, setReactionText, caption, setCaption, prediction, setPrediction, guessedAttempt, pendingAdd, whatIfResult,
     finishShown, lastItem, saves, coach, perform, replay,
   }
 }

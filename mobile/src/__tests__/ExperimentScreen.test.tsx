@@ -83,6 +83,28 @@ describe('Experiment detail', () => {
     expect(screen.getAllByRole('button', { name: START })).toHaveLength(1)
   })
 
+  it('titles the lab card "Try it first" once', async () => {
+    await open({ [DETAIL]: json(200, volcanoDetail()) })
+    await screen.findByRole('heading', { name: 'Mini volcano' })
+
+    expect(screen.getAllByText('Try it first')).toHaveLength(1)
+  })
+
+  it('offers no lab when the experiment has none', async () => {
+    await open({ [DETAIL]: json(200, volcanoDetail({ hasLab: false })) })
+    await screen.findByRole('heading', { name: 'Mini volcano' })
+
+    expect(screen.queryByRole('button', { name: START })).toBeNull()
+    expect(screen.queryByText('Try it first')).toBeNull()
+  })
+
+  it('says "around the house" only for primary experiments', async () => {
+    await open({ [DETAIL]: json(200, volcanoDetail({ ageGroup: 'high_school' })) })
+    await screen.findByRole('heading', { name: 'Mini volcano' })
+
+    expect(screen.queryByText('Things from around the house')).toBeNull()
+  })
+
   it('starts with the adult line when the experiment needs an adult, and hides an empty callout', async () => {
     await open({ [DETAIL]: json(200, volcanoDetail({ needsAdult: true, safety: [] })) })
     expect(await screen.findByText(/Ask an adult to help you\./)).toBeTruthy()

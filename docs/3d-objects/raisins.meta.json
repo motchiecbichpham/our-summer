@@ -1,0 +1,17 @@
+{
+  "slug": "raisins",
+  "shelf": "lab",
+  "category": "foods",
+  "role": "Wrinkly skin that gas bubbles cling to",
+  "modelledOn": "Raisins that dance in fizzy water",
+  "fr": {
+    "name": "Raisins secs",
+    "role": "Une peau ridée où s’accrochent les bulles de gaz",
+    "modelledOn": "Les raisins qui dansent dans l’eau gazeuse"
+  },
+  "vi": {
+    "name": "Nho khô",
+    "role": "Vỏ nhăn nên bọt khí dễ bám vào",
+    "modelledOn": "Nho khô nhảy múa trong nước có ga"
+  }
+}

@@ -190,6 +190,7 @@ type ExperimentDetailRow = Omit<ExperimentRow, 'step_count'> & {
   my_status: ExperimentProgressStatus | null
   phenomenon: string
   needs_adult: boolean
+  has_lab: boolean
   steps: TextItem[]
   safety: TextItem[]
 }
@@ -217,7 +218,8 @@ export async function getPublishedExperiment(
     `select e.id, e.slug, ${tr('$2', 'name')} as name, ${tr('$2', 'short_description')} as short_description,
             e.cover_image_sha256 as cover_sha256, ${tr('$2', 'cover_image_alt')} as cover_image_alt,
             e.topic, e.age_group, e.difficulty, e.estimated_minutes,
-            ${tr('$2', 'phenomenon')} as phenomenon, e.needs_adult, e.steps, e.safety, e.learning,
+            ${tr('$2', 'phenomenon')} as phenomenon, e.needs_adult,
+            jsonb_array_length(e.practice->'goal') > 0 as has_lab, e.steps, e.safety, e.learning,
             (select count(*)::int from experiment_progress p where p.experiment_id = e.id) as learner_count,
             (select p.status from experiment_progress p where p.experiment_id = e.id and p.user_id = $3) as my_status
        from experiment e
@@ -252,6 +254,7 @@ export async function getPublishedExperiment(
     estimatedMinutes: row.estimated_minutes,
     phenomenon: row.phenomenon,
     needsAdult: row.needs_adult,
+    hasLab: row.has_lab,
     materials: materials.rows.map(
       (m): ExperimentDetailMaterial => ({
         slug: m.slug,

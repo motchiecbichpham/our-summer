@@ -88,16 +88,11 @@ export function ProfileProgressCard({ onSignedOut }: { onSignedOut: () => void }
           ) : (
             <p className="profile-progress__empty">{t('profile.nothingInProgress')}</p>
           )}
-          <div className="profile-progress__footer">
-            {rows.length > 0 && (
-              <p className="profile-progress__counts">
-                {t('profile.counts', { inProgress: data.counts.inProgress, finished: data.counts.finished })}
-              </p>
-            )}
-            <Link className="profile-progress__all" to="/practice">
-              {t('profile.seeAll')}
-            </Link>
-          </div>
+          {rows.length > 0 && (
+            <p className="profile-progress__counts">
+              {t('profile.counts', { inProgress: data.counts.inProgress, finished: data.counts.finished })}
+            </p>
+          )}
         </>
       )}
     </Card>

@@ -1,0 +1,17 @@
+{
+  "slug": "balloon",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "Stretches to trap the gas a reaction makes",
+  "modelledOn": "Balloon that blows itself up",
+  "fr": {
+    "name": "Ballon de baudruche",
+    "role": "S’étire pour garder le gaz d’une réaction",
+    "modelledOn": "Le ballon qui se gonfle tout seul"
+  },
+  "vi": {
+    "name": "Bóng bay",
+    "role": "Giãn ra để giữ khí do phản ứng tạo ra",
+    "modelledOn": "Bóng bay tự phồng"
+  }
+}

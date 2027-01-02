@@ -6,13 +6,17 @@ export const ADMIN_BASE: Record<AdminKind, string> = { 'case-studies': '/case-st
 export const adminNewPath = (kind: AdminKind) => `${ADMIN_BASE[kind]}/new`
 export const adminEditPath = (kind: AdminKind, slug: string) => `${ADMIN_BASE[kind]}/${slug}/edit`
 
+export const CASES_PATH = '/case-studies'
+
 export const practicePath = (slug: string) => `/case-studies/${slug}/practice`
 
 export const practiceAgainPath = (slug: string) => `${practicePath(slug)}?again=1`
 
 export const guidePath = (slug: string) => `/case-studies/${slug}/guide`
 
-export const experimentPath = (slug: string) => `/chemistry-lab/${slug}`
+export const LAB_PATH = '/chemistry-lab'
+
+export const experimentPath = (slug: string) => `${LAB_PATH}/${slug}`
 
 export const labPracticePath = (slug: string) => `${experimentPath(slug)}/practice`
 

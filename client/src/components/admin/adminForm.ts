@@ -77,6 +77,7 @@ export const SELECTS = {
     { value: 'colour_change', label: 'topic.colour_change' },
     { value: 'mixtures', label: 'topic.mixtures' },
     { value: 'crystals', label: 'topic.crystals' },
+    { value: 'redox', label: 'topic.redox' },
   ],
 } as const satisfies Record<string, readonly { value: string; label: MessageKey }[]>
 

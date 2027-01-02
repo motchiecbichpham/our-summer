@@ -1,0 +1,17 @@
+{
+  "slug": "washable-marker",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "Water-based ink: one colour hides several dyes",
+  "modelledOn": "Splitting marker colours",
+  "fr": {
+    "name": "Feutre lavable",
+    "role": "Encre à l’eau : une couleur cache plusieurs colorants",
+    "modelledOn": "Séparer les couleurs des feutres"
+  },
+  "vi": {
+    "name": "Bút dạ rửa được",
+    "role": "Mực gốc nước: một màu ẩn nhiều phẩm màu",
+    "modelledOn": "Tách màu bút dạ"
+  }
+}

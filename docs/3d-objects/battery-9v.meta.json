@@ -1,0 +1,17 @@
+{
+  "slug": "battery-9v",
+  "shelf": "lab",
+  "category": "metals",
+  "role": "A small, safe push of electricity: 9 volts",
+  "modelledOn": "Splitting water",
+  "fr": {
+    "name": "Pile 9 V",
+    "role": "Une petite poussée électrique sans danger : 9 volts",
+    "modelledOn": "Décomposer l’eau"
+  },
+  "vi": {
+    "name": "Pin 9 V",
+    "role": "Nguồn điện nhỏ, an toàn: 9 vôn",
+    "modelledOn": "Tách nước thành khí"
+  }
+}

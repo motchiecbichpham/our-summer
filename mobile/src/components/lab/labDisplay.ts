@@ -14,4 +14,5 @@ export const topics: Record<ExperimentTopic, { labelKey: MessageKey; tone: Tone 
   colour_change: { labelKey: 'topic.colour_change', tone: 'purple' },
   mixtures: { labelKey: 'topic.mixtures', tone: 'neutral' },
   crystals: { labelKey: 'topic.crystals', tone: 'green' },
+  redox: { labelKey: 'topic.redox', tone: 'coral' },
 }

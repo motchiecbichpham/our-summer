@@ -142,6 +142,7 @@ export const volcanoDetail = (changes: Partial<ExperimentDetail> = {}): Experime
   phenomenon:
     'The foam "lava" rises and pours out. The vinegar reacts with the baking soda and makes carbon dioxide (CO2) gas, which forms bubbles. The dish soap traps the gas in lots of foam, so it rises and overflows like a volcano.',
   needsAdult: false,
+  hasLab: true,
   materials: [
     { ...miniVolcano.materials[0], quantity: null, unit: null, amount: null, images: [] },
     { ...miniVolcano.materials[1], quantity: null, unit: null, amount: '2–3 tablespoons', images: [] },

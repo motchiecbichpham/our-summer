@@ -1,2 +1,3 @@
-export { ExperimentCard, LAB_PATH } from './ExperimentCard'
+export { LAB_PATH } from '../../lib/paths'
+export { ExperimentCard } from './ExperimentCard'
 export { LabToolbar } from './LabToolbar'

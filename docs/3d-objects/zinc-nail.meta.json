@@ -1,0 +1,17 @@
+{
+  "slug": "zinc-nail",
+  "shelf": "lab",
+  "category": "metals",
+  "role": "Its zinc coat gives up electrons easily",
+  "modelledOn": "Lemon battery (the negative side)",
+  "fr": {
+    "name": "Clou zingué",
+    "role": "Sa couche de zinc cède facilement des électrons",
+    "modelledOn": "Pile au citron (le côté négatif)"
+  },
+  "vi": {
+    "name": "Đinh mạ kẽm",
+    "role": "Lớp kẽm bên ngoài dễ nhường electron",
+    "modelledOn": "Pin chanh (cực âm)"
+  }
+}

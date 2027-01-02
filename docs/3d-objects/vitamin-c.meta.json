@@ -1,0 +1,17 @@
+{
+  "slug": "vitamin-c",
+  "shelf": "lab",
+  "category": "acids-bases",
+  "role": "Ascorbic acid: it turns brown iodine colourless",
+  "modelledOn": "Iodine clock, measuring vitamin C",
+  "fr": {
+    "name": "Comprimés de vitamine C",
+    "role": "Acide ascorbique : il décolore l’iode brun",
+    "modelledOn": "Horloge à iode, dosage de la vitamine C"
+  },
+  "vi": {
+    "name": "Viên vitamin C",
+    "role": "Axit ascorbic: làm iot nâu mất màu",
+    "modelledOn": "Đồng hồ iot, đo vitamin C"
+  }
+}

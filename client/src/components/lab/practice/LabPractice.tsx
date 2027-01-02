@@ -16,6 +16,7 @@ import {
 import { onBeforeSignOut } from '../../../auth/beforeSignOut'
 import { useAuth } from '../../../auth/useSession'
 import { useI18n } from '../../../i18n'
+import { LAB_PATH } from '../../../lib/paths'
 import type { BenchView, CameraView, LabBench } from '../../../three/lab/LabBench'
 import { CoachCorner } from '../../coach/CoachCorner'
 import { useLabCoach } from '../../coach/useLabCoach'
@@ -97,7 +98,7 @@ const THUMB = { width: 96, height: 72 }
 const HOVER_DELAY_MS = 300
 const TOAST_MS = 4000
 const DRAG_THRESHOLD = 6
-const FINISH_MS = 2600
+const FINISH_MS = 5000
 
 type Menu = {
   ref: LabRef
@@ -190,6 +191,8 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
   const [highlight, setHighlight] = useState<string | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [reactionText, setReactionText] = useState<string | null>(null)
+  /** The reaction just played, said over the bench until the next move. */
+  const [caption, setCaption] = useState<string | null>(null)
 
   // The guess before the last step (docs/specs/lab-learning-loop.md, FR-4), and a What if's saved result.
   const [prediction, setPrediction] = useState<LabLearning['prediction']>(session.learning.prediction)
@@ -355,11 +358,12 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
   // --- Doing things ---
 
   const playReaction = useCallback(
-    (container: LabRef, before: ReactionState | null, next: LabFact[], instant = false) => {
-      const play = reactionToPlay(model, before, next, container)
+    (container: LabRef, before: ReactionState | null, next: LabFact[], { stirred = false, instant = false } = {}) => {
+      const play = reactionToPlay(model, before, next, container, stirred)
       if (!play) return
       benchApiRef.current?.react(refKey(container), play.reaction.effect, play.strength, play.tint, instant)
       setReactionText(tx.effect(play))
+      if (!instant) setCaption(tx.effect(play))
     },
     [model, tx],
   )
@@ -391,6 +395,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
       const container = intent.kind === 'add' || intent.kind === 'stir' || intent.kind === 'empty' ? intent.container : null
       const reactionBefore = container && intent.kind !== 'empty' ? leadReaction(model, before, container) : null
       setBench(outcome.bench)
+      setCaption(null)
       if (container) setSelected(refKey(container))
       else if ((intent.kind === 'place' || intent.kind === 'put_back') && hasRole(model, intent.item.item, 'container')) {
         setSelected(intent.kind === 'place' ? refKey(intent.item) : null)
@@ -405,7 +410,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
       coach.outcome(outcome.bench, outcome, notice)
       if (intent.kind === 'empty') setReactionText(null)
       if (intent.kind === 'stir') benchApiRef.current?.stir(refKey(intent.container))
-      if (container && intent.kind !== 'empty') playReaction(container, reactionBefore, outcome.bench)
+      if (container && intent.kind !== 'empty') playReaction(container, reactionBefore, outcome.bench, { stirred: intent.kind === 'stir' })
       if (whatIf) {
         // A What if is a sandbox: nothing is saved until its changed steps are done (docs/specs/lab-learning-loop.md).
         if (whatIfOutcome(outcome.bench, model, whatIf.view.watch)) {
@@ -799,7 +804,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
   useEffect(() => {
     if (!benchApi || shownOnLoad.current) return
     shownOnLoad.current = true
-    for (const c of placedWith(model, benchRef.current, 'container')) playReaction(c, null, benchRef.current, true)
+    for (const c of placedWith(model, benchRef.current, 'container')) playReaction(c, null, benchRef.current, { instant: true })
   }, [benchApi, model, playReaction])
 
   // --- Keyboard ---
@@ -899,6 +904,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
       applyServer(fresh)
       setFeedback(null)
       setReactionText(null)
+      setCaption(null)
       setRestartFrom(null)
       setPhase('playing')
       onAgainHandled()
@@ -1068,6 +1074,11 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
                 ))}
               </div>
             )}
+            {webgl === 'ready' && caption && (
+              <p className="lab-bench__result" role="status">
+                {caption}
+              </p>
+            )}
             <BenchMirror
               entries={mirrorEntries}
               visible={webgl === 'none'}
@@ -1130,7 +1141,7 @@ export function LabPractice({ session, again, onAgainHandled, whatIf = null, onW
                 if (restartFrom) {
                   setPhase(restartFrom)
                   setRestartFrom(null)
-                } else navigate('/practice')
+                } else navigate(LAB_PATH)
               }}
             />
           )}

@@ -10,9 +10,9 @@ import { type ExerciseLoadResult } from './exerciseLoad'
 import { ExerciseQuiz } from './ExerciseQuiz'
 import { EXERCISES_PATH, exerciseTopics } from './lifeDisplay'
 
-type ExerciseDetailViewProps = { result: ExerciseLoadResult | null; onRetry: () => void }
+type ExerciseDetailViewProps = { result: ExerciseLoadResult | null; onRetry: () => void; listPath?: string }
 
-export function ExerciseDetailView({ result, onRetry }: ExerciseDetailViewProps) {
+export function ExerciseDetailView({ result, onRetry, listPath = EXERCISES_PATH }: ExerciseDetailViewProps) {
   const { t } = useI18n()
   return (
     <div className="page-container case-detail course-detail">
@@ -44,12 +44,12 @@ export function ExerciseDetailView({ result, onRetry }: ExerciseDetailViewProps)
         </div>
       )}
 
-      {result && 'data' in result && <ExerciseBody exercise={result.data} />}
+      {result && 'data' in result && <ExerciseBody exercise={result.data} listPath={listPath} />}
     </div>
   )
 }
 
-function ExerciseBody({ exercise }: { exercise: LifeScienceExerciseDetail }) {
+function ExerciseBody({ exercise, listPath }: { exercise: LifeScienceExerciseDetail; listPath: string }) {
   const { t, lang } = useI18n()
   const topic = exerciseTopics[exercise.topic]
   const noteKey = helpNoteKey(exercise.kind)
@@ -76,7 +76,7 @@ function ExerciseBody({ exercise }: { exercise: LifeScienceExerciseDetail }) {
         <StorySection title={t('exercise.task')} text={exercise.task} />
         {noteKey && <PinSays>{t(noteKey)}</PinSays>}
         {/* The key starts over when another exercise opens in the same page. */}
-        <ExerciseQuiz key={exercise.slug} questions={exercise.questions} answer={exercise.answer} />
+        <ExerciseQuiz key={exercise.slug} questions={exercise.questions} answer={exercise.answer} listPath={listPath} />
         <CreditLine credit={exercise.credit} />
       </div>
     </div>

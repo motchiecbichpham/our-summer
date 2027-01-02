@@ -24,6 +24,7 @@ export function AiPracticePage() {
         load={(lang, signal) => fetchAiPractice(slug, lang, signal)}
         locked={t('ai.practice.locked')}
         exit={{ to: aiLessonPath(slug), label: t('ai.play.backToLesson') }}
+        done={{ to: AI_BASICS_PATH, label: t('ai.practice.toLessons') }}
       />
     </PracticeFrame>
   )
@@ -79,9 +80,11 @@ type PracticeLoaderProps = {
   /** Shown when there is nothing to practise yet. */
   locked: string
   exit: Target
+  /** Where the last question leads, when not to `exit`. */
+  done?: Target
 }
 
-function PracticeLoader({ load, mixed = false, locked, exit }: PracticeLoaderProps) {
+function PracticeLoader({ load, mixed = false, locked, exit, done = exit }: PracticeLoaderProps) {
   const { t, lang } = useI18n()
   const { refresh } = useAuth()
   const [attempt, setAttempt] = useState(0)
@@ -109,14 +112,14 @@ function PracticeLoader({ load, mixed = false, locked, exit }: PracticeLoaderPro
   }, [key])
 
   const reload = () => setAttempt((n) => n + 1)
-  const exitLink = (
-    <Link className="btn btn--pop" to={exit.to}>
-      {exit.label}
+  const linkTo = (target: Target) => (
+    <Link className="btn btn--pop" to={target.to}>
+      {target.label}
     </Link>
   )
 
   if (!current) return <p role="status">{t('ai.practice.loading')}</p>
-  if ('items' in current) return <AiPracticeRunner key={key} items={current.items} bigIdea={current.bigIdea} mixed={mixed} onAgain={reload} exit={exitLink} />
+  if ('items' in current) return <AiPracticeRunner key={key} items={current.items} bigIdea={current.bigIdea} mixed={mixed} onAgain={reload} exit={linkTo(done)} />
   if ('error' in current) {
     return (
       <div className="page-state page-state--message" role="alert">
@@ -130,7 +133,7 @@ function PracticeLoader({ load, mixed = false, locked, exit }: PracticeLoaderPro
   return (
     <div className="page-state page-state--message">
       <p>{'locked' in current ? locked : t('ai.lesson.notFound')}</p>
-      {exitLink}
+      {linkTo(exit)}
     </div>
   )
 }

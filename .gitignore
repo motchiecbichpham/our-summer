@@ -7,3 +7,6 @@ dist
 
 # graphify knowledge-graph output (generated)
 graphify-out/
+
+# Python caches of the docs build scripts
+__pycache__/

@@ -137,6 +137,23 @@
 .lab-bench__views {
   z-index: 2;
 }
+/* What the last reaction did, over the top of the bench. */
+.lab-bench__result {
+  position: absolute;
+  z-index: 2;
+  top: var(--space-4);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-4));
+  padding: var(--space-2) var(--space-4);
+  font-weight: var(--weight-strong);
+  text-align: center;
+  background: var(--color-surface);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-menu);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
 
 .lab-hand {
   padding: 6px 12px;
@@ -370,12 +387,6 @@
 }
 .lab-completion__real {
   font-weight: var(--weight-strong);
-}
-
-.practice__empty-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
 }
 
 .lab__work .feedback {

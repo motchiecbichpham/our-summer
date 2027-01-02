@@ -1,0 +1,17 @@
+{
+  "slug": "kitchen-scale",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "Weighs things in grams",
+  "modelledOn": "Seeing how much water an egg takes in",
+  "fr": {
+    "name": "Balance de cuisine",
+    "role": "Pèse en grammes",
+    "modelledOn": "Voir combien d’eau un œuf absorbe"
+  },
+  "vi": {
+    "name": "Cân nhà bếp",
+    "role": "Cân đồ vật theo gam",
+    "modelledOn": "Xem quả trứng hút bao nhiêu nước"
+  }
+}

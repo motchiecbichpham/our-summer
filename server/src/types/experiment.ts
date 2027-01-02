@@ -3,7 +3,7 @@ import { type ContentLang } from './lang.js'
 import { type PredictionView, type RecallView } from './learning.js'
 
 export type MaterialKind = 'ingredient' | 'equipment'
-export type ExperimentTopic = 'acid_base' | 'gases' | 'colour_change' | 'mixtures' | 'crystals'
+export type ExperimentTopic = 'acid_base' | 'gases' | 'colour_change' | 'mixtures' | 'crystals' | 'redox'
 
 export type ExperimentMaterial = {
   slug: string
@@ -71,6 +71,8 @@ export type ExperimentDetail = {
   estimatedMinutes: number
   phenomenon: string
   needsAdult: boolean
+  /** It has a virtual lab. Without one (it needs heat or wiring), the page offers no way into the lab. */
+  hasLab: boolean
   materials: ExperimentDetailMaterial[]
   steps: ExperimentStep[]
   safety: ExperimentSafetyNote[]

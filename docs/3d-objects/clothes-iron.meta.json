@@ -1,0 +1,17 @@
+{
+  "slug": "clothes-iron",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "Gives dry heat. Only an adult uses it",
+  "modelledOn": "Making lemon ink appear",
+  "fr": {
+    "name": "Fer à repasser",
+    "role": "Donne une chaleur sèche. Seul un adulte s’en sert",
+    "modelledOn": "Faire apparaître l’encre au citron"
+  },
+  "vi": {
+    "name": "Bàn là",
+    "role": "Tỏa nhiệt khô. Chỉ người lớn được dùng",
+    "modelledOn": "Làm hiện mực nước chanh"
+  }
+}

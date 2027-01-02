@@ -132,7 +132,7 @@ export type LifeScienceExerciseDetail = LifeScienceExerciseSummary & {
 
 export type MaterialKind = "ingredient" | "equipment";
 export type ExperimentTopic =
-  "acid_base" | "gases" | "colour_change" | "mixtures" | "crystals";
+  "acid_base" | "gases" | "colour_change" | "mixtures" | "crystals" | "redox";
 
 export type ExperimentMaterial = {
   slug: string;
@@ -207,6 +207,8 @@ export type ExperimentDetail = {
   estimatedMinutes: number;
   phenomenon: string;
   needsAdult: boolean;
+  /** It has a virtual lab. Without one (it needs heat or wiring), the page offers no way into the lab. */
+  hasLab: boolean;
   materials: ExperimentDetailMaterial[];
   steps: ExperimentStep[];
   safety: ExperimentSafetyNote[];
@@ -500,7 +502,7 @@ export type LabForm = (typeof LAB_FORMS)[number];
 export const LAB_UNITS = ["tbsp", "tsp", "drop", "squirt", "splash", "piece"] as const;
 export type LabUnit = (typeof LAB_UNITS)[number];
 
-export const LAB_EFFECTS = ["bubbles", "foam", "colour", "fizz", "crystals", "layers", "swirl"] as const;
+export const LAB_EFFECTS = ["bubbles", "foam", "colour", "fizz", "crystals", "layers", "swirl", "scatter", "float", "inflate", "swell", "clumps", "thicken", "shine"] as const;
 export type LabEffect = (typeof LAB_EFFECTS)[number];
 
 export const LAB_SPOTS = [

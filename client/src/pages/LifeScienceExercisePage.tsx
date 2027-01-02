@@ -14,7 +14,7 @@ export function LifeScienceExercisePage() {
   const { slug = '' } = useParams()
   const { t, lang } = useI18n()
   const location = useLocation()
-  const listSearch = (location.state as FromListState | null)?.listSearch ?? ''
+  const listPath = `${EXERCISES_PATH}${(location.state as FromListState | null)?.listSearch ?? ''}`
 
   const [attempt, setAttempt] = useState(0)
   const [loaded, setLoaded] = useState<KeyedResult | null>(null)
@@ -40,9 +40,9 @@ export function LifeScienceExercisePage() {
   }, [name])
 
   return (
-    <PageShell activeNavId="life" back={{ to: `${EXERCISES_PATH}${listSearch}`, label: t('life.tabExercises') }}>
+    <PageShell activeNavId="life" back={{ to: listPath, label: t('life.tabExercises') }}>
       <main className="home-body">
-        <ExerciseDetailView result={result} onRetry={() => setAttempt((n) => n + 1)} />
+        <ExerciseDetailView result={result} listPath={listPath} onRetry={() => setAttempt((n) => n + 1)} />
       </main>
     </PageShell>
   )

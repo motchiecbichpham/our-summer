@@ -1,0 +1,17 @@
+{
+  "slug": "strainer",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "Lets liquid through and keeps the solid bits",
+  "modelledOn": "Catching the curds of milk plastic",
+  "fr": {
+    "name": "Passoire",
+    "role": "Laisse passer le liquide et garde les morceaux solides",
+    "modelledOn": "Récupérer le caillé du plastique de lait"
+  },
+  "vi": {
+    "name": "Rây lọc",
+    "role": "Cho chất lỏng chảy qua và giữ lại phần rắn",
+    "modelledOn": "Vớt phần sữa đông khi làm nhựa từ sữa"
+  }
+}

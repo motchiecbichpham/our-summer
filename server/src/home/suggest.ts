@@ -18,7 +18,7 @@ type CandidateRow = {
   status: Candidate['status']
 }
 
-/** Every published case study and experiment, with this student's status on each. */
+/** Every published case study, and every published experiment with a lab (the others can't be finished), with this student's status. */
 async function loadCandidates(userId: number, lang: ContentLang): Promise<Candidate[]> {
   const { rows } = await pool.query<CandidateRow>(
     `select 'case-study' as kind, cs.slug, ${translated('cs', '$2', 'name')} as title,
@@ -35,7 +35,7 @@ async function loadCandidates(userId: number, lang: ContentLang): Promise<Candid
             coalesce(p.status, 'not_started')
        from experiment e
        left join experiment_progress p on p.experiment_id = e.id and p.user_id = $1
-      where e.status = 'published'`,
+      where e.status = 'published' and jsonb_array_length(e.practice->'goal') > 0`,
     [userId, lang],
   )
   return rows.map((row) => ({

@@ -6,9 +6,10 @@ import { type HubModel, type LabEffect, type LabRole, type LabSpot } from '../..
 import { easeInOut, FOV, makeScene } from '../KitViewer'
 import { LAB_SPOT_AT } from './labSpots'
 import { ModelBuilder, disposeTree, readPalette, type Palette } from '../parts'
+import { GAS_EFFECTS, type BenchContainer, type BenchView, type CameraView } from './benchTypes'
 import { ReactionEffect } from './effects'
-import { buildLabItem, type LabObject } from './items'
-import { type BenchContainer, type BenchView, type CameraView } from './benchTypes'
+import { buildLabItem, GLASS_OPACITY, WRONG_OPACITY, type LabObject } from './items'
+import { buildSolids } from './solids'
 
 export type { BenchContainer, BenchPlaced, BenchView, CameraView } from './benchTypes'
 
@@ -19,13 +20,40 @@ export type LabBenchOptions = {
   roles: Record<string, LabRole[]>
 }
 
-type Entry = { key: string; hubDevice: string; obj: LabObject; ring: THREE.Mesh; base: THREE.Vector3 }
+type Entry = {
+  key: string
+  hubDevice: string
+  obj: LabObject
+  ring: THREE.Mesh
+  base: THREE.Vector3
+  /** The solids inside, and what they were drawn for (to draw them again only when that changes). */
+  solids?: THREE.Group
+  drawnFor?: string
+}
+
+type Played = { effect: LabEffect; strength: 'weak' | 'full'; tint: string | null; start: number; still: boolean }
 
 type Pose = { target: THREE.Vector3; dist: number; yaw: number; pitch: number }
 
 const TABLE = { w: 1000, d: 560, h: 40 }
 const SPOT_RADIUS = 80
 const PICK_RADIUS = 130
+/** How long the mix takes to turn to its new colour. */
+const COLOUR_MS = 1400
+/** Small amounts are drawn fuller than they are, so what happens in them can be seen. */
+const FILL_CURVE = 0.6
+const RESULT_MARGIN = 1.15
+
+const levelOf = (inner: NonNullable<LabObject['inner']>, fill: number) =>
+  inner.bottom + (inner.top - inner.bottom) * Math.pow(Math.min(1, Math.max(0, fill)), FILL_CURVE)
+
+/** A container lower than this is a plate or a sheet of paper. */
+const FLAT_HEIGHT = 60
+const COPPER = '--color-3d-rust'
+
+const SWIRL_COLOURS = ['--color-3d-lava', '--color-3d-glow', '--color-3d-base', '--color-3d-glass']
+/** The liquid tower, from the bottom: honey, dish soap, water, oil. */
+const LAYER_COLOURS = ['--color-3d-gold', '--color-3d-base', '--color-3d-glass', '--color-3d-amber']
 
 export class LabBench {
   private readonly renderer: THREE.WebGLRenderer
@@ -39,8 +67,9 @@ export class LabBench {
   private readonly flashes = new Map<string, number>()
   private readonly wobbles = new Map<string, number>()
   /** The last reaction in each container, to draw again after a theme change. */
-  private readonly played = new Map<string, { effect: LabEffect; strength: 'weak' | 'full'; tint: string | null }>()
-  private viewName: CameraView | 'look' = 'reset'
+  private readonly played = new Map<string, Played>()
+  private readonly colours = new Map<string, { from: THREE.Color; to: THREE.Color; start: number }>()
+  private viewName: CameraView | 'look' | 'result' = 'reset'
   private table!: THREE.Group
   private view: BenchView = { placed: [], containers: [], glow: [], highlight: null }
   private pose: Pose
@@ -72,6 +101,8 @@ export class LabBench {
 
   setState(view: BenchView) {
     const before = new Map(this.view.containers.map((c) => [c.key, c]))
+    // After a close look at a result, the whole table comes back as soon as the learner moves something.
+    const moved = view.glow.length > 0 || view.placed.length !== this.view.placed.length
     this.view = view
     const keep = new Set(view.placed.map((p) => p.key))
     for (const [key, entry] of this.entries) {
@@ -109,8 +140,10 @@ export class LabBench {
     for (const c of view.containers) {
       const prev = before.get(c.key)
       if (prev && prev.fill > 0 && c.fill === 0) this.clearEffects(c.key)
-      this.paintMix(c)
+      this.paintMix(c, !!prev && prev.fill > 0)
+      this.fillWithSolids(c)
     }
+    if (moved && this.viewName === 'result') this.setView('reset')
     this.paint()
   }
 
@@ -118,33 +151,97 @@ export class LabBench {
   react(key: string, effect: LabEffect, strength: 'weak' | 'full', tint: string | null, instant = false) {
     const entry = this.entries.get(key)
     if (!entry?.obj.inner) return
+    const last = this.played.get(key)
+    // A result that stays (crystals, a floating egg) doesn't start over when the same one plays again.
+    const goesOn = last && last.effect === effect && last.strength === strength && !GAS_EFFECTS.includes(effect)
+    const start = instant ? -1e9 : goesOn ? last.start : performance.now()
+    this.played.set(key, { effect, strength, tint, start, still: this.options.reducedMotion })
+    this.drawEffect(key)
+    if (!instant && strength === 'full') this.showResult()
+  }
+
+  /** Draws the last reaction of a container at its level, as far as it has got. */
+  private drawEffect(key: string) {
+    const entry = this.entries.get(key)
+    const played = this.played.get(key)
+    if (!entry?.obj.inner || !played) return
+    for (const old of this.effects.get(key) ?? []) old.dispose()
+    this.effects.delete(key)
+    // The solids as they were before any reaction: an effect moves them from there.
     const container = this.view.containers.find((c) => c.key === key)
-    const inner = entry.obj.inner
-    const level = inner.bottom + (inner.top - inner.bottom) * Math.max(0.08, container?.fill ?? 0)
-    this.played.set(key, { effect, strength, tint })
+    if (container) this.drawSolids(entry, container)
+    const { effect, strength, tint } = played
     const fx = new ReactionEffect(
       entry.obj,
       {
         effect,
         strength,
         color: tint ? this.token(tint) : this.builder.color('foam'),
+        tinted: tint !== null,
+        copper: this.token(COPPER),
         foam: this.builder.color('foam'),
-        level,
+        level: levelOf(entry.obj.inner, Math.max(0.03, container?.fill ?? 0)),
         floor: 0,
-        swirl: ['--color-3d-lava', '--color-3d-glow', '--color-3d-base', '--color-3d-glass'].map((t) => this.token(t)),
+        solids: entry.solids,
+        swirl: (effect === 'layers' ? LAYER_COLOURS : SWIRL_COLOURS).map((t) => this.token(t)),
       },
-      instant ? -1e9 : performance.now(),
-      this.options.reducedMotion || instant,
+      played.start,
+      played.still,
     )
     if (!fx.playing) {
       fx.dispose()
       return
     }
     entry.obj.group.add(fx.group)
-    const list = this.effects.get(key) ?? []
-    // A reaction that has played stays as its end state; a new one replaces the old.
-    for (const old of list) old.dispose()
     this.effects.set(key, [fx])
+  }
+
+  private drawSolids(entry: Entry, c: BenchContainer) {
+    const { inner } = entry.obj
+    if (entry.solids) {
+      disposeTree(entry.solids)
+      entry.solids.removeFromParent()
+      entry.solids = undefined
+    }
+    if (!inner || !c.solids?.length) return
+    entry.solids = buildSolids(this.builder, c.solids, inner, levelOf(inner, c.fill))
+    entry.obj.group.add(entry.solids)
+  }
+
+  /**
+   * Draws the solids again when the contents change, and the reaction with them: the page may play a reaction just
+   * before it sends the new contents, so this also puts the effect at the right level.
+   */
+  private fillWithSolids(c: BenchContainer) {
+    const entry = this.entries.get(c.key)
+    const drawnFor = JSON.stringify([c.fill, c.solids])
+    if (!entry || entry.drawnFor === drawnFor) return
+    entry.drawnFor = drawnFor
+    if (this.played.has(c.key)) this.drawEffect(c.key)
+    else this.drawSolids(entry, c)
+  }
+
+  /** Moves the camera close to the containers, all of them, so their results can be compared. */
+  private showResult() {
+    const shown = [...this.entries.values()].filter((e) => e.obj.inner)
+    if (!shown.length) return
+    const left = Math.min(...shown.map((e) => e.base.x - e.obj.radius))
+    const right = Math.max(...shown.map((e) => e.base.x + e.obj.radius))
+    const front = Math.max(...shown.map((e) => e.base.z))
+    const back = Math.min(...shown.map((e) => e.base.z))
+    const height = Math.max(...shown.map((e) => e.obj.height))
+    const flat = height < FLAT_HEIGHT
+    // Room above the mouth for foam or a balloon; a plate or a sheet of paper is seen from above.
+    const tall = flat ? (right - left) * 0.8 : height * 1.8
+    const half = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
+    const dist = Math.max((right - left + 60) / 2 / (half * this.camera.aspect), tall / 2 / half) * RESULT_MARGIN + (front - back) / 2
+    this.viewName = 'result'
+    this.flyTo(false, {
+      target: new THREE.Vector3((left + right) / 2, shown[0]!.base.y + (flat ? 0 : tall * 0.42), (front + back) / 2),
+      dist,
+      yaw: 0,
+      pitch: flat ? 1 : 0.3,
+    })
   }
 
   clearEffects(key: string) {
@@ -346,21 +443,29 @@ export class LabBench {
     return entry
   }
 
-  private paintMix(c: BenchContainer) {
+  private paintMix(c: BenchContainer, hadMix: boolean) {
     const inner = this.entries.get(c.key)?.obj.inner
     if (!inner) return
-    const fill = Math.min(1, Math.max(0, c.fill))
-    inner.liquid.visible = fill > 0
-    const height = Math.max(2, (inner.top - inner.bottom) * fill)
+    inner.liquid.visible = c.fill > 0
+    const height = Math.max(2, levelOf(inner, c.fill) - inner.bottom)
     inner.liquid.scale.y = height
     inner.liquid.position.y = inner.bottom + height / 2
     const material = inner.liquid.material as THREE.MeshLambertMaterial
     const base = this.builder.color(c.powder ? 'powder' : 'liquid')
-    material.color.copy(c.tint ? base.lerp(this.token(c.tint), 0.75) : base)
-    material.opacity = c.powder ? 1 : 0.88
+    const to = c.tint ? base.lerp(this.token(c.tint), 0.92) : base
+    const turning = this.colours.get(c.key)
+    if (!hadMix || this.options.reducedMotion) {
+      this.colours.delete(c.key)
+      material.color.copy(to)
+    } else if (!(turning?.to ?? material.color).equals(to)) {
+      this.colours.set(c.key, { from: material.color.clone(), to, start: performance.now() })
+    }
+    // Thin enough to see the egg or the chalk in it.
+    material.opacity = c.powder ? 1 : inner.clear && c.solids?.length ? 0.42 : inner.clear ? 0.88 : 1
+    material.depthWrite = material.opacity === 1
     const glass = inner.glass.material as THREE.MeshLambertMaterial
     glass.color.copy(this.builder.color(c.wrong ? 'error' : 'glass'))
-    glass.opacity = c.wrong ? 0.4 : 0.28
+    glass.opacity = c.wrong ? WRONG_OPACITY : GLASS_OPACITY
   }
 
   private paint(now = performance.now()) {
@@ -399,7 +504,7 @@ export class LabBench {
       this.renderer.setSize(width, height, false)
       this.camera.aspect = width / height
       this.camera.updateProjectionMatrix()
-      if (this.viewName !== 'look') this.setView(this.viewName, true)
+      if (this.viewName !== 'look' && this.viewName !== 'result') this.setView(this.viewName, true)
     }
     const resizeObserver = new ResizeObserver(resize)
     resizeObserver.observe(this.container)
@@ -447,6 +552,12 @@ export class LabBench {
       target.z + dist * Math.cos(yaw) * Math.cos(pitch),
     )
     this.camera.lookAt(target)
+    for (const [key, { from, to, start }] of this.colours) {
+      const k = Math.min(1, Math.max(0, (now - start) / COLOUR_MS))
+      const liquid = this.entries.get(key)?.obj.inner?.liquid
+      if (liquid) (liquid.material as THREE.MeshLambertMaterial).color.lerpColors(from, to, k)
+      if (k >= 1 || !liquid) this.colours.delete(key)
+    }
     for (const [key, list] of this.effects) {
       const alive = list.filter((fx) => {
         if (fx.update(now)) return true

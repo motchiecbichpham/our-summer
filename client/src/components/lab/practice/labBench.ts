@@ -3,6 +3,7 @@
 // is done. The error, reaction and done rules also exist on the server (`server/src/lab/check.ts`);
 // `labRules.contract.test.ts` checks that both agree. Change both.
 import {
+  type LabEffect,
   LAB_SPOTS,
   type LabFact,
   type LabGoal,
@@ -249,11 +250,18 @@ export function leadReaction(model: LabModel, bench: LabFact[], container: LabRe
   return states.find((s) => s.reaction.isGoal) ?? states[0] ?? null
 }
 
-/** The colour the mix in a container takes: its reaction's colour, else the first colour substance in it, or null. */
+/** Reactions whose colour is that of a thing (the balloon, the coloured drops), not of the mix. */
+const COLOURS_A_THING: readonly LabEffect[] = ['bubbles', 'scatter', 'float', 'inflate', 'swell', 'shine']
+
+/**
+ * The colour the mix in a container takes: its leading full reaction's colour, else the first colour substance in it
+ * that isn't a solid, or null. A weak reaction doesn't colour the mix, so a titration only turns at its end point.
+ */
 export function tintOf(model: LabModel, bench: LabFact[], container: LabRef): string | null {
-  const reacted = leadReaction(model, bench, container)?.reaction.colourToken
-  if (reacted) return reacted
-  const colours = new Map(model.items.map((i) => [i.slug, i.colourToken]))
+  const full = reactionsIn(bench, container, model).filter((s) => s.strength === 'full')
+  const lead = (full.find((s) => s.reaction.isGoal) ?? full[0])?.reaction
+  if (lead?.colourToken && !COLOURS_A_THING.includes(lead.effect)) return lead.colourToken
+  const colours = new Map(model.items.map((i) => [i.slug, i.form === 'solid' ? null : i.colourToken]))
   return (
     addsIn(bench, container)
       .sort((a, b) => a.seq - b.seq)

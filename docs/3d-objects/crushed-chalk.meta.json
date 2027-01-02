@@ -1,0 +1,17 @@
+{
+  "slug": "crushed-chalk",
+  "shelf": "lab",
+  "category": "acids-bases",
+  "role": "The same chalk with much more surface to react",
+  "modelledOn": "Racing whole and crushed chalk",
+  "fr": {
+    "name": "Craie broyée",
+    "role": "La même craie, avec bien plus de surface pour réagir",
+    "modelledOn": "Course entre craie entière et broyée"
+  },
+  "vi": {
+    "name": "Phấn vụn",
+    "role": "Cùng loại phấn nhưng diện tích tiếp xúc lớn hơn nhiều",
+    "modelledOn": "So phấn nguyên với phấn vụn"
+  }
+}

@@ -2,22 +2,18 @@ import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { type ExperimentSummary } from '../../api/types'
 import { useI18n } from '../../i18n'
+import { LAB_PATH } from '../../lib/paths'
 import { difficultyLabelKeys, difficultyTones } from '../caseStudies/caseStudyDisplay'
 import { Icon, Pill } from '../ui'
 import { topics } from './labDisplay'
 
-export const LAB_PATH = '/chemistry-lab'
-
 type ExperimentCardProps = {
   experiment: ExperimentSummary
-  /** A status pill in place of the difficulty (My labs). */
-  badge?: ReactNode
-  footer?: ReactNode
   /** Admin edit and delete controls, over the cover. */
   actions?: ReactNode
 }
 
-export function ExperimentCard({ experiment, badge, footer, actions }: ExperimentCardProps) {
+export function ExperimentCard({ experiment, actions }: ExperimentCardProps) {
   const { t, lang } = useI18n()
   const location = useLocation()
   const [coverFailed, setCoverFailed] = useState(false)
@@ -60,11 +56,8 @@ export function ExperimentCard({ experiment, badge, footer, actions }: Experimen
           {t(steps, { count: experiment.stepCount })} · {t('cases.minutes', { n: experiment.estimatedMinutes })}
         </p>
         <div className="case-card__pills">
-          {badge ?? (
-            <Pill tone={difficultyTones[experiment.difficulty]}>{t(difficultyLabelKeys[experiment.difficulty])}</Pill>
-          )}
+          <Pill tone={difficultyTones[experiment.difficulty]}>{t(difficultyLabelKeys[experiment.difficulty])}</Pill>
         </div>
-        {footer && <div className="case-card__footer">{footer}</div>}
       </div>
     </article>
   )

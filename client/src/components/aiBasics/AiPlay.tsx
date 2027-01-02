@@ -19,6 +19,7 @@ import {
 import { onBeforeSignOut } from '../../auth/beforeSignOut'
 import { useAuth } from '../../auth/useSession'
 import { useI18n } from '../../i18n'
+import { aiLevelPath } from '../../lib/paths'
 import { PinHead } from '../brand'
 import { StoryText } from '../caseStudies/detail/StorySection'
 import { GuessCard } from '../lab/learning/GuessCard'
@@ -278,7 +279,7 @@ export function AiPlay({ session, again, onAgainHandled, onWhatIf }: AiPlayProps
   const cancelRestart = () => {
     if (restartFrom === null) {
       onAgainHandled()
-      void navigate('/practice')
+      void navigate(aiLevelPath(session.lesson.level))
       return
     }
     setPhase(restartFrom)
@@ -292,7 +293,7 @@ export function AiPlay({ session, again, onAgainHandled, onWhatIf }: AiPlayProps
   return (
     <div className="mission ai-play">
       <div className="mission-bar ai-bar">
-        <PlayExit />
+        <PlayExit to={aiLevelPath(session.lesson.level)} />
         <h1 className="mission-bar__name">{session.lesson.title}</h1>
         <PlayProgress done={step.done} total={step.total} tone="sun" label={t('ai.play.progressLabel')} text={progressText} />
         <PlayTimer seconds={seconds} minutes={session.lesson.minutes} label={t('ai.play.timerLabel')} />

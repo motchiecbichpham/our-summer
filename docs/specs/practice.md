@@ -1,5 +1,7 @@
 # Feature spec: Practice tab
 
+> **2027-01-02: the web page `/practice` is removed.** Leaving or finishing an activity goes back to its own list: `/chemistry-lab`, `/ai-basics` (at the lesson's level) or `/case-studies`; a Life Science exercise answered right links to `/life-science/exercises`. The old address falls back to Home. What is in progress shows on the profile. The mobile app keeps its My labs tab, and `GET /api/practice` serves both.
+
 Status: **built 2026-11-21**
 
 Builds on:
@@ -205,8 +207,6 @@ Route handlers only validate input and call the `db` functions, as elsewhere.
 
 | File | What it is |
 | ---- | ---------- |
-| `client/src/pages/PracticeListPage.tsx` | The Practice page (`/practice`) |
-| `client/src/components/practice/PracticeCard.tsx` | `CaseStudyCard` with the pill, time line and action |
 | `client/src/components/practice/practiceDisplay.ts` | Pure helpers: tab parsing and filtering, relative time and date text |
 | `client/src/auth/RequireSession.tsx` | Route wrapper: blank while loading, redirect to `/sign-in?next=…` when signed out |
 | `client/src/api/practice.ts` | `fetchPractice(lang, signal)`, `startPractice(slug)` |

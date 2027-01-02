@@ -106,7 +106,7 @@ The page is for 11–15 year olds. It stays short and calm: two cards and a smal
   - the title (links to the detail page: `/case-studies/:slug` or `/chemistry-lab/:slug`)
   - a small type label, "Case study" or "Lab", and "Opened {relative time}" (the Practice wording, from `practiceDisplay.ts`)
   - **Continue →** (`pop`, small), to `/case-studies/:slug/practice` or `/chemistry-lab/:slug/practice`
-- Under the list: "{n} in progress · {m} finished" (counts from the same response), then **See all in Practice →** to `/practice`.
+- Under the list: "{n} in progress · {m} finished" (counts from the same response).
 - **Labs:** shown as soon as `GET /api/practice` returns experiment items (`type: "experiment"`, from the experiment practice spec). Until then, items have no `type` and are treated as case studies. Write the row component for both from the start, so nothing changes on the profile when labs ship.
 
 | State | Shows |

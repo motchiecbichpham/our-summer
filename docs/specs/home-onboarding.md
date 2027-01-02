@@ -95,7 +95,7 @@ type HomeResponse = {
 ## Picking the suggestion
 
 `suggest(userId, ageGroup, lang)`:
-1. **Candidates:** all published case studies and experiments.
+1. **Candidates:** all published case studies, and published experiments with a virtual lab (the others can't be finished, so they would be suggested for ever).
 2. **Matching first:** use the items whose `age_group` equals the student's. If there are none, use every published item and set `matchesAgeGroup: false`.
 3. **Skip finished items:** leave out any item the student has finished. If every item is finished, keep them all, so there is always a suggestion.
 4. **Easiest first:** `difficulty` ascending, then `estimated_minutes` ascending, then an experiment before a case study, then `slug`. The order is fixed so the same student always gets the same suggestion.
@@ -103,11 +103,10 @@ type HomeResponse = {
 
 An item the student has started but not finished stays a candidate, so Home shows **Continue** on it.
 
-**With today's seeds** (no case studies; mini volcano, red cabbage, elephant toothpaste and rainbow milk, all `primary`):
-- **Primary:** Rainbow milk (difficulty 1, 10 minutes).
-- **Secondary and high school:** no item matches, so they get Rainbow milk with `matchesAgeGroup: false`.
-
-This is the expected result. It is not a gap to fill with made-up content. As content tagged for older students is added, they get it with no code change.
+**With today's seeds** (no case studies; 14 primary, 10 secondary and 10 high school experiments):
+- **Primary:** Dancing raisins (difficulty 1, 10 minutes).
+- **Secondary:** The secret colours of black (difficulty 1, 20 minutes).
+- **High school:** When does iron rust? (difficulty 2, 20 minutes).
 
 ## Routing and nav
 
@@ -225,7 +224,7 @@ from (
 
 ## Tests
 
-- `home/suggest.test.ts` or an integration test on the real seeds: primary gets rainbow milk with `matchesAgeGroup: true`. Secondary gets rainbow milk with `false`. A student who finished rainbow milk gets the next easiest (mini volcano: difficulty 1, 15 minutes). A student who finished all four gets rainbow milk again with `status: 'finished'`.
+- `home/suggest.test.ts` or an integration test on the real seeds: each age range gets its own easiest experiment with `matchesAgeGroup: true`. A student who finished rainbow milk gets the next easiest (mini volcano: difficulty 1, 15 minutes). A student who finished all four gets rainbow milk again with `status: 'finished'`.
 - `authInput.test.ts`: sign-up without `ageGroup` or with a bad one fails on `ageGroup`.
 - `auth.integration.test.ts`: sign-up stores it and `/me` returns it.
 - `profile.integration.test.ts`: `PATCH` sets and changes it.

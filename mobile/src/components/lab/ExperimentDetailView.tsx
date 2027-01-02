@@ -43,7 +43,7 @@ export function ExperimentDetailView({ experiment }: { experiment: ExperimentDet
         </Section>
       ) : null}
       <LearningSections key={`${experiment.slug}:${lang}`} experiment={experiment} />
-      <TryItSection experiment={experiment} />
+      {experiment.hasLab ? <TryItSection experiment={experiment} /> : null}
     </>
   )
 }

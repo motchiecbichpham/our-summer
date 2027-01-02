@@ -577,6 +577,11 @@ li:nth-child(3n) > .course-lessons__number {
   gap: var(--space-4);
 }
 
+.exercise-quiz__done {
+  justify-self: start;
+  align-self: flex-start;
+}
+
 .exercise-quiz__score {
   font-weight: var(--weight-strong);
   color: var(--color-ink);

@@ -4,9 +4,6 @@ import {
   ctaLabelKey,
   filterPractice,
   parsePracticeTab,
-  practiceItemKey,
-  practiceItemLinks,
-  practiceTabSearch,
   relativeTime,
   shortDate,
 } from './practiceDisplay'
@@ -24,37 +21,11 @@ describe('practice tabs', () => {
     expect(parsePracticeTab('done')).toBe('all')
   })
 
-  it('builds the search for each tab', () => {
-    expect(practiceTabSearch('all')).toBe('')
-    expect(practiceTabSearch('finished')).toBe('?status=finished')
-  })
-
   it('filters items, keeping their order', () => {
     const items = [item('a', 'in_progress'), item('b', 'finished'), item('c', 'in_progress')]
     expect(filterPractice(items, 'all')).toEqual(items)
     expect(filterPractice(items, 'in_progress').map(slugOf)).toEqual(['a', 'c'])
     expect(filterPractice(items, 'finished').map(slugOf)).toEqual(['b'])
-  })
-})
-
-describe('practice items of every kind', () => {
-  const volcano = { status: 'finished', type: 'experiment', experiment: { id: 1, slug: 'mini-volcano' } } as unknown as PracticeItem
-  const hanoi = { status: 'finished', type: 'case_study', caseStudy: { id: 1, slug: 'hanoi-study-room' } } as unknown as PracticeItem
-
-  const lesson = { status: 'in_progress', type: 'ai_lesson', aiLesson: { slug: 'is-it-ai' } } as unknown as PracticeItem
-
-  it('keys them apart even with the same id', () => {
-    expect(practiceItemKey(volcano)).not.toBe(practiceItemKey(hanoi))
-    expect(practiceItemKey(lesson)).toBe('ai:is-it-ai')
-  })
-
-  it('links each to its own practice page', () => {
-    expect(practiceItemLinks(volcano)).toEqual({
-      practice: '/chemistry-lab/mini-volcano/practice',
-      again: '/chemistry-lab/mini-volcano/practice?again=1',
-    })
-    expect(practiceItemLinks(hanoi).practice).toBe('/case-studies/hanoi-study-room/practice')
-    expect(practiceItemLinks(lesson)).toEqual({ practice: '/ai-basics/is-it-ai/play', again: '/ai-basics/is-it-ai/play?again=1' })
   })
 })
 

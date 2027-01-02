@@ -21,7 +21,7 @@ type Core = {
 function clientPalette() {
   const parts = readFileSync(path.join(repo, 'client/src/three/parts.ts'), 'utf8')
   const block = parts.slice(parts.indexOf('PALETTE_TOKENS = {'), parts.indexOf('} as const'))
-  const css = readFileSync(path.join(repo, 'client/src/styles/tokens.css'), 'utf8')
+  const css = readFileSync(path.join(repo, 'client/src/styles/tokens-3d.css'), 'utf8')
   const root = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')))
   const hex: Record<string, string | undefined> = {}
   for (const [, key, token] of block.matchAll(/'?([\w-]+)'?\s*:\s*'(--[\w-]+)'/g))

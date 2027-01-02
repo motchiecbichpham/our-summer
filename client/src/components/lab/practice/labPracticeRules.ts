@@ -14,7 +14,7 @@ import {
 } from '../../../api/types'
 import { type Translate } from '../../../i18n/languages'
 import { type MessageKey } from '../../../i18n/messages'
-import { type BenchView } from '../../../three/lab/benchTypes'
+import { GAS_EFFECTS, isBenchSolid, type BenchView } from '../../../three/lab/benchTypes'
 import {
   addActionFor,
   addsIn,
@@ -106,11 +106,17 @@ export function guessComesFirst(model: LabModel, intent: LabIntent, { prediction
 export const touchedItem = (intent: LabIntent): string =>
   intent.kind === 'add' ? intent.substance : intent.kind === 'place' || intent.kind === 'put_back' ? intent.item.item : intent.container.item
 
-/** The reaction to play in a container after a move; the same one again plays weaker (reactions use up their inputs). */
-export function reactionToPlay(model: LabModel, before: ReactionState | null, next: LabFact[], container: LabRef): ReactionState | null {
+/**
+ * The reaction to play in a container after a move. Adding more plays the same gas again weaker (reactions use up
+ * their inputs). Stirring doesn't, and a result that stays (crystals, a floating egg) is never made smaller.
+ */
+export function reactionToPlay(
+  model: LabModel, before: ReactionState | null, next: LabFact[], container: LabRef, stirred = false,
+): ReactionState | null {
   const after = leadReaction(model, next, container)
   if (!after) return null
-  const strength = before && before.reaction === after.reaction && before.strength === after.strength ? 'weak' : after.strength
+  const again = before && before.reaction === after.reaction && before.strength === after.strength
+  const strength = again && !stirred && GAS_EFFECTS.includes(after.reaction.effect) ? 'weak' : after.strength
   return { ...after, strength }
 }
 
@@ -136,6 +142,7 @@ export function benchViewOf(model: LabModel, bench: LabFact[], glow: string[], h
         tint: tintOf(model, bench, c),
         powder: lines.length > 0 && lines.every((l) => itemOf(model, l.item)?.form === 'powder'),
         wrong: isWrong(model, bench, c),
+        solids: lines.map((l) => l.item).filter(isBenchSolid),
       }
     }),
     glow,

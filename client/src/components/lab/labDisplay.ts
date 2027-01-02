@@ -13,6 +13,7 @@ export const topics: Record<ExperimentTopic, { labelKey: MessageKey; tone: PillT
   colour_change: { labelKey: 'topic.colour_change', tone: 'violet' },
   mixtures: { labelKey: 'topic.mixtures', tone: 'sand' },
   crystals: { labelKey: 'topic.crystals', tone: 'mint' },
+  redox: { labelKey: 'topic.redox', tone: 'red' },
 }
 
 // The pure helpers live in lib/labText.ts so the mobile app shares them; re-exported for the web callers.

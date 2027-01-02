@@ -43,7 +43,7 @@ A side bar invites them to try it in the **virtual lab** first. Trying it needs 
 │ │ Mix baking soda and vinegar in a bottle and   │ │ try it for real.        │ │
 │ │ watch coloured foam "lava" pour out.          │ │                         │ │
 │ │                                               │ │ ⏱ 15 min  ● 5 materials │ │
-│ │ WHAT YOU NEED                                 │ │ ✦ Kitchen materials only│ │
+│ │ WHAT YOU NEED                                 │ │ ✦ Things from the house │ │
 │ │ Ingredients              Equipment            │ │                         │ │
 │ │ ● Baking soda  2–3 tbsp  ■ Bottle or cup      │ │ Be one of the first to  │ │
 │ │ ● Food colouring  drops                       │ │ try this experiment.    │ │
@@ -99,14 +99,15 @@ Same structure and styles as the case page. Only the copy changes.
 | ---- | ----------------------------------- |
 | Eyebrow | TRY IT FIRST |
 | Lead | "Do the experiment in the virtual lab, then try it for real." |
-| Facts | "⏱ {n} min", "● {n} materials", "✦ Kitchen materials only" |
+| Facts | "⏱ {n} min", "● {n} materials", "✦ Things from around the house" (primary only) |
 | Social proof | As the case page's table, with "experiment" wording: "Be one of the first to try this experiment.", "{n} students have tried this experiment.", "{n}+ students have tried this experiment." |
 | Button | **Try it in the lab →** (pop style, full width) |
 | Reassurance | "Free account · your progress is saved" |
 
 - `learnerCount` is the number of different students with an `experiment_progress` row (see the [practice spec](experiment-practice.md)). Until that table exists it is `0`.
 - **Signed in**, the button follows the student's state, as for case studies: **Try it in the lab →** (no row), **Continue in the lab →** (`in_progress`), **Try it again** (`finished`, `ghost`).
-- "Kitchen materials only" is a fixed fact of the Chemistry Lab (every experiment uses kitchen materials, see the list spec's goal). If an experiment ever needs something else, the line becomes data.
+- "Things from around the house" shows on primary experiments only: older students' experiments also use things like iodine, dilute acid or a multimeter.
+- An experiment with no virtual lab (`hasLab: false`: it needs heat or wiring) shows no CTA, sticky bar or "Try it first" card.
 
 ## Sign-in gate
 

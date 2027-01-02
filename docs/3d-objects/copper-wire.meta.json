@@ -1,0 +1,17 @@
+{
+  "slug": "copper-wire",
+  "shelf": "lab",
+  "category": "metals",
+  "role": "A reddish metal that conducts electricity well and dulls in air",
+  "modelledOn": "Shiny copper, lemon battery",
+  "fr": {
+    "name": "Fil de cuivre",
+    "role": "Un métal rougeâtre, bon conducteur, qui ternit à l’air",
+    "modelledOn": "Cuivre brillant, pile au citron"
+  },
+  "vi": {
+    "name": "Dây đồng",
+    "role": "Kim loại màu đỏ nâu, dẫn điện tốt và xỉn đi trong không khí",
+    "modelledOn": "Đồng sáng bóng, pin chanh"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "slug": "steel-wool",
+  "shelf": "lab",
+  "category": "metals",
+  "role": "Very fine iron threads, so it rusts fast",
+  "modelledOn": "Finding out when iron rusts",
+  "fr": {
+    "name": "Laine d’acier",
+    "role": "Des fils de fer très fins, qui rouillent vite",
+    "modelledOn": "Découvrir quand le fer rouille"
+  },
+  "vi": {
+    "name": "Bùi nhùi thép",
+    "role": "Sợi sắt rất mảnh nên gỉ nhanh",
+    "modelledOn": "Tìm hiểu khi nào sắt bị gỉ"
+  }
+}

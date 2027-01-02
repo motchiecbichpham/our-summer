@@ -27,8 +27,8 @@ describe('PlayProgress', () => {
 })
 
 describe('the bar', () => {
-  it('leaves to My labs by a named link', () => {
-    expect(render(<PlayExit />)).toMatch(/<a[^>]*aria-label="[^"]+"[^>]*href="\/practice"|<a[^>]*href="\/practice"[^>]*aria-label="[^"]+"/)
+  it('leaves for its list by a named link', () => {
+    expect(render(<PlayExit to="/chemistry-lab" />)).toMatch(/<a(?=[^>]*aria-label="[^"]+")[^>]*href="\/chemistry-lab"/)
   })
 
   it('shows the time and the estimate', () => {

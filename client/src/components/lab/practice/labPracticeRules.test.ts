@@ -74,11 +74,27 @@ describe('lab page rules', () => {
     expect(reactionToPlay(model, null, SET_UP, bottle)).toBeNull()
   })
 
+  it('never makes a result smaller by stirring, nor one that stays by adding more', () => {
+    const foam = [...SET_UP, add('baking-soda', 2, 1), add('food-colouring', 3, 2), add('dish-soap', 1, 3), add('vinegar', 4, 4)]
+    const stirred: LabFact[] = [...foam, { action: 'stir', target: bottle, seq: 5 }]
+    expect(reactionToPlay(model, leadReaction(model, foam, bottle), stirred, bottle, true)?.strength).toBe('full')
+
+    const growing: LabModel = { ...model, reactions: model.reactions.map((r) => ({ ...r, effect: 'crystals' })) }
+    const more = [...foam.slice(0, -1), add('vinegar', 5, 4)]
+    expect(reactionToPlay(model, leadReaction(model, foam, bottle), more, bottle)?.strength).toBe('weak')
+    expect(reactionToPlay(growing, leadReaction(growing, foam, bottle), more, bottle)?.strength).toBe('full')
+  })
+
+  it('tells the bench which solid things are in a container', () => {
+    const view = benchViewOf(model, [...SET_UP, add('baking-soda', 2, 1), add('raw-egg', 1, 2)], [], null)
+    expect(view.containers[0]?.solids).toEqual(['raw-egg'])
+  })
+
   it('draws the placed items and the containers', () => {
     const view = benchViewOf(model, [...SET_UP, add('baking-soda', 2, 1)], ['tray#1'], null)
     expect(view.placed.map((p) => p.key)).toEqual(['tray#1', 'bottle-or-cup#1', 'tablespoon#1'])
     expect(view.placed[1]?.at).toEqual({ on: 'tray#1' })
-    expect(view.containers).toEqual([{ key: 'bottle-or-cup#1', fill: 2 / 20, tint: null, powder: true, wrong: false }])
+    expect(view.containers).toEqual([{ key: 'bottle-or-cup#1', fill: 2 / 20, tint: null, powder: true, wrong: false, solids: [] }])
     expect(view.glow).toEqual(['tray#1'])
   })
 

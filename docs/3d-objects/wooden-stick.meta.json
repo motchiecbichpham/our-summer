@@ -1,0 +1,17 @@
+{
+  "slug": "wooden-stick",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "Gives sugar crystals a place to start growing",
+  "modelledOn": "Rock candy",
+  "fr": {
+    "name": "Bâtonnet en bois",
+    "role": "Offre aux cristaux de sucre un endroit où pousser",
+    "modelledOn": "Sucre candi"
+  },
+  "vi": {
+    "name": "Que gỗ",
+    "role": "Cho tinh thể đường chỗ bám để lớn lên",
+    "modelledOn": "Kẹo pha lê đường"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "slug": "iodine-solution",
+  "shelf": "lab",
+  "category": "indicators",
+  "role": "Brown, and turns blue-black when it meets starch",
+  "modelledOn": "Measuring vitamin C, iodine clock",
+  "fr": {
+    "name": "Solution d’iode",
+    "role": "Brune, elle devient bleu-noir au contact de l’amidon",
+    "modelledOn": "Doser la vitamine C, horloge à iode"
+  },
+  "vi": {
+    "name": "Dung dịch iot",
+    "role": "Màu nâu, gặp tinh bột thì chuyển xanh đen",
+    "modelledOn": "Đo vitamin C, đồng hồ iot"
+  }
+}

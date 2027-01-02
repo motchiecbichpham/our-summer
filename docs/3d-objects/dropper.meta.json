@@ -1,0 +1,17 @@
+{
+  "slug": "dropper",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "Adds liquid one drop at a time, so drops can be counted",
+  "modelledOn": "Titrations",
+  "fr": {
+    "name": "Compte-gouttes",
+    "role": "Ajoute un liquide goutte à goutte, pour pouvoir compter",
+    "modelledOn": "Dosages"
+  },
+  "vi": {
+    "name": "Ống nhỏ giọt",
+    "role": "Nhỏ từng giọt một để đếm được",
+    "modelledOn": "Chuẩn độ"
+  }
+}

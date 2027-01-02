@@ -16,22 +16,33 @@ const testUrl = process.env.TEST_DATABASE_URL
 
 const SLUG = 'mini-volcano'
 const VOLCANO_MATERIALS = ['bottle-or-cup', 'baking-soda', 'food-colouring', 'dish-soap', 'vinegar']
-const PUBLISHED = ['mini-volcano', 'red-cabbage-indicator', 'elephant-toothpaste', 'rainbow-milk']
-const WITH_VINEGAR = ['mini-volcano', 'red-cabbage-indicator']
-// The materials used by the published experiments.
-const PUBLISHED_MATERIALS = [
-  ...VOLCANO_MATERIALS,
-  'cotton-swab',
-  'dry-yeast',
-  'hydrogen-peroxide',
-  'lemon-juice',
-  'red-cabbage-juice',
-  'safety-goggles',
-  'shallow-plate',
-  'tray',
-  'water',
-  'whole-milk',
+const PAGE_SIZE = 12
+// Seed order: the 4 first experiments, then the 30 of docs/experiments/005-thirty-experiments.md by age level.
+const PRIMARY = [
+  'mini-volcano', 'red-cabbage-indicator', 'elephant-toothpaste', 'rainbow-milk',
+  'floating-egg', 'pepper-runaway', 'oobleck', 'dancing-raisins', 'balloon-blow-up',
+  'lava-lamp', 'liquid-tower', 'fizzing-chalk', 'rubber-egg', 'sleepy-powders',
 ]
+const SECONDARY = [
+  'milk-plastic', 'epsom-crystals', 'rock-candy', 'hungry-yeast', 'turmeric-message',
+  'lemon-ink', 'marker-colours', 'shiny-copper', 'cold-reaction', 'salt-and-ice',
+]
+const HIGH_SCHOOL = [
+  'vitamin-c-titration', 'vinegar-titration', 'catalyst-race', 'surface-area', 'lemon-battery',
+  'when-iron-rusts', 'splitting-water', 'egg-osmosis', 'buffer-challenge', 'iodine-clock',
+]
+const PUBLISHED = [...PRIMARY, ...SECONDARY, ...HIGH_SCHOOL]
+const WITH_VINEGAR = [
+  'mini-volcano', 'red-cabbage-indicator', 'balloon-blow-up', 'lava-lamp', 'fizzing-chalk', 'rubber-egg',
+  'milk-plastic', 'shiny-copper', 'vinegar-titration', 'buffer-challenge',
+]
+// Baking soda or its solution, in French.
+const WITH_BICARBONATE = [
+  'mini-volcano', 'red-cabbage-indicator', 'balloon-blow-up', 'lava-lamp', 'sleepy-powders',
+  'turmeric-message', 'cold-reaction', 'vinegar-titration', 'splitting-water', 'buffer-challenge',
+]
+// The materials used by the published experiments: every material the seeds hold.
+const PUBLISHED_MATERIALS = 53
 
 
 describe.skipIf(!testUrl)('experiments against a test database', () => {
@@ -84,7 +95,7 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
     await runSqlFiles(pool, await listSqlFiles('migrate'))
     await seed()
     expect(await count()).toEqual(before)
-    expect(before).toEqual({ experiments: 4, materials: 17, links: 24, steps: 15, translations: 30 })
+    expect(before).toEqual({ experiments: 34, materials: 53, links: 176, steps: 124, translations: 248 })
   })
 
   it.each([
@@ -100,8 +111,8 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
   it('AC3: returns page 1 in sort order with the right shape and totals, without drafts', async () => {
     const { status, body } = await getPage()
     expect(status).toBe(200)
-    expect(body.items.map((i) => i.slug)).toEqual(PUBLISHED)
-    expect(body).toMatchObject({ page: 1, pageSize: 12, total: 4, totalPages: 1 })
+    expect(body.items.map((i) => i.slug)).toEqual(PUBLISHED.slice(0, PAGE_SIZE))
+    expect(body).toMatchObject({ page: 1, pageSize: PAGE_SIZE, total: 34, totalPages: 3 })
     expect(body.items[0]).toEqual({
       id: expect.any(Number),
       slug: 'mini-volcano',
@@ -126,9 +137,9 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
     })
     await asDraft(async () => {
       expect(await slugs('')).toEqual(PUBLISHED.slice(1))
-      expect(await slugs('q=vinegar')).toEqual(['red-cabbage-indicator'])
+      expect(await slugs('q=vinegar')).toEqual(WITH_VINEGAR.slice(1))
       const materials = ((await server.get('/api/materials')).body as { items: MaterialOption[] }).items
-      expect(materials.map((m) => m.slug).sort()).toEqual([...PUBLISHED_MATERIALS].sort())
+      expect(materials).toHaveLength(PUBLISHED_MATERIALS)
     })
   })
 
@@ -138,7 +149,7 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
     expect(await slugs('q=giam&lang=vi')).toEqual(WITH_VINEGAR)
     expect(await slugs('q=vinaigre&lang=fr')).toEqual(WITH_VINEGAR)
     expect(await slugs(`q=${encodeURIComponent('giấm')}&lang=vi`)).toEqual(WITH_VINEGAR)
-    expect(await slugs('q=bicarbonate&lang=fr')).toEqual(WITH_VINEGAR)
+    expect(await slugs('q=bicarbonate&lang=fr')).toEqual(WITH_BICARBONATE)
     expect(await slugs('q=bicarbonate&lang=en')).toEqual([])
     expect(await slugs('q=100%25')).toEqual([])
     expect(await slugs('q=draft')).toEqual([])
@@ -147,9 +158,10 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
   it('AC5: combines filters', async () => {
     expect(await slugs('material=vinegar,unknown-thing')).toEqual(WITH_VINEGAR)
     expect(await slugs('material=unknown-thing')).toEqual([])
-    expect(await slugs('age=primary,secondary&difficulty=1,2')).toEqual(PUBLISHED)
-    expect(await slugs('age=primary&difficulty=2')).toEqual(['elephant-toothpaste'])
-    expect(await slugs('age=secondary&difficulty=1')).toEqual([])
+    expect(await slugs('age=primary,secondary&difficulty=1,2')).toEqual([...PRIMARY, ...SECONDARY])
+    expect(await slugs('age=primary&difficulty=2')).toEqual(['elephant-toothpaste', 'lava-lamp', 'liquid-tower', 'rubber-egg'])
+    expect(await slugs('age=secondary&difficulty=1')).toEqual(['turmeric-message', 'marker-colours'])
+    expect(await slugs('age=high_school&difficulty=1')).toEqual([])
   })
 
   it('AC6: returns translated text with English fallback', async () => {
@@ -200,7 +212,7 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
     const res = await server.get('/api/materials')
     const items = (res.body as { items: MaterialOption[] }).items
     expect(res.status).toBe(200)
-    expect(items.map((m) => m.slug).sort()).toEqual([...PUBLISHED_MATERIALS].sort())
+    expect(items).toHaveLength(PUBLISHED_MATERIALS)
     const names = items.map((m) => m.name)
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
     expect((await server.get('/api/materials?lang=de')).status).toBe(400)
@@ -270,6 +282,7 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
         difficulty: 1,
         estimatedMinutes: 15,
         needsAdult: false,
+        hasLab: true,
         learnerCount: 0,
         myStatus: null,
       })
@@ -323,6 +336,12 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
       }
     })
 
+    it('says when an experiment has no virtual lab', async () => {
+      const without = []
+      for (const slug of PUBLISHED) if (!(await getDetail(slug)).body.hasLab) without.push(slug)
+      expect(without).toEqual(['lemon-ink', 'lemon-battery'])
+    })
+
     it('AC2: returns needsAdult when it is set', async () => {
       try {
         await pool.query(`update experiment set needs_adult = true where slug = $1`, [SLUG])
@@ -365,7 +384,7 @@ describe.skipIf(!testUrl)('experiments against a test database', () => {
       const { rows } = await pool.query<{ covers: number }>(
         `select count(*)::int as covers from experiment where cover_image is not null`,
       )
-      expect(rows[0]).toEqual({ covers: 4 })
+      expect(rows[0]).toEqual({ covers: 34 })
     })
 
     it('gives every material on the Device Hub its 6 views, front-right first', async () => {

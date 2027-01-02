@@ -1,0 +1,17 @@
+{
+  "slug": "pencil-electrodes",
+  "shelf": "lab",
+  "category": "metals",
+  "role": "Graphite carries the current into the water",
+  "modelledOn": "Splitting water into hydrogen and oxygen",
+  "fr": {
+    "name": "Électrodes en crayon",
+    "role": "Le graphite conduit le courant dans l’eau",
+    "modelledOn": "Décomposer l’eau en hydrogène et oxygène"
+  },
+  "vi": {
+    "name": "Điện cực bút chì",
+    "role": "Ruột than chì dẫn điện vào nước",
+    "modelledOn": "Tách nước thành hiđro và oxi"
+  }
+}

@@ -7,13 +7,11 @@ import { deviceKinds, deviceLabel, domains, splitDevices } from './caseStudyDisp
 
 type CaseStudyCardProps = {
   caseStudy: CaseStudySummary
-  badge?: ReactNode
-  footer?: ReactNode
   /** Admin edit and delete controls, over the cover. */
   actions?: ReactNode
 }
 
-export function CaseStudyCard({ caseStudy, badge, footer, actions }: CaseStudyCardProps) {
+export function CaseStudyCard({ caseStudy, actions }: CaseStudyCardProps) {
   const { t } = useI18n()
   const location = useLocation()
   const [coverFailed, setCoverFailed] = useState(false)
@@ -41,7 +39,7 @@ export function CaseStudyCard({ caseStudy, badge, footer, actions }: CaseStudyCa
       {actions && <div className="case-card__actions">{actions}</div>}
 
       <div className="case-card__body">
-        <div className="case-card__pills">{badge ?? <Pill tone={domain.tone}>{t(domain.labelKey)}</Pill>}</div>
+        <div className="case-card__pills"><Pill tone={domain.tone}>{t(domain.labelKey)}</Pill></div>
         <p className="case-card__meta">
           {caseStudy.locationName} · {t('cases.minutes', { n: caseStudy.estimatedMinutes })}
         </p>
@@ -86,7 +84,6 @@ export function CaseStudyCard({ caseStudy, badge, footer, actions }: CaseStudyCa
             </ul>
           </>
         )}
-        {footer && <div className="case-card__footer">{footer}</div>}
       </div>
     </article>
   )

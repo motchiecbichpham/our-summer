@@ -43,14 +43,7 @@ describe('ExperimentCard', () => {
     expect(render({ ...volcano, stepCount: 1 })).toContain('1 step · 15 min')
   })
 
-  it('shows the difficulty, or the status pill in its place', () => {
+  it('shows the difficulty', () => {
     expect(render(volcano)).toContain('Beginner')
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <ExperimentCard experiment={volcano} badge={<span>In progress</span>} />
-      </MemoryRouter>,
-    )
-    expect(html).toContain('In progress')
-    expect(html).not.toContain('Beginner')
   })
 })

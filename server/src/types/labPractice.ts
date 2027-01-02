@@ -11,7 +11,10 @@ export type LabForm = (typeof LAB_FORMS)[number]
 export const LAB_UNITS = ['tbsp', 'tsp', 'drop', 'squirt', 'splash', 'piece'] as const
 export type LabUnit = (typeof LAB_UNITS)[number]
 
-export const LAB_EFFECTS = ['bubbles', 'foam', 'colour', 'fizz', 'crystals', 'layers', 'swirl'] as const
+export const LAB_EFFECTS = [
+  'bubbles', 'foam', 'colour', 'fizz', 'crystals', 'layers', 'swirl',
+  'scatter', 'float', 'inflate', 'swell', 'clumps', 'thicken', 'shine',
+] as const
 export type LabEffect = (typeof LAB_EFFECTS)[number]
 
 /** The places on the table where an item can be put down. */

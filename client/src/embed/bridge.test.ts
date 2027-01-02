@@ -25,6 +25,7 @@ const EVERY_MESSAGE: (ToScene | FromScene)[] = [
   },
   BENCH,
   { v: 1, type: 'bench', bench: { placed: [], containers: [], glow: [], highlight: null } },
+  { ...BENCH, bench: { placed: [], containers: [{ key: 'cup#1', fill: 1, tint: null, powder: false, wrong: false, solids: ['raw-egg'] }], glow: [], highlight: null } },
   { v: 1, type: 'camera', view: 'front' },
   { v: 1, type: 'camera', view: 'top' },
   { v: 1, type: 'camera', view: 'reset' },

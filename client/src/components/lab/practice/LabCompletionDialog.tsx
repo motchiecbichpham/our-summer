@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { type LabSession, type StarResult, type WhatIfView } from '../../../api/types'
 import { useI18n } from '../../../i18n'
-import { experimentPath } from '../../../lib/paths'
+import { experimentPath, LAB_PATH } from '../../../lib/paths'
 import { formatDuration } from '../../simulation/activeTimer'
 import { DoneDialog } from '../../play/DoneDialog'
 import { StarsCelebration } from '../../stars/StarsCelebration'
@@ -39,7 +39,7 @@ export function LabCompletionDialog(props: LabCompletionDialogProps) {
       <p className="lab-completion__real">{t('labDone.forReal')}</p>
       <SafetyCallout notes={safety} needsAdult={experiment.needsAdult} />
       <div className="done__actions">
-        <Link className="btn btn--pop btn--big" to="/practice">{t('done.back')}</Link>
+        <Link className="btn btn--pop btn--big" to={LAB_PATH}>{t('lab.backToList')}</Link>
         <button type="button" className="btn btn--ghost btn--big" onClick={props.onAgain}>{t('labCta.again')}</button>
       </div>
       <Link className="done__link" to={experimentPath(experiment.slug)}>{t('signin.backToExperiment')}</Link>

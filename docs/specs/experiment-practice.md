@@ -189,15 +189,16 @@ A reaction is a visible effect in a container, triggered by what is in it. Each 
 | `bubbles` | Bubbles rise in the liquid |
 | `foam` | Foam grows from the top of the container; at full strength it spills over onto the tray |
 | `colour` | The mix takes a colour (from a colour substance, or a colour change) |
-| `fizz` | A short burst of small bubbles that fades |
+| `fizz` | A burst of small bubbles, then a thin stream |
 | `crystals` | Crystals grow slowly on the sides |
 | `layers` | Liquids stay in separate layers |
 
 - **When it fires:** after each add or stir, the container's contents are checked against the experiment's reactions. A reaction fires when all its inputs are present, at its own minimum amounts.
 - **Strength:** `weak` when an input is under its goal minimum, `full` otherwise. A weak reaction plays smaller (a little fizz instead of foam over the top). Only a `full` goal reaction finishes the experiment.
 - **Colours:** a `colour` input tints whatever effect plays (red foam). The tint comes from the substance's `lab_colour` token name (see "Data model"), never from raw hex.
-- **Reactions use up their inputs:** once a reaction has played, adding more of the same input plays it again weaker (for example a little more fizz). The student starts fresh with **Empty and rinse**.
-- Effects animate for 2–6 s. With reduced motion, the final state is shown at once (the foam is already over the top).
+- **Reactions use up their inputs:** once a gas reaction (`bubbles`, `foam`, `fizz`) has played, adding more of the same input plays it again weaker (for example a little more fizz). Stirring never makes it weaker, and a result that stays (crystals, a floating egg) is never made smaller. The student starts fresh with **Empty and rinse**.
+- Effects animate for 2–5 s and leave their result: full bubbles keep rising. With reduced motion, the final state is shown at once (the foam is already over the top).
+- **Showing the result:** a full reaction flies the camera close to the containers, all of them, so cups can be compared; a plate or paper is seen from above. The whole table comes back when the learner picks something up or uses Reset. A line over the bench says what happened until the next move (web and mobile).
 
 ## Steps and progress
 
@@ -237,7 +238,7 @@ Reloading a finished lab shows the finished bench, the stopped time and the comp
 Exactly as the [case simulation](practice-simulation.md):
 - **Timer:** counts while the page is visible and focused, idle time included; pauses otherwise; the server holds `active_seconds` and caps each tick by the wall-clock time. The client reuses `activeTimer.ts` and `useActiveTimer` unchanged.
 - **Practice again:** "Start again?" screen ("Your bench will go back to the start and the timer will start from 0. Your best time is kept."), **Start again** and **Not now**. The experiment stays `finished`.
-- **← Exit** and browser Back save and go to `/practice`. Coming back from any device restores the bench (red containers included), the time and the mistakes, with the "Welcome back" toast. Signing out saves first (`beforeSignOut`). A `401` keeps the unsaved state and goes to sign-in.
+- **← Exit** and browser Back save; Exit goes to `/chemistry-lab`, as does the main button once the lab is done. Coming back from any device restores the bench (red containers included), the time and the mistakes, with the "Welcome back" toast. Signing out saves first (`beforeSignOut`). A `401` keeps the unsaved state and goes to sign-in.
 - **Two tabs:** `bench_version` works like `board_version`.
 
 ## The bench state
@@ -387,15 +388,16 @@ Primary key `(user_id, experiment_id)`. Indexes on `(user_id, last_opened_at des
 
 ### New tokens
 
-`--color-3d-liquid`, `--color-3d-foam`, `--color-3d-powder`, `--color-3d-lava` (the default tint) and `--color-3d-wood` (the table), with dark values. Added for the red cabbage and rainbow milk labs: `--color-3d-cabbage`, `--color-3d-acid`, `--color-3d-base` and `--color-3d-milk`. The bench reuses `--color-3d-glass`, `--color-3d-error` and `--color-3d-glow`.
+`--color-3d-liquid`, `--color-3d-foam`, `--color-3d-powder`, `--color-3d-lava` (the default tint) and `--color-3d-wood` (the table), with dark values. Added for the red cabbage and rainbow milk labs: `--color-3d-cabbage`, `--color-3d-acid`, `--color-3d-base` and `--color-3d-milk`; for iodine and starch, `--color-3d-iodine-blue`. The bench reuses `--color-3d-glass`, `--color-3d-error` and `--color-3d-glow`.
 
 ## 3D
 
 - **Bench:** `client/src/three/lab/LabBench.ts`, the lab's equivalent of `SimulationBoard`: table, spots, drag and drop, "in hand" item, pour hold, glows, red outlines and flashes, picking, camera views (Front, Top, Reset), `look` fly-to, screen positions for tooltips.
 - **Items:** `client/src/three/lab/items.ts` draws every item with its Device Hub object (`material.lab.hub_device`), from the hub model, so the bench, the hub and the experiment page show one design. Containers show their contents as a level that rises with the units and takes the mix's colour.
-- **Effects:** `client/src/three/lab/effects.ts`: bubbles, foam, colour, fizz, crystals, layers and swirl, sized by strength, paused off screen, skipped to their end state with reduced motion. `colour` draws nothing itself: the mix takes the reaction's `colour_token`. `swirl` spreads flat arms of colour (lava, glow, base, glass) across the surface from the middle (rainbow milk).
+- **Effects:** `client/src/three/lab/effects.ts`: bubbles, foam, colour, fizz, crystals, layers, swirl, scatter, float, inflate, swell, clumps, thicken and shine, sized by strength, paused off screen, skipped to their end state with reduced motion. `colour` draws nothing itself: the mix turns to the reaction's `colour_token` over 1.4 s, only at full strength, so a titration turns at its end point. For `bubbles`, `scatter`, `float`, `inflate`, `swell` and `shine` the colour is that of the thing, and the mix keeps its own. `layers` draws one band per liquid. `swirl` spreads flat arms of colour (lava, glow, base, glass) across the surface from the middle (rainbow milk).
+- **Solids:** `client/src/three/lab/solids.ts` draws the solid things in a container (`BENCH_SOLIDS` in `benchTypes.ts`: eggs, raisins, chalk, copper, steel wool, ice, a thermometer…), and the effects move or recolour them: the egg rises, the balloon fills, the steel wool rusts. A new solid material needs a shape there.
 - **Outside the chunk:** `client/src/three/lab/labSpots.ts` holds the spots, so tests and the page can check them without loading three.js. `labSpots.test.ts` checks every seeded `hub_device` has a hub model in the seeds, and every container and surface has an OPENING marker.
-- **What the bench adds to a hub model** (from the item's lab roles and the model's OPENING marker): a container gets an inside, the mix and a see-through skin tinted red when the mix is wrong, with its mouth at the OPENING marker. A design with clear walls (parts coloured `liquid` or `glass`, the plastic cup) is drawn see-through and fills from the floor; an opaque one (the ceramic plate) holds the mix as a layer at the opening. A surface (the tray) holds things at its OPENING height. A hub model that fails to load is drawn as a plain jar.
+- **What the bench adds to a hub model** (from the item's lab roles and the model's OPENING marker): a container gets an inside, the mix and a see-through skin tinted red when the mix is wrong, with its mouth at the OPENING marker. A design with clear walls (parts coloured `liquid` or `glass`, the plastic cup) loses those walls and the discs over its mouth, gets an open rim, and fills from the floor, drawn fuller than it is so small amounts can be seen; an opaque one (the ceramic plate) holds the mix as a layer at the opening. A surface (the tray) holds things at its OPENING height. A hub model that fails to load is drawn as a plain jar.
 - Loaded with `await import('../three')`, like the other 3D code; `createLabBench` then loads `LabBench` as its own chunk, so case pages don't download it. The page imports types with `import type`.
 - **Without WebGL:** the DOM mirror becomes visible (shelf, table spots, containers with their contents), and the whole experiment works through the action menu. Reactions are described in text ("The foam rises and spills over the tray.").
 
@@ -507,7 +509,6 @@ Each item gains `"type": "case_study" | "experiment"`, with `caseStudy` or `expe
 | `client/src/components/simulation/FeedbackBox.tsx`, `RestartScreen.tsx` (gains a `body`), `activeTimer.ts`, `useActiveTimer.ts` | Reused where they are |
 | `client/src/three/lab/LabBench.ts`, `items.ts`, `effects.ts`, `client/src/three/lab/labSpots.ts` | 3D (see "3D") |
 | `client/src/api/labPractice.ts` | `startLab`, `fetchLabSession`, `sendLabTick` (`keepalive`), `saveBench`, `restartLab` |
-| `client/src/components/practice/PracticeCard.tsx`, `practiceDisplay.ts` | Handle both item types |
 
 - **i18n:** every label in `messages.ts` with `en`, `fr`, `vi`: the 10 action labels, unit labels (singular and plural, and the "a little / some / a lot" words), lab roles, lab bar, steps panel, safety dialog, warning and error messages, tooltip lines, intro, "What happened?", completion dialog, restart screen, reaction descriptions for the mirror, and the Practice tab changes.
 - **Styling:** tokens only, the existing `card`, `pill`, `callout`, `btn--pop` and `btn--ghost` styles. BEM classes under `lab-bar`, `shelf`, `steps-panel`, `item-tooltip`, `amount-stepper`.
@@ -565,7 +566,7 @@ The draft left these open; the build settled them as follows (2026-11-23).
 - **Pouring** starts as soon as the liquid is over a container and adds a unit every 0.6 s; letting go anywhere stops. Through the menu, each **Add one more** pours one unit.
 - **Warnings** besides the spec's: the spot is taken, only a container can stand on a surface, put the surface on the table first, take the bottle off the tray first, put the container on the table first, you need something to stir with, and substances go into a container.
 - **Tap** on an item opens its menu with the tooltip at the top, so touch shows the tooltip too.
-- **"Finishing"** waits 2.6 s for the foam (none with reduced motion), then "What happened?", then the completion dialog.
+- **"Finishing"** waits 5 s for the reaction (none with reduced motion), then "What happened?", then the completion dialog.
 
 ## Decisions to take
 

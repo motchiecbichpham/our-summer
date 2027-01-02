@@ -1,5 +1,6 @@
 import { useI18n } from '../../../i18n'
 import { CoachToggle } from '../../coach/CoachToggle'
+import { LAB_PATH } from '../../../lib/paths'
 import { PlayExit, PlayProgress, PlayTimer, PlayTool } from '../../play/PlayBar'
 
 type LabBarProps = {
@@ -26,7 +27,7 @@ export function LabBar(props: LabBarProps) {
   const { ticked, total, seconds } = props
   return (
     <div className="mission-bar lab-bar">
-      <PlayExit />
+      <PlayExit to={LAB_PATH} />
       <h1 className="mission-bar__name">{props.name}</h1>
       <PlayProgress
         done={ticked}

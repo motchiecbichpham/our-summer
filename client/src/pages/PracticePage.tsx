@@ -9,6 +9,7 @@ import { useAuth } from '../auth/useSession'
 import { PageShell } from '../components/layout'
 import { Mission } from '../components/simulation/Mission'
 import { useI18n } from '../i18n'
+import { CASES_PATH } from '../lib/paths'
 
 export function PracticePage() {
   const { t } = useI18n()
@@ -16,7 +17,7 @@ export function PracticePage() {
   return (
     <RequireSession
       loading={
-        <PageShell activeNavId="practice" frame="full">
+        <PageShell activeNavId="cases" frame="full">
           <main className="home-body">
             <div className="page-container page-state page-state--message" aria-busy="true">
               <p role="status">{t('session.loading')}</p>
@@ -78,7 +79,7 @@ function MissionLoader({ slug }: { slug: string }) {
 
   if (load.status === 'ready' && load.session.goal.length > 0) {
     return (
-      <PageShell activeNavId="practice" frame="bare">
+      <PageShell activeNavId="cases" frame="bare">
         <main className="mission-page">
           <Mission key={`${slug}:${load.session.progress.attempt}`} session={load.session} again={again} onAgainHandled={clearAgain} />
         </main>
@@ -87,7 +88,7 @@ function MissionLoader({ slug }: { slug: string }) {
   }
 
   return (
-    <PageShell activeNavId="practice" frame="full">
+    <PageShell activeNavId="cases" frame="full">
       <main className="home-body">
         <div className="page-container page-state page-state--message" aria-busy={load.status === 'loading'}>
           {load.status === 'loading' && <p role="status">{t('sim.loading')}</p>}
@@ -112,7 +113,7 @@ function MissionLoader({ slug }: { slug: string }) {
               <h1 className="title">{t('practice.title')}</h1>
               <p className="subtitle">{t('practice.body')}</p>
               <p>
-                <Link to="/practice">{t('practice.back')}</Link>
+                <Link to={CASES_PATH}>{t('detail.back')}</Link>
                 {' · '}
                 <Link to={`/case-studies/${slug}`}>{t('signin.backToCase')}</Link>
               </p>

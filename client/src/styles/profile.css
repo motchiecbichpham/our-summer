@@ -227,25 +227,12 @@
   gap: 8px;
 }
 
-.profile-progress__footer {
-  display: grid;
-  gap: 6px;
+.profile-progress__counts {
   margin-top: 8px;
   padding-top: 10px;
   border-top: 1px solid var(--color-line);
   font-size: var(--text-sm);
-}
-
-.profile-progress__counts {
   color: var(--color-muted);
-}
-
-.profile-progress__all {
-  justify-self: start;
-  color: var(--color-ink);
-  font-weight: var(--weight-strong);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .profile-progress .callout .btn {

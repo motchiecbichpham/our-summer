@@ -11,6 +11,7 @@ import {
   pickTargets,
   problemCount,
   tickedSteps,
+  tintOf,
   type LabIntent,
   type LabModel,
   type Outcome,
@@ -160,5 +161,31 @@ describe('labBench actions', () => {
     expect(pickTargets(model, run(setUp.slice(0, 1)).bench, bottle, 'place').map((t) => t.key)).toEqual([
       'tray#1', 'table-left', 'table-right', 'table-back-left', 'table-back-right',
     ])
+  })
+})
+
+describe('tintOf', () => {
+  const titration: LabModel = {
+    ...model,
+    items: model.items.map((i) => ({ ...i, colourToken: null })),
+    reactions: [{ effect: 'colour', isGoal: true, colourToken: '--color-3d-acid', inputs: [{ item: 'baking-soda', minUnits: 2 }, { item: 'vinegar', minUnits: 5 }] }],
+  }
+  const benchWith = (vinegar: number): LabFact[] => [
+    { action: 'add', subject: { item: 'baking-soda' }, target: bottle, units: 2, seq: 1 },
+    { action: 'add', subject: { item: 'food-colouring' }, target: bottle, units: 1, seq: 2 },
+    { action: 'add', subject: { item: 'dish-soap' }, target: bottle, units: 1, seq: 3 },
+    { action: 'add', subject: { item: 'vinegar' }, target: bottle, units: vinegar, seq: 4 },
+  ]
+
+  it('keeps its colour while the reaction is weak and turns at full strength', () => {
+    expect(tintOf(titration, benchWith(4), bottle)).toBeNull()
+    expect(tintOf(titration, benchWith(5), bottle)).toBe('--color-3d-acid')
+  })
+
+  it('leaves the mix its own colour when the reaction colours a thing in it, or only a solid has one', () => {
+    const drops = { ...titration, reactions: titration.reactions.map((r) => ({ ...r, effect: 'bubbles' as const })) }
+    expect(tintOf(drops, benchWith(5), bottle)).toBeNull()
+    const marker: LabModel = { ...model, reactions: [], items: model.items.map((i) => (i.slug === 'food-colouring' ? { ...i, form: 'solid' } : i)) }
+    expect(tintOf(marker, benchWith(4), bottle)).toBeNull()
   })
 })

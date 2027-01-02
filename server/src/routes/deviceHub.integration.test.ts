@@ -81,7 +81,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the device hub against a test d
     const res = await server.get('/api/device-hub?lang=en&shelf=lab')
     expect(res.status).toBe(200)
     const { categories } = res.body as { categories: HubCategory[] }
-    expect(categories.map((c) => c.slug)).toEqual(['acids-bases', 'crystals', 'liquids', 'indicators', 'living', 'equipment'])
+    expect(categories.map((c) => c.slug)).toEqual(['acids-bases', 'crystals', 'liquids', 'indicators', 'living', 'equipment', 'foods', 'metals'])
     const materials = categories.flatMap((c) => c.devices)
     const labCount = await seededShelfCount('lab')
     expect(labCount).toBeGreaterThanOrEqual(27)

@@ -31,6 +31,8 @@ describe('StartPage', () => {
     // Case studies and the Device Hub are hidden while the IoT lab is rebuilt.
     expect(mainNavItems.map((i) => i.id)).not.toEqual(expect.arrayContaining(['cases']))
     expect(mainNavItems.map((i) => i.id)).not.toEqual(expect.arrayContaining(['hub']))
+    // My labs is a tab of the mobile app only.
+    expect(mainNavItems.map((i) => i.id)).not.toContain('practice')
     expect(html).toContain('<span>Life Science</span>')
     expect(html).toMatch(/^<nav[^>]*><a class="nav__item is-active" aria-current="page" href="\/"/)
     expect(html).toContain('<span>Home</span>')

@@ -1,0 +1,17 @@
+{
+  "slug": "thermometer",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "Shows how hot or cold a mix is, in °C",
+  "modelledOn": "Reactions that cool down, salted ice",
+  "fr": {
+    "name": "Thermomètre",
+    "role": "Montre la température d’un mélange, en °C",
+    "modelledOn": "Réactions qui refroidissent, glace salée"
+  },
+  "vi": {
+    "name": "Nhiệt kế",
+    "role": "Cho biết hỗn hợp nóng hay lạnh, tính bằng °C",
+    "modelledOn": "Phản ứng làm lạnh, đá và muối"
+  }
+}

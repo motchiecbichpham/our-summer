@@ -1,0 +1,17 @@
+{
+  "slug": "naked-egg",
+  "shelf": "lab",
+  "category": "living",
+  "role": "Its thin skin lets water through but not sugar",
+  "modelledOn": "Osmosis",
+  "fr": {
+    "name": "Œuf sans coquille",
+    "role": "Sa fine peau laisse passer l’eau mais pas le sucre",
+    "modelledOn": "Osmose"
+  },
+  "vi": {
+    "name": "Trứng không vỏ",
+    "role": "Lớp màng mỏng cho nước qua nhưng không cho đường qua",
+    "modelledOn": "Thẩm thấu"
+  }
+}

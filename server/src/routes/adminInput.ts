@@ -30,7 +30,7 @@ export type AdminInputResult<T> = { ok: true; value: T } | { ok: false; field: s
 const STATUSES = ['draft', 'published'] as const
 const AGE_GROUPS = ['primary', 'secondary', 'high_school'] as const
 const DOMAINS = ['smart_home', 'smart_city', 'smart_farm', 'health', 'environment'] as const
-const TOPICS = ['acid_base', 'gases', 'colour_change', 'mixtures', 'crystals'] as const
+const TOPICS = ['acid_base', 'gases', 'colour_change', 'mixtures', 'crystals', 'redox'] as const
 const COVER_TYPES: readonly AdminCoverImageType[] = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']
 /** The database's cover limit (cover_image_check). */
 export const COVER_MAX_BYTES = 2 * 1024 * 1024

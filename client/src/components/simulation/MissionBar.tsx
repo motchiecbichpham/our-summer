@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { useI18n } from '../../i18n'
-import { guidePath } from '../../lib/paths'
+import { CASES_PATH, guidePath } from '../../lib/paths'
 import { CoachToggle } from '../coach/CoachToggle'
 import { PlayExit, PlayProgress, PlayTimer, PlayTool } from '../play/PlayBar'
 import { Icon } from '../ui'
@@ -27,7 +27,7 @@ export function MissionBar(props: MissionBarProps) {
   const { slug, progress, total, seconds } = props
   return (
     <div className="mission-bar">
-      <PlayExit onExit={props.onExit} />
+      <PlayExit to={CASES_PATH} onExit={props.onExit} />
       <h1 className="mission-bar__name">{props.name}</h1>
       <PlayProgress
         done={progress}

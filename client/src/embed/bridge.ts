@@ -14,7 +14,7 @@ import {
   type LabRole,
   type LabSpot,
 } from '../api/types'
-import { CAMERA_VIEWS, type BenchContainer, type BenchPlaced, type BenchView, type CameraView } from '../three/lab/benchTypes'
+import { CAMERA_VIEWS, isBenchSolid, type BenchContainer, type BenchPlaced, type BenchView, type CameraView } from '../three/lab/benchTypes'
 
 export const BRIDGE_VERSION = 1
 
@@ -92,7 +92,8 @@ const isPlaced = (x: unknown): x is BenchPlaced =>
   (isSpot(x.at.spot) || isString(x.at.on))
 
 const isContainer = (x: unknown): x is BenchContainer =>
-  isObject(x) && isString(x.key) && isNumber(x.fill) && isStringOrNull(x.tint) && isBoolean(x.powder) && isBoolean(x.wrong)
+  isObject(x) && isString(x.key) && isNumber(x.fill) && isStringOrNull(x.tint) && isBoolean(x.powder) && isBoolean(x.wrong) &&
+  (x.solids === undefined || (isStrings(x.solids) && x.solids.every(isBenchSolid)))
 
 const isBenchView = (x: unknown): x is BenchView =>
   isObject(x) &&

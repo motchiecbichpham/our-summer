@@ -1,0 +1,17 @@
+{
+  "slug": "white-paper",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "Soaks up a little liquid and holds a hidden message",
+  "modelledOn": "Secret messages",
+  "fr": {
+    "name": "Papier blanc",
+    "role": "Absorbe un peu de liquide et garde un message caché",
+    "modelledOn": "Messages secrets"
+  },
+  "vi": {
+    "name": "Giấy trắng",
+    "role": "Thấm một ít chất lỏng và giữ lời nhắn bí mật",
+    "modelledOn": "Thư bí mật"
+  }
+}

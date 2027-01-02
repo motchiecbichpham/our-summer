@@ -1,0 +1,17 @@
+{
+  "slug": "coffee-filter",
+  "shelf": "lab",
+  "category": "equipment",
+  "role": "Water creeps through it and carries ink along",
+  "modelledOn": "Splitting marker colours",
+  "fr": {
+    "name": "Filtre à café",
+    "role": "L’eau y avance peu à peu et entraîne l’encre",
+    "modelledOn": "Séparer les couleurs des feutres"
+  },
+  "vi": {
+    "name": "Giấy lọc cà phê",
+    "role": "Nước thấm dần qua giấy và kéo mực đi theo",
+    "modelledOn": "Tách màu bút dạ"
+  }
+}

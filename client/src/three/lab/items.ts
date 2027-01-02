@@ -14,13 +14,22 @@ export type LabObject = {
   /** Footprint radius, for glows and outlines. */
   radius: number
   /** For a container: the inside, where the mix and the reactions go. */
-  inner?: { radius: number; bottom: number; top: number; liquid: THREE.Mesh; glass: THREE.Mesh }
+  inner?: { radius: number; bottom: number; top: number; clear: boolean; liquid: THREE.Mesh; glass: THREE.Mesh }
   /** For a surface: the height a container stands at. */
   surfaceTop?: number
 }
 
+/** The container's skin: clear when all is well, red when the mix is wrong. */
+export const GLASS_OPACITY = 0.2
+export const WRONG_OPACITY = 0.4
+
 /** Palette keys a designer uses for clear material (a plastic cup): drawn see-through on a container. */
 const CLEAR = ['liquid', 'glass'] as const
+
+const LABEL_ASIDE = -0.95
+/** Parts this close to a clear container's mouth close it like a lid, so the bench draws an open rim instead. */
+const LID_DEPTH = 8
+const RIM = 3.5
 
 /** The height of the model's OPENING marker above its base (spec y is down), or null when it has none. */
 export function openingHeight(model: HubModel): number | null {
@@ -28,18 +37,42 @@ export function openingHeight(model: HubModel): number | null {
   return opening ? -opening.at[1] : null
 }
 
+/** Opens a clear container: takes off the discs over its mouth and puts a ring there. */
+function openMouth(b: ModelBuilder, group: THREE.Group, opening: number) {
+  let radius = 0
+  const box = new THREE.Box3()
+  const lids: THREE.Object3D[] = []
+  group.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || !(o.geometry instanceof THREE.CylinderGeometry)) return
+    box.setFromObject(o)
+    if (box.min.y < opening - LID_DEPTH - RIM) return
+    radius = Math.max(radius, (box.max.x - box.min.x) / 2)
+    lids.push(o)
+  })
+  if (!lids.length) return
+  for (const lid of lids) lid.visible = false
+  for (const [at, color] of [[0, 'raised'], [-RIM * 1.6, 'line-strong']] as const) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(radius - RIM, RIM, 10, 56), b.mat(color))
+    ring.rotation.x = Math.PI / 2
+    ring.position.y = opening - LID_DEPTH + RIM + at
+    group.add(ring)
+  }
+}
+
+/** Takes off the clear walls (many stacked parts that would dim the mix): the bench's own skin draws the glass. */
 function seeThrough(b: ModelBuilder, group: THREE.Group) {
   const clear = new Set(CLEAR.map((key) => b.mat(key)))
   group.traverse((o) => {
-    if (o instanceof THREE.Mesh && clear.has(o.material)) {
-      const m = (o.material as THREE.MeshLambertMaterial).clone()
-      m.transparent = true
-      m.opacity = 0.35
-      m.depthWrite = false
-      m.side = THREE.DoubleSide
-      o.material = m
-    }
+    if (o instanceof THREE.Mesh && clear.has(o.material)) o.visible = false
   })
+}
+
+/** Turns the design a little, so its front label doesn't cover what happens inside. */
+function turnAside(group: THREE.Group) {
+  const turned = new THREE.Group()
+  turned.add(...group.children)
+  turned.rotation.y = LABEL_ASIDE
+  group.add(turned)
 }
 
 /**
@@ -53,7 +86,7 @@ function addInside(b: ModelBuilder, obj: LabObject, opening: number, mouth: numb
   const glassMat = new THREE.MeshLambertMaterial({
     color: b.color('glass'),
     transparent: true,
-    opacity: 0.28,
+    opacity: GLASS_OPACITY,
     depthWrite: false,
     side: THREE.DoubleSide,
   })
@@ -68,7 +101,7 @@ function addInside(b: ModelBuilder, obj: LabObject, opening: number, mouth: numb
   const liquid = new THREE.Mesh(new THREE.CylinderGeometry(radius - 1, clear ? radius * 0.82 : radius - 4, 1, 48), liquidMat)
   liquid.visible = false
   obj.group.add(liquid)
-  obj.inner = { radius: radius - 4, bottom, top, liquid, glass }
+  obj.inner = { radius: radius - 4, bottom, top, clear, liquid, glass }
 }
 
 function jar(b: ModelBuilder): LabObject {
@@ -99,13 +132,17 @@ export function buildLabItem(
   const group = buildHubModel(b, model)
   const container = roles.includes('container')
   const clear = container && model.parts.some((p) => (CLEAR as readonly string[]).includes(p.color))
-  if (clear) seeThrough(b, group)
   // The object itself, without its floor shadow.
   const box = new THREE.Box3()
   for (const child of group.children) if (child.name !== FLOOR_SHADOW) box.expandByObject(child)
   const size = box.getSize(new THREE.Vector3())
   const obj: LabObject = { group, height: box.max.y, radius: Math.max(size.x, size.z) / 2 }
   const opening = openingHeight(model)
+  if (clear) {
+    openMouth(b, group, opening ?? obj.height)
+    seeThrough(b, group)
+    turnAside(group)
+  }
   if (container) addInside(b, obj, opening ?? obj.height, Math.min(size.x, size.z) / 2, clear)
   if (roles.includes('surface')) obj.surfaceTop = opening ?? obj.height
   return obj

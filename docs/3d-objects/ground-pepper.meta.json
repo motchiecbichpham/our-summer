@@ -1,0 +1,17 @@
+{
+  "slug": "ground-pepper",
+  "shelf": "lab",
+  "category": "foods",
+  "role": "Dry specks that float on water and show soap spreading",
+  "modelledOn": "Pepper that runs away from soap",
+  "fr": {
+    "name": "Poivre moulu",
+    "role": "Des grains secs qui flottent et montrent le savon qui s’étale",
+    "modelledOn": "Le poivre qui fuit le savon"
+  },
+  "vi": {
+    "name": "Hạt tiêu xay",
+    "role": "Hạt khô nổi trên nước, cho thấy xà phòng lan ra",
+    "modelledOn": "Hạt tiêu chạy trốn xà phòng"
+  }
+}
